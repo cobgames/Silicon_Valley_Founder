@@ -1,7 +1,7 @@
 
-import { useState, useMemo, useCallback } from 'react';
-import { ROLES, ENDINGS, CARDS, RELICS } from '../constants';
-import { GameState, MetaData, Role, Ending, Stats, ShopItem, GameMode, Card } from '../types';
+import { useState, useCallback } from 'react';
+import { ROLES, ENDINGS } from '../constants';
+import { GameState, MetaData, Role, Ending, Stats, ShopItem, GameMode } from '../types';
 import { saveMeta, loadMeta } from '../services/storage';
 import { pickNextCard, checkEnding, clamp } from '../services/gameLogic';
 import { initAudio, playSfx } from '../services/audioManager';
@@ -20,125 +20,65 @@ export const useGameEngine = () => {
   const [meta, setMeta] = useState<MetaData>(loadMeta());
   const [gameState, setGameState] = useState<GameState | null>(null);
   
-  // Selection State (Transient)
   const [selectedRoleIndex, setSelectedRoleIndex] = useState(0);
   const [selectedPerks, setSelectedPerks] = useState<ShopItem[]>([]);
   const [activeSeed, setActiveSeed] = useState<string>("");
   const [activeGameMode, setActiveGameMode] = useState<GameMode>('NORMAL');
 
-  // Visual/VFX State
   const [prevStats, setPrevStats] = useState<Stats | null>(null);
   const [triggerShake, setTriggerShake] = useState(false);
   const [projectedEffect, setProjectedEffect] = useState<any>(null);
 
   const selectedRole = ROLES[selectedRoleIndex];
 
-  // --- ACTIONS ---
-
-  const selectRole = (direction: 'next' | 'prev') => {
-    playSfx('POP');
-    if (direction === 'next') {
-        setSelectedRoleIndex((prev) => (prev + 1) % ROLES.length);
-    } else {
-        setSelectedRoleIndex((prev) => (prev - 1 + ROLES.length) % ROLES.length);
-    }
-  };
-
-  const prepareGame = (mode: GameMode, seed?: string) => {
-    // Check lock
-    if (meta.coins < selectedRole.price && !meta.unlockedRoles.includes(selectedRole.id)) {
-      playSfx('DAMAGE');
-      alert("Insufficient Capital!");
-      return;
-    }
-
-    // Seed Logic
-    let finalSeed = "";
-    if (mode === 'DAILY') {
-        const date = new Date();
-        finalSeed = `DAILY-${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-    } else if (mode === 'CUSTOM') {
-        finalSeed = seed || "RANDOM";
-    } else {
-        finalSeed = Math.random().toString(36).substring(7);
-    }
-
-    setActiveSeed(finalSeed);
-    setActiveGameMode(mode);
-    setSelectedPerks([]);
-    setView(View.SHOP);
-    playSfx('POP');
-  };
-
-  const togglePerk = (perk: ShopItem) => {
-      const isSelected = !!selectedPerks.find(p => p.id === perk.id);
-      if (isSelected) {
-          setSelectedPerks(prev => prev.filter(p => p.id !== perk.id));
-          playSfx('POP');
-      } else {
-          const currentCost = selectedPerks.reduce((sum, p) => sum + p.price, 0);
-          const roleCost = (selectedRole.price > 0 && !meta.unlockedRoles.includes(selectedRole.id)) ? selectedRole.price : 0;
-          if (meta.coins >= currentCost + perk.price + roleCost) {
-               setSelectedPerks(prev => [...prev, perk]);
-               playSfx('COIN');
-          } else {
-               playSfx('DAMAGE');
-          }
-      }
-  };
-
-  const createInitialState = (role: Role, perks: ShopItem[], seed: string, gameMode: GameMode): GameState => {
-    const stats = { ...role.start_stats };
-    perks.forEach(perk => {
-        if (perk.effect.money) stats.money = clamp(stats.money + perk.effect.money, 0, 100);
-        if (perk.effect.sanity) stats.sanity = clamp(stats.sanity + perk.effect.sanity, 0, 100);
-        if (perk.effect.team) stats.team = clamp(stats.team + perk.effect.team, 0, 100);
-        if (perk.effect.hype) stats.hype = clamp(stats.hype + perk.effect.hype, 0, 100);
-    });
-
-    return {
-        stats: stats,
-        tags: [...role.start_tags],
-        turnCount: 0,
-        currentCard: null, 
-        history: [],
-        isGameOver: false,
-        ending: null,
-        seed: seed,
-        gameMode: gameMode
-    };
-  };
-
   const launchGame = () => {
     initAudio();
     playSfx('START');
-    rng.seed(activeSeed);
+    
+    // 注入 Seeded RNG
+    rng.seed(activeSeed || Math.random().toString());
 
+    // 计算总开支
     let newMeta = { ...meta };
     let cost = 0;
-
     if (selectedRole.price > 0 && !meta.unlockedRoles.includes(selectedRole.id)) {
         cost += selectedRole.price;
-        newMeta.unlockedRoles.push(selectedRole.id);
+        newMeta.unlockedRoles = [...newMeta.unlockedRoles, selectedRole.id];
     }
     selectedPerks.forEach(p => cost += p.price);
 
-    if (meta.coins < cost) {
+    if (newMeta.coins < cost) {
         playSfx('DAMAGE');
         return;
-    }
+      }
 
-    if (cost > 0) {
-        newMeta.coins -= cost;
-        saveMeta(newMeta);
-        setMeta(newMeta);
-        playSfx('COIN');
-    }
+    newMeta.coins -= cost;
+    setMeta(newMeta);
+    saveMeta(newMeta);
 
-    const state = createInitialState(selectedRole, selectedPerks, activeSeed, activeGameMode);
+    // 初始状态
+    const stats = { ...selectedRole.start_stats };
+    selectedPerks.forEach(p => {
+        Object.entries(p.effect).forEach(([k, v]) => {
+            const key = k as keyof Stats;
+            stats[key] = clamp(stats[key] + (v || 0), 0, 100);
+        });
+    });
+
+    const state: GameState = {
+        stats,
+        tags: [...selectedRole.start_tags],
+        turnCount: 0,
+        currentCard: null,
+        history: [],
+        isGameOver: false,
+        ending: null,
+        seed: activeSeed,
+        gameMode: activeGameMode
+    };
+
     const firstCard = pickNextCard(state);
-    
-    setPrevStats(state.stats); 
+    setPrevStats(stats);
     setGameState({ ...state, currentCard: firstCard, history: firstCard ? [firstCard.id] : [] });
     setView(View.GAME);
   };
@@ -147,20 +87,10 @@ export const useGameEngine = () => {
     if (!gameState || !gameState.currentCard) return;
 
     setPrevStats(gameState.stats);
-
     const card = gameState.currentCard;
     const choice = direction === 'left' ? card.left : card.right;
 
-    // VFX Logic
-    const hasBigDamage = Object.values(choice.effects).some(val => (val || 0) <= -15);
-    if (hasBigDamage) {
-        setTriggerShake(true);
-        setTimeout(() => setTriggerShake(false), 400); 
-        playSfx('DAMAGE');
-    } else if ((choice.effects.money || 0) > 0) {
-        playSfx('COIN');
-    }
-
+    // 计算新属性
     const newStats: Stats = {
       money: clamp(gameState.stats.money + (choice.effects.money || 0), 0, 100),
       sanity: clamp(gameState.stats.sanity + (choice.effects.sanity || 0), 0, 100),
@@ -168,136 +98,73 @@ export const useGameEngine = () => {
       hype: clamp(gameState.stats.hype + (choice.effects.hype || 0), 0, 100),
     };
 
+    // 处理标签
     let newTags = [...gameState.tags];
-    if (choice.add_tag) newTags = [...newTags, ...choice.add_tag];
+    if (choice.add_tag) newTags = Array.from(new Set([...newTags, ...choice.add_tag]));
     if (choice.remove_tag) newTags = newTags.filter(t => !choice.remove_tag?.includes(t));
 
-    const turn = gameState.turnCount + 1;
-
-    // Relic Checking
-    const currentUnlockedRelics = new Set(meta.unlockedRelics);
-    let relicFound = false;
-    if (newStats.money >= 100 && !currentUnlockedRelics.has("relic_gold_pot")) {
-        currentUnlockedRelics.add("relic_gold_pot");
-        relicFound = true;
-    }
-    if (relicFound) {
-        const updatedMeta = { ...meta, unlockedRelics: Array.from(currentUnlockedRelics) };
-        setMeta(updatedMeta);
-        saveMeta(updatedMeta);
-        playSfx('SUCCESS');
-    }
-
-    let nextState: GameState = {
-      ...gameState,
-      stats: newStats,
-      tags: newTags,
-      turnCount: turn,
-    };
-
+    const turns = gameState.turnCount + 1;
     let ending: Ending | null = null;
+
+    // 1. 检查卡片强制结局
     if (choice.trigger_ending) {
       ending = ENDINGS.find(e => e.id === choice.trigger_ending) || null;
     }
+    // 2. 检查数值结局
     if (!ending) {
-      ending = checkEnding(newStats, newTags, turn);
+      ending = checkEnding(newStats, newTags, turns);
     }
 
+    const nextState: GameState = {
+      ...gameState,
+      stats: newStats,
+      tags: newTags,
+      turnCount: turns,
+    };
+
     if (ending) {
-        finishGame(nextState, ending);
+        playSfx(ending.type.includes('GOOD') ? 'SUCCESS' : 'GAME_OVER');
+        const newMeta = {
+            ...meta,
+            coins: meta.coins + turns, // 每生存一天获得一金币
+            unlockedEndings: Array.from(new Set([...meta.unlockedEndings, ending.id]))
+        };
+        setMeta(newMeta);
+        saveMeta(newMeta);
+        setGameState({ ...nextState, isGameOver: true, ending });
+        setView(View.ENDING);
     } else {
         const nextCard = pickNextCard(nextState);
-        nextState.currentCard = nextCard;
-        if (nextCard) nextState.history.push(nextCard.id);
-        setGameState(nextState);
+        setGameState({ ...nextState, currentCard: nextCard, history: [...nextState.history, nextCard?.id || ""] });
     }
     
     setProjectedEffect(null);
   }, [gameState, meta]);
 
-  const finishGame = (finalState: GameState, ending: Ending) => {
-    const isGood = ending.type === 'GOOD_END' || ending.type === 'LEGENDARY_END' || ending.type === 'SCIFI_END';
-    playSfx(isGood ? 'SUCCESS' : 'GAME_OVER');
-
-    const coinsEarned = finalState.turnCount;
-    const newUnlockedRelics = new Set(meta.unlockedRelics);
-    const relic = RELICS.find(r => r.condition.ending_id === ending.id);
-    if (relic && !newUnlockedRelics.has(relic.id)) {
-        newUnlockedRelics.add(relic.id);
-    }
-
-    const newMeta = {
-      ...meta,
-      coins: meta.coins + coinsEarned,
-      unlockedEndings: Array.from(new Set([...meta.unlockedEndings, ending.id])),
-      unlockedRelics: Array.from(newUnlockedRelics)
-    };
-
-    saveMeta(newMeta);
-    setMeta(newMeta);
-    setGameState({ ...finalState, isGameOver: true, ending: ending });
-    setView(View.ENDING);
-  };
-
-  const getThemeStyles = () => {
-    if (view !== View.GAME || !gameState) return { 
-        bg: '#C8B88A', 
-        text: '#2C241B',
-        label: '',
-        style: {}
-    };
-
-    const turns = gameState.turnCount;
-    if (turns < 20) {
-        return { 
-            bg: '#C8B88A', 
-            text: '#2C241B', 
-            accent: '#2C241B', 
-            ui: '#F3EFE0',
-            label: 'LV.1 GARAGE',
-            style: { backgroundImage: 'radial-gradient(#b0a076 1px, transparent 1px)', backgroundSize: '20px 20px' }
-        }; 
-    } else if (turns < 50) {
-        return { 
-            bg: '#e2e8f0', 
-            text: '#0f172a', 
-            accent: '#334155', 
-            ui: '#ffffff',
-            label: 'LV.2 OFFICE A',
-            style: { backgroundImage: 'linear-gradient(to right, #cbd5e1 1px, transparent 1px), linear-gradient(to bottom, #cbd5e1 1px, transparent 1px)', backgroundSize: '40px 40px' }
-        };
-    } else {
-        return { 
-            bg: '#111827', 
-            text: '#F3F4F6', 
-            accent: '#818CF8', 
-            ui: '#1F2937',
-            label: 'LV.3 SKYSCRAPER',
-            style: { backgroundImage: 'radial-gradient(circle at 50% 100%, #3730a3 0%, #111827 50%)', backgroundSize: '100% 100%' }
-        };
-    }
-  };
-
   return {
-    view,
-    setView,
-    meta,
-    gameState,
-    selectedRole,
-    selectedRoleIndex,
-    selectedPerks,
-    activeSeed,
-    // Visuals
-    prevStats,
-    triggerShake,
-    projectedEffect,
-    setProjectedEffect,
-    theme: getThemeStyles(),
-    // Actions
-    selectRole,
-    prepareGame,
-    togglePerk,
+    view, setView, meta, gameState, selectedRole, selectedRoleIndex, selectedPerks, activeSeed,
+    prevStats, triggerShake, projectedEffect, setProjectedEffect,
+    theme: {
+        bg: gameState && gameState.turnCount > 50 ? '#111827' : (gameState && gameState.turnCount > 20 ? '#e2e8f0' : '#C8B88A'),
+        text: gameState && gameState.turnCount > 50 ? '#F3F4F6' : '#2C241B',
+        label: gameState && gameState.turnCount > 50 ? 'UNIX EMPIRE' : (gameState && gameState.turnCount > 20 ? 'TECH HUB' : 'GARAGE'),
+        accent: gameState && gameState.turnCount > 50 ? '#818CF8' : '#2C241B',
+        ui: gameState && gameState.turnCount > 50 ? '#1F2937' : '#F3EFE0'
+    },
+    selectRole: (dir: 'next' | 'prev') => {
+        playSfx('POP');
+        setSelectedRoleIndex(p => dir === 'next' ? (p + 1) % ROLES.length : (p - 1 + ROLES.length) % ROLES.length);
+    },
+    prepareGame: (mode: GameMode) => {
+        let seed = mode === 'DAILY' ? `DAILY-${new Date().toDateString()}` : Math.random().toString(36).substring(7);
+        setActiveSeed(seed);
+        setActiveGameMode(mode);
+        setView(View.SHOP);
+    },
+    togglePerk: (perk: ShopItem) => {
+        setSelectedPerks(p => p.find(x => x.id === perk.id) ? p.filter(x => x.id !== perk.id) : [...p, perk]);
+    },
     launchGame,
-    handleChoice,
+    handleChoice
   };
 };

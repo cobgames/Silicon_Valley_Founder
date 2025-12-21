@@ -1,80 +1,61 @@
 
-import React from 'react';
-import { useGameEngine, View } from './hooks/useGameEngine';
-import { MenuView } from './views/MenuView';
-import { ShopView } from './views/ShopView';
-import { GameView } from './views/GameView';
-import { EndingView } from './views/EndingView';
-import { GraveyardView } from './views/GraveyardView';
+import React, { useState } from 'react';
+import { ExploreView } from './views/ExploreView';
+import { LoungeView } from './views/LoungeView';
+import { DreamView } from './views/DreamView';
+import { SupplyView } from './views/SupplyView';
+import { SpaceView } from './views/SpaceView';
+import { ProjectContainer } from './views/ProjectContainer';
+import { Navigation } from './components/Navigation';
+import { ProjectId } from './core/registry';
 
 const App: React.FC = () => {
-  const game = useGameEngine();
+  const [activeTab, setActiveTab] = useState<'explore' | 'lounge' | 'dream' | 'supply' | 'space'>('explore');
+  const [activeProjectId, setActiveProjectId] = useState<ProjectId | null>(null);
+  const [sparks, setSparks] = useState(420);
 
-  // Route Rendering
-  const renderCurrentView = () => {
-    switch (game.view) {
-      case View.MENU:
-        return (
-          <MenuView 
-            meta={game.meta}
-            role={game.selectedRole}
-            roleIndex={game.selectedRoleIndex}
-            onSelectRole={game.selectRole}
-            onPrepareGame={game.prepareGame}
-            onChangeView={game.setView}
-          />
-        );
-      case View.SHOP:
-        return (
-          <ShopView 
-            meta={game.meta}
-            role={game.selectedRole}
-            selectedPerks={game.selectedPerks}
-            activeSeed={game.activeSeed}
-            onTogglePerk={game.togglePerk}
-            onLaunch={game.launchGame}
-            onChangeView={game.setView}
-          />
-        );
-      case View.GAME:
-        if (!game.gameState) return null;
-        return (
-          <GameView 
-             gameState={game.gameState}
-             role={game.selectedRole}
-             theme={game.theme}
-             prevStats={game.prevStats}
-             triggerShake={game.triggerShake}
-             projectedEffect={game.projectedEffect}
-             setProjectedEffect={game.setProjectedEffect}
-             onChoice={game.handleChoice}
-             onQuit={() => { game.setView(View.MENU); }}
-          />
-        );
-      case View.ENDING:
-        if (!game.gameState) return null;
-        return (
-          <EndingView 
-             gameState={game.gameState}
-             role={game.selectedRole}
-             onChangeView={game.setView}
-          />
-        );
-      case View.GRAVEYARD:
-        return (
-          <GraveyardView 
-            meta={game.meta}
-            onChangeView={game.setView}
-          />
-        );
-      default:
-        return null;
-    }
+  const handleProjectExit = () => {
+    setActiveProjectId(null);
+    // 这里可以触发平台数据的刷新
   };
 
   return (
-    <div className="h-full w-full max-w-md mx-auto shadow-2xl relative font-sans overflow-hidden">
-      {renderCurrentView()}
+    <div className="h-full w-full max-w-md mx-auto shadow-2xl relative font-sans overflow-hidden flex flex-col bg-[#FDF6E3]">
+      {/* Platform Header: Only show when not in a project */}
+      {!activeProjectId && (
+        <header className="flex-none p-4 flex justify-between items-center bg-[#FDF6E3]/80 backdrop-blur-md z-50">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-[#5D4037] rounded-lg flex items-center justify-center text-[#FDF6E3] font-black italic">S</div>
+            <span className="font-black tracking-tight text-[#5D4037]">SANCTUARY</span>
+          </div>
+          <div className="flex items-center gap-2 bg-white/50 px-3 py-1 rounded-full border border-[#5D4037]/10 shadow-sm">
+            <span className="text-sm font-bold text-[#5D4037]">✨ {sparks}</span>
+          </div>
+        </header>
+      )}
+
+      {/* Content Area */}
+      <main className="flex-1 overflow-hidden relative">
+        {activeProjectId ? (
+          <ProjectContainer 
+            projectId={activeProjectId} 
+            onExit={handleProjectExit} 
+          />
+        ) : (
+          <>
+            {activeTab === 'explore' && <ExploreView onPlayProject={(id) => setActiveProjectId(id as ProjectId)} />}
+            {activeTab === 'lounge' && <LoungeView />}
+            {activeTab === 'dream' && <DreamView />}
+            {activeTab === 'supply' && <SupplyView sparks={sparks} setSparks={setSparks} />}
+            {activeTab === 'space' && <SpaceView sparks={sparks} />}
+          </>
+        )}
+      </main>
+
+      {/* Navigation: Only show when not in a project */}
+      {!activeProjectId && (
+        <Navigation activeTab={activeTab} setActiveTab={setActiveTab} />
+      )}
     </div>
   );
 };

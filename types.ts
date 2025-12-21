@@ -8,24 +8,24 @@ export interface Stats {
   hype: number;
 }
 
-export interface Condition {
-  stat?: StatKey;
-  op?: '<' | '<=' | '>' | '>=';
-  val?: number;
-  has_tag?: string[];
-  min_money?: number; // Shorthand used in JSON
-  max_sanity?: number; // Shorthand
-  min_sanity?: number; // Shorthand
-  min_turn?: number;
-  min_hype?: number;
-  min_team?: number;
-}
-
 export interface Effect {
   money?: number;
   sanity?: number;
   team?: number;
   hype?: number;
+}
+
+export interface Condition {
+  min_money?: number;
+  min_sanity?: number;
+  min_team?: number;
+  min_hype?: number;
+  max_sanity?: number;
+  min_turn?: number;
+  has_tag?: string[];
+  stat?: StatKey;
+  op?: '<' | '<=' | '>' | '>=';
+  val?: number;
 }
 
 export interface Choice {
@@ -42,10 +42,10 @@ export interface Card {
   text: string;
   weight: number;
   image_prompt: string;
-  conditions?: Condition;
-  is_urgent?: boolean;
   left: Choice;
   right: Choice;
+  conditions?: Condition;
+  is_urgent?: boolean;
   config?: {
     unique?: boolean;
   };
@@ -62,14 +62,16 @@ export interface Role {
   avatar_prompt: string;
 }
 
+export type EndingType = 'BAD_END' | 'GOOD_END' | 'LEGENDARY_END' | 'NORMAL_END' | 'WEIRD_END' | 'SCIFI_END';
+
 export interface Ending {
   id: string;
   title: string;
-  type: 'BAD_END' | 'NORMAL_END' | 'LEGENDARY_END' | 'GOOD_END' | 'WEIRD_END' | 'SCIFI_END';
-  source_story?: string;
+  type: EndingType;
   condition?: Condition;
   text: string;
   image_prompt: string;
+  source_story?: string;
 }
 
 export type GameMode = 'NORMAL' | 'DAILY' | 'CUSTOM';
@@ -79,18 +81,20 @@ export interface GameState {
   tags: string[];
   turnCount: number;
   currentCard: Card | null;
-  history: string[]; // IDs of cards seen
+  history: string[];
   isGameOver: boolean;
   ending: Ending | null;
-  seed: string; // The seed used for this run
+  seed: string;
   gameMode: GameMode;
 }
 
 export interface MetaData {
   coins: number;
+  sparks: number;
   unlockedRoles: string[];
   unlockedEndings: string[];
-  unlockedRelics: string[]; // New: IDs of unlocked relics
+  unlockedRelics: string[];
+  collectedArtifacts: string[];
 }
 
 export interface ShopItem {
@@ -108,7 +112,60 @@ export interface Relic {
   description: string;
   icon: string;
   condition: {
+    stat_max_reached?: string;
     ending_id?: string;
-    stat_max_reached?: StatKey;
   };
+}
+
+export interface UserProfile {
+  name: string;
+  avatar: string;
+  sparks: number;
+  membership: 'FREE' | 'COZY_CLUB';
+  stats: {
+    totalReads: number;
+    followers: number;
+  };
+}
+
+export interface LoungePost {
+  id: string;
+  userId: string;
+  userName: string;
+  type: 'inspiration' | 'help' | 'showcase';
+  imageUrl?: string;
+  contentText: string;
+  promptMetadata?: {
+    seed: string;
+    style: string;
+    prompt: string;
+  };
+  stickers: Record<string, number>;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  icon: string;
+  category: 'energy' | 'club' | 'gift';
+  sparkValue?: number;
+}
+
+export interface StoryCard {
+  id: string;
+  imageUrl: string;
+  text: string;
+  author: string;
+  likes: number;
+}
+
+export interface StoryProject {
+  id: string;
+  title: string;
+  status: 'draft' | 'published';
+  lastEdited: string;
+  reads: number;
+  coverImage: string;
 }

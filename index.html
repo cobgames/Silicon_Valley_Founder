@@ -4,87 +4,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Silicon Valley Founder</title>
+    <title>Project Sanctuary</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Merriweather for story text, Inter for UI -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Merriweather:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
     
     <style>
       :root {
         --font-ui: 'Inter', sans-serif;
         --font-story: 'Merriweather', serif;
-        --color-bg: #C8B88A; /* Reigns Beige */
-        --color-ui-dark: #2C241B; /* Dark Brown */
+        --color-bg: #FDF6E3;
+        --color-ui-dark: #5D4037;
       }
       body {
         font-family: var(--font-ui);
         background-color: var(--color-bg);
-        color: #1a1a1a;
+        color: var(--color-ui-dark);
       }
-      /* Custom scrollbar */
-      ::-webkit-scrollbar {
-        width: 4px;
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
       }
-      ::-webkit-scrollbar-track {
-        background: #ded0a5;
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
       }
-      ::-webkit-scrollbar-thumb {
-        background: #2C241B;
-        border-radius: 2px;
+      /* Custom Animations */
+      @keyframes soft-float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
       }
-
-      /* VFX Keyframes */
-      @keyframes float-up {
-        0% { transform: translateY(0) scale(1); opacity: 1; }
-        100% { transform: translateY(-40px) scale(1.5); opacity: 0; }
-      }
-      @keyframes shake-hard {
-        0% { transform: translate(1px, 1px) rotate(0deg); }
-        10% { transform: translate(-1px, -2px) rotate(-1deg); }
-        20% { transform: translate(-3px, 0px) rotate(1deg); }
-        30% { transform: translate(3px, 2px) rotate(0deg); }
-        40% { transform: translate(1px, -1px) rotate(1deg); }
-        50% { transform: translate(-1px, 2px) rotate(-1deg); }
-        60% { transform: translate(-3px, 1px) rotate(0deg); }
-        70% { transform: translate(3px, 1px) rotate(-1deg); }
-        80% { transform: translate(-1px, -1px) rotate(1deg); }
-        90% { transform: translate(1px, 2px) rotate(0deg); }
-        100% { transform: translate(1px, -2px) rotate(-1deg); }
-      }
-      @keyframes pulse-red {
-        0% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); }
-        50% { box-shadow: inset 0 0 50px 10px rgba(239, 68, 68, 0.5); }
-        100% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); }
-      }
-      @keyframes bounce-icon {
-        0% { transform: scale(1); }
-        50% { transform: scale(1.5); }
-        100% { transform: scale(1); }
-      }
-      
-      .animate-float-up {
-        animation: float-up 1s ease-out forwards;
-      }
-      .animate-shake-hard {
-        animation: shake-hard 0.3s cubic-bezier(.36,.07,.19,.97) both;
-      }
-      .animate-pulse-red {
-        animation: pulse-red 2s infinite;
-      }
-      .animate-bounce-icon {
-        animation: bounce-icon 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      }
-      /* Stripe pattern for Urgent cards */
-      .urgent-stripes {
-        background: repeating-linear-gradient(
-          45deg,
-          #ef4444,
-          #ef4444 10px,
-          #b91c1c 10px,
-          #b91c1c 20px
-        );
+      .animate-soft-float {
+        animation: soft-float 3s ease-in-out infinite;
       }
     </style>
   <script type="importmap">
@@ -97,7 +48,7 @@
 }
 </script>
 </head>
-  <body class="antialiased select-none overflow-hidden fixed inset-0 bg-[#C8B88A]">
+  <body class="antialiased select-none overflow-hidden fixed inset-0 bg-[#FDF6E3]">
     <div id="root" class="h-full w-full"></div>
     <script type="module" src="/index.tsx"></script>
   </body>

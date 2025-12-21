@@ -5,9 +5,11 @@ const KEY = 'nexus_sv_founder_v1';
 
 const DEFAULT_META: MetaData = {
   coins: 0,
+  sparks: 0,
   unlockedRoles: ['role_default'],
   unlockedEndings: [],
-  unlockedRelics: []
+  unlockedRelics: [],
+  collectedArtifacts: []
 };
 
 export const saveMeta = (data: MetaData) => {

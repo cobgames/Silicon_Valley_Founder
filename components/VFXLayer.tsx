@@ -37,7 +37,9 @@ export const VFXLayer: React.FC<VFXLayerProps> = ({ stats, prevStats, triggerSha
 
   // 1. Handle Critical State (Red Vignette)
   useEffect(() => {
-    const critical = Object.values(stats).some(val => val < 20 && val > 0);
+    // Cast to number[] to fix unknown comparison error
+    const statValues = Object.values(stats) as number[];
+    const critical = statValues.some(val => val < 20 && val > 0);
     setIsCritical(critical);
   }, [stats]);
 

@@ -16,14 +16,16 @@ export const EndingView: React.FC<EndingViewProps> = ({ gameState, role, onChang
 
     return (
       <div className="flex flex-col h-full bg-[#C8B88A] text-[#2C241B] p-6 text-center justify-center items-center overflow-y-auto">
-        <ShareCard gameState={gameState} role={role} ending={gameState.ending} />
+        <div className="w-full max-w-sm">
+           <ShareCard gameState={gameState} role={role} ending={gameState.ending} />
+        </div>
 
-        <div className="w-full max-w-sm flex gap-3 mt-2">
+        <div className="w-full max-w-sm flex gap-3 mt-4">
             <button 
                 onClick={() => { playSfx('POP'); onChangeView(View.MENU); }}
                 className="flex-1 py-4 bg-[#2C241B] text-[#C8B88A] font-black text-xl uppercase tracking-widest rounded-xl shadow-xl hover:scale-105 transition-transform border-b-4 border-r-4 border-black"
             >
-                TRY AGAIN
+                FINISH
             </button>
             <button
                 onClick={() => { playSfx('POP'); onChangeView(View.GRAVEYARD); }}
@@ -32,6 +34,9 @@ export const EndingView: React.FC<EndingViewProps> = ({ gameState, role, onChang
                 🏛️
             </button>
         </div>
+        <p className="mt-4 text-[10px] font-black opacity-40 uppercase tracking-widest">
+            Click finish to return to Sanctuary
+        </p>
       </div>
     );
 };
