@@ -153,12 +153,21 @@ export interface Product {
   sparkValue?: number;
 }
 
-export interface StoryCard {
+export interface StoryAuthor {
+  name: string;
+  avatar: string;
+}
+
+export interface StoryCardData {
   id: string;
-  imageUrl: string;
-  text: string;
-  author: string;
-  likes: number;
+  title: string;
+  coverImage: string;
+  author: StoryAuthor;
+  stats: {
+    heat: number;
+    likes: number;
+  };
+  tags: string[];
 }
 
 export interface StoryProject {

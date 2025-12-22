@@ -16,24 +16,10 @@ const App: React.FC = () => {
 
   const handleProjectExit = () => {
     setActiveProjectId(null);
-    // 这里可以触发平台数据的刷新
   };
 
   return (
-    <div className="h-full w-full max-w-md mx-auto shadow-2xl relative font-sans overflow-hidden flex flex-col bg-[#FDF6E3]">
-      {/* Platform Header: Only show when not in a project */}
-      {!activeProjectId && (
-        <header className="flex-none p-4 flex justify-between items-center bg-[#FDF6E3]/80 backdrop-blur-md z-50">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-[#5D4037] rounded-lg flex items-center justify-center text-[#FDF6E3] font-black italic">S</div>
-            <span className="font-black tracking-tight text-[#5D4037]">SANCTUARY</span>
-          </div>
-          <div className="flex items-center gap-2 bg-white/50 px-3 py-1 rounded-full border border-[#5D4037]/10 shadow-sm">
-            <span className="text-sm font-bold text-[#5D4037]">✨ {sparks}</span>
-          </div>
-        </header>
-      )}
-
+    <div className="h-full w-full max-w-md mx-auto shadow-2xl relative font-sans overflow-hidden flex flex-col bg-[#FDFCF8]">
       {/* Content Area */}
       <main className="flex-1 overflow-hidden relative">
         {activeProjectId ? (
