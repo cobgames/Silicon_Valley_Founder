@@ -1,57 +1,452 @@
 
-import React from 'react';
-import { Product } from '../types';
+import React, { useState, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Sparkles, Backpack, Check, X, Recycle, Plus, Star, Crown, BookOpen, Coffee, Zap, Package } from 'lucide-react';
+import { Product, MembershipTier, MetaData, GachaPack, Sticker } from '../types';
+import { GACHA_PACKS, ALL_STICKERS } from '../data/stickers';
+import { playSfx } from '../services/audioManager';
+import { Sprite } from '../components/Sprite';
+import { ENERGY_BAR_DATA } from '../data/energyBarData';
 
-interface SupplyViewProps {
-  sparks: number;
-  setSparks: (val: number) => void;
-}
+// --- Assets Imports ---
+// FIX: Use absolute path for assets in this environment as imports are not supported for non-JS files without a bundler.
+const energySheetUrl = '/Assets/sprites/energy_bar_sheet.png';
+const energySheetData = ENERGY_BAR_DATA;
 
-const PRODUCTS: Product[] = [
-  { id: 'p1', name: 'Espresso Cup', description: 'Tiny but mighty. +50 Sparks', price: 0.99, icon: '☕', category: 'energy', sparkValue: 50 },
-  { id: 'p2', name: 'French Press', description: 'Deep focus. +300 Sparks', price: 4.99, icon: '⚱️', category: 'energy', sparkValue: 300 },
-  { id: 'p3', name: 'The Library Card', description: 'Cozy Club Membership', price: 9.99, icon: '🪪', category: 'club' },
-  { id: 'p4', name: 'Neon Sticker Pack', description: '12 Cyberpunk Stickers', price: 50, icon: '🌈', category: 'gift' },
+// --- Configuration Data ---
+
+const MEMBERSHIPS = [
+  {
+    id: 'wanderer',
+    title: 'Wanderer',
+    price: '$3.99',
+    benefits: ['No Ads', 'Daily +30 ✨'],
+    theme: {
+      bg: 'bg-[#E6DCC3]', // Kraft
+      border: 'border-[#A1887F]',
+      text: 'text-[#5D4037]',
+      accent: 'bg-[#8D6E63]',
+      texture: 'opacity-20 bg-[url("https://www.transparenttextures.com/patterns/cardboard.png")]'
+    },
+    icon: <BookOpen size={24} />
+  },
+  {
+    id: 'resident',
+    title: 'Resident',
+    price: '$9.99',
+    tag: 'BEST VALUE',
+    benefits: ['HD Vision', 'Daily +100 ✨', '-10% Shop'],
+    theme: {
+      bg: 'bg-[#FDFCF8]', // Cream
+      border: 'border-[#D4AF37]',
+      text: 'text-[#4A453F]',
+      accent: 'bg-[#D4AF37]',
+      texture: 'opacity-10 bg-[url("https://www.transparenttextures.com/patterns/cream-paper.png")]',
+      shine: true
+    },
+    icon: <Star size={24} fill="#D4AF37" className="text-[#D4AF37]" />
+  },
+  {
+    id: 'architect',
+    title: 'Architect',
+    price: '$19.99',
+    tag: 'VIP',
+    benefits: ['Legendary Aura', 'Daily +300 ✨', '-20% Shop'],
+    theme: {
+      bg: 'bg-[#1E293B]', // Dark
+      border: 'border-[#6366F1]',
+      text: 'text-white',
+      accent: 'bg-[#6366F1]',
+      texture: '',
+      holo: true
+    },
+    icon: <Crown size={24} fill="#818CF8" className="text-[#818CF8]" />
+  }
 ];
 
-export const SupplyView: React.FC<SupplyViewProps> = ({ sparks, setSparks }) => {
-  const renderShelf = (category: string, title: string) => (
-    <div className="mb-8">
-      <h3 className="px-6 text-[10px] font-black uppercase tracking-[0.3em] text-[#5D4037]/40 mb-3">{title}</h3>
-      <div className="flex overflow-x-auto px-6 gap-4 pb-4 no-scrollbar">
-        {PRODUCTS.filter(p => p.category === category).map(product => (
-          <button
-            key={product.id}
-            onClick={() => {
-              if (product.sparkValue) setSparks(sparks + product.sparkValue);
-              else alert(`Purchased: ${product.name}`);
-            }}
-            className="flex-none w-40 bg-white p-4 rounded-3xl shadow-sm border border-[#5D4037]/5 flex flex-col items-center text-center hover:scale-105 transition-transform"
-          >
-            <div className="text-4xl mb-3 drop-shadow-md">{product.icon}</div>
-            <div className="font-black text-sm text-[#5D4037] leading-tight mb-1">{product.name}</div>
-            <div className="text-[10px] text-gray-400 italic mb-3 line-clamp-2">{product.description}</div>
-            <div className="mt-auto bg-[#FDF6E3] px-3 py-1 rounded-full text-xs font-black text-[#5D4037]">
-              {typeof product.price === 'number' && product.price < 10 ? `$${product.price}` : `✨ ${product.price}`}
-            </div>
-          </button>
+// Mapped to the specific filenames in the JSON
+const ENERGY_PRODUCTS: Product[] = [
+  { id: 'e1', name: 'Espresso', description: 'Small Boost', price: '$0.99', category: 'energy', sparkValue: 50, icon: '☕', spriteId: 'img_supply_energy_01_espresso.png' },
+  { id: 'e2', name: 'Double Shot', description: 'Morning Fuel', price: '$1.99', category: 'energy', sparkValue: 120, icon: '🥤', spriteId: 'img_supply_energy_02_double.png' },
+  { id: 'e3', name: 'Cold Brew', description: 'Chilled Energy', price: '$4.99', category: 'energy', sparkValue: 350, tag: '+10%', icon: '🫙', spriteId: 'img_supply_energy_03_coldbrew.png' },
+  { id: 'e4', name: 'Pour Over', description: 'Artisan Brew', price: '$9.99', category: 'energy', sparkValue: 800, tag: '+15%', icon: '🫖', spriteId: 'img_supply_energy_04_pourover.png' },
+  { id: 'e5', name: 'The Keg', description: 'Bulk Supply', price: '$19.99', category: 'energy', sparkValue: 1800, tag: '+25%', icon: '🛢️', spriteId: 'img_supply_energy_05_keg.png' },
+  { id: 'e6', name: 'The Silo', description: 'Industrial', price: '$49.99', category: 'energy', sparkValue: 5000, tag: '💎 BEST', icon: '🏭', spriteId: 'img_supply_energy_06_silo.png' },
+];
+
+// --- Components ---
+
+const InventoryModal: React.FC<{ 
+  meta: MetaData; 
+  onClose: () => void; 
+  onRecycle: (amount: number, ids: string[]) => void 
+}> = ({ meta, onClose, onRecycle }) => {
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  
+  const inventoryItems = Object.entries(meta.inventory).map(([id, count]) => {
+    const sticker = ALL_STICKERS.find(s => s.id === id);
+    return { ...sticker, count: count as number, id };
+  }).filter((s): s is Sticker & { count: number, id: string } => !!s.emoji);
+
+  const selectDuplicates = () => {
+    const newSelected = new Set<string>();
+    inventoryItems.forEach(item => {
+      if (item.count > 1) newSelected.add(item.id);
+    });
+    setSelected(newSelected);
+    playSfx('POP');
+  };
+
+  const toggleSelect = (id: string) => {
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelected(next);
+  };
+
+  const recycleValue = Array.from(selected).reduce((acc: number, id) => {
+    const item = inventoryItems.find(i => i.id === id);
+    if (!item) return acc;
+    const val = item.rarity === 'legendary' ? 200 : item.rarity === 'rare' ? 50 : 10;
+    return acc + val;
+  }, 0);
+
+  const handleExecute = () => {
+    onRecycle(recycleValue, Array.from(selected));
+    setSelected(new Set());
+  };
+
+  return (
+    <div className="fixed inset-0 z-[200] bg-[#FDFCF8] flex flex-col">
+      <div className="px-6 py-4 border-b border-black/5 flex items-center justify-between bg-white">
+        <div className="flex items-center gap-2">
+           <div className="p-2 bg-[#A8E6CF] rounded-xl"><Backpack size={20} className="text-[#1A4D2E]" /></div>
+           <h2 className="text-xl font-black text-[#4A453F]">Inventory</h2>
+        </div>
+        <button onClick={onClose} className="p-2 bg-black/5 rounded-full"><X size={20} /></button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4 grid grid-cols-4 gap-3 content-start">
+        {inventoryItems.map(item => (
+          <div key={item.id} onClick={() => toggleSelect(item.id)} className={`aspect-square rounded-2xl border-2 flex flex-col items-center justify-center relative cursor-pointer transition-all ${selected.has(item.id) ? 'border-[#FFB7B2] bg-[#FFB7B2]/10 scale-95' : 'border-[#F1EDE4] bg-white'}`}>
+            <div className="text-3xl mb-1">{item.emoji}</div>
+            <div className="absolute top-1 right-1 bg-black/10 text-[9px] font-black px-1.5 rounded-full text-[#4A453F]">x{item.count}</div>
+            {selected.has(item.id) && <div className="absolute inset-0 flex items-center justify-center bg-[#FFB7B2]/20 rounded-xl"><Check className="text-[#FFB7B2]" strokeWidth={4} /></div>}
+          </div>
         ))}
+      </div>
+
+      <div className="p-4 border-t border-black/5 bg-white safe-bottom">
+        <div className="flex gap-3">
+           <button onClick={selectDuplicates} className="flex-1 py-3 bg-[#F1EDE4] text-[#4A453F] font-black text-xs rounded-xl uppercase tracking-wider">Select Duplicates</button>
+           <button 
+             onClick={handleExecute}
+             disabled={recycleValue === 0}
+             className="flex-[2] py-3 bg-[#4A453F] disabled:bg-gray-300 text-white font-black text-xs rounded-xl uppercase tracking-wider flex items-center justify-center gap-2"
+           >
+             <Recycle size={16} /> Recycle (+{recycleValue} ✨)
+           </button>
+        </div>
       </div>
     </div>
   );
+};
+
+const GachaReveal: React.FC<{ pack: GachaPack; onClose: () => void; onComplete: (stickers: Sticker[]) => void }> = ({ pack, onClose, onComplete }) => {
+  const [stage, setStage] = useState<'pack' | 'open' | 'show'>('pack');
+  const [revealed, setRevealed] = useState<Sticker[]>([]);
+
+  const handleOpen = () => {
+    playSfx('SWIPE_START'); 
+    setStage('open');
+    const results: Sticker[] = [];
+    const count = 1;
+    for(let i=0; i<count; i++) {
+       const rand = Math.random();
+       let rarity: 'common'|'rare'|'legendary' = 'common';
+       if (rand > 0.9) rarity = 'legendary';
+       else if (rand > 0.6) rarity = 'rare';
+       
+       const pool = ALL_STICKERS.filter(s => pack.pool.includes(s.id) && s.rarity === rarity);
+       const fallback = ALL_STICKERS.filter(s => pack.pool.includes(s.id));
+       const pick = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : fallback[Math.floor(Math.random() * fallback.length)];
+       results.push(pick);
+    }
+    
+    setTimeout(() => {
+        setRevealed(results);
+        setStage('show');
+        playSfx('SUCCESS');
+        onComplete(results);
+    }, 1000);
+  };
 
   return (
-    <div className="h-full flex flex-col pt-4">
-      <div className="px-6 mb-6">
-        <h2 className="text-3xl font-black text-[#5D4037] leading-none">The Supply</h2>
-        <p className="text-sm italic opacity-60">Grab a cup of creativity.</p>
+    <div className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-6">
+       <AnimatePresence mode="wait">
+          {stage === 'pack' && (
+             <motion.div 
+               initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 1.5, opacity: 0 }}
+               className="w-full max-w-xs aspect-[3/4] rounded-xl relative shadow-2xl cursor-pointer overflow-hidden"
+               style={{ background: pack.style.bg }}
+               onClick={handleOpen}
+             >
+                <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-black/10 pointer-events-none mix-blend-overlay" />
+                {pack.style.foil && <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/30 to-transparent animate-pulse pointer-events-none" />}
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                   <div className="text-6xl mb-4 drop-shadow-md">{pack.icon}</div>
+                   <h2 className="text-3xl font-black text-[#4A453F] uppercase tracking-tighter leading-none mb-2">{pack.name}</h2>
+                   <div className="px-4 py-1 bg-black/10 rounded-full text-xs font-bold text-[#4A453F]">TAP TO RIP OPEN</div>
+                </div>
+                <div className="absolute top-0 inset-x-0 h-4 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+PHBhdGggZD0iTTAgMCBMNSAxMCAxMCAwIFoiIGZpbGw9InJnYmEoMCwwLDAsMC4xKSIvPjwvc3ZnPg==')] opacity-50" />
+                <div className="absolute bottom-0 inset-x-0 h-4 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+PHBhdGggZD0iTTAgMTAgTDUgMCAxMCAxMCBaIiBmaWxsPSJyZ2JhKDAsMCwwLDAuMSkiLz48L3N2Zz4=')] opacity-50" />
+             </motion.div>
+          )}
+
+          {stage === 'show' && (
+             <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center gap-6">
+                <div className="text-white text-2xl font-black uppercase tracking-widest animate-bounce">Got It!</div>
+                <div className="grid grid-cols-1 gap-4">
+                   {revealed.map((s, i) => (
+                      <motion.div 
+                        key={i} 
+                        initial={{ y: 50, opacity: 0, rotateY: 90 }} 
+                        animate={{ y: 0, opacity: 1, rotateY: 0 }} 
+                        transition={{ delay: i * 0.2 }}
+                        className={`w-40 h-40 bg-white rounded-2xl flex flex-col items-center justify-center shadow-[0_0_50px_rgba(255,255,255,0.5)] border-4 ${s.rarity === 'legendary' ? 'border-[#FBBF24]' : 'border-white'}`}
+                      >
+                         <div className="text-6xl mb-2">{s.emoji}</div>
+                         <div className="text-sm font-black text-[#4A453F]">{s.name}</div>
+                         {s.rarity === 'legendary' && <div className="bg-[#FBBF24] text-black text-[8px] font-black px-2 py-0.5 rounded mt-1">LEGENDARY</div>}
+                      </motion.div>
+                   ))}
+                </div>
+                <button onClick={onClose} className="bg-white text-black px-8 py-3 rounded-full font-black uppercase tracking-widest hover:scale-105 transition-transform">Collect All</button>
+             </motion.div>
+          )}
+       </AnimatePresence>
+    </div>
+  );
+};
+
+export const SupplyView: React.FC<{ sparks: number; setSparks: (v: number) => void; meta?: MetaData; onUpdateMeta?: (u: Partial<MetaData>) => void }> = ({ sparks, setSparks, meta, onUpdateMeta }) => {
+  const [activeCardIndex, setActiveCardIndex] = useState(1);
+  const [showInventory, setShowInventory] = useState(false);
+  const [openingPack, setOpeningPack] = useState<GachaPack | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const activeMembership = meta?.activeMembership || 'none';
+
+  // Scroll Snap Detection
+  const handleScroll = () => {
+    if (!scrollRef.current) return;
+    const scrollLeft = scrollRef.current.scrollLeft;
+    const cardWidth = scrollRef.current.clientWidth * 0.75;
+    const index = Math.round(scrollLeft / cardWidth);
+    if (index >= 0 && index < MEMBERSHIPS.length && index !== activeCardIndex) {
+       setActiveCardIndex(index);
+       playSfx('SWIPE_START');
+    }
+  };
+
+  const handleSubscribe = (id: MembershipTier) => {
+    playSfx('SUCCESS');
+    onUpdateMeta?.({ activeMembership: id });
+  };
+
+  const handleRefill = (p: Product) => {
+    playSfx('COIN');
+    if (p.sparkValue) setSparks(sparks + p.sparkValue);
+  };
+
+  const handleGachaComplete = (stickers: Sticker[]) => {
+    if (!meta) return;
+    const newInv = { ...meta.inventory };
+    stickers.forEach(s => {
+       newInv[s.id] = (newInv[s.id] || 0) + 1;
+    });
+    if (openingPack?.price) setSparks(sparks - openingPack.price);
+    onUpdateMeta?.({ inventory: newInv });
+    setOpeningPack(null);
+  };
+
+  const handleRecycle = (amount: number, ids: string[]) => {
+    if (!meta) return;
+    const newInv = { ...meta.inventory };
+    ids.forEach(id => {
+       if (newInv[id] > 0) newInv[id]--;
+       if (newInv[id] === 0) delete newInv[id];
+    });
+    setSparks(sparks + amount);
+    onUpdateMeta?.({ inventory: newInv });
+    setShowInventory(false);
+    playSfx('COIN');
+  };
+
+  return (
+    <div className="h-full bg-[#FDFCF8] flex flex-col relative font-sans overflow-hidden">
+      {/* --- Sticky Header --- */}
+      <header className="px-6 pt-10 pb-4 flex items-center justify-between sticky top-0 bg-[#FDFCF8]/90 backdrop-blur-md z-30 border-b border-black/5">
+        <h2 className="text-2xl font-black text-[#4A453F] tracking-tight">Supply</h2>
+        <div className="flex gap-3">
+           <button onClick={() => {}} className="bg-white pl-3 pr-1 py-1 rounded-full border border-black/5 shadow-sm flex items-center gap-2 active:scale-95 transition-transform">
+              <Zap size={14} className="text-[#FBBF24] fill-[#FBBF24]" />
+              <span className="text-sm font-black text-[#4A453F]">{sparks}</span>
+              <div className="w-6 h-6 bg-[#A8E6CF] rounded-full flex items-center justify-center text-[#1A4D2E]"><Plus size={14} strokeWidth={3} /></div>
+           </button>
+           <button onClick={() => setShowInventory(true)} className="w-9 h-9 bg-white rounded-full border border-black/5 flex items-center justify-center shadow-sm relative active:scale-95 transition-transform">
+              <Backpack size={18} className="text-[#4A453F]" />
+              {meta && Object.keys(meta.inventory).length > 0 && <div className="absolute top-0 right-0 w-2.5 h-2.5 bg-[#FFB7B2] rounded-full border-2 border-white" />}
+           </button>
+        </div>
+      </header>
+
+      <div className="flex-1 overflow-y-auto no-scrollbar pb-24 relative z-10">
+        
+        {/* --- 1. Membership Carousel --- */}
+        <section className="py-8 bg-[#F9F7F2]">
+           <div 
+             ref={scrollRef} 
+             onScroll={handleScroll}
+             className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar px-[12.5%] gap-4"
+           >
+              {MEMBERSHIPS.map((m, i) => {
+                 const isActive = activeCardIndex === i;
+                 const isOwned = activeMembership === m.id;
+                 
+                 return (
+                    <motion.div 
+                      key={m.id}
+                      animate={{ scale: isActive ? 1.05 : 0.95, opacity: isActive ? 1 : 0.6 }}
+                      className="flex-none w-[75%] aspect-[1.6/1] snap-center relative"
+                    >
+                       <div className={`w-full h-full rounded-2xl shadow-xl border overflow-hidden relative flex flex-col p-5 ${m.theme.bg} ${m.theme.border} ${m.theme.text}`}>
+                          <div className={`absolute inset-0 ${m.theme.texture} bg-repeat opacity-30`} />
+                          {m.theme.shine && <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/20 to-white/0 opacity-50" />}
+                          {m.theme.holo && <div className="absolute inset-0 animate-holographic opacity-40 mix-blend-overlay" />}
+
+                          <div className="relative z-10 flex justify-between items-start">
+                             <div>
+                                <h3 className="text-2xl font-black tracking-tight">{m.title}</h3>
+                                <div className="text-xs font-bold opacity-60 uppercase tracking-widest mt-1">{isOwned ? 'ACTIVE' : m.price}</div>
+                             </div>
+                             <div className={`p-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20`}>{m.icon}</div>
+                          </div>
+
+                          {m.tag && <div className="absolute top-4 right-[-30px] rotate-45 bg-[#FFB7B2] text-white text-[9px] font-black px-8 py-0.5 shadow-sm z-20">{m.tag}</div>}
+
+                          <div className="mt-auto relative z-10 space-y-1">
+                             {m.benefits.map((b, idx) => (
+                                <div key={idx} className="flex items-center gap-1.5 text-[10px] font-bold opacity-80">
+                                   <Check size={10} strokeWidth={4} /> {b}
+                                </div>
+                             ))}
+                          </div>
+                          
+                          {isActive && !isOwned && (
+                             <motion.button 
+                               initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+                               onClick={() => handleSubscribe(m.id as MembershipTier)}
+                               className={`absolute bottom-4 right-4 px-4 py-2 rounded-xl text-xs font-black shadow-lg active:scale-95 transition-transform ${m.theme.accent} text-white`}
+                             >
+                                SUBSCRIBE
+                             </motion.button>
+                          )}
+                          
+                          {isOwned && (
+                             <div className="absolute bottom-[-10px] right-[-10px] rotate-[-15deg] border-4 border-[#A8E6CF] text-[#A8E6CF] font-black text-xl px-2 rounded opacity-80">PAID</div>
+                          )}
+                       </div>
+                    </motion.div>
+                 );
+              })}
+           </div>
+        </section>
+
+        {/* --- 2. Energy Bar (Sprite Grid) --- */}
+        <section className="px-6 py-6">
+           <div className="flex items-center gap-2 mb-4 opacity-50">
+              <Coffee size={16} />
+              <h3 className="text-xs font-black uppercase tracking-widest">Energy Bar</h3>
+           </div>
+           
+           <div className="grid grid-cols-3 gap-3">
+              {ENERGY_PRODUCTS.map(p => (
+                 <button 
+                   key={p.id}
+                   onClick={() => handleRefill(p)}
+                   className="bg-white rounded-2xl border border-[#F1EDE4] shadow-sm p-3 flex flex-col items-center justify-end gap-2 relative overflow-hidden group active:scale-95 transition-transform h-36"
+                 >
+                    {p.tag && <div className="absolute top-0 inset-x-0 bg-[#A8E6CF] text-[#1A4D2E] text-[8px] font-black text-center py-0.5">{p.tag}</div>}
+                    
+                    {/* Render Sprite if spriteId exists, else fallback icon */}
+                    {p.spriteId ? (
+                      <div className="flex-1 flex items-center justify-center transform group-hover:scale-105 transition-transform">
+                        <Sprite 
+                           sheetSrc={energySheetUrl} 
+                           sheetData={energySheetData} 
+                           spriteId={p.spriteId} 
+                           size={72} // Fixed display size, or remove to use JSON size
+                        />
+                      </div>
+                    ) : (
+                      <div className="text-4xl">{p.icon}</div>
+                    )}
+                    
+                    <div className="text-center w-full">
+                       <div className="text-[10px] font-black text-[#4A453F] leading-none mb-0.5">{p.sparkValue} ✨</div>
+                       <div className="text-[9px] font-bold text-[#4A453F]/40">{p.price}</div>
+                    </div>
+                 </button>
+              ))}
+           </div>
+        </section>
+
+        {/* --- 3. Gacha Shop --- */}
+        <section className="px-6 pb-12">
+           <div className="flex items-center gap-2 mb-4 opacity-50">
+              <Package size={16} />
+              <h3 className="text-xs font-black uppercase tracking-widest">Blind Boxes</h3>
+           </div>
+
+           <div className="relative pt-4 px-2">
+              <div className="grid grid-cols-3 gap-4 relative z-10 items-end pb-2">
+                 {GACHA_PACKS.map(pack => (
+                    <div key={pack.id} className="flex flex-col items-center group cursor-pointer" onClick={() => { if(sparks >= pack.price) setOpeningPack(pack); else playSfx('DAMAGE'); }}>
+                       <div 
+                         className="w-full aspect-[3/4] rounded-lg shadow-md relative overflow-hidden transition-transform group-hover:-translate-y-2 duration-300"
+                         style={{ background: pack.style.bg }}
+                       >
+                          <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-black/10 mix-blend-overlay pointer-events-none" />
+                          <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-2">
+                             <span className="text-2xl mb-1 filter drop-shadow-sm">{pack.icon}</span>
+                             <span className="text-[8px] font-black text-[#4A453F] leading-tight uppercase">{pack.name}</span>
+                          </div>
+                          <div className="absolute top-1 right-1 bg-white px-1.5 py-0.5 rounded-sm shadow-sm text-[8px] font-black text-[#4A453F] border border-black/5">
+                             {pack.price === 0 ? 'FREE' : pack.price}
+                          </div>
+                       </div>
+                    </div>
+                 ))}
+              </div>
+              
+              <div className="h-4 bg-[#8D6E63] rounded-sm shadow-lg border-t border-[#A1887F] relative mt-[-4px]">
+                 <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/wood-pattern.png')] opacity-20" />
+              </div>
+           </div>
+        </section>
       </div>
 
-      <div className="flex-1 overflow-y-auto pb-24">
-        {renderShelf('energy', 'Creative Fuel')}
-        {renderShelf('club', 'Cozy Club Membership')}
-        {renderShelf('gift', 'Digital Gifts')}
-      </div>
+      <AnimatePresence>
+        {showInventory && meta && (
+          <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} className="fixed inset-0 z-[150]">
+             <InventoryModal meta={meta} onClose={() => setShowInventory(false)} onRecycle={handleRecycle} />
+          </motion.div>
+        )}
+        {openingPack && (
+           <GachaReveal pack={openingPack} onClose={() => setOpeningPack(null)} onComplete={handleGachaComplete} />
+        )}
+      </AnimatePresence>
+
     </div>
   );
 };

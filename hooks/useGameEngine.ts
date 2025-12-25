@@ -61,7 +61,8 @@ export const useGameEngine = () => {
     selectedPerks.forEach(p => {
         Object.entries(p.effect).forEach(([k, v]) => {
             const key = k as keyof Stats;
-            stats[key] = clamp(stats[key] + (v || 0), 0, 100);
+            // Fix: Explicitly cast 'v' to any/number because Object.entries values are often typed as 'unknown'
+            stats[key] = clamp(stats[key] + ((v as any) || 0), 0, 100);
         });
     });
 

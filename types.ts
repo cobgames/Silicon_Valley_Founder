@@ -88,6 +88,8 @@ export interface GameState {
   gameMode: GameMode;
 }
 
+export type MembershipTier = 'none' | 'wanderer' | 'resident' | 'architect';
+
 export interface MetaData {
   coins: number;
   sparks: number;
@@ -95,6 +97,13 @@ export interface MetaData {
   unlockedEndings: string[];
   unlockedRelics: string[];
   collectedArtifacts: string[];
+  likedStories: string[];
+  preferredViewMode: 'grid' | 'stream';
+  isMember?: boolean; 
+  activeMembership?: MembershipTier;
+  // Map of stickerId -> count
+  inventory: Record<string, number>;
+  lastDailyGacha?: number;
 }
 
 export interface ShopItem {
@@ -117,40 +126,71 @@ export interface Relic {
   };
 }
 
-export interface UserProfile {
+export type Rarity = 'common' | 'rare' | 'legendary' | 'mythic';
+
+export interface Sticker {
+  id: string;
+  packId: string;
   name: string;
-  avatar: string;
-  sparks: number;
-  membership: 'FREE' | 'COZY_CLUB';
-  stats: {
-    totalReads: number;
-    followers: number;
+  emoji: string;
+  rarity: Rarity;
+  visualStyle?: string; // CSS class for background
+}
+
+export interface GachaPack {
+  id: string;
+  name: string;
+  price: number; // in Sparks
+  currency: 'sparks' | 'coins';
+  description: string;
+  icon: string;
+  style: {
+    bg: string;
+    accent: string;
+    foil?: boolean; // Metallic shader
   };
+  pool: string[]; // Sticker IDs
+  rates: Record<Rarity, number>;
+}
+
+export interface PlacedSticker {
+  id: string;
+  emoji: string;
+  x: number;
+  y: number;
 }
 
 export interface LoungePost {
   id: string;
   userId: string;
   userName: string;
-  type: 'inspiration' | 'help' | 'showcase';
-  imageUrl?: string;
-  contentText: string;
-  promptMetadata?: {
-    seed: string;
-    style: string;
+  userAvatar: string;
+  imageUrl: string;
+  title: string;
+  generationData: {
     prompt: string;
+    seed: string;
+    lora?: string;
+    style?: string;
   };
-  stickers: Record<string, number>;
+  placedStickers: PlacedSticker[];
 }
 
 export interface Product {
   id: string;
   name: string;
   description: string;
-  price: number;
-  icon: string;
-  category: 'energy' | 'club' | 'gift';
+  price: string;
+  icon: string; // Emoji or Lucide icon name fallback
+  spriteId?: string; // ID in the spritesheet JSON
+  category: 'energy' | 'membership';
   sparkValue?: number;
+  tag?: string;
+  visual?: {
+    color: string;
+    heightClass: string; // tailwind height
+    shape: 'cup' | 'jar' | 'keg' | 'silo';
+  }
 }
 
 export interface StoryAuthor {
@@ -173,8 +213,27 @@ export interface StoryCardData {
 export interface StoryProject {
   id: string;
   title: string;
-  status: 'draft' | 'published';
+  status: 'draft' | 'published' | 'review';
   lastEdited: string;
   reads: number;
+  likes: number;
+  subscribers: number;
+  dailyNewReads: number;
   coverImage: string;
+}
+
+// --- SpriteSheet Types ---
+export interface SpriteFrame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface SpriteSheetData {
+  frames: Record<string, { frame: SpriteFrame }>;
+  meta: {
+    size: { w: number; h: number };
+    scale: number;
+  };
 }
