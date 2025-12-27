@@ -1,0 +1,121 @@
+import { z } from 'zod';
+import type { RulesetBundle, RulesetManifest } from './packTypes';
+
+const StatKeySchema = z.enum(['money', 'sanity', 'team', 'hype']);
+
+const ConditionSchema = z
+  .object({
+    min_money: z.number().int().optional(),
+    min_sanity: z.number().int().optional(),
+    min_team: z.number().int().optional(),
+    min_hype: z.number().int().optional(),
+    max_sanity: z.number().int().optional(),
+    min_turn: z.number().int().optional(),
+    has_tag: z.array(z.string().min(1)).optional(),
+    stat: StatKeySchema.optional(),
+    op: z.enum(['<', '<=', '>', '>=']).optional(),
+    val: z.number().int().optional()
+  })
+  .strict()
+  .refine((c) => {
+    const hasLegacy = c.stat !== undefined || c.op !== undefined || c.val !== undefined;
+    if (!hasLegacy) return true;
+    return c.stat !== undefined && c.op !== undefined && c.val !== undefined;
+  }, 'If using stat/op/val, all three must be provided');
+
+const EffectSchema = z
+  .object({
+    money: z.number().int().optional(),
+    sanity: z.number().int().optional(),
+    team: z.number().int().optional(),
+    hype: z.number().int().optional()
+  })
+  .strict();
+
+const ChoiceSchema = z
+  .object({
+    text: z.string().min(1),
+    effects: EffectSchema,
+    add_tag: z.array(z.string().min(1)).optional(),
+    remove_tag: z.array(z.string().min(1)).optional(),
+    trigger_ending: z.string().min(1).optional()
+  })
+  .strict();
+
+const CardSchema = z
+  .object({
+    id: z.string().min(1),
+    category: z.string().min(1),
+    text: z.string().min(1),
+    weight: z.number().int().positive(),
+    image_prompt: z.string().min(1),
+    left: ChoiceSchema,
+    right: ChoiceSchema,
+    conditions: ConditionSchema.optional(),
+    is_urgent: z.boolean().optional(),
+    config: z
+      .object({
+        unique: z.boolean().optional()
+      })
+      .strict()
+      .optional()
+  })
+  .strict();
+
+const EndingSchema = z
+  .object({
+    id: z.string().min(1),
+    title: z.string().min(1),
+    type: z.enum(['BAD_END', 'GOOD_END', 'LEGENDARY_END', 'NORMAL_END', 'WEIRD_END', 'SCIFI_END']),
+    condition: ConditionSchema.optional(),
+    text: z.string().min(1),
+    image_prompt: z.string().min(1),
+    source_story: z.string().min(1).optional()
+  })
+  .strict();
+
+const RoleSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    description: z.string().min(1),
+    price: z.number().int().min(0),
+    icon: z.string().min(1),
+    start_stats: z
+      .object({
+        money: z.number().int(),
+        sanity: z.number().int(),
+        team: z.number().int(),
+        hype: z.number().int()
+      })
+      .strict(),
+    start_tags: z.array(z.string().min(1)),
+    avatar_prompt: z.string().min(1)
+  })
+  .strict();
+
+export const RulesetManifestSchema = z
+  .object({
+    pack_id: z.string().min(1),
+    version: z.string().min(1),
+    title: z.string().min(1),
+    description: z.string().optional(),
+    stats: z.array(StatKeySchema).min(1),
+    recommended_length: z.enum(['short', 'medium']).optional(),
+    creator_tier_required: z.enum(['tier0', 'tier1', 'tier2']).optional()
+  })
+  .strict();
+
+export const RulesetBundleSchema = z
+  .object({
+    ruleset: RulesetManifestSchema,
+    roles: z.array(RoleSchema).optional(),
+    cards: z.array(CardSchema).min(1),
+    endings: z.array(EndingSchema).min(1)
+  })
+  .strict();
+
+export const parseRulesetManifest = (data: unknown): RulesetManifest =>
+  RulesetManifestSchema.parse(data) as RulesetManifest;
+
+export const parseRulesetBundle = (data: unknown): RulesetBundle => RulesetBundleSchema.parse(data) as RulesetBundle;

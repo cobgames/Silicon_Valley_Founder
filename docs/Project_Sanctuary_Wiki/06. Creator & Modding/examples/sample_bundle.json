@@ -1,0 +1,70 @@
+{
+  "ruleset": {
+    "pack_id": "sample_ruleset_v1",
+    "version": "1.0.0",
+    "title": "Sample Ruleset (Branching Narrative + Ending Collection)",
+    "description": "A minimal ruleset example for creator documentation.",
+    "stats": ["money", "sanity", "team", "hype"],
+    "recommended_length": "short",
+    "creator_tier_required": "tier0"
+  },
+  "cards": [
+    {
+      "id": "card_sample_001",
+      "category": "SAMPLE_ARC",
+      "text": "你发现了一条奇怪的线索。继续追查吗？",
+      "weight": 100,
+      "image_prompt": "mysterious note on desk",
+      "left": { "text": "算了，先睡觉", "effects": { "sanity": 10 }, "add_tag": ["gave_up"] },
+      "right": { "text": "继续追查", "effects": { "sanity": -5, "hype": 5 }, "add_tag": ["chasing_truth"] }
+    },
+    {
+      "id": "card_sample_002",
+      "category": "SAMPLE_ARC",
+      "text": "线索指向一扇上锁的门。你要怎么做？",
+      "weight": 80,
+      "conditions": { "has_tag": ["chasing_truth"], "min_turn": 2 },
+      "image_prompt": "locked door dramatic light",
+      "left": { "text": "硬闯", "effects": { "team": -5, "hype": 10 }, "add_tag": ["broke_in"] },
+      "right": { "text": "找钥匙", "effects": { "team": 5 }, "add_tag": ["found_key"] }
+    },
+    {
+      "id": "card_sample_003_end",
+      "category": "SAMPLE_ARC",
+      "text": "门后是一切真相。你准备好承担后果了吗？",
+      "weight": 500,
+      "conditions": { "has_tag": ["found_key"], "min_turn": 3 },
+      "is_urgent": true,
+      "image_prompt": "bright portal behind door",
+      "left": { "text": "合上门，离开", "effects": { "sanity": 5 }, "trigger_ending": "end_sample_good" },
+      "right": { "text": "推开门，直面真相", "effects": { "sanity": -10 }, "trigger_ending": "end_sample_hidden" }
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_sample_bad",
+      "title": "崩溃",
+      "type": "BAD_END",
+      "condition": { "stat": "sanity", "op": "<=", "val": 0 },
+      "text": "你承受不住压力，故事在这里戛然而止。",
+      "image_prompt": "cracked mirror dark room"
+    },
+    {
+      "id": "end_sample_good",
+      "title": "留白",
+      "type": "GOOD_END",
+      "condition": { "has_tag": ["gave_up"], "min_turn": 1 },
+      "text": "你选择了平静。答案不重要，重要的是你还在呼吸。",
+      "image_prompt": "warm bed morning sunlight"
+    },
+    {
+      "id": "end_sample_hidden",
+      "title": "真相",
+      "type": "WEIRD_END",
+      "condition": { "has_tag": ["found_key"], "min_turn": 3 },
+      "text": "你看见了真相，它也看见了你。",
+      "image_prompt": "eye in the void glowing"
+    }
+  ]
+}
+
