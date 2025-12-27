@@ -1,0 +1,10 @@
+{
+  "pack_id": "sample_ruleset_v1",
+  "version": "1.0.0",
+  "title": "Sample Ruleset (Branching Narrative + Ending Collection)",
+  "description": "A minimal ruleset example for creator documentation.",
+  "stats": ["money", "sanity", "team", "hype"],
+  "recommended_length": "short",
+  "creator_tier_required": "tier0"
+}
+

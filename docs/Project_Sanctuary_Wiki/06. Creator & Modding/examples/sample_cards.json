@@ -1,0 +1,33 @@
+[
+  {
+    "id": "card_sample_001",
+    "category": "SAMPLE_ARC",
+    "text": "你发现了一条奇怪的线索。继续追查吗？",
+    "weight": 100,
+    "image_prompt": "mysterious note on desk",
+    "left": { "text": "算了，先睡觉", "effects": { "sanity": 10 }, "add_tag": ["gave_up"] },
+    "right": { "text": "继续追查", "effects": { "sanity": -5, "hype": 5 }, "add_tag": ["chasing_truth"] }
+  },
+  {
+    "id": "card_sample_002",
+    "category": "SAMPLE_ARC",
+    "text": "线索指向一扇上锁的门。你要怎么做？",
+    "weight": 80,
+    "conditions": { "has_tag": ["chasing_truth"], "min_turn": 2 },
+    "image_prompt": "locked door dramatic light",
+    "left": { "text": "硬闯", "effects": { "team": -5, "hype": 10 }, "add_tag": ["broke_in"] },
+    "right": { "text": "找钥匙", "effects": { "team": 5 }, "add_tag": ["found_key"] }
+  },
+  {
+    "id": "card_sample_003_end",
+    "category": "SAMPLE_ARC",
+    "text": "门后是一切真相。你准备好承担后果了吗？",
+    "weight": 500,
+    "conditions": { "has_tag": ["found_key"], "min_turn": 3 },
+    "is_urgent": true,
+    "image_prompt": "bright portal behind door",
+    "left": { "text": "合上门，离开", "effects": { "sanity": 5 }, "trigger_ending": "end_sample_good" },
+    "right": { "text": "推开门，直面真相", "effects": { "sanity": -10 }, "trigger_ending": "end_sample_hidden" }
+  }
+]
+
