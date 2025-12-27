@@ -15,7 +15,7 @@ View your app in AI Studio: https://ai.studio/apps/drive/1rCB9QNW5NhlcSaoE6O9b6I
 
 1. Install dependencies:
    `npm install`
-   - If you hit peer dependency resolution errors, retry with: `npm install --legacy-peer-deps`
+   - Note: this repo includes `.npmrc` with `legacy-peer-deps=true` to avoid React 19 peer-dep conflicts (e.g. `framer-motion`).
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
