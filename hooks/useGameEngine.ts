@@ -3,9 +3,10 @@ import { useState, useCallback } from 'react';
 import { ROLES, ENDINGS } from '../constants';
 import { GameState, MetaData, Role, Ending, Stats, ShopItem, GameMode } from '../types';
 import { saveMeta, loadMeta } from '../services/storage';
-import { pickNextCard, checkEnding, clamp } from '../services/gameLogic';
+import { pickNextCard } from '../services/gameLogic';
 import { initAudio, playSfx } from '../services/audioManager';
 import { rng } from '../services/random';
+import { applyChoice, clamp } from '../domain/engine';
 
 export enum View {
   MENU,
@@ -91,43 +92,13 @@ export const useGameEngine = () => {
     const card = gameState.currentCard;
     const choice = direction === 'left' ? card.left : card.right;
 
-    // 计算新属性
-    const newStats: Stats = {
-      money: clamp(gameState.stats.money + (choice.effects.money || 0), 0, 100),
-      sanity: clamp(gameState.stats.sanity + (choice.effects.sanity || 0), 0, 100),
-      team: clamp(gameState.stats.team + (choice.effects.team || 0), 0, 100),
-      hype: clamp(gameState.stats.hype + (choice.effects.hype || 0), 0, 100),
-    };
-
-    // 处理标签
-    let newTags = [...gameState.tags];
-    if (choice.add_tag) newTags = Array.from(new Set([...newTags, ...choice.add_tag]));
-    if (choice.remove_tag) newTags = newTags.filter(t => !choice.remove_tag?.includes(t));
-
-    const turns = gameState.turnCount + 1;
-    let ending: Ending | null = null;
-
-    // 1. 检查卡片强制结局
-    if (choice.trigger_ending) {
-      ending = ENDINGS.find(e => e.id === choice.trigger_ending) || null;
-    }
-    // 2. 检查数值结局
-    if (!ending) {
-      ending = checkEnding(newStats, newTags, turns);
-    }
-
-    const nextState: GameState = {
-      ...gameState,
-      stats: newStats,
-      tags: newTags,
-      turnCount: turns,
-    };
+    const { nextState, ending } = applyChoice(gameState, choice, ENDINGS);
 
     if (ending) {
         playSfx(ending.type.includes('GOOD') ? 'SUCCESS' : 'GAME_OVER');
         const newMeta = {
             ...meta,
-            coins: meta.coins + turns, // 每生存一天获得一金币
+            coins: meta.coins + nextState.turnCount, // 每生存一天获得一金币
             unlockedEndings: Array.from(new Set([...meta.unlockedEndings, ending.id]))
         };
         setMeta(newMeta);
