@@ -8,8 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "validate:pack": "tsx tools/validate-pack.ts",
-    "export:pgc": "tsx tools/export-pgc.ts"
+    "validate:pack": "tsx tools/validate-pack.ts"
   },
   "dependencies": {
     "react": "^19.2.3",

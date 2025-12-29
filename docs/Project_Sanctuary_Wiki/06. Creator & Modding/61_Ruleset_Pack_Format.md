@@ -21,7 +21,7 @@
 - `endings.json`：结局（至少 3 个：好/坏/隐藏）
 - `roles.json`（可选）：角色原型与开局标签
 
-> 注：仓库现有数据示例为 TypeScript 常量（见 `types.ts`、`data/cards/*.ts`、`data/endings.ts`）。对创作者开放时建议导出为 JSON，并提供校验与预览运行。
+> 注：本仓库推荐以 **JSON Bundle** 作为内容源（见 `content/pgc/`）。对创作者开放时建议配套校验与预览运行，避免手写 JSON 出错。
 
 ### 3. 兼容性与版本
 建议为每个包定义：
@@ -53,4 +53,3 @@ Define `pack_id`, `version`, and `min_engine_version` (SemVer recommended).
 
 ### 4. Progressive Unlock
 Tier-based authoring capabilities (Tier 0 restricted; Tier 1+ advanced).
-

@@ -38,15 +38,15 @@ Stats 相关：
 
 > 建议：后续若要面向创作者开放配置，可在引擎侧改成 `!== undefined` 的判断，避免 0 值陷阱。
 
-### 4. 例子（来自现有数据）
+### 4. 例子（来自示例/PGC）
 1) 标签驱动：
-- `conditions: { has_tag: ["crypto_bro"] }`（见 `data/cards/stories.ts`）
+- `conditions: { has_tag: ["chasing_truth"] }`（见 `docs/Project_Sanctuary_Wiki/06. Creator & Modding/examples/sample_bundle.json`）
 
 2) 回合门槛：
-- `conditions: { min_turn: 15, min_team: 40 }`（见 `data/cards/stories.ts`）
+- `conditions: { has_tag: ["chasing_truth"], min_turn: 2 }`（见 `docs/Project_Sanctuary_Wiki/06. Creator & Modding/examples/sample_bundle.json`）
 
 3) 组合 + 单值比较：
-- `condition: { min_hype: 80, stat: "money", op: "<", val: 5 }`（见 `data/endings.ts`）
+- `condition: { stat: "sanity", op: "<=", val: 0 }`（见 `docs/Project_Sanctuary_Wiki/06. Creator & Modding/examples/sample_bundle.json`）
 
 ---
 
@@ -70,5 +70,4 @@ In the current implementation (`types.ts:18`, `services/gameLogic.ts:6`):
 Current checks treat `0` as “unset” due to truthy checks. Use `stat/op/val` for comparisons against 0.
 
 ### 4. Examples
-See existing data in `data/cards/stories.ts` and `data/endings.ts`.
-
+See examples in `docs/Project_Sanctuary_Wiki/06. Creator & Modding/examples/sample_bundle.json`.
