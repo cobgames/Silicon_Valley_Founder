@@ -72,6 +72,7 @@ export interface HealthCheckOptions {
   startTags?: string[];
   maxUniqueRatioWarning?: number;
   maxUrgentCountWarning?: number;
+  maxUrgentRatioWarning?: number;
 }
 
 export const runPackHealthChecks = (bundle: RulesetBundle, options: HealthCheckOptions = {}): PackIssue[] => {
@@ -80,6 +81,7 @@ export const runPackHealthChecks = (bundle: RulesetBundle, options: HealthCheckO
   const startTags = options.startTags ?? collectStartTagsFromRoles(bundle.roles);
   const maxUniqueRatioWarning = options.maxUniqueRatioWarning ?? 0.35;
   const maxUrgentCountWarning = options.maxUrgentCountWarning ?? 8;
+  const maxUrgentRatioWarning = options.maxUrgentRatioWarning ?? 0.2;
 
   // --- Basic sanity ---
   if (bundle.endings.length < 3) {
@@ -182,11 +184,12 @@ export const runPackHealthChecks = (bundle: RulesetBundle, options: HealthCheckO
   }
 
   const urgentCards = bundle.cards.filter((c) => c.is_urgent);
-  if (urgentCards.length > maxUrgentCountWarning) {
+  const urgentRatio = bundle.cards.length === 0 ? 0 : urgentCards.length / bundle.cards.length;
+  if (urgentCards.length > maxUrgentCountWarning || urgentRatio > maxUrgentRatioWarning) {
     issues.push({
       severity: 'warning',
       code: 'cards.urgent_too_many',
-      message: `High urgent card count (${urgentCards.length}). Urgent cards override normal selection when eligible.`,
+      message: `High urgent card usage (${urgentCards.length}/${bundle.cards.length}). Urgent cards override normal selection when eligible.`,
       path: 'cards'
     });
   }

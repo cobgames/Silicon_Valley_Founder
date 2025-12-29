@@ -1,0 +1,25 @@
+{
+  "theme_id": "cyber_neon",
+  "title": "Cyber Neon / 赛博霓虹",
+  "description": "Dark base with neon accents. Best for tech/cyberpunk topics and high-hype arcs.",
+  "tokens": {
+    "stage_garage_bg": "#0B1020",
+    "stage_garage_text": "#E5E7EB",
+    "stage_garage_label": "BOOT",
+    "stage_garage_accent": "#22D3EE",
+    "stage_garage_ui": "#0F172A",
+
+    "stage_hub_bg": "#111827",
+    "stage_hub_text": "#F9FAFB",
+    "stage_hub_label": "OVERCLOCK",
+    "stage_hub_accent": "#A78BFA",
+    "stage_hub_ui": "#0F172A",
+
+    "stage_empire_bg": "#020617",
+    "stage_empire_text": "#E2E8F0",
+    "stage_empire_label": "SINGULARITY",
+    "stage_empire_accent": "#34D399",
+    "stage_empire_ui": "#0B1020"
+  }
+}
+

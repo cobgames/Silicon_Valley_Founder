@@ -7,6 +7,8 @@ import { pickNextCard } from '../services/gameLogic';
 import { initAudio, playSfx } from '../services/audioManager';
 import { rng } from '../services/random';
 import { applyChoice, clamp } from '../domain/engine';
+import { PGC_THEME } from '../constants';
+import { resolveStageTheme } from '../domain/theme';
 
 export enum View {
   MENU,
@@ -116,13 +118,11 @@ export const useGameEngine = () => {
   return {
     view, setView, meta, gameState, selectedRole, selectedRoleIndex, selectedPerks, activeSeed,
     prevStats, triggerShake, projectedEffect, setProjectedEffect,
-    theme: {
-        bg: gameState && gameState.turnCount > 50 ? '#111827' : (gameState && gameState.turnCount > 20 ? '#e2e8f0' : '#C8B88A'),
-        text: gameState && gameState.turnCount > 50 ? '#F3F4F6' : '#2C241B',
-        label: gameState && gameState.turnCount > 50 ? 'UNIX EMPIRE' : (gameState && gameState.turnCount > 20 ? 'TECH HUB' : 'GARAGE'),
-        accent: gameState && gameState.turnCount > 50 ? '#818CF8' : '#2C241B',
-        ui: gameState && gameState.turnCount > 50 ? '#1F2937' : '#F3EFE0'
-    },
+    theme: (() => {
+        const turns = gameState?.turnCount ?? 0;
+        const stage = turns > 50 ? 'empire' : (turns > 20 ? 'hub' : 'garage');
+        return resolveStageTheme(PGC_THEME, stage);
+    })(),
     selectRole: (dir: 'next' | 'prev') => {
         playSfx('POP');
         setSelectedRoleIndex(p => dir === 'next' ? (p + 1) % ROLES.length : (p - 1 + ROLES.length) % ROLES.length);

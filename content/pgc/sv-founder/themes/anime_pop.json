@@ -1,0 +1,25 @@
+{
+  "theme_id": "anime_pop",
+  "title": "Anime Pop / 二次元明快",
+  "description": "High clarity, bold accents, playful energy. Works well with anime-inspired covers and tags.",
+  "tokens": {
+    "stage_garage_bg": "#FFF6D6",
+    "stage_garage_text": "#1F2937",
+    "stage_garage_label": "START!",
+    "stage_garage_accent": "#F59E0B",
+    "stage_garage_ui": "#FFFFFF",
+
+    "stage_hub_bg": "#E8F7FF",
+    "stage_hub_text": "#0F172A",
+    "stage_hub_label": "HYPE UP",
+    "stage_hub_accent": "#0EA5E9",
+    "stage_hub_ui": "#FFFFFF",
+
+    "stage_empire_bg": "#111827",
+    "stage_empire_text": "#F9FAFB",
+    "stage_empire_label": "FINAL ARC",
+    "stage_empire_accent": "#A78BFA",
+    "stage_empire_ui": "#1F2937"
+  }
+}
+

@@ -1,14 +1,25 @@
 {
   "theme_id": "clay_default",
-  "title": "Cozy Clay (Default)",
+  "title": "Cozy Clay / 治愈粘土（默认）",
+  "description": "Warm clay tones, tactile shadows, calm contrast. A safe default for broad audiences.",
   "tokens": {
-    "color_bg": "#FDFCF8",
-    "color_text": "#2C241B",
-    "color_accent": "#2C241B",
-    "radius_card": "24px",
-    "radius_button": "999px",
-    "shadow_1": "0 4px 12px rgba(0,0,0,0.05)",
-    "shadow_2": "0 12px 24px rgba(0,0,0,0.10)"
+    "stage_garage_bg": "#C8B88A",
+    "stage_garage_text": "#2C241B",
+    "stage_garage_label": "GARAGE",
+    "stage_garage_accent": "#2C241B",
+    "stage_garage_ui": "#F3EFE0",
+
+    "stage_hub_bg": "#E2E8F0",
+    "stage_hub_text": "#2C241B",
+    "stage_hub_label": "TECH HUB",
+    "stage_hub_accent": "#2C241B",
+    "stage_hub_ui": "#F3EFE0",
+
+    "stage_empire_bg": "#111827",
+    "stage_empire_text": "#F3F4F6",
+    "stage_empire_label": "UNIX EMPIRE",
+    "stage_empire_accent": "#818CF8",
+    "stage_empire_ui": "#1F2937"
   }
 }
 

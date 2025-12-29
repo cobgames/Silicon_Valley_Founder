@@ -11,6 +11,8 @@ export interface RulesetManifest {
   stats: StatKey[];
   recommended_length?: RecommendedLength;
   creator_tier_required?: CreatorTier;
+  default_theme_id?: string;
+  available_theme_ids?: string[];
 }
 
 export interface RulesetBundle {
@@ -28,4 +30,3 @@ export interface PackIssue {
   message: string;
   path?: string;
 }
-

@@ -20,8 +20,16 @@
 - `cards.json`：卡牌（故事节点/事件）
 - `endings.json`：结局（至少 3 个：好/坏/隐藏）
 - `roles.json`（可选）：角色原型与开局标签
+- `themes/*.json`（推荐）：主题风格包（Design Tokens + 资源引用）
 
 > 注：本仓库推荐以 **JSON Bundle** 作为内容源（见 `content/pgc/`）。对创作者开放时建议配套校验与预览运行，避免手写 JSON 出错。
+
+### 2.1 Theme（主题风格包）建议
+建议把 Theme 作为规则包/系列（Series）级别的资源来管理：
+- 创作过程中可切换预览
+- 发布（Release）后 Theme 固定到版本快照，避免历史互动语义漂移
+
+对创作者开放时，推荐“选择官方 Theme + 少量 Token 覆盖”，不要开放任意 CSS/HTML 注入。
 
 ### 3. 兼容性与版本
 建议为每个包定义：

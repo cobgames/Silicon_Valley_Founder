@@ -1,0 +1,25 @@
+{
+  "theme_id": "otome_pastel",
+  "title": "Otome Pastel / 乙女粉彩",
+  "description": "Soft pastels, romantic warmth, gentle contrast. For romance/otome audiences.",
+  "tokens": {
+    "stage_garage_bg": "#F6E7EE",
+    "stage_garage_text": "#3D2B32",
+    "stage_garage_label": "FIRST SPARK",
+    "stage_garage_accent": "#D99C8C",
+    "stage_garage_ui": "#FFF7FA",
+
+    "stage_hub_bg": "#F0F4FF",
+    "stage_hub_text": "#2E2A3D",
+    "stage_hub_label": "HEART ROUTE",
+    "stage_hub_accent": "#8C9AD9",
+    "stage_hub_ui": "#FFFFFF",
+
+    "stage_empire_bg": "#2B1E2C",
+    "stage_empire_text": "#F8EEF4",
+    "stage_empire_label": "MOONLIT END",
+    "stage_empire_accent": "#F2B6C6",
+    "stage_empire_ui": "#3A2B3C"
+  }
+}
+

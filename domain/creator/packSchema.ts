@@ -102,7 +102,9 @@ export const RulesetManifestSchema = z
     description: z.string().optional(),
     stats: z.array(StatKeySchema).min(1),
     recommended_length: z.enum(['short', 'medium']).optional(),
-    creator_tier_required: z.enum(['tier0', 'tier1', 'tier2']).optional()
+    creator_tier_required: z.enum(['tier0', 'tier1', 'tier2']).optional(),
+    default_theme_id: z.string().min(1).optional(),
+    available_theme_ids: z.array(z.string().min(1)).optional()
   })
   .strict();
 

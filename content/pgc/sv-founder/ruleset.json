@@ -5,6 +5,13 @@
   "description": "Branching narrative + ending collection starter ruleset.",
   "stats": ["money", "sanity", "team", "hype"],
   "recommended_length": "medium",
-  "creator_tier_required": "tier0"
+  "creator_tier_required": "tier0",
+  "default_theme_id": "clay_default",
+  "available_theme_ids": [
+    "clay_default",
+    "otome_pastel",
+    "anime_pop",
+    "retro_80s",
+    "cyber_neon"
+  ]
 }
-
