@@ -1,7 +1,12 @@
-import type { Card, Ending } from '../engine/gameTypes';
+import type { Card, Ending, Role } from '../engine/gameTypes';
 import type { PackIssue, RulesetBundle } from './packTypes';
 
 const uniq = <T>(items: T[]) => Array.from(new Set(items));
+
+const collectStartTagsFromRoles = (roles?: Role[]) => {
+  if (!roles || roles.length === 0) return [];
+  return uniq(roles.flatMap((r) => r.start_tags ?? []));
+};
 
 const collectTagsFromCard = (card: Card): { used: string[]; produced: string[] } => {
   const used: string[] = [];
@@ -72,7 +77,7 @@ export interface HealthCheckOptions {
 export const runPackHealthChecks = (bundle: RulesetBundle, options: HealthCheckOptions = {}): PackIssue[] => {
   const issues: PackIssue[] = [];
 
-  const startTags = options.startTags ?? [];
+  const startTags = options.startTags ?? collectStartTagsFromRoles(bundle.roles);
   const maxUniqueRatioWarning = options.maxUniqueRatioWarning ?? 0.35;
   const maxUrgentCountWarning = options.maxUrgentCountWarning ?? 8;
 
@@ -200,4 +205,3 @@ export const runPackHealthChecks = (bundle: RulesetBundle, options: HealthCheckO
 
   return issues;
 };
-

@@ -39,7 +39,7 @@ export const ROLES: Role[] = [
     price: 2000,
     icon: "🤳",
     start_stats: { money: 30, sanity: 40, team: 10, hype: 90 },
-    start_tags: ["clout_chaser"],
+    start_tags: ["clout_chaser", "internet_celebrity"],
     avatar_prompt: "beauty influencer ring light selfie"
   },
   {

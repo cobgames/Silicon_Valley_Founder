@@ -1,0 +1,14 @@
+{
+  "theme_id": "clay_default",
+  "title": "Cozy Clay (Default)",
+  "tokens": {
+    "color_bg": "#FDFCF8",
+    "color_text": "#2C241B",
+    "color_accent": "#2C241B",
+    "radius_card": "24px",
+    "radius_button": "999px",
+    "shadow_1": "0 4px 12px rgba(0,0,0,0.05)",
+    "shadow_2": "0 12px 24px rgba(0,0,0,0.10)"
+  }
+}
+

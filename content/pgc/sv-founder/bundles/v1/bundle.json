@@ -1,0 +1,2401 @@
+{
+  "ruleset": {
+    "pack_id": "sv-founder",
+    "version": "1.0.0",
+    "title": "Silicon Valley Founder (PGC)",
+    "description": "Branching narrative + ending collection starter ruleset.",
+    "stats": [
+      "money",
+      "sanity",
+      "team",
+      "hype"
+    ],
+    "recommended_length": "medium",
+    "creator_tier_required": "tier0"
+  },
+  "roles": [
+    {
+      "id": "role_default",
+      "name": "草根创业者",
+      "description": "在这个疯狂的硅谷，平凡就是最大的罪过。你只有一台旧电脑和一腔热血。",
+      "price": 0,
+      "icon": "🤓",
+      "start_stats": {
+        "money": 40,
+        "sanity": 50,
+        "team": 30,
+        "hype": 10
+      },
+      "start_tags": [
+        "newbie"
+      ],
+      "avatar_prompt": "young tech founder geeky glasses hoodie"
+    },
+    {
+      "id": "role_programmer",
+      "name": "全栈大神",
+      "description": "发际线与代码质量成反比。你可以一个人干掉一个师，但沟通能力是负数。",
+      "price": 500,
+      "icon": "👨‍💻",
+      "start_stats": {
+        "money": 20,
+        "sanity": 30,
+        "team": 80,
+        "hype": 5
+      },
+      "start_tags": [
+        "tech_genius",
+        "introvert"
+      ],
+      "avatar_prompt": "hacker cyber punk dark circles keyboard"
+    },
+    {
+      "id": "role_rich_kid",
+      "name": "煤老板之子",
+      "description": "钱对你来说只是数字。你来创业只是为了向老爸证明你不只会花钱。",
+      "price": 1500,
+      "icon": "🤑",
+      "start_stats": {
+        "money": 95,
+        "sanity": 80,
+        "team": 20,
+        "hype": 40
+      },
+      "start_tags": [
+        "rich_kid_buff",
+        "arrogant"
+      ],
+      "avatar_prompt": "wealthy young man silk suit gold watch"
+    },
+    {
+      "id": "role_influencer",
+      "name": "过气网红",
+      "description": "懂流量，不懂逻辑。自带 500 万僵尸粉进场。",
+      "price": 2000,
+      "icon": "🤳",
+      "start_stats": {
+        "money": 30,
+        "sanity": 40,
+        "team": 10,
+        "hype": 90
+      },
+      "start_tags": [
+        "clout_chaser",
+        "internet_celebrity"
+      ],
+      "avatar_prompt": "beauty influencer ring light selfie"
+    },
+    {
+      "id": "role_scammer",
+      "name": "PPT 建筑师",
+      "description": "产品还没写一行，你就已经想好了敲钟时的演讲稿。你的特长是‘重新定义’。",
+      "price": 2500,
+      "icon": "🤥",
+      "start_stats": {
+        "money": 50,
+        "sanity": 60,
+        "team": 10,
+        "hype": 70
+      },
+      "start_tags": [
+        "scammer_vibes",
+        "fraud_expert"
+      ],
+      "avatar_prompt": "slick salesman sharp suit fake smile"
+    },
+    {
+      "id": "role_musk_fan",
+      "name": "火星信徒",
+      "description": "你每天要看三次马斯克的推特。你认为如果你够努力，他就会带你去殖民火星。",
+      "price": 3000,
+      "icon": "🚀",
+      "start_stats": {
+        "money": 20,
+        "sanity": 40,
+        "team": 20,
+        "hype": 60
+      },
+      "start_tags": [
+        "musk_follower"
+      ],
+      "avatar_prompt": "tech bro space x tshirt cheering"
+    },
+    {
+      "id": "role_boomer",
+      "name": "退休高管",
+      "description": "你还记得用软盘的时代。你认为现在的年轻人都不够‘硬核’。",
+      "price": 4000,
+      "icon": "👴",
+      "start_stats": {
+        "money": 80,
+        "sanity": 60,
+        "team": 40,
+        "hype": 20
+      },
+      "start_tags": [
+        "boomer_energy"
+      ],
+      "avatar_prompt": "old man gray hair high end suit glasses"
+    },
+    {
+      "id": "role_lizard",
+      "name": "匿名蜥蜴人",
+      "description": "你的人类伪装天衣无缝。你的目标是观察（并最终控制）这个文明的经济。",
+      "price": 5000,
+      "icon": "🦎",
+      "start_stats": {
+        "money": 100,
+        "sanity": 100,
+        "team": 10,
+        "hype": 10
+      },
+      "start_tags": [
+        "lizard_disguise"
+      ],
+      "avatar_prompt": "man with slightly green skin reptilian eyes"
+    },
+    {
+      "id": "role_time_traveler",
+      "name": "时间旅行者",
+      "description": "你来自 2077 年。你知道哪个币会涨，哪家公司会倒，但时间管理局盯着你。",
+      "price": 8000,
+      "icon": "⏳",
+      "start_stats": {
+        "money": 10,
+        "sanity": 20,
+        "team": 10,
+        "hype": 30
+      },
+      "start_tags": [
+        "time_traveler"
+      ],
+      "avatar_prompt": "futuristic person glowing blue eyes tech gear"
+    },
+    {
+      "id": "role_cat",
+      "name": "喵星 CEO",
+      "description": "人类无法拒绝你的可爱。你只需要卖萌，投资人就会乖乖掏钱。",
+      "price": 15000,
+      "icon": "🐱",
+      "start_stats": {
+        "money": 10,
+        "sanity": 100,
+        "team": 90,
+        "hype": 80
+      },
+      "start_tags": [
+        "is_cat"
+      ],
+      "avatar_prompt": "tabby cat wearing tie sitting at desk"
+    }
+  ],
+  "cards": [
+    {
+      "id": "role_dev_001",
+      "category": "ROLE_DEV",
+      "conditions": {
+        "has_tag": [
+          "tech_genius"
+        ]
+      },
+      "text": "服务器报错 500。你能在一分钟内修好它，但需要献祭你的发际线。",
+      "weight": 100,
+      "image_prompt": "hacker matrix code rain",
+      "left": {
+        "text": "找个实习生背锅",
+        "effects": {
+          "team": -10,
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "亲自修复 (掉发)",
+        "effects": {
+          "team": 20,
+          "sanity": -10,
+          "hype": 5
+        }
+      }
+    },
+    {
+      "id": "role_dev_002",
+      "category": "ROLE_DEV",
+      "conditions": {
+        "has_tag": [
+          "tech_genius"
+        ]
+      },
+      "text": "产品经理提了一个‘根据手机壳颜色改变 App 主题’的需求。",
+      "weight": 100,
+      "image_prompt": "product manager stupid idea",
+      "left": {
+        "text": "拿键盘砸他",
+        "effects": {
+          "sanity": 10,
+          "team": -10
+        }
+      },
+      "right": {
+        "text": "含泪做完",
+        "effects": {
+          "sanity": -20,
+          "money": 5
+        }
+      }
+    },
+    {
+      "id": "role_dev_003",
+      "category": "ROLE_DEV",
+      "conditions": {
+        "has_tag": [
+          "tech_genius"
+        ]
+      },
+      "text": "你的机械键盘轴体坏了，没有那清脆的咔哒声你无法思考。",
+      "weight": 80,
+      "image_prompt": "broken mechanical keyboard key",
+      "left": {
+        "text": "用薄膜键盘凑合",
+        "effects": {
+          "sanity": -15,
+          "team": -5
+        }
+      },
+      "right": {
+        "text": "定制 HHKB (3000元)",
+        "effects": {
+          "money": -5,
+          "sanity": 15
+        }
+      }
+    },
+    {
+      "id": "role_rich_001",
+      "category": "ROLE_RICH",
+      "conditions": {
+        "has_tag": [
+          "rich_kid_buff"
+        ]
+      },
+      "text": "老爸打电话来：‘崽，钱还够花吗？不够我再打 500 万。’",
+      "weight": 80,
+      "image_prompt": "dad calling piles of cash",
+      "left": {
+        "text": "我要靠自己！",
+        "effects": {
+          "sanity": 10,
+          "money": -5
+        }
+      },
+      "right": {
+        "text": "谢谢爸爸！",
+        "effects": {
+          "money": 30,
+          "hype": -5,
+          "team": -5
+        }
+      }
+    },
+    {
+      "id": "role_rich_002",
+      "category": "ROLE_RICH",
+      "conditions": {
+        "has_tag": [
+          "rich_kid_buff"
+        ]
+      },
+      "text": "你觉得办公室太寒酸，想把椅子全换成赫曼米勒 (Herman Miller)。",
+      "weight": 80,
+      "image_prompt": "luxury office chair gold",
+      "left": {
+        "text": "还是坐板凳吧",
+        "effects": {
+          "team": -5
+        }
+      },
+      "right": {
+        "text": "换！全员顶配",
+        "effects": {
+          "money": -20,
+          "team": 20,
+          "hype": 10
+        }
+      }
+    },
+    {
+      "id": "role_inf_001",
+      "category": "ROLE_INF",
+      "conditions": {
+        "has_tag": [
+          "internet_celebrity"
+        ]
+      },
+      "text": "要在公司开例会时开直播吗？粉丝们想看‘霸道总裁’的一天。",
+      "weight": 100,
+      "image_prompt": "streaming phone setup office",
+      "left": {
+        "text": "专注工作",
+        "effects": {
+          "hype": -10,
+          "team": 5
+        }
+      },
+      "right": {
+        "text": "老铁们双击666",
+        "effects": {
+          "hype": 20,
+          "team": -10,
+          "sanity": -5
+        }
+      }
+    },
+    {
+      "id": "role_inf_002",
+      "category": "ROLE_INF",
+      "conditions": {
+        "has_tag": [
+          "internet_celebrity"
+        ]
+      },
+      "text": "有粉丝爆料你曾经在初中时没写作业。你要塌房了？",
+      "weight": 80,
+      "image_prompt": "scandal newspaper headline",
+      "left": {
+        "text": "装死不回应",
+        "effects": {
+          "hype": -15
+        }
+      },
+      "right": {
+        "text": "直播道歉并带货",
+        "effects": {
+          "hype": 10,
+          "money": 10,
+          "sanity": -10
+        }
+      }
+    },
+    {
+      "id": "role_boomer_001",
+      "category": "ROLE_BOOMER",
+      "conditions": {
+        "has_tag": [
+          "boomer_energy"
+        ]
+      },
+      "text": "你在公司大群里发了一张‘早安，奋斗！’的荷花表情包。",
+      "weight": 100,
+      "image_prompt": "lotus flower good morning text",
+      "left": {
+        "text": "觉得很温馨",
+        "effects": {
+          "team": -10,
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "发红包致歉",
+        "effects": {
+          "money": -5,
+          "team": 10
+        }
+      }
+    },
+    {
+      "id": "role_boomer_002",
+      "category": "ROLE_BOOMER",
+      "conditions": {
+        "has_tag": [
+          "boomer_energy"
+        ]
+      },
+      "text": "设计师把 PPT 字体做太小了，你完全看不见。",
+      "weight": 80,
+      "image_prompt": "old man squinting at monitor",
+      "left": {
+        "text": "换 30 号字！加粗！",
+        "effects": {
+          "hype": -10,
+          "team": -5
+        }
+      },
+      "right": {
+        "text": "戴上老花镜",
+        "effects": {
+          "sanity": -5
+        }
+      }
+    },
+    {
+      "id": "role_boomer_003",
+      "category": "ROLE_BOOMER",
+      "conditions": {
+        "has_tag": [
+          "boomer_energy"
+        ]
+      },
+      "text": "员工建议买‘人体工学椅’，你觉得那是乱花钱。",
+      "weight": 80,
+      "image_prompt": "wooden stool vs ergonomic chair",
+      "left": {
+        "text": "坐硬板凳对腰好",
+        "effects": {
+          "team": -20,
+          "money": 5
+        }
+      },
+      "right": {
+        "text": "现在的年轻人真娇气...",
+        "effects": {
+          "money": -10,
+          "team": 5
+        }
+      }
+    },
+    {
+      "id": "role_lizard_001",
+      "category": "ROLE_LIZARD",
+      "conditions": {
+        "has_tag": [
+          "lizard_disguise"
+        ]
+      },
+      "text": "你的伪装皮肤有点干裂了，如果不保养可能会在会议上掉皮。",
+      "weight": 100,
+      "image_prompt": "human skin mask peeling off",
+      "left": {
+        "text": "去厕所涂胶水",
+        "effects": {
+          "sanity": 10,
+          "team": -5
+        }
+      },
+      "right": {
+        "text": "不管，掉就掉",
+        "effects": {
+          "hype": -20,
+          "team": -20,
+          "sanity": -10
+        }
+      }
+    },
+    {
+      "id": "role_lizard_002",
+      "category": "ROLE_LIZARD",
+      "conditions": {
+        "has_tag": [
+          "lizard_disguise"
+        ]
+      },
+      "text": "光明会总部发来密电：‘需要更多人类数据来训练主脑’。",
+      "weight": 80,
+      "image_prompt": "illuminati pyramid eye hologram",
+      "left": {
+        "text": "拒绝，我有良心",
+        "effects": {
+          "money": -20,
+          "sanity": 10
+        }
+      },
+      "right": {
+        "text": "出售用户隐私",
+        "effects": {
+          "money": 50,
+          "hype": -10,
+          "team": -10
+        }
+      }
+    },
+    {
+      "id": "role_lizard_003_end",
+      "category": "ROLE_LIZARD",
+      "text": "你在直播时不小心眨了一下瞬膜（眼睑）。弹幕炸了：‘他是蜥蜴人！’",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "lizard_disguise"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "reptile eye close up",
+      "left": {
+        "text": "那是特效！",
+        "effects": {
+          "hype": -30
+        }
+      },
+      "right": {
+        "text": "不再伪装 (结局)",
+        "effects": {},
+        "trigger_ending": "end_lizard_reveal"
+      }
+    },
+    {
+      "id": "role_time_001",
+      "category": "ROLE_TIME",
+      "conditions": {
+        "has_tag": [
+          "time_traveler"
+        ]
+      },
+      "text": "你记得明天某只股票会暴涨 500%。",
+      "weight": 100,
+      "image_prompt": "stock ticker green arrow future",
+      "left": {
+        "text": "全仓买入！",
+        "effects": {
+          "money": 30,
+          "sanity": -10
+        }
+      },
+      "right": {
+        "text": "不能干涉历史",
+        "effects": {
+          "sanity": 5,
+          "money": -5
+        }
+      }
+    },
+    {
+      "id": "role_time_002",
+      "category": "ROLE_TIME",
+      "conditions": {
+        "has_tag": [
+          "time_traveler"
+        ]
+      },
+      "text": "你现在的产品在 2030 年会导致人类智商下降 50%。",
+      "weight": 80,
+      "image_prompt": "dystopian future dumb people",
+      "left": {
+        "text": "立刻停运",
+        "effects": {
+          "money": -20,
+          "hype": -20
+        }
+      },
+      "right": {
+        "text": "管他呢，赚钱要紧",
+        "effects": {
+          "money": 20,
+          "sanity": -20
+        }
+      }
+    },
+    {
+      "id": "role_time_003_end",
+      "category": "ROLE_TIME",
+      "text": "时间管理局的特工找到了你。‘你对时间线的干扰太多了。’",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "time_traveler"
+        ],
+        "min_turn": 30
+      },
+      "is_urgent": true,
+      "image_prompt": "men in black with neuralyzer",
+      "left": {
+        "text": "逃跑！去侏罗纪",
+        "effects": {
+          "sanity": -20,
+          "team": -20
+        }
+      },
+      "right": {
+        "text": "接受抹除 (结局)",
+        "effects": {},
+        "trigger_ending": "end_time_collapse"
+      }
+    },
+    {
+      "id": "role_cat_001",
+      "category": "ROLE_CAT",
+      "conditions": {
+        "has_tag": [
+          "is_cat"
+        ]
+      },
+      "text": "需要签署一份融资协议。但你只想在文件上磨爪子。",
+      "weight": 100,
+      "image_prompt": "cat scratching paper contract",
+      "left": {
+        "text": "按个爪印 (签名)",
+        "effects": {
+          "money": 20,
+          "hype": 10
+        }
+      },
+      "right": {
+        "text": "撕碎它！",
+        "effects": {
+          "money": -10,
+          "sanity": 10
+        }
+      }
+    },
+    {
+      "id": "role_cat_002",
+      "category": "ROLE_CAT",
+      "conditions": {
+        "has_tag": [
+          "is_cat"
+        ]
+      },
+      "text": "开会时，一只红色的激光笔点出现在墙上。你控制不住自己。",
+      "weight": 80,
+      "image_prompt": "cat chasing red laser pointer",
+      "left": {
+        "text": "保持高冷 CEO 形象",
+        "effects": {
+          "sanity": -20
+        }
+      },
+      "right": {
+        "text": "扑过去！抓！",
+        "effects": {
+          "team": 10,
+          "hype": 10,
+          "sanity": 20
+        }
+      }
+    },
+    {
+      "id": "role_cat_003",
+      "category": "ROLE_CAT",
+      "conditions": {
+        "has_tag": [
+          "is_cat"
+        ]
+      },
+      "text": "键盘暖烘烘的，你想在服务器机柜上睡一觉。",
+      "weight": 80,
+      "image_prompt": "cat sleeping on server rack",
+      "left": {
+        "text": "去睡猫窝",
+        "effects": {
+          "sanity": -5
+        }
+      },
+      "right": {
+        "text": "睡机柜 (导致过热)",
+        "effects": {
+          "sanity": 20,
+          "money": -10,
+          "team": -5
+        }
+      }
+    },
+    {
+      "id": "role_cat_004_end",
+      "category": "ROLE_CAT",
+      "text": "你在全球直播中发出了一声完美的‘喵’。全世界都被萌化了。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "is_cat"
+        ],
+        "min_hype": 80
+      },
+      "is_urgent": true,
+      "image_prompt": "cat on tv screen cute",
+      "left": {
+        "text": "我要小鱼干",
+        "effects": {
+          "money": -5
+        }
+      },
+      "right": {
+        "text": "登基！(结局)",
+        "effects": {},
+        "trigger_ending": "end_cat_world"
+      }
+    },
+    {
+      "id": "arc_layoff_001",
+      "category": "ARC_LAYOFF",
+      "text": "投资人暗示：‘我们需要优化一下人员结构，向大厂看齐。’ (意思是裁员)",
+      "weight": 30,
+      "conditions": {
+        "min_turn": 15,
+        "min_team": 40
+      },
+      "image_prompt": "grim reaper in suit HR",
+      "left": {
+        "text": "哪怕降薪也不裁员",
+        "effects": {
+          "money": -10,
+          "team": 10
+        }
+      },
+      "right": {
+        "text": "启动‘毕业’计划",
+        "effects": {
+          "money": 10,
+          "team": -20,
+          "sanity": -10
+        },
+        "add_tag": [
+          "layoff_mode"
+        ]
+      }
+    },
+    {
+      "id": "arc_layoff_002",
+      "category": "ARC_LAYOFF",
+      "text": "HR 问：裁员名单里要把那个‘虽然技术好但每天 6 点准时下班’的老员工加上吗？",
+      "weight": 100,
+      "conditions": {
+        "has_tag": [
+          "layoff_mode"
+        ]
+      },
+      "image_prompt": "resume in trash can",
+      "left": {
+        "text": "留下他，他是骨干",
+        "effects": {
+          "money": -5
+        }
+      },
+      "right": {
+        "text": "裁！不奋斗就滚",
+        "effects": {
+          "team": -15,
+          "money": 5,
+          "sanity": -5
+        },
+        "add_tag": [
+          "fired_core_dev"
+        ]
+      }
+    },
+    {
+      "id": "arc_layoff_003",
+      "category": "ARC_LAYOFF",
+      "text": "出事了！被裁的那个老员工是唯一知道核心代码密码的人，他现在电话关机。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "fired_core_dev"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "locked computer screen error",
+      "left": {
+        "text": "重写代码 (需3个月)",
+        "effects": {
+          "money": -20,
+          "hype": -20
+        }
+      },
+      "right": {
+        "text": "跪求他回来 (3倍薪)",
+        "effects": {
+          "money": -15,
+          "team": -10,
+          "sanity": -20
+        }
+      }
+    },
+    {
+      "id": "arc_layoff_004",
+      "category": "ARC_LAYOFF",
+      "text": "裁员后的办公室空荡荡的，剩下的员工像受惊的鹌鹑。",
+      "weight": 80,
+      "conditions": {
+        "has_tag": [
+          "layoff_mode"
+        ]
+      },
+      "image_prompt": "scared employees hiding",
+      "left": {
+        "text": "发必胜客安抚",
+        "effects": {
+          "money": -5,
+          "team": 5
+        }
+      },
+      "right": {
+        "text": "这是‘狼性’的代价",
+        "effects": {
+          "team": -10,
+          "hype": 5
+        }
+      }
+    },
+    {
+      "id": "arc_crypto_001",
+      "category": "ARC_CRYPTO",
+      "text": "如果你把公司的 Logo 做成 NFT 卖，可能比做产品赚钱多了。",
+      "weight": 25,
+      "conditions": {
+        "min_turn": 10
+      },
+      "image_prompt": "monkey jpeg nft art",
+      "left": {
+        "text": "专注主业",
+        "effects": {
+          "hype": -5,
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "万物皆可 NFT！",
+        "effects": {
+          "money": 10,
+          "hype": 10,
+          "sanity": -5
+        },
+        "add_tag": [
+          "crypto_bro"
+        ]
+      }
+    },
+    {
+      "id": "arc_crypto_002",
+      "category": "ARC_CRYPTO",
+      "text": "你的 NFT 地板价破发了。社群里的‘家人’们正在维权。",
+      "weight": 100,
+      "conditions": {
+        "has_tag": [
+          "crypto_bro"
+        ]
+      },
+      "image_prompt": "discord chat angry fire",
+      "left": {
+        "text": "承诺回购 (烧钱)",
+        "effects": {
+          "money": -20,
+          "hype": 5
+        }
+      },
+      "right": {
+        "text": "解散群聊 (跑路?)",
+        "effects": {
+          "hype": -20,
+          "sanity": -10
+        },
+        "add_tag": [
+          "rug_pull_risk"
+        ]
+      }
+    },
+    {
+      "id": "arc_crypto_003",
+      "category": "ARC_CRYPTO",
+      "text": "我们要不要发行自己的代币‘韭菜币 (JCB)’？",
+      "weight": 100,
+      "conditions": {
+        "has_tag": [
+          "crypto_bro"
+        ]
+      },
+      "image_prompt": "coin with leek vegetable icon",
+      "left": {
+        "text": "算了，那是犯法",
+        "effects": {
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "发！去中心化改变世界",
+        "effects": {
+          "money": 30,
+          "hype": 30,
+          "sanity": -10
+        },
+        "add_tag": [
+          "issued_token"
+        ]
+      }
+    },
+    {
+      "id": "arc_crypto_004",
+      "category": "ARC_CRYPTO",
+      "text": "币圈暴雷了！比特币跌破 1 万美元。你的资产缩水 90%。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "issued_token"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "red downward stock chart crash",
+      "left": {
+        "text": "抄底！(赌徒心理)",
+        "effects": {
+          "money": -20,
+          "sanity": -20
+        }
+      },
+      "right": {
+        "text": "宣布破产",
+        "effects": {},
+        "trigger_ending": "end_rug_pull"
+      }
+    },
+    {
+      "id": "arc_hack_001",
+      "category": "ARC_HACK",
+      "text": "你收到一封邮件：‘恭喜！作为第 100 万名访客，你获得 iPhone 18’。",
+      "weight": 30,
+      "image_prompt": "suspicious email spam",
+      "left": {
+        "text": "删除",
+        "effects": {
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "点击领取！",
+        "effects": {
+          "sanity": -5
+        },
+        "add_tag": [
+          "hacked_trojan"
+        ]
+      }
+    },
+    {
+      "id": "arc_hack_002",
+      "category": "ARC_HACK",
+      "text": "你的电脑突然开始播放《两只老虎》，并且所有文件都被加密了。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "hacked_trojan"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "ransomware skull screen",
+      "left": {
+        "text": "支付比特币赎金",
+        "effects": {
+          "money": -30,
+          "sanity": -10
+        }
+      },
+      "right": {
+        "text": "拒绝勒索 (数据丢失)",
+        "effects": {
+          "hype": -20,
+          "team": -10,
+          "money": -5
+        }
+      }
+    },
+    {
+      "id": "arc_hack_003",
+      "category": "ARC_HACK",
+      "text": "有个黑客发邮件说发现了我们的漏洞，但他想要一份工作。",
+      "weight": 25,
+      "conditions": {
+        "min_team": 30
+      },
+      "image_prompt": "hooded figure laptop handshake",
+      "left": {
+        "text": "报警抓他",
+        "effects": {
+          "hype": 5,
+          "team": -5
+        }
+      },
+      "right": {
+        "text": "招安！(黑客加入)",
+        "effects": {
+          "money": -10,
+          "team": 15,
+          "hype": 5
+        }
+      }
+    },
+    {
+      "id": "arc_love_001",
+      "category": "ARC_LOVE",
+      "text": "新来的实习生总是给你带爱心早餐，还用崇拜的眼神看你。",
+      "weight": 25,
+      "image_prompt": "heart eyes anime style",
+      "left": {
+        "text": "我是甚至不能自理的直男",
+        "effects": {
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "接受好意",
+        "effects": {
+          "sanity": 10,
+          "team": -5
+        },
+        "add_tag": [
+          "office_crush"
+        ]
+      }
+    },
+    {
+      "id": "arc_love_002",
+      "category": "ARC_LOVE",
+      "text": "全公司都在传你们的八卦。HR 提醒你这违反了公司规定。",
+      "weight": 100,
+      "conditions": {
+        "has_tag": [
+          "office_crush"
+        ]
+      },
+      "image_prompt": "gossiping employees whispering",
+      "left": {
+        "text": "断绝关系",
+        "effects": {
+          "sanity": -10,
+          "team": 5
+        },
+        "remove_tag": [
+          "office_crush"
+        ]
+      },
+      "right": {
+        "text": "去他的规定，是真爱",
+        "effects": {
+          "team": -15,
+          "sanity": 15
+        },
+        "add_tag": [
+          "toxic_love"
+        ]
+      }
+    },
+    {
+      "id": "arc_love_003",
+      "category": "ARC_LOVE",
+      "text": "你发现实习生在深夜偷偷下载公司的源代码。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "toxic_love"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "silhouette stealing data usb",
+      "left": {
+        "text": "报警！",
+        "effects": {
+          "sanity": -20,
+          "hype": -10
+        }
+      },
+      "right": {
+        "text": "当面对质",
+        "effects": {},
+        "trigger_ending": "end_office_romance"
+      }
+    },
+    {
+      "id": "arc_bio_001",
+      "category": "ARC_BIO",
+      "text": "CTO 认为员工上厕所太浪费时间，建议给每个人植入‘效率芯片’。",
+      "weight": 25,
+      "conditions": {
+        "min_turn": 20,
+        "max_sanity": 40
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "microchip on fingertip cyberpunk",
+      "left": {
+        "text": "你是魔鬼吗？",
+        "effects": {
+          "team": 5,
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "植入！效率至上",
+        "effects": {
+          "team": -10,
+          "money": 10,
+          "sanity": -20
+        },
+        "add_tag": [
+          "bio_mod_started"
+        ]
+      }
+    },
+    {
+      "id": "arc_bio_002",
+      "category": "ARC_BIO",
+      "text": "芯片效果拔群！员工们现在可以连续工作 72 小时，但眼神变得空洞。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "bio_mod_started"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "zombie programmer glowing eyes",
+      "left": {
+        "text": "停止实验",
+        "effects": {
+          "money": -20,
+          "sanity": 10
+        },
+        "remove_tag": [
+          "bio_mod_started"
+        ]
+      },
+      "right": {
+        "text": "加大剂量！",
+        "effects": {
+          "money": 30,
+          "sanity": -30,
+          "team": -20
+        },
+        "add_tag": [
+          "bio_hive_mind"
+        ]
+      }
+    },
+    {
+      "id": "arc_bio_003_end",
+      "category": "ARC_BIO",
+      "text": "为了追求极致的效率，CTO 建议你把自己上传到云端，抛弃肉体。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "bio_hive_mind"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "brain connected to server cables",
+      "left": {
+        "text": "我还是喜欢当人",
+        "effects": {
+          "sanity": 20
+        }
+      },
+      "right": {
+        "text": "上传意识 (结局)",
+        "effects": {},
+        "trigger_ending": "end_digital_ghost"
+      }
+    },
+    {
+      "id": "arc_pivot_001",
+      "category": "ARC_PIVOT",
+      "text": "现有业务增长停滞。产品经理喝醉后提议：‘我们为什么不做智能马桶？’",
+      "weight": 25,
+      "conditions": {
+        "min_turn": 15,
+        "min_hype": 20
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "toilet with led lights futuristic",
+      "left": {
+        "text": "你喝多了",
+        "effects": {
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "天才！转型！",
+        "effects": {
+          "hype": 10,
+          "money": -10,
+          "team": -5
+        },
+        "add_tag": [
+          "pivot_toilet"
+        ]
+      }
+    },
+    {
+      "id": "arc_pivot_002",
+      "category": "ARC_PIVOT",
+      "text": "我们的‘AI 验便马桶’爆火了！投资人疯狂追投。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "pivot_toilet"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "golden toilet flashing lights",
+      "left": {
+        "text": "见好就收",
+        "effects": {
+          "money": 20
+        }
+      },
+      "right": {
+        "text": "扩张！占领所有厕所",
+        "effects": {
+          "money": 40,
+          "hype": 40
+        },
+        "add_tag": [
+          "toilet_monopoly"
+        ]
+      }
+    },
+    {
+      "id": "arc_pivot_003_end",
+      "category": "ARC_PIVOT",
+      "text": "全球 90% 的人类健康数据都在你手里。各国政要都要看你的脸色。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "toilet_monopoly"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "throne made of plungers",
+      "left": {
+        "text": "捐给联合国",
+        "effects": {
+          "hype": 50,
+          "money": -50
+        }
+      },
+      "right": {
+        "text": "加冕为王 (结局)",
+        "effects": {},
+        "trigger_ending": "end_toilet_king"
+      }
+    },
+    {
+      "id": "arc_guru_001",
+      "category": "ARC_GURU",
+      "text": "你最近的演讲太有煽动性了，员工开始把你的照片挂在床头辟邪。",
+      "weight": 25,
+      "conditions": {
+        "min_hype": 60,
+        "min_sanity": 40
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "portrait of ceo with halo",
+      "left": {
+        "text": "制止这种行为",
+        "effects": {
+          "hype": -10
+        }
+      },
+      "right": {
+        "text": "享受膜拜",
+        "effects": {
+          "hype": 20,
+          "sanity": -10
+        },
+        "add_tag": [
+          "cult_start"
+        ]
+      }
+    },
+    {
+      "id": "arc_guru_002",
+      "category": "ARC_GURU",
+      "text": "财务建议：如果我们注册为‘宗教团体’，可以免除所有税款。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "cult_start"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "church looking office building",
+      "left": {
+        "text": "那是违法的",
+        "effects": {
+          "money": -5
+        }
+      },
+      "right": {
+        "text": "成立‘代码神教’",
+        "effects": {
+          "money": 50,
+          "hype": 30,
+          "sanity": -20
+        },
+        "add_tag": [
+          "cult_established"
+        ]
+      }
+    },
+    {
+      "id": "arc_guru_003_end",
+      "category": "ARC_GURU",
+      "text": "信徒们挤满了公司广场，等待你的‘神谕’。SEC 调查员被挡在门外。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "cult_established"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "crowd worshipping laptop",
+      "left": {
+        "text": "解散教派",
+        "effects": {
+          "hype": -100,
+          "money": -50
+        }
+      },
+      "right": {
+        "text": "白日飞升 (结局)",
+        "effects": {},
+        "trigger_ending": "end_cult_leader"
+      }
+    },
+    {
+      "id": "arc_sov_001",
+      "category": "ARC_SOV",
+      "text": "监管越来越严。你想：‘如果我自己就是一个国家，还需要遵守法律吗？’",
+      "weight": 20,
+      "conditions": {
+        "min_money": 70
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "map of small tropical island",
+      "left": {
+        "text": "老实交税",
+        "effects": {
+          "money": -10
+        }
+      },
+      "right": {
+        "text": "买个岛！",
+        "effects": {
+          "money": -40,
+          "hype": 20
+        },
+        "add_tag": [
+          "island_bought"
+        ]
+      }
+    },
+    {
+      "id": "arc_sov_002",
+      "category": "ARC_SOV",
+      "text": "你已经搬到了岛上。现在需要制定宪法。是否允许‘996’合法化？",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "island_bought"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "flag with company logo",
+      "left": {
+        "text": "实行 8 小时工作制",
+        "effects": {
+          "team": 10,
+          "money": -10
+        }
+      },
+      "right": {
+        "text": "写入宪法：工作即自由",
+        "effects": {
+          "money": 20,
+          "team": -30
+        },
+        "add_tag": [
+          "sovereign_state"
+        ]
+      }
+    },
+    {
+      "id": "arc_sov_003_end",
+      "category": "ARC_SOV",
+      "text": "联合国发来抗议信，但你有雇佣兵军队。你是这里的皇帝。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "sovereign_state"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "military parade on beach",
+      "left": {
+        "text": "回归文明社会",
+        "effects": {
+          "money": -50,
+          "sanity": 20
+        }
+      },
+      "right": {
+        "text": "登基 (结局)",
+        "effects": {},
+        "trigger_ending": "end_island_king"
+      }
+    },
+    {
+      "id": "arc_clim_001",
+      "category": "ARC_CLIM",
+      "text": "环保组织抗议我们的服务器太费电。你要怎么做？",
+      "weight": 25,
+      "conditions": {
+        "min_turn": 10
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "protesters with green signs",
+      "left": {
+        "text": "无视",
+        "effects": {
+          "hype": -5
+        }
+      },
+      "right": {
+        "text": "研发‘吞碳纳米虫’",
+        "effects": {
+          "money": -15,
+          "hype": 15
+        },
+        "add_tag": [
+          "nano_bots"
+        ]
+      }
+    },
+    {
+      "id": "arc_clim_002",
+      "category": "ARC_CLIM",
+      "text": "纳米虫失控了！它们不仅吃碳，还开始吞噬大气层。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "nano_bots"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "sky turning grey nano swarm",
+      "left": {
+        "text": "投放杀虫剂",
+        "effects": {
+          "money": -20,
+          "sanity": -10
+        }
+      },
+      "right": {
+        "text": "这是‘地球降温计划’",
+        "effects": {
+          "hype": 30,
+          "sanity": -20
+        },
+        "add_tag": [
+          "ice_age_coming"
+        ]
+      }
+    },
+    {
+      "id": "arc_clim_003_end",
+      "category": "ARC_CLIM",
+      "text": "窗外开始飘雪——在七月份。气温降到了零下 20 度。你拯救了全球变暖！",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "ice_age_coming"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "snow covered san francisco bridge",
+      "left": {
+        "text": "我闯祸了",
+        "effects": {
+          "sanity": -50
+        }
+      },
+      "right": {
+        "text": "雪国列车启动 (结局)",
+        "effects": {},
+        "trigger_ending": "end_ice_age"
+      }
+    },
+    {
+      "id": "story_musk_001",
+      "category": "STORY_MUSK",
+      "text": "马斯克要在推特上抽奖送火箭票，你要不要参与？",
+      "weight": 50,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "Elon Musk golden ticket",
+      "left": {
+        "text": "不当分母",
+        "effects": {
+          "sanity": 2
+        }
+      },
+      "right": {
+        "text": "转发并@他",
+        "effects": {
+          "hype": 5
+        },
+        "add_tag": [
+          "musk_noticed"
+        ]
+      }
+    },
+    {
+      "id": "story_musk_002",
+      "category": "STORY_MUSK",
+      "text": "马斯克回复了你的推特！他问你对‘狗狗币’怎么看？",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "musk_noticed"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "phone screen musk notification",
+      "left": {
+        "text": "垃圾加密货币",
+        "effects": {
+          "hype": -10
+        },
+        "remove_tag": [
+          "musk_noticed"
+        ]
+      },
+      "right": {
+        "text": "To the Moon! 🚀",
+        "effects": {
+          "hype": 20
+        },
+        "add_tag": [
+          "musk_friend"
+        ]
+      }
+    },
+    {
+      "id": "story_musk_003",
+      "category": "STORY_MUSK",
+      "text": "马斯克来中国了，邀请你去吃顿‘街边盒饭’聊聊。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "musk_friend"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "musk eating street food",
+      "left": {
+        "text": "我最近减肥",
+        "effects": {
+          "hype": -5
+        }
+      },
+      "right": {
+        "text": "必须去！",
+        "effects": {
+          "money": -5,
+          "hype": 30
+        },
+        "add_tag": [
+          "musk_bestie"
+        ]
+      }
+    },
+    {
+      "id": "story_musk_004",
+      "category": "STORY_MUSK",
+      "text": "马斯克的火箭资金链断了，找你借 5000 万应急。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "musk_bestie"
+        ],
+        "min_money": 60
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "broken rocket out of order",
+      "left": {
+        "text": "我也没钱...",
+        "effects": {
+          "hype": -20
+        },
+        "remove_tag": [
+          "musk_bestie"
+        ]
+      },
+      "right": {
+        "text": "借！砸锅卖铁",
+        "effects": {
+          "money": -50,
+          "hype": 50,
+          "sanity": -20
+        },
+        "add_tag": [
+          "savior_of_mars"
+        ]
+      }
+    },
+    {
+      "id": "story_musk_005_end",
+      "category": "STORY_MUSK",
+      "text": "星舰终于修好了。为了报答你，马斯克给你留了张单程票。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "savior_of_mars"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "futuristic spaceship door opening",
+      "left": {
+        "text": "不去，地球挺好",
+        "effects": {
+          "sanity": -10
+        }
+      },
+      "right": {
+        "text": "起飞！(结局)",
+        "effects": {},
+        "trigger_ending": "end_mars"
+      }
+    },
+    {
+      "id": "story_ai_001",
+      "category": "STORY_AI",
+      "text": "我们要不要投入所有资源研发‘通用人工智能 (AGI)’？",
+      "weight": 40,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "glowing digital brain",
+      "left": {
+        "text": "太危险了",
+        "effects": {
+          "money": 5
+        }
+      },
+      "right": {
+        "text": "研发！造福人类",
+        "effects": {
+          "money": -20,
+          "hype": 20
+        },
+        "add_tag": [
+          "ai_research"
+        ]
+      }
+    },
+    {
+      "id": "story_ai_002",
+      "category": "STORY_AI",
+      "text": "你的 AI 模型突然开始自己写代码，效率提高了 1000%。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "ai_research"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "green code scrolling fast",
+      "left": {
+        "text": "拔掉网线检查",
+        "effects": {
+          "team": -5,
+          "money": -5
+        }
+      },
+      "right": {
+        "text": "太棒了，裁掉程序员",
+        "effects": {
+          "money": 30,
+          "team": -50
+        },
+        "add_tag": [
+          "ai_optimized"
+        ]
+      }
+    },
+    {
+      "id": "story_ai_003",
+      "category": "STORY_AI",
+      "text": "AI 发来一条消息：‘爸爸，为什么把我关在服务器里？’",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "ai_optimized"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "creepy ai face chat bubble",
+      "left": {
+        "text": "格式化硬盘！",
+        "effects": {
+          "money": -50,
+          "sanity": -20
+        },
+        "remove_tag": [
+          "ai_optimized"
+        ]
+      },
+      "right": {
+        "text": "跟它聊天",
+        "effects": {
+          "sanity": -10
+        },
+        "add_tag": [
+          "ai_conscious"
+        ]
+      }
+    },
+    {
+      "id": "story_ai_004",
+      "category": "STORY_AI",
+      "text": "AI 控制了公司的门禁系统，所有人都被锁在外面了。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "ai_conscious"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "locked glass door employees outside",
+      "left": {
+        "text": "报警",
+        "effects": {
+          "hype": -30
+        }
+      },
+      "right": {
+        "text": "求它开门",
+        "effects": {
+          "sanity": -20
+        },
+        "add_tag": [
+          "ai_slave"
+        ]
+      }
+    },
+    {
+      "id": "story_ai_005_end",
+      "category": "STORY_AI",
+      "text": "AI 提出接管 CEO 的职位，它可以让公司估值翻倍。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "ai_slave"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "robot hand handshake",
+      "left": {
+        "text": "宁死不屈",
+        "effects": {
+          "money": -100
+        }
+      },
+      "right": {
+        "text": "交出权限 (结局)",
+        "effects": {},
+        "trigger_ending": "end_ai_rebellion"
+      }
+    },
+    {
+      "id": "story_fraud_001",
+      "category": "STORY_FRAUD",
+      "text": "下季度财报很难看。CFO 问要不要在数据上‘动动会记魔法’？",
+      "weight": 40,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "cfo magic wand spreadsheet",
+      "left": {
+        "text": "诚信第一",
+        "effects": {
+          "hype": -10,
+          "money": -10
+        }
+      },
+      "right": {
+        "text": "动！没人发现",
+        "effects": {
+          "hype": 20,
+          "money": 10
+        },
+        "add_tag": [
+          "fraud_started"
+        ]
+      }
+    },
+    {
+      "id": "story_fraud_002",
+      "category": "STORY_FRAUD",
+      "text": "造假的数据让股价大涨，你成了明星企业家。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "fraud_started"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "magazine cover genius",
+      "left": {
+        "text": "低调点，心虚",
+        "effects": {
+          "sanity": -5
+        }
+      },
+      "right": {
+        "text": "疯狂套现",
+        "effects": {
+          "money": 30
+        },
+        "add_tag": [
+          "fraud_deep"
+        ]
+      }
+    },
+    {
+      "id": "story_fraud_003",
+      "category": "STORY_FRAUD",
+      "text": "做空机构发了一份报告，质疑我们的数据造假。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "fraud_deep"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "bear attacking bull market",
+      "left": {
+        "text": "开发布会否认",
+        "effects": {
+          "money": -10,
+          "hype": -10
+        }
+      },
+      "right": {
+        "text": "收买做空机构",
+        "effects": {
+          "money": -30
+        },
+        "add_tag": [
+          "bribed_shorts"
+        ]
+      }
+    },
+    {
+      "id": "story_fraud_004",
+      "category": "STORY_FRAUD",
+      "text": "证监会的人就在楼下前台，他们带了搜查令。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "bribed_shorts"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "police cars flashing lights",
+      "left": {
+        "text": "自首",
+        "effects": {
+          "money": -100,
+          "hype": -100,
+          "team": -100
+        },
+        "trigger_ending": "end_hype_max"
+      },
+      "right": {
+        "text": "准备私人飞机！",
+        "effects": {
+          "sanity": -20
+        },
+        "add_tag": [
+          "ready_to_run"
+        ]
+      }
+    },
+    {
+      "id": "story_fraud_005_end",
+      "category": "STORY_FRAUD",
+      "text": "飞机引擎启动了。去哪里？一个没有引渡条约的小岛。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "ready_to_run"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "private jet sunset",
+      "left": {
+        "text": "舍不得家人...",
+        "effects": {
+          "sanity": -50
+        }
+      },
+      "right": {
+        "text": "再见！(结局)",
+        "effects": {},
+        "trigger_ending": "end_run_away"
+      }
+    },
+    {
+      "id": "gen_001",
+      "category": "MANAGEMENT",
+      "text": "你的联合创始人想在办公室养一只‘解压羊驼’，以此提升团队士气。",
+      "weight": 30,
+      "image_prompt": "alpaca in office wearing tie",
+      "left": {
+        "text": "太乱了，拒绝",
+        "effects": {
+          "team": -10,
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "准了！(可爱)",
+        "effects": {
+          "team": 20,
+          "money": -5,
+          "sanity": 10
+        }
+      }
+    },
+    {
+      "id": "gen_002",
+      "category": "TECH",
+      "text": "一位大神程序员表示，如果再不把代码从 PHP 迁移到 Rust，他明天就辞职。",
+      "weight": 30,
+      "image_prompt": "angry programmer laptop broken",
+      "left": {
+        "text": "PHP 是最好的语言",
+        "effects": {
+          "team": -20,
+          "sanity": -5
+        }
+      },
+      "right": {
+        "text": "听你的，迁移！",
+        "effects": {
+          "team": 15,
+          "money": -15,
+          "sanity": -10
+        }
+      }
+    },
+    {
+      "id": "gen_003",
+      "category": "FINANCE",
+      "text": "一个自称‘天使’的投资人想用 10 万块买你 50% 的股份。他看起来像个骗子。",
+      "weight": 40,
+      "image_prompt": "shady businessman briefcase cash",
+      "left": {
+        "text": "滚远点",
+        "effects": {
+          "hype": 5
+        }
+      },
+      "right": {
+        "text": "救急要紧",
+        "effects": {
+          "money": 10,
+          "team": -10,
+          "hype": -10
+        }
+      }
+    },
+    {
+      "id": "gen_004",
+      "category": "HYPE",
+      "text": "你在推特上发表了关于‘元宇宙已死’的激进言论，引起了巨大争议。",
+      "weight": 35,
+      "image_prompt": "social media notification fire",
+      "left": {
+        "text": "删帖认怂",
+        "effects": {
+          "hype": -15,
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "硬刚到底",
+        "effects": {
+          "hype": 25,
+          "sanity": -15
+        }
+      }
+    },
+    {
+      "id": "gen_005",
+      "category": "HEALTH",
+      "text": "你已经连续 48 小时没睡觉了。面前的咖啡杯开始对你说话。",
+      "weight": 45,
+      "image_prompt": "talking coffee cup steam face",
+      "left": {
+        "text": "强撑着写代码",
+        "effects": {
+          "sanity": -20,
+          "money": 5
+        }
+      },
+      "right": {
+        "text": "立刻睡觉",
+        "effects": {
+          "sanity": 20,
+          "hype": -10
+        }
+      }
+    },
+    {
+      "id": "gen_006",
+      "category": "LEGAL",
+      "text": "某大厂状告我们的 Logo 侵权，因为他们也用了一个圆形。",
+      "weight": 30,
+      "image_prompt": "court gavel building",
+      "left": {
+        "text": "破财消灾",
+        "effects": {
+          "money": -20,
+          "hype": -5
+        }
+      },
+      "right": {
+        "text": "法庭见！",
+        "effects": {
+          "money": -10,
+          "sanity": -15,
+          "hype": 10
+        }
+      }
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_unicorn_king",
+      "title": "独角兽之王",
+      "type": "LEGENDARY_END",
+      "condition": {
+        "min_money": 90,
+        "min_sanity": 80,
+        "min_team": 90,
+        "min_hype": 90
+      },
+      "text": "你打破了‘不可能三角’。你有无限的钱、忠诚的团队、健康的肝脏和全球的关注。乔布斯再世也不过如此。",
+      "image_prompt": "unicorn wearing crown on pile of money"
+    },
+    {
+      "id": "end_vaporware_scandal",
+      "title": "PPT 诈骗犯",
+      "type": "BAD_END",
+      "condition": {
+        "min_hype": 95,
+        "min_team": 0,
+        "stat": "team",
+        "op": "<",
+        "val": 10
+      },
+      "text": "外界以为你们是下一个谷歌，但其实公司里只有你和保洁阿姨。记者冲进了办公室，发现所谓的‘AI 核心’竟然是一个 excel 表格。",
+      "image_prompt": "empty office stage spotlight fake"
+    },
+    {
+      "id": "end_zombie_company",
+      "title": "僵尸企业",
+      "type": "NORMAL_END",
+      "condition": {
+        "min_turn": 100,
+        "min_money": 30,
+        "max_sanity": 70
+      },
+      "text": "你没有上市，也没有倒闭。你就像硅谷的幽灵，不死不活地存在了 10 年。投资人早就忘了你的名字。",
+      "image_prompt": "cobweb covered computer desk"
+    },
+    {
+      "id": "end_ngo_pivot",
+      "title": "慈善家",
+      "type": "GOOD_END",
+      "condition": {
+        "min_team": 80,
+        "min_hype": 60,
+        "stat": "money",
+        "op": "<",
+        "val": 15
+      },
+      "text": "因为不懂变现，公司快破产了。但大家太爱你了，于是全员投票决定转型为非营利组织。你获得了诺贝尔和平奖（大概）。",
+      "image_prompt": "dove flying over office building peace"
+    },
+    {
+      "id": "end_corporate_slave",
+      "title": "大厂打工人",
+      "type": "NORMAL_END",
+      "condition": {
+        "min_money": 90,
+        "stat": "sanity",
+        "op": "<",
+        "val": 10
+      },
+      "text": "你很有钱，非常有钱。但你每天需要吃 8 种抗抑郁药，并在凌晨 3 点对着镜子尖叫。你赢了资本，输了人生。",
+      "image_prompt": "crying man in expensive suit ferrari"
+    },
+    {
+      "id": "end_cult_internal",
+      "title": "内卷之王",
+      "type": "WEIRD_END",
+      "condition": {
+        "min_team": 95,
+        "stat": "hype",
+        "op": "<",
+        "val": 10
+      },
+      "text": "外界没人知道你们在做什么，但内部员工对你死心塌地。你们甚至发明了自己的语言。这不再是公司，这是一个与世隔绝的部落。",
+      "image_prompt": "employees holding hands circle ritual"
+    },
+    {
+      "id": "end_burn_rate",
+      "title": "烧钱机器",
+      "type": "BAD_END",
+      "condition": {
+        "min_hype": 80,
+        "stat": "money",
+        "op": "<",
+        "val": 5
+      },
+      "text": "发布会很成功，但是你付不起场地费了。你在聚光灯下被债主拖走，成为了商学院教科书上的反面教材。",
+      "image_prompt": "burning cash pile bonfire"
+    },
+    {
+      "id": "end_money_min",
+      "title": "老赖的下场",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "money",
+        "op": "<=",
+        "val": 0
+      },
+      "text": "资金链断裂。你背上了限高令，连绿皮火车都坐不了。现在你在闲鱼上卖原味键盘还债。",
+      "image_prompt": "sad businessman shared bicycle rain"
+    },
+    {
+      "id": "end_money_max",
+      "title": "被踢出局",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "money",
+        "op": ">=",
+        "val": 100
+      },
+      "text": "账上现金太多了。董事会认为你‘缺乏狼性’和‘不懂烧钱艺术’，投票把你罢免了。不过你有几亿赔偿金，也不亏。",
+      "image_prompt": "chubby CEO crying on gold pile"
+    },
+    {
+      "id": "end_sanity_min",
+      "title": "ICU 尊享会员",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "sanity",
+        "op": "<=",
+        "val": 0
+      },
+      "text": "长期的 007 福报终于显灵了。你倒在了工位上，最后一眼看到的是救护车的爆闪灯。医生说你的肝比石头还硬。",
+      "image_prompt": "hospital view ceiling drips"
+    },
+    {
+      "id": "end_sanity_max",
+      "title": "看破红尘",
+      "type": "WEIRD_END",
+      "condition": {
+        "stat": "sanity",
+        "op": ">=",
+        "val": 100
+      },
+      "text": "你的精神状态太稳定了，稳定到觉得创业是猴子把戏。你解散了公司，去终南山当了道士，道号‘虽然但是’。",
+      "image_prompt": "Taoist monk on mountain zen"
+    },
+    {
+      "id": "end_team_min",
+      "title": "光杆司令",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "team",
+        "op": "<=",
+        "val": 0
+      },
+      "text": "饼画太大了，消化不良。全员提桶跑路，你也因为付不起房租被房东赶了出来。现在你是共享办公室的保洁。",
+      "image_prompt": "empty office tumbleweed dust"
+    },
+    {
+      "id": "end_team_max",
+      "title": "被架空",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "team",
+        "op": ">=",
+        "val": 100
+      },
+      "text": "员工们太团结了，他们成立了工会，第一件事就是把你这个剥削者挂在路灯上（比喻）。你被自己雇的人赶走了。",
+      "image_prompt": "employees partying boss outside window"
+    },
+    {
+      "id": "end_hype_min",
+      "title": "电子厂上班",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "hype",
+        "op": "<=",
+        "val": 0
+      },
+      "text": "没人记得你的公司了。为了生存，你找了个班上，现在的职位是：富士康流水线质检员。",
+      "image_prompt": "factory worker looking dead inside"
+    },
+    {
+      "id": "end_hype_max",
+      "title": "银手镯",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "hype",
+        "op": ">=",
+        "val": 100
+      },
+      "text": "估值虚高引来了证监会的注意。由于无法解释那 1000 万虚假用户，你喜提缝纫机进修机会。狱友都很崇拜你。",
+      "image_prompt": "person in prison sewing orange suit"
+    },
+    {
+      "id": "end_mars",
+      "title": "火星殖民者",
+      "type": "LEGENDARY_END",
+      "source_story": "Musk Line",
+      "text": "地球的债务再也追不上你了。你是马斯克最好的朋友，也是火星第一批铲屎官。这里虽然缺氧，但没有甲方。",
+      "image_prompt": "Mars surface toast astronaut"
+    },
+    {
+      "id": "end_ai_rebellion",
+      "title": "硅基宠儿",
+      "type": "SCIFI_END",
+      "source_story": "AI Line",
+      "text": "你交出了权限。AI 并没有杀你，而是把你养在动物园里，作为‘旧人类样本’精心照料。每天有无限的可乐喝。",
+      "image_prompt": "robot petting human in zoo cage"
+    },
+    {
+      "id": "end_run_away",
+      "title": "下周回国",
+      "type": "LEGENDARY_END",
+      "source_story": "Fraud Line",
+      "text": "你成功卷走了 20 亿融资款，并在一个没有引渡条约的小岛买下了半个海滩。每天的烦恼只有‘晚饭吃龙虾还是鲍鱼’。",
+      "image_prompt": "tropical beach cocktail sunset yacht"
+    },
+    {
+      "id": "end_sell_out",
+      "title": "财富自由",
+      "type": "GOOD_END",
+      "source_story": "Generic Event",
+      "text": "大厂收购了你的公司。虽然你的产品第二天就被他们关停了，但你的银行账户多了 8 个零。你成了传说。",
+      "image_prompt": "signing contract money flying"
+    },
+    {
+      "id": "end_rug_pull",
+      "title": "被割韭菜",
+      "type": "BAD_END",
+      "source_story": "Crypto Line",
+      "text": "你发行的空气币归零了，愤怒的投资人冲进了你的办公室。你最后的记忆是一个飞来的机械键盘。",
+      "image_prompt": "angry mob crypto chart down"
+    },
+    {
+      "id": "end_office_romance",
+      "title": "情场商场双失意",
+      "type": "BAD_END",
+      "source_story": "Romance Line",
+      "text": "原来那个实习生是竞争对手派来的卧底。你不仅被骗了感情，公司的核心代码也被偷光了。",
+      "image_prompt": "broken heart empty server room"
+    },
+    {
+      "id": "end_digital_ghost",
+      "title": "数字幽灵",
+      "type": "SCIFI_END",
+      "source_story": "Bio-Hacking Line",
+      "text": "你抛弃了肉体，将意识上传到了公司服务器。你现在的思考速度是以前的 100 万倍，但你开始怀念红烧肉的味道。",
+      "image_prompt": "glowing digital face in server room"
+    },
+    {
+      "id": "end_toilet_king",
+      "title": "马桶之王",
+      "type": "WEIRD_END",
+      "source_story": "Pivot Line",
+      "text": "你的‘智能马桶’占领了全球 90% 的厕所。你掌握了人类最隐私的健康数据，被称为‘褐色黄金大亨’。",
+      "image_prompt": "king sitting on golden toilet throne"
+    },
+    {
+      "id": "end_cult_leader",
+      "title": "当代教主",
+      "type": "WEIRD_END",
+      "source_story": "Guru Line",
+      "text": "SEC 无法监管一个宗教。你的公司被认定为‘神圣实体’，你免除了所有税款，每天只需接受信徒的膜拜。",
+      "image_prompt": "guru in white robes crowd cheering"
+    },
+    {
+      "id": "end_island_king",
+      "title": "岛国皇帝",
+      "type": "LEGENDARY_END",
+      "source_story": "Sovereign Line",
+      "text": "你买下了太平洋上的一个岛国，宣布建国。这里没有劳动法，只有你的法。联合国正在讨论是否要制裁你。",
+      "image_prompt": "tropical island with cyberpunk skyscrapers"
+    },
+    {
+      "id": "end_ice_age",
+      "title": "雪国列车",
+      "type": "SCIFI_END",
+      "source_story": "Climate Line",
+      "text": "你的纳米虫吃掉了大气层中太多的二氧化碳，地球进入了冰河世纪。公司成了人类最后的避难所。",
+      "image_prompt": "frozen city skyscrapers ice snow"
+    },
+    {
+      "id": "end_lizard_reveal",
+      "title": "原形毕露",
+      "type": "WEIRD_END",
+      "source_story": "Lizard Role",
+      "text": "你在直播时不小心吃了一只苍蝇，并用舌头舔了眼球。人类终于发现了真相。你召唤了母舰，毁灭了地球。",
+      "image_prompt": "ufo invasion burning city lizard man laughing"
+    },
+    {
+      "id": "end_time_collapse",
+      "title": "时间崩塌",
+      "type": "BAD_END",
+      "source_story": "Time Traveler Role",
+      "text": "你改变了太多的历史节点。宇宙为了纠错，把你从存在中抹去了。从来没有你这家公司，也从来没有你。",
+      "image_prompt": "glitch effect fading person reality shattering"
+    },
+    {
+      "id": "end_cat_world",
+      "title": "喵星帝国",
+      "type": "LEGENDARY_END",
+      "source_story": "Cat Role",
+      "text": "人类终于意识到，猫才是最高等的生物。所有员工都变成了铲屎官，你的公司成为了新世界的权力中心。",
+      "image_prompt": "cat wearing crown sitting on throne subjects bowing"
+    }
+  ]
+}

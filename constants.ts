@@ -1,13 +1,17 @@
 
-import { ROLES as ROLES_DATA } from './data/roles';
-import { ENDINGS as ENDINGS_DATA } from './data/endings';
-import { ALL_CARDS } from './data/cards/index';
+import type { RulesetBundle } from './domain/creator/packTypes';
+import { parseRulesetBundle } from './domain/creator/packSchema';
+import svFounderBundleJson from './content/pgc/sv-founder/bundles/v1/bundle.json';
 import { SHOP_ITEMS as SHOP_DATA } from './data/shop';
 import { RELICS as RELICS_DATA } from './data/relics';
 
-export const ROLES = ROLES_DATA;
-export const ENDINGS = ENDINGS_DATA;
-export const CARDS = ALL_CARDS;
+const svFounderBundle: RulesetBundle = (import.meta as any).env?.DEV
+  ? parseRulesetBundle(svFounderBundleJson)
+  : (svFounderBundleJson as RulesetBundle);
+
+export const ROLES = svFounderBundle.roles ?? [];
+export const ENDINGS = svFounderBundle.endings;
+export const CARDS = svFounderBundle.cards;
 export const SHOP_ITEMS = SHOP_DATA;
 export const RELICS = RELICS_DATA;
 

@@ -1,0 +1,10 @@
+{
+  "pack_id": "sv-founder",
+  "version": "1.0.0",
+  "title": "Silicon Valley Founder (PGC)",
+  "description": "Branching narrative + ending collection starter ruleset.",
+  "stats": ["money", "sanity", "team", "hype"],
+  "recommended_length": "medium",
+  "creator_tier_required": "tier0"
+}
+
