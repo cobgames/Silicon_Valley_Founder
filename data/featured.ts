@@ -4,11 +4,11 @@ import { StoryCardData } from '../types';
 export const MOCK_FEATURED: StoryCardData[] = [
   {
     id: 'sv-founder',
-    title: 'Lost in a Dream',
+    title: 'Silicon Valley Founder',
     coverImage: 'https://images.unsplash.com/photo-1493723843671-1d655e7d98f0?auto=format&fit=crop&w=1000&q=80',
-    author: { name: 'Lead', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=nexus' },
+    author: { name: 'Official', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=official' },
     stats: { heat: 42000, likes: 1200 },
-    tags: ['Cozy', 'Anime', 'Sanctuary']
+    tags: ['PGC', 'Branching', 'Endings']
   },
   {
     id: 'story-7',

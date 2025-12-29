@@ -35,6 +35,8 @@ export const ExploreGrid: React.FC<ExploreGridProps> = ({
   onEnterStream
 }) => {
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
+  const hero = featuredStories[activeHeroIndex];
+  const heroIsProject = hero?.id === 'sv-founder';
 
   useEffect(() => {
     if (featuredStories.length > 0) {
@@ -69,32 +71,32 @@ export const ExploreGrid: React.FC<ExploreGridProps> = ({
             <AnimatePresence mode="wait">
               {featuredStories.length > 0 ? (
                 <motion.div
-                  key={featuredStories[activeHeroIndex].id}
+                  key={hero.id}
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -20 }}
                   transition={{ duration: 0.6, ease: "easeInOut" }}
                   className="absolute inset-0 cursor-pointer"
-                  onClick={onEnterStream}
+                  onClick={() => (heroIsProject ? onPlayProject(hero.id) : onEnterStream())}
                 >
                   <SafeImage 
-                    src={featuredStories[activeHeroIndex].coverImage} 
+                    src={hero.coverImage} 
                     className="w-full h-full object-cover" 
-                    alt={featuredStories[activeHeroIndex].title} 
+                    alt={hero.title} 
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                   <div className="absolute inset-0 p-6 flex items-end justify-between">
                     <div className="flex flex-col gap-1 max-w-[70%] text-left">
-                       <h2 className="text-2xl font-black text-white leading-tight drop-shadow-lg">{featuredStories[activeHeroIndex].title}</h2>
+                       <h2 className="text-2xl font-black text-white leading-tight drop-shadow-lg">{hero.title}</h2>
                        <div className="flex items-center gap-1.5 opacity-80">
                          <div className="w-5 h-5 rounded-full overflow-hidden border border-white/20">
-                            <SafeImage src={featuredStories[activeHeroIndex].author.avatar} alt="Author" className="w-full h-full" />
+                            <SafeImage src={hero.author.avatar} alt="Author" className="w-full h-full" />
                          </div>
-                         <span className="text-white text-[10px] font-bold">By {featuredStories[activeHeroIndex].author.name}</span>
+                         <span className="text-white text-[10px] font-bold">By {hero.author.name}</span>
                        </div>
                     </div>
                     <button 
-                      onClick={(e) => { e.stopPropagation(); onPlayProject(featuredStories[activeHeroIndex].id); }}
+                      onClick={(e) => { e.stopPropagation(); heroIsProject ? onPlayProject(hero.id) : onEnterStream(); }}
                       className="w-12 h-12 bg-[#A8E6CF] text-black rounded-2xl flex items-center justify-center shadow-xl hover:scale-110 active:scale-95 transition-all border border-[#A8E6CF]/40"
                     >
                       <Play size={20} fill="black" />
