@@ -6,6 +6,7 @@ import { ShopView } from '../../views/ShopView';
 import { GameView } from '../../views/GameView';
 import { EndingView } from '../../views/EndingView';
 import { GraveyardView } from '../../views/GraveyardView';
+import type { ResolvedStageTheme } from '../../domain/theme';
 
 interface SVFounderEngineProps {
   onExit: (data: any) => void;
@@ -53,13 +54,14 @@ export const SVFounderEngine: React.FC<SVFounderEngineProps> = ({ onExit }) => {
         <GameView 
           gameState={engine.gameState}
           role={engine.selectedRole}
-          theme={engine.theme}
+          theme={engine.theme as ResolvedStageTheme}
           prevStats={engine.prevStats}
           triggerShake={engine.triggerShake}
           projectedEffect={engine.projectedEffect}
           setProjectedEffect={engine.setProjectedEffect}
           onChoice={engine.handleChoice}
           onQuit={handleBackToPlatform}
+          debugTheme={engine.debugTheme}
         />
       ) : null;
     case GameViewType.ENDING:

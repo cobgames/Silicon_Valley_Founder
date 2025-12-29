@@ -16,6 +16,20 @@ Theme Pack 是“题材审美与 UI 质感”的可复用配置包，用于：
 
 当前策略：**官方先提供多套 Theme**，创作者在创作期可随意切换预览；一旦发布到线上版本（Release），Theme 固定到该版本。
 
+### 2. 如何使用 Theme（PGC / 规则包作者）
+sv-founder 的 Theme 采用“规则包声明 + Theme Pack 文件”的方式管理：
+
+1) 在 `content/pgc/sv-founder/ruleset.json` 中配置：
+- `default_theme_id`：默认主题（进入项目时使用）
+- `available_theme_ids`：可选主题列表（供创作期/测试切换）
+
+2) 在 `content/pgc/sv-founder/themes/` 下新增/修改 Theme Pack：
+- 文件名建议与 `theme_id` 一致：`<theme_id>.json`
+- 每个 Theme Pack 由一组 tokens 组成，分别覆盖三个阶段（GARAGE / HUB / EMPIRE）的基础 UI 色彩与标签
+
+3) 运行时加载与表现：
+- 游戏会按回合数将阶段划分为 `garage` / `hub` / `empire`，并从 Theme tokens 中解析对应的 `bg/text/label/accent/ui`。
+
 ### 2. sv-founder（第一个 PGC 项目）已提供 5 套 Theme
 文件位置：`content/pgc/sv-founder/themes/`
 
@@ -25,7 +39,13 @@ Theme Pack 是“题材审美与 UI 质感”的可复用配置包，用于：
 - `retro_80s`：Retro 80s / 80年代复古（怀旧、温暖对比）
 - `cyber_neon`：Cyber Neon / 赛博霓虹（科技/高 hype、暗底霓虹）
 
-### 3. 待办（未来可补充）
+### 3. 测试：在 sv-founder 运行时快速切换 Theme
+为了便于调色与审美评估，sv-founder 在开发环境提供一个测试入口：
+- 进入游戏后，左上角会出现 `Theme` 按钮（仅用于测试）
+- 点击可打开 Theme 列表，选择后会立即切换并保存到本地（下次打开仍会保持）
+- 若要恢复默认主题：选择 `default`（或删除本地存储中的主题键）
+
+### 4. 待办（未来可补充）
 - `noir_minimal`：黑白极简（高克制、适合“冷幽默/现实讽刺”题材）
 - `warm_cafe`：咖啡馆暖调（治愈/日常/ASMR）
 - `paper_scrapbook`：手账纸张（手作/拼贴/轻 UGC 氛围）
@@ -44,6 +64,19 @@ Theme Packs are reusable “aesthetic + UI tactility” configs to:
 
 Policy: official themes first; creators can preview-switch during drafting; once published (Release), the theme is frozen for that release.
 
+### 2. How to Use Themes (PGC / Ruleset Authors)
+sv-founder themes are managed via:
+1) `content/pgc/sv-founder/ruleset.json`
+- `default_theme_id`
+- `available_theme_ids`
+
+2) Theme Pack files in `content/pgc/sv-founder/themes/`
+- filename should match `theme_id`: `<theme_id>.json`
+- tokens define base UI for GARAGE / HUB / EMPIRE stages
+
+3) Runtime mapping
+- stage is derived from turn count and resolved to `bg/text/label/accent/ui`.
+
 ### 2. sv-founder Themes (5)
 Location: `content/pgc/sv-founder/themes/`
 
@@ -53,6 +86,8 @@ Location: `content/pgc/sv-founder/themes/`
 - `retro_80s`
 - `cyber_neon`
 
-### 3. Future Ideas
-`noir_minimal`, `warm_cafe`, `paper_scrapbook`, `kawaii_toy`, `cinematic_drama`.
+### 3. Dev Test: Runtime Theme Switcher
+- A `Theme` button is available in sv-founder runtime (dev/testing) to switch themes and preview instantly.
 
+### 4. Future Ideas
+`noir_minimal`, `warm_cafe`, `paper_scrapbook`, `kawaii_toy`, `cinematic_drama`.

@@ -7,7 +7,7 @@ import { pickNextCard } from '../services/gameLogic';
 import { initAudio, playSfx } from '../services/audioManager';
 import { rng } from '../services/random';
 import { applyChoice, clamp } from '../domain/engine';
-import { PGC_THEME } from '../constants';
+import { getPgcTheme, PGC_THEME_DEFAULT_ID, PGC_THEME_IDS } from '../constants';
 import { resolveStageTheme } from '../domain/theme';
 
 export enum View {
@@ -31,6 +31,14 @@ export const useGameEngine = () => {
   const [prevStats, setPrevStats] = useState<Stats | null>(null);
   const [triggerShake, setTriggerShake] = useState(false);
   const [projectedEffect, setProjectedEffect] = useState<any>(null);
+
+  const [debugThemeId, setDebugThemeId] = useState<string>(() => {
+    try {
+      return localStorage.getItem('sv_founder_theme_debug') || PGC_THEME_DEFAULT_ID;
+    } catch {
+      return PGC_THEME_DEFAULT_ID;
+    }
+  });
 
   const selectedRole = ROLES[selectedRoleIndex];
 
@@ -121,8 +129,20 @@ export const useGameEngine = () => {
     theme: (() => {
         const turns = gameState?.turnCount ?? 0;
         const stage = turns > 50 ? 'empire' : (turns > 20 ? 'hub' : 'garage');
-        return resolveStageTheme(PGC_THEME, stage);
+        return resolveStageTheme(getPgcTheme(debugThemeId), stage);
     })(),
+    debugTheme: {
+      themeId: debugThemeId,
+      themeIds: PGC_THEME_IDS,
+      setThemeId: (id: string) => {
+        setDebugThemeId(id);
+        try {
+          localStorage.setItem('sv_founder_theme_debug', id);
+        } catch {
+          // ignore
+        }
+      }
+    },
     selectRole: (dir: 'next' | 'prev') => {
         playSfx('POP');
         setSelectedRoleIndex(p => dir === 'next' ? (p + 1) % ROLES.length : (p - 1 + ROLES.length) % ROLES.length);

@@ -32,6 +32,8 @@ for (const [file, mod] of Object.entries(themeModules)) {
 export const PGC_THEME_DEFAULT_ID = svFounderBundle.ruleset.default_theme_id ?? 'clay_default';
 export const PGC_THEME = themes[PGC_THEME_DEFAULT_ID] ?? themes['clay_default'] ?? null;
 export const PGC_THEME_LIBRARY = themes;
+export const PGC_THEME_IDS = svFounderBundle.ruleset.available_theme_ids ?? Object.keys(themes);
+export const getPgcTheme = (themeId: string) => themes[themeId] ?? null;
 
 /**
  * Global fallback image for any failed asset loads.
