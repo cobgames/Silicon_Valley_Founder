@@ -69,3 +69,24 @@ export const MOCK_STORIES: StoryCardData[] = Array.from({ length: 50 }).map((_, 
     tags: Array.from(new Set(tags))
   };
 });
+
+export const MOCK_OFFICIAL_PROJECTS: StoryCardData[] = [
+  {
+    id: 'sv-founder',
+    title: 'Silicon Valley Founder',
+    coverImage: 'https://images.unsplash.com/photo-1493723843671-1d655e7d98f0?auto=format&fit=crop&w=800&q=80',
+    author: { name: 'Official', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=official' },
+    stats: { heat: 42000, likes: 1200 },
+    tags: ['PGC', 'Branching', 'Endings']
+  },
+  {
+    id: 'warring-realms',
+    title: '诸国权谋 · Warring Realms',
+    coverImage: 'https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=800&q=80',
+    author: { name: 'Official', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=official' },
+    stats: { heat: 18000, likes: 860 },
+    tags: ['PGC', 'Intrigue', 'Dynasty']
+  }
+];
+
+export const MOCK_STORIES_WITH_PROJECTS: StoryCardData[] = [...MOCK_OFFICIAL_PROJECTS, ...MOCK_STORIES];

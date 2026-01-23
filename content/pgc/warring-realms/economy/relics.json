@@ -1,0 +1,59 @@
+[
+  {
+    "id": "relic_seal",
+    "name": "王印蜡封",
+    "description": "一道命令的重量，取决于它落在谁的桌上。",
+    "icon": "🦭",
+    "condition": { "stat_max_reached": "hype" }
+  },
+  {
+    "id": "relic_blood_pact",
+    "name": "血誓匕首",
+    "description": "誓言写在纸上会被烧掉，写在皮肤上才算数。",
+    "icon": "🗡️",
+    "condition": { "stat_max_reached": "team" }
+  },
+  {
+    "id": "relic_tax_ledger",
+    "name": "税册总账",
+    "description": "最锋利的武器不是刀，是账。",
+    "icon": "📒",
+    "condition": { "stat_max_reached": "money" }
+  },
+  {
+    "id": "relic_blackmail",
+    "name": "密函碎片",
+    "description": "只要它还存在，你就还握着别人的咽喉。",
+    "icon": "📜",
+    "condition": { "ending_id": "wr_end_sanity_min" }
+  },
+  {
+    "id": "relic_crown",
+    "name": "破损王冠",
+    "description": "它提醒你：王位从来不是奖赏，是惩罚。",
+    "icon": "👑",
+    "condition": { "ending_id": "wr_end_money_max" }
+  },
+  {
+    "id": "relic_raven",
+    "name": "渡鸦羽毛",
+    "description": "消息比军队更快到达。",
+    "icon": "🪶",
+    "condition": { "ending_id": "wr_end_team_min" }
+  },
+  {
+    "id": "relic_banner",
+    "name": "战旗碎片",
+    "description": "每一面旗帜都有颜色，但每一种颜色都需要代价。",
+    "icon": "🚩",
+    "condition": { "ending_id": "wr_end_hype_max" }
+  },
+  {
+    "id": "relic_ice",
+    "name": "北境寒铁",
+    "description": "冷到连背叛都变得干净利落。",
+    "icon": "🧊",
+    "condition": { "ending_id": "wr_end_sanity_max" }
+  }
+]
+

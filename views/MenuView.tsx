@@ -1,9 +1,11 @@
 
 import React, { useState } from 'react';
-import { ROLES, ENDINGS } from '../constants';
 import { MetaData, Role, GameMode } from '../types';
 import { View } from '../hooks/useGameEngine';
 import { playSfx } from '../services/audioManager';
+import type { ResolvedStageTheme } from '../domain/theme';
+import { ThemeDebugPanel, type ThemeDebugState } from '../components/ThemeDebugPanel';
+import type { RulesetManifest } from '../domain/creator/packTypes';
 
 // Color mapping for all 10 roles
 const ROLE_COLORS: Record<string, string> = {
@@ -27,27 +29,53 @@ interface MenuViewProps {
   onPrepareGame: (mode: GameMode, seed?: string) => void;
   onChangeView: (view: View) => void;
   onExit?: () => void;
+  theme?: ResolvedStageTheme;
+  debugTheme?: ThemeDebugState;
+  ruleset?: RulesetManifest;
 }
 
-export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSelectRole, onPrepareGame, onChangeView, onExit }) => {
+export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSelectRole, onPrepareGame, onChangeView, onExit, theme, debugTheme, ruleset }) => {
   const isUnlocked = role.price === 0 || meta.unlockedRoles.includes(role.id);
   const bgColor = ROLE_COLORS[role.id] || '#ffffff';
+  const canStart = isUnlocked || meta.coins >= role.price;
+  const t: ResolvedStageTheme = theme ?? {
+    bg: '#C8B88A',
+    text: '#2C241B',
+    label: 'GARAGE',
+    accent: '#2C241B',
+    ui: '#F3EFE0'
+  };
+  const sd = ruleset?.stat_display;
+  const statIcon = {
+    money: sd?.money?.icon ?? '💰',
+    sanity: sd?.sanity?.icon ?? '🧠',
+    team: sd?.team?.icon ?? '👥',
+    hype: sd?.hype?.icon ?? '🚀'
+  };
 
   return (
-      <div className="flex flex-col h-full bg-[#C8B88A] text-[#2C241B] overflow-hidden relative">
+      <div
+        className="flex flex-col h-full overflow-hidden relative transition-colors duration-500"
+        style={{ backgroundColor: t.bg, color: t.text }}
+      >
+        <ThemeDebugPanel theme={t} debugTheme={debugTheme} position="top-right" />
         <button 
           onClick={() => { 
             playSfx('POP'); 
             if (onExit) onExit(); else window.location.reload(); 
           }}
-          className="absolute top-4 left-4 z-50 w-10 h-10 rounded-full border-2 border-[#2C241B] flex items-center justify-center font-bold hover:bg-[#2C241B] hover:text-[#C8B88A]"
+          className="absolute top-4 left-4 z-50 w-10 h-10 rounded-full border-2 flex items-center justify-center font-bold hover:brightness-110 active:scale-95 transition-all"
+          style={{ borderColor: t.accent, color: t.text, backgroundColor: t.ui }}
         >
           ✕
         </button>
 
         <div className="pt-12 pb-4 text-center z-10">
             <h1 className="text-3xl font-black uppercase tracking-widest font-mono">CHOOSE FOUNDER</h1>
-            <div className="mt-2 inline-block px-4 py-1 bg-[#2C241B] text-[#C8B88A] rounded-full font-bold font-mono text-sm border-2 border-[#2C241B]">
+            <div
+              className="mt-2 inline-block px-4 py-1 rounded-full font-bold font-mono text-sm border-2"
+              style={{ backgroundColor: t.accent, color: t.bg, borderColor: t.accent }}
+            >
                  CAPITAL: ${meta.coins}
             </div>
         </div>
@@ -55,8 +83,8 @@ export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSel
         <div className="flex-1 relative flex items-center justify-center w-full perspective-1000 min-h-[250px]">
             <div className="relative w-[70%] max-w-[280px] aspect-square z-10 transition-all duration-300">
                 <div 
-                    className="w-full h-full rounded-3xl border-[6px] border-[#2C241B] shadow-2xl flex items-center justify-center relative overflow-hidden"
-                    style={{ backgroundColor: bgColor }}
+                    className="w-full h-full rounded-3xl border-[6px] shadow-2xl flex items-center justify-center relative overflow-hidden"
+                    style={{ backgroundColor: bgColor, borderColor: t.accent }}
                 >
                      <img 
                         src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${role.avatar_prompt}&backgroundColor=transparent`}
@@ -71,8 +99,20 @@ export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSel
                     )}
                 </div>
                 
-                <button onClick={() => onSelectRole('prev')} className="absolute left-[-20px] top-1/2 -translate-y-1/2 bg-[#2C241B] text-[#C8B88A] w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl shadow-lg z-20 hover:scale-110 active:scale-90 transition-transform border-2 border-black">&lt;</button>
-                <button onClick={() => onSelectRole('next')} className="absolute right-[-20px] top-1/2 -translate-y-1/2 bg-[#2C241B] text-[#C8B88A] w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl shadow-lg z-20 hover:scale-110 active:scale-90 transition-transform border-2 border-black">&gt;</button>
+                <button
+                  onClick={() => onSelectRole('prev')}
+                  className="absolute left-[-20px] top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl shadow-lg z-20 hover:scale-110 active:scale-90 transition-transform border-2 border-black"
+                  style={{ backgroundColor: t.accent, color: t.bg }}
+                >
+                  &lt;
+                </button>
+                <button
+                  onClick={() => onSelectRole('next')}
+                  className="absolute right-[-20px] top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl shadow-lg z-20 hover:scale-110 active:scale-90 transition-transform border-2 border-black"
+                  style={{ backgroundColor: t.accent, color: t.bg }}
+                >
+                  &gt;
+                </button>
             </div>
         </div>
 
@@ -80,29 +120,42 @@ export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSel
             <h2 className="text-3xl font-black uppercase tracking-wide mb-1">{role.name}</h2>
             <p className="text-[10px] opacity-70 italic mb-2 line-clamp-2 px-6">{role.description}</p>
             <div className="flex justify-center gap-2 mb-2">
-                 <span className="text-[10px] font-bold border border-black px-1">💰 {role.start_stats.money}</span>
-                 <span className="text-[10px] font-bold border border-black px-1">🧠 {role.start_stats.sanity}</span>
-                 <span className="text-[10px] font-bold border border-black px-1">👥 {role.start_stats.team}</span>
-                 <span className="text-[10px] font-bold border border-black px-1">🚀 {role.start_stats.hype}</span>
+                 <span className="text-[10px] font-bold border px-1" style={{ borderColor: t.accent }}>{statIcon.money} {role.start_stats.money}</span>
+                 <span className="text-[10px] font-bold border px-1" style={{ borderColor: t.accent }}>{statIcon.sanity} {role.start_stats.sanity}</span>
+                 <span className="text-[10px] font-bold border px-1" style={{ borderColor: t.accent }}>{statIcon.team} {role.start_stats.team}</span>
+                 <span className="text-[10px] font-bold border px-1" style={{ borderColor: t.accent }}>{statIcon.hype} {role.start_stats.hype}</span>
             </div>
         </div>
 
         <div className="px-6 pb-6 z-10 space-y-3">
             <button 
                 onClick={() => onPrepareGame('NORMAL')}
-                disabled={!isUnlocked && meta.coins < role.price}
-                className={`w-full py-4 rounded-xl text-xl font-black uppercase tracking-[0.2em] shadow-lg transition-transform active:scale-95 border-b-4 border-r-4 border-black flex items-center justify-center gap-2
-                    ${!isUnlocked && meta.coins < role.price 
-                        ? 'bg-gray-400 text-gray-200 cursor-not-allowed border-gray-600' 
-                        : 'bg-[#2C241B] text-[#C8B88A] hover:translate-y-[-2px]'
-                    }
-                `}
+                disabled={!canStart}
+                className={`w-full py-4 rounded-xl text-xl font-black uppercase tracking-[0.2em] shadow-lg transition-transform active:scale-95 border-b-4 border-r-4 border-black flex items-center justify-center gap-2 ${canStart ? 'hover:translate-y-[-2px]' : 'cursor-not-allowed opacity-60'}`}
+                style={
+                  canStart
+                    ? { backgroundColor: t.accent, color: t.bg }
+                    : { backgroundColor: '#9CA3AF', color: '#E5E7EB' }
+                }
             >
                 {isUnlocked ? "STARTUP" : `UNLOCK ($${role.price})`}
             </button>
             <div className="flex gap-2">
-                <button onClick={() => onPrepareGame('DAILY')} disabled={!isUnlocked} className="flex-1 py-3 bg-[#FBBF24] text-[#2C241B] rounded-xl font-bold uppercase tracking-wider text-sm shadow-md border-b-4 border-r-4 border-black active:scale-95">📅 Daily</button>
-                <button onClick={() => onChangeView(View.GRAVEYARD)} className="flex-none w-14 bg-[#C8B88A] border-2 border-[#2C241B] rounded-xl flex items-center justify-center">🏆</button>
+                <button
+                  onClick={() => onPrepareGame('DAILY')}
+                  disabled={!isUnlocked}
+                  className={`flex-1 py-3 rounded-xl font-bold uppercase tracking-wider text-sm shadow-md border-b-4 border-r-4 border-black active:scale-95 ${isUnlocked ? 'hover:brightness-110' : 'cursor-not-allowed opacity-60'}`}
+                  style={{ backgroundColor: t.ui, color: t.text }}
+                >
+                  📅 Daily
+                </button>
+                <button
+                  onClick={() => onChangeView(View.GRAVEYARD)}
+                  className="flex-none w-14 border-2 rounded-xl flex items-center justify-center hover:brightness-110 active:scale-95 transition-all"
+                  style={{ backgroundColor: t.ui, borderColor: t.accent, color: t.text }}
+                >
+                  🏆
+                </button>
             </div>
         </div>
       </div>

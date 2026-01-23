@@ -1,5 +1,6 @@
 
 import { SVFounderProject } from '../projects/sv-founder/index';
+import { WarringRealmsProject } from '../projects/warring-realms/index';
 
 /**
  * ProjectRegistry 是整个平台的中央项目索引。
@@ -7,6 +8,7 @@ import { SVFounderProject } from '../projects/sv-founder/index';
  */
 export const ProjectRegistry = {
   'sv-founder': SVFounderProject,
+  'warring-realms': WarringRealmsProject,
   // 'clockwork-heart': ClockworkHeartProject,
 } as const;
 

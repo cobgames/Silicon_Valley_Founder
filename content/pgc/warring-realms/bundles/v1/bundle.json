@@ -1,0 +1,2425 @@
+{
+  "ruleset": {
+    "pack_id": "warring-realms",
+    "version": "1.0.0",
+    "title": "???? (PGC) / Warring Realms (PGC)",
+    "description": "Feudal intrigue + branching endings. PGC series built on the core template.",
+    "stats": [
+      "money",
+      "sanity",
+      "team",
+      "hype"
+    ],
+    "recommended_length": "medium",
+    "creator_tier_required": "tier0",
+    "default_theme_id": "stone_keep",
+    "available_theme_ids": [
+      "stone_keep",
+      "crimson_banners",
+      "winter_north"
+    ],
+    "stat_display": {
+      "money": {
+        "icon": "💰",
+        "label": "TREASURY / 金库"
+      },
+      "sanity": {
+        "icon": "🕯️",
+        "label": "PUBLIC / 民心"
+      },
+      "team": {
+        "icon": "🚩",
+        "label": "BANNERS / 盟友"
+      },
+      "hype": {
+        "icon": "👑",
+        "label": "MANDATE / 正统"
+      }
+    }
+  },
+  "roles": [
+    {
+      "id": "wr_role_default",
+      "name": "?????",
+      "description": "????????????????????????????????",
+      "price": 0,
+      "icon": "???",
+      "start_stats": {
+        "money": 40,
+        "sanity": 50,
+        "team": 30,
+        "hype": 10
+      },
+      "start_tags": [
+        "minor_noble"
+      ],
+      "avatar_prompt": "young minor noble in worn cloak, candlelight, medieval portrait"
+    },
+    {
+      "id": "wr_role_programmer",
+      "name": "?????",
+      "description": "??????????????????????????????????",
+      "price": 500,
+      "icon": "??",
+      "start_stats": {
+        "money": 20,
+        "sanity": 30,
+        "team": 80,
+        "hype": 5
+      },
+      "start_tags": [
+        "court_scribe",
+        "silent_ink"
+      ],
+      "avatar_prompt": "royal scribe with quill and parchment, medieval court"
+    },
+    {
+      "id": "wr_role_rich_kid",
+      "name": "?????",
+      "description": "??????????????????????????????",
+      "price": 1500,
+      "icon": "??",
+      "start_stats": {
+        "money": 95,
+        "sanity": 80,
+        "team": 20,
+        "hype": 40
+      },
+      "start_tags": [
+        "great_house",
+        "spoiled_heir"
+      ],
+      "avatar_prompt": "arrogant young noble in ornate armor, heraldic eagle"
+    },
+    {
+      "id": "wr_role_influencer",
+      "name": "????",
+      "description": "????????????????????????????????",
+      "price": 2000,
+      "icon": "??",
+      "start_stats": {
+        "money": 30,
+        "sanity": 40,
+        "team": 10,
+        "hype": 90
+      },
+      "start_tags": [
+        "fame_hungry",
+        "bard_fame"
+      ],
+      "avatar_prompt": "bard with lute, charming smile, medieval tavern"
+    },
+    {
+      "id": "wr_role_scammer",
+      "name": "????",
+      "description": "????????????????????????????????",
+      "price": 2500,
+      "icon": "???",
+      "start_stats": {
+        "money": 50,
+        "sanity": 60,
+        "team": 10,
+        "hype": 70
+      },
+      "start_tags": [
+        "broker",
+        "blackmail_master"
+      ],
+      "avatar_prompt": "shady mercenary broker, hooded, medieval alley"
+    },
+    {
+      "id": "wr_role_musk_fan",
+      "name": "?????",
+      "description": "??????????????????????????????????",
+      "price": 3000,
+      "icon": "??",
+      "start_stats": {
+        "money": 20,
+        "sanity": 40,
+        "team": 20,
+        "hype": 60
+      },
+      "start_tags": [
+        "alchemy_fanatic"
+      ],
+      "avatar_prompt": "fanatical alchemist, glowing flask, medieval laboratory"
+    },
+    {
+      "id": "wr_role_boomer",
+      "name": "???",
+      "description": "?????????????????????????",
+      "price": 4000,
+      "icon": "??",
+      "start_stats": {
+        "money": 80,
+        "sanity": 60,
+        "team": 40,
+        "hype": 20
+      },
+      "start_tags": [
+        "old_guard"
+      ],
+      "avatar_prompt": "aged advisor, chessboard, candle, medieval council"
+    },
+    {
+      "id": "wr_role_lizard",
+      "name": "????",
+      "description": "??????????????????????????????????",
+      "price": 5000,
+      "icon": "???",
+      "start_stats": {
+        "money": 100,
+        "sanity": 100,
+        "team": 10,
+        "hype": 10
+      },
+      "start_tags": [
+        "spymaster"
+      ],
+      "avatar_prompt": "spymaster with mask, raven, dark cloak, medieval"
+    },
+    {
+      "id": "wr_role_time_traveler",
+      "name": "????",
+      "description": "????????????????????????????",
+      "price": 8000,
+      "icon": "??",
+      "start_stats": {
+        "money": 10,
+        "sanity": 20,
+        "team": 10,
+        "hype": 30
+      },
+      "start_tags": [
+        "exiled_heir"
+      ],
+      "avatar_prompt": "exiled heir, broken crown, snow, medieval portrait"
+    },
+    {
+      "id": "wr_role_cat",
+      "name": "????",
+      "description": "????????????????????????????",
+      "price": 15000,
+      "icon": "???",
+      "start_stats": {
+        "money": 10,
+        "sanity": 100,
+        "team": 90,
+        "hype": 80
+      },
+      "start_tags": [
+        "foreign_envoy"
+      ],
+      "avatar_prompt": "foreign envoy, silk robes, diplomatic smile, medieval court"
+    }
+  ],
+  "cards": [
+    {
+      "id": "wr_role_dev_001",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "court_scribe"
+        ]
+      },
+      "text": "宫门合上，阴影也跟着合上。你知道，从现在起每句话都有价码。",
+      "weight": 100,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "先看清局势",
+        "effects": {
+          "team": -10,
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "先立威",
+        "effects": {
+          "team": 20,
+          "sanity": -10,
+          "hype": 5
+        }
+      }
+    },
+    {
+      "id": "wr_role_dev_002",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "court_scribe"
+        ]
+      },
+      "text": "你抬眼看向王座——那不是椅子，是一把要命的刀。",
+      "weight": 100,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "不动声色",
+        "effects": {
+          "sanity": 10,
+          "team": -10
+        }
+      },
+      "right": {
+        "text": "直接开战",
+        "effects": {
+          "sanity": -20,
+          "money": 5
+        }
+      }
+    },
+    {
+      "id": "wr_role_dev_003",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "court_scribe"
+        ]
+      },
+      "text": "你踏入王城，众目睽睽。有人在笑，有人在等你出丑。",
+      "weight": 80,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "低调入局",
+        "effects": {
+          "sanity": -15,
+          "team": -5
+        }
+      },
+      "right": {
+        "text": "高调亮相",
+        "effects": {
+          "money": -5,
+          "sanity": 15
+        }
+      }
+    },
+    {
+      "id": "wr_role_rich_001",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "great_house"
+        ]
+      },
+      "text": "宫门合上，阴影也跟着合上。你知道，从现在起每句话都有价码。",
+      "weight": 80,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "先看清局势",
+        "effects": {
+          "sanity": 10,
+          "money": -5
+        }
+      },
+      "right": {
+        "text": "先立威",
+        "effects": {
+          "money": 30,
+          "hype": -5,
+          "team": -5
+        }
+      }
+    },
+    {
+      "id": "wr_role_rich_002",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "great_house"
+        ]
+      },
+      "text": "你抬眼看向王座——那不是椅子，是一把要命的刀。",
+      "weight": 80,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "不动声色",
+        "effects": {
+          "team": -5
+        }
+      },
+      "right": {
+        "text": "直接开战",
+        "effects": {
+          "money": -20,
+          "team": 20,
+          "hype": 10
+        }
+      }
+    },
+    {
+      "id": "wr_role_inf_001",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "bard_fame"
+        ]
+      },
+      "text": "宫门合上，阴影也跟着合上。你知道，从现在起每句话都有价码。",
+      "weight": 100,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "先看清局势",
+        "effects": {
+          "hype": -10,
+          "team": 5
+        }
+      },
+      "right": {
+        "text": "先立威",
+        "effects": {
+          "hype": 20,
+          "team": -10,
+          "sanity": -5
+        }
+      }
+    },
+    {
+      "id": "wr_role_inf_002",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "bard_fame"
+        ]
+      },
+      "text": "你抬眼看向王座——那不是椅子，是一把要命的刀。",
+      "weight": 80,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "不动声色",
+        "effects": {
+          "hype": -15
+        }
+      },
+      "right": {
+        "text": "直接开战",
+        "effects": {
+          "hype": 10,
+          "money": 10,
+          "sanity": -10
+        }
+      }
+    },
+    {
+      "id": "wr_role_boomer_001",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "old_guard"
+        ]
+      },
+      "text": "宫门合上，阴影也跟着合上。你知道，从现在起每句话都有价码。",
+      "weight": 100,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "先看清局势",
+        "effects": {
+          "team": -10,
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "先立威",
+        "effects": {
+          "money": -5,
+          "team": 10
+        }
+      }
+    },
+    {
+      "id": "wr_role_boomer_002",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "old_guard"
+        ]
+      },
+      "text": "你抬眼看向王座——那不是椅子，是一把要命的刀。",
+      "weight": 80,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "不动声色",
+        "effects": {
+          "hype": -10,
+          "team": -5
+        }
+      },
+      "right": {
+        "text": "直接开战",
+        "effects": {
+          "sanity": -5
+        }
+      }
+    },
+    {
+      "id": "wr_role_boomer_003",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "old_guard"
+        ]
+      },
+      "text": "你踏入王城，众目睽睽。有人在笑，有人在等你出丑。",
+      "weight": 80,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "低调入局",
+        "effects": {
+          "team": -20,
+          "money": 5
+        }
+      },
+      "right": {
+        "text": "高调亮相",
+        "effects": {
+          "money": -10,
+          "team": 5
+        }
+      }
+    },
+    {
+      "id": "wr_role_lizard_001",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "spymaster"
+        ]
+      },
+      "text": "宫门合上，阴影也跟着合上。你知道，从现在起每句话都有价码。",
+      "weight": 100,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "先看清局势",
+        "effects": {
+          "sanity": 10,
+          "team": -5
+        }
+      },
+      "right": {
+        "text": "先立威",
+        "effects": {
+          "hype": -20,
+          "team": -20,
+          "sanity": -10
+        }
+      }
+    },
+    {
+      "id": "wr_role_lizard_002",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "spymaster"
+        ]
+      },
+      "text": "你抬眼看向王座——那不是椅子，是一把要命的刀。",
+      "weight": 80,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "不动声色",
+        "effects": {
+          "money": -20,
+          "sanity": 10
+        }
+      },
+      "right": {
+        "text": "直接开战",
+        "effects": {
+          "money": 50,
+          "hype": -10,
+          "team": -10
+        }
+      }
+    },
+    {
+      "id": "wr_role_lizard_003_end",
+      "category": "court",
+      "text": "你踏入王城，众目睽睽。有人在笑，有人在等你出丑。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "spymaster"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "低调入局",
+        "effects": {
+          "hype": -30
+        }
+      },
+      "right": {
+        "text": "高调亮相",
+        "effects": {},
+        "trigger_ending": "wr_end_lizard_reveal"
+      }
+    },
+    {
+      "id": "wr_role_time_001",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "exiled_heir"
+        ]
+      },
+      "text": "宫门合上，阴影也跟着合上。你知道，从现在起每句话都有价码。",
+      "weight": 100,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "先看清局势",
+        "effects": {
+          "money": 30,
+          "sanity": -10
+        }
+      },
+      "right": {
+        "text": "先立威",
+        "effects": {
+          "sanity": 5,
+          "money": -5
+        }
+      }
+    },
+    {
+      "id": "wr_role_time_002",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "exiled_heir"
+        ]
+      },
+      "text": "你抬眼看向王座——那不是椅子，是一把要命的刀。",
+      "weight": 80,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "不动声色",
+        "effects": {
+          "money": -20,
+          "hype": -20
+        }
+      },
+      "right": {
+        "text": "直接开战",
+        "effects": {
+          "money": 20,
+          "sanity": -20
+        }
+      }
+    },
+    {
+      "id": "wr_role_time_003_end",
+      "category": "court",
+      "text": "你踏入王城，众目睽睽。有人在笑，有人在等你出丑。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "exiled_heir"
+        ],
+        "min_turn": 30
+      },
+      "is_urgent": true,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "低调入局",
+        "effects": {
+          "sanity": -20,
+          "team": -20
+        }
+      },
+      "right": {
+        "text": "高调亮相",
+        "effects": {},
+        "trigger_ending": "wr_end_time_collapse"
+      }
+    },
+    {
+      "id": "wr_role_cat_001",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "foreign_envoy"
+        ]
+      },
+      "text": "宫门合上，阴影也跟着合上。你知道，从现在起每句话都有价码。",
+      "weight": 100,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "先看清局势",
+        "effects": {
+          "money": 20,
+          "hype": 10
+        }
+      },
+      "right": {
+        "text": "先立威",
+        "effects": {
+          "money": -10,
+          "sanity": 10
+        }
+      }
+    },
+    {
+      "id": "wr_role_cat_002",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "foreign_envoy"
+        ]
+      },
+      "text": "你抬眼看向王座——那不是椅子，是一把要命的刀。",
+      "weight": 80,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "不动声色",
+        "effects": {
+          "sanity": -20
+        }
+      },
+      "right": {
+        "text": "直接开战",
+        "effects": {
+          "team": 10,
+          "hype": 10,
+          "sanity": 20
+        }
+      }
+    },
+    {
+      "id": "wr_role_cat_003",
+      "category": "court",
+      "conditions": {
+        "has_tag": [
+          "foreign_envoy"
+        ]
+      },
+      "text": "你踏入王城，众目睽睽。有人在笑，有人在等你出丑。",
+      "weight": 80,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "低调入局",
+        "effects": {
+          "sanity": -5
+        }
+      },
+      "right": {
+        "text": "高调亮相",
+        "effects": {
+          "sanity": 20,
+          "money": -10,
+          "team": -5
+        }
+      }
+    },
+    {
+      "id": "wr_role_cat_004_end",
+      "category": "court",
+      "text": "宫门合上，阴影也跟着合上。你知道，从现在起每句话都有价码。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "foreign_envoy"
+        ],
+        "min_hype": 80
+      },
+      "is_urgent": true,
+      "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
+      "left": {
+        "text": "先看清局势",
+        "effects": {
+          "money": -5
+        }
+      },
+      "right": {
+        "text": "先立威",
+        "effects": {},
+        "trigger_ending": "wr_end_cat_world"
+      }
+    },
+    {
+      "id": "wr_arc_layoff_001",
+      "category": "court",
+      "text": "你的封地被削，众人都在等你跪下。",
+      "weight": 30,
+      "conditions": {
+        "min_turn": 15,
+        "min_team": 40
+      },
+      "image_prompt": "royal decree, torn parchment, wax seal, tense court intrigue, dramatic",
+      "left": {
+        "text": "装傻退场",
+        "effects": {
+          "money": -10,
+          "team": 10
+        }
+      },
+      "right": {
+        "text": "当场对线",
+        "effects": {
+          "money": 10,
+          "team": -20,
+          "sanity": -10
+        },
+        "add_tag": [
+          "disgraced"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_layoff_002",
+      "category": "court",
+      "text": "有人递来一纸贬令：你要么认命，要么反杀。",
+      "weight": 100,
+      "conditions": {
+        "has_tag": [
+          "disgraced"
+        ]
+      },
+      "image_prompt": "royal decree, torn parchment, wax seal, tense court intrigue, dramatic",
+      "left": {
+        "text": "暂避锋芒",
+        "effects": {
+          "money": -5
+        }
+      },
+      "right": {
+        "text": "掀桌开打",
+        "effects": {
+          "team": -15,
+          "money": 5,
+          "sanity": -5
+        },
+        "add_tag": [
+          "banished"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_layoff_003",
+      "category": "court",
+      "text": "你被人当众弹劾。证据很脏，但够用。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "banished"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "royal decree, torn parchment, wax seal, tense court intrigue, dramatic",
+      "left": {
+        "text": "忍一手，先苟住",
+        "effects": {
+          "money": -20,
+          "hype": -20
+        }
+      },
+      "right": {
+        "text": "反手翻盘",
+        "effects": {
+          "money": -15,
+          "team": -10,
+          "sanity": -20
+        }
+      }
+    },
+    {
+      "id": "wr_arc_layoff_004",
+      "category": "court",
+      "text": "你的封地被削，众人都在等你跪下。",
+      "weight": 80,
+      "conditions": {
+        "has_tag": [
+          "disgraced"
+        ]
+      },
+      "image_prompt": "royal decree, torn parchment, wax seal, tense court intrigue, dramatic",
+      "left": {
+        "text": "装傻退场",
+        "effects": {
+          "money": -5,
+          "team": 5
+        }
+      },
+      "right": {
+        "text": "当场对线",
+        "effects": {
+          "team": -10,
+          "hype": 5
+        }
+      }
+    },
+    {
+      "id": "wr_arc_crypto_001",
+      "category": "guild",
+      "text": "盐铁专卖的账本递到你面前：签字就是权力，不签就是敌人。",
+      "weight": 25,
+      "conditions": {
+        "min_turn": 10
+      },
+      "image_prompt": "medieval mint, coins, ledger books, merchants, candlelight, high detail",
+      "left": {
+        "text": "稳扎稳打",
+        "effects": {
+          "hype": -5,
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "先割一波",
+        "effects": {
+          "money": 10,
+          "hype": 10,
+          "sanity": -5
+        },
+        "add_tag": [
+          "mint_scheme"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_crypto_002",
+      "category": "guild",
+      "text": "你握住铸币权，诸侯的脸色瞬间变了。",
+      "weight": 100,
+      "conditions": {
+        "has_tag": [
+          "mint_scheme"
+        ]
+      },
+      "image_prompt": "medieval mint, coins, ledger books, merchants, candlelight, high detail",
+      "left": {
+        "text": "先谈条件",
+        "effects": {
+          "money": -20,
+          "hype": 5
+        }
+      },
+      "right": {
+        "text": "直接立法",
+        "effects": {
+          "hype": -20,
+          "sanity": -10
+        },
+        "add_tag": [
+          "unstable_pact"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_crypto_003",
+      "category": "guild",
+      "text": "商会提议“新铸币”。听起来是改革，其实是收割。",
+      "weight": 100,
+      "conditions": {
+        "has_tag": [
+          "mint_scheme"
+        ]
+      },
+      "image_prompt": "medieval mint, coins, ledger books, merchants, candlelight, high detail",
+      "left": {
+        "text": "按规矩来",
+        "effects": {
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "强行推行",
+        "effects": {
+          "money": 30,
+          "hype": 30,
+          "sanity": -10
+        },
+        "add_tag": [
+          "minted_coin"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_crypto_004",
+      "category": "guild",
+      "text": "盐铁专卖的账本递到你面前：签字就是权力，不签就是敌人。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "minted_coin"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "medieval mint, coins, ledger books, merchants, candlelight, high detail",
+      "left": {
+        "text": "稳扎稳打",
+        "effects": {
+          "money": -20,
+          "sanity": -20
+        }
+      },
+      "right": {
+        "text": "先割一波",
+        "effects": {},
+        "trigger_ending": "wr_end_rug_pull"
+      }
+    },
+    {
+      "id": "wr_arc_hack_001",
+      "category": "spy",
+      "text": "一名刺客落网。他只说一句话：你被盯上了。",
+      "weight": 30,
+      "image_prompt": "spymaster, shadowy alley, masked figures, raven, intrigue, cinematic",
+      "left": {
+        "text": "先放长线",
+        "effects": {
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "把人当众处决",
+        "effects": {
+          "sanity": -5
+        },
+        "add_tag": [
+          "planted_spy"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_hack_002",
+      "category": "spy",
+      "text": "你抓到线人，却发现背后是更大的手。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "planted_spy"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "spymaster, shadowy alley, masked figures, raven, intrigue, cinematic",
+      "left": {
+        "text": "假装不知",
+        "effects": {
+          "money": -30,
+          "sanity": -10
+        }
+      },
+      "right": {
+        "text": "直接拔刀",
+        "effects": {
+          "hype": -20,
+          "team": -10,
+          "money": -5
+        }
+      }
+    },
+    {
+      "id": "wr_arc_hack_003",
+      "category": "spy",
+      "text": "密探来报：有人在你身边埋了“钉子”。",
+      "weight": 25,
+      "conditions": {
+        "min_team": 30
+      },
+      "image_prompt": "spymaster, shadowy alley, masked figures, raven, intrigue, cinematic",
+      "left": {
+        "text": "暗中换人",
+        "effects": {
+          "hype": 5,
+          "team": -5
+        }
+      },
+      "right": {
+        "text": "立刻清洗",
+        "effects": {
+          "money": -10,
+          "team": 15,
+          "hype": 5
+        }
+      }
+    },
+    {
+      "id": "wr_arc_love_001",
+      "category": "romance",
+      "text": "你的“私会”被人拿住把柄——是情债，也是筹码。",
+      "weight": 25,
+      "image_prompt": "royal banquet, secret letter, candlelit romance, noble attire, dramatic",
+      "left": {
+        "text": "把感情收回鞘里",
+        "effects": {
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "借势上位",
+        "effects": {
+          "sanity": 10,
+          "team": -5
+        },
+        "add_tag": [
+          "secret_affair"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_love_002",
+      "category": "romance",
+      "text": "她（他）笑得很温柔，眼里却写着交易。",
+      "weight": 100,
+      "conditions": {
+        "has_tag": [
+          "secret_affair"
+        ]
+      },
+      "image_prompt": "royal banquet, secret letter, candlelit romance, noble attire, dramatic",
+      "left": {
+        "text": "不欠人情",
+        "effects": {
+          "sanity": -10,
+          "team": 5
+        },
+        "remove_tag": [
+          "secret_affair"
+        ]
+      },
+      "right": {
+        "text": "把局做大",
+        "effects": {
+          "team": -15,
+          "sanity": 15
+        },
+        "add_tag": [
+          "court_scandal"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_love_003",
+      "category": "romance",
+      "text": "联姻邀请送到你手上：一纸婚书，换半壁江山。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "court_scandal"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "royal banquet, secret letter, candlelit romance, noble attire, dramatic",
+      "left": {
+        "text": "拒绝联姻",
+        "effects": {
+          "sanity": -20,
+          "hype": -10
+        }
+      },
+      "right": {
+        "text": "接受联姻",
+        "effects": {},
+        "trigger_ending": "wr_end_office_romance"
+      }
+    },
+    {
+      "id": "wr_arc_bio_001",
+      "category": "church",
+      "text": "教会审判的火堆点燃：你要做圣徒，还是做异端之王？",
+      "weight": 25,
+      "conditions": {
+        "min_turn": 20,
+        "max_sanity": 40
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "forbidden ritual, arcane symbols, cathedral shadows, firelight, high detail",
+      "left": {
+        "text": "走正道",
+        "effects": {
+          "team": 5,
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "赌命换胜",
+        "effects": {
+          "team": -10,
+          "money": 10,
+          "sanity": -20
+        },
+        "add_tag": [
+          "forbidden_rite"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_bio_002",
+      "category": "church",
+      "text": "你召来“术士”，他说：只要你敢，我就敢。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "forbidden_rite"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "forbidden ritual, arcane symbols, cathedral shadows, firelight, high detail",
+      "left": {
+        "text": "先稳住",
+        "effects": {
+          "money": -20,
+          "sanity": 10
+        },
+        "remove_tag": [
+          "forbidden_rite"
+        ]
+      },
+      "right": {
+        "text": "一发入魂",
+        "effects": {
+          "money": 30,
+          "sanity": -30,
+          "team": -20
+        },
+        "add_tag": [
+          "hive_cult"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_bio_003_end",
+      "category": "church",
+      "text": "禁术卷轴出现：它能救你，也能毁你。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "hive_cult"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "forbidden ritual, arcane symbols, cathedral shadows, firelight, high detail",
+      "left": {
+        "text": "压下禁术",
+        "effects": {
+          "sanity": 20
+        }
+      },
+      "right": {
+        "text": "启用禁术",
+        "effects": {},
+        "trigger_ending": "wr_end_digital_ghost"
+      }
+    },
+    {
+      "id": "wr_arc_pivot_001",
+      "category": "reform",
+      "text": "旧贵族骂你疯，百姓却开始喊你名字。",
+      "weight": 25,
+      "conditions": {
+        "min_turn": 15,
+        "min_hype": 20
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "reform proclamation, crowd, banners, city square, cinematic, high detail",
+      "left": {
+        "text": "先安抚",
+        "effects": {
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "不服就镇压",
+        "effects": {
+          "hype": 10,
+          "money": -10,
+          "team": -5
+        },
+        "add_tag": [
+          "salt_iron_reform"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_pivot_002",
+      "category": "reform",
+      "text": "改革一旦开始，就只有两种结局：成功，或死。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "salt_iron_reform"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "reform proclamation, crowd, banners, city square, cinematic, high detail",
+      "left": {
+        "text": "留退路",
+        "effects": {
+          "money": 20
+        }
+      },
+      "right": {
+        "text": "一口气清场",
+        "effects": {
+          "money": 40,
+          "hype": 40
+        },
+        "add_tag": [
+          "salt_baron"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_pivot_003_end",
+      "category": "reform",
+      "text": "你决定推新政：税制、军制、爵位，一刀切。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "salt_baron"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "reform proclamation, crowd, banners, city square, cinematic, high detail",
+      "left": {
+        "text": "慢慢推进",
+        "effects": {
+          "hype": 50,
+          "money": -50
+        }
+      },
+      "right": {
+        "text": "强推到底",
+        "effects": {},
+        "trigger_ending": "wr_end_toilet_king"
+      }
+    },
+    {
+      "id": "wr_arc_guru_001",
+      "category": "church",
+      "text": "新教派扩散得比瘟疫还快。你要借它上位吗？",
+      "weight": 25,
+      "conditions": {
+        "min_hype": 60,
+        "min_sanity": 40
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "prophet speaking, crowd, cathedral, incense smoke, dramatic lighting",
+      "left": {
+        "text": "先观望",
+        "effects": {
+          "hype": -10
+        }
+      },
+      "right": {
+        "text": "让教派为你所用",
+        "effects": {
+          "hype": 20,
+          "sanity": -10
+        },
+        "add_tag": [
+          "heresy_seed"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_guru_002",
+      "category": "church",
+      "text": "“神谕”在城里传播：你是救世主，还是骗子？",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "heresy_seed"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "prophet speaking, crowd, cathedral, incense smoke, dramatic lighting",
+      "left": {
+        "text": "别把命交给神",
+        "effects": {
+          "money": -5
+        }
+      },
+      "right": {
+        "text": "直接封圣",
+        "effects": {
+          "money": 50,
+          "hype": 30,
+          "sanity": -20
+        },
+        "add_tag": [
+          "shadow_cult"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_guru_003_end",
+      "category": "church",
+      "text": "有人自称“先知”，说你天命所归。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "shadow_cult"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "prophet speaking, crowd, cathedral, incense smoke, dramatic lighting",
+      "left": {
+        "text": "保持距离",
+        "effects": {
+          "hype": -100,
+          "money": -50
+        }
+      },
+      "right": {
+        "text": "借势收编",
+        "effects": {},
+        "trigger_ending": "wr_end_cult_leader"
+      }
+    },
+    {
+      "id": "wr_arc_sov_001",
+      "category": "war",
+      "text": "你发现：离开王城，权力反而更干净。",
+      "weight": 20,
+      "conditions": {
+        "min_money": 70
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "medieval fortress, banner raising, army, wind, epic cinematic",
+      "left": {
+        "text": "先稳住名分",
+        "effects": {
+          "money": -10
+        }
+      },
+      "right": {
+        "text": "立旗称王",
+        "effects": {
+          "money": -40,
+          "hype": 20
+        },
+        "add_tag": [
+          "island_fief"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_sov_002",
+      "category": "war",
+      "text": "你握住边境军权——这不是封地，是根基。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "island_fief"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "medieval fortress, banner raising, army, wind, epic cinematic",
+      "left": {
+        "text": "别急着称王",
+        "effects": {
+          "team": 10,
+          "money": -10
+        }
+      },
+      "right": {
+        "text": "直接登基",
+        "effects": {
+          "money": 20,
+          "team": -30
+        },
+        "add_tag": [
+          "declared_kingdom"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_sov_003_end",
+      "category": "war",
+      "text": "你拿下一座城。有人劝你就此称王。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "declared_kingdom"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "medieval fortress, banner raising, army, wind, epic cinematic",
+      "left": {
+        "text": "继续效忠",
+        "effects": {
+          "money": -50,
+          "sanity": 20
+        }
+      },
+      "right": {
+        "text": "宣布独立",
+        "effects": {},
+        "trigger_ending": "wr_end_island_king"
+      }
+    },
+    {
+      "id": "wr_arc_clim_001",
+      "category": "war",
+      "text": "民变像雪一样压下来。你要救人，还是保王座？",
+      "weight": 25,
+      "conditions": {
+        "min_turn": 10
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "winter famine, snowstorm, desperate crowd, torches, cinematic",
+      "left": {
+        "text": "先稳住民心",
+        "effects": {
+          "hype": -5
+        }
+      },
+      "right": {
+        "text": "保王座",
+        "effects": {
+          "money": -15,
+          "hype": 15
+        },
+        "add_tag": [
+          "alchemy_weapon"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_clim_002",
+      "category": "war",
+      "text": "冬天不是天气，是一场清算。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "alchemy_weapon"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "winter famine, snowstorm, desperate crowd, torches, cinematic",
+      "left": {
+        "text": "分粮",
+        "effects": {
+          "money": -20,
+          "sanity": -10
+        }
+      },
+      "right": {
+        "text": "先杀鸡儆猴",
+        "effects": {
+          "hype": 30,
+          "sanity": -20
+        },
+        "add_tag": [
+          "winter_rumors"
+        ]
+      }
+    },
+    {
+      "id": "wr_arc_clim_003_end",
+      "category": "war",
+      "text": "北境传来寒潮：粮仓要空了。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "winter_rumors"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "winter famine, snowstorm, desperate crowd, torches, cinematic",
+      "left": {
+        "text": "赈灾安民",
+        "effects": {
+          "sanity": -50
+        }
+      },
+      "right": {
+        "text": "铁腕镇压",
+        "effects": {},
+        "trigger_ending": "wr_end_ice_age"
+      }
+    },
+    {
+      "id": "wr_story_musk_001",
+      "category": "fate",
+      "text": "炼金师递来蓝图：上面的每一笔都像在挑战神。",
+      "weight": 50,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "eccentric alchemist inventor, royal court, blueprint, dramatic, high detail",
+      "left": {
+        "text": "先试验",
+        "effects": {
+          "sanity": 2
+        }
+      },
+      "right": {
+        "text": "直接冲",
+        "effects": {
+          "hype": 5
+        },
+        "add_tag": [
+          "king_noticed"
+        ]
+      }
+    },
+    {
+      "id": "wr_story_musk_002",
+      "category": "fate",
+      "text": "你得到王的注视。下一步，要么封侯，要么入土。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "king_noticed"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "eccentric alchemist inventor, royal court, blueprint, dramatic, high detail",
+      "left": {
+        "text": "别把命赌完",
+        "effects": {
+          "hype": -10
+        },
+        "remove_tag": [
+          "king_noticed"
+        ]
+      },
+      "right": {
+        "text": "把世界点燃",
+        "effects": {
+          "hype": 20
+        },
+        "add_tag": [
+          "king_favor"
+        ]
+      }
+    },
+    {
+      "id": "wr_story_musk_003",
+      "category": "fate",
+      "text": "一个怪人闯入朝堂，说他能造出“天火”。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "king_favor"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "eccentric alchemist inventor, royal court, blueprint, dramatic, high detail",
+      "left": {
+        "text": "谨慎合作",
+        "effects": {
+          "hype": -5
+        }
+      },
+      "right": {
+        "text": "全力押注",
+        "effects": {
+          "money": -5,
+          "hype": 30
+        },
+        "add_tag": [
+          "king_chosen"
+        ]
+      }
+    },
+    {
+      "id": "wr_story_musk_004",
+      "category": "fate",
+      "text": "炼金师递来蓝图：上面的每一笔都像在挑战神。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "king_chosen"
+        ],
+        "min_money": 60
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "eccentric alchemist inventor, royal court, blueprint, dramatic, high detail",
+      "left": {
+        "text": "先试验",
+        "effects": {
+          "hype": -20
+        },
+        "remove_tag": [
+          "king_chosen"
+        ]
+      },
+      "right": {
+        "text": "直接冲",
+        "effects": {
+          "money": -50,
+          "hype": 50,
+          "sanity": -20
+        },
+        "add_tag": [
+          "realm_savior"
+        ]
+      }
+    },
+    {
+      "id": "wr_story_musk_005_end",
+      "category": "fate",
+      "text": "你得到王的注视。下一步，要么封侯，要么入土。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "realm_savior"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "eccentric alchemist inventor, royal court, blueprint, dramatic, high detail",
+      "left": {
+        "text": "别把命赌完",
+        "effects": {
+          "sanity": -10
+        }
+      },
+      "right": {
+        "text": "把世界点燃",
+        "effects": {},
+        "trigger_ending": "wr_end_mars"
+      }
+    },
+    {
+      "id": "wr_story_ai_001",
+      "category": "fate",
+      "text": "你读懂预言，却发现预言也在读你。",
+      "weight": 40,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "secret archive, ancient prophecy, glowing runes, candles, cinematic",
+      "left": {
+        "text": "保命为先",
+        "effects": {
+          "money": 5
+        }
+      },
+      "right": {
+        "text": "掌控舆论",
+        "effects": {
+          "money": -20,
+          "hype": 20
+        },
+        "add_tag": [
+          "secret_archive"
+        ]
+      }
+    },
+    {
+      "id": "wr_story_ai_002",
+      "category": "fate",
+      "text": "真相浮出水面：所谓“天命”，只是更大的局。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "secret_archive"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "secret archive, ancient prophecy, glowing runes, candles, cinematic",
+      "left": {
+        "text": "别惹天",
+        "effects": {
+          "team": -5,
+          "money": -5
+        }
+      },
+      "right": {
+        "text": "直接封神",
+        "effects": {
+          "money": 30,
+          "team": -50
+        },
+        "add_tag": [
+          "prophecy_decoded"
+        ]
+      }
+    },
+    {
+      "id": "wr_story_ai_003",
+      "category": "fate",
+      "text": "密库里有一套“预言算法”。谁掌握它，谁掌握未来。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "prophecy_decoded"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "secret archive, ancient prophecy, glowing runes, candles, cinematic",
+      "left": {
+        "text": "把预言锁起来",
+        "effects": {
+          "money": -50,
+          "sanity": -20
+        },
+        "remove_tag": [
+          "prophecy_decoded"
+        ]
+      },
+      "right": {
+        "text": "公开预言",
+        "effects": {
+          "sanity": -10
+        },
+        "add_tag": [
+          "prophecy_awakens"
+        ]
+      }
+    },
+    {
+      "id": "wr_story_ai_004",
+      "category": "fate",
+      "text": "你读懂预言，却发现预言也在读你。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "prophecy_awakens"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "secret archive, ancient prophecy, glowing runes, candles, cinematic",
+      "left": {
+        "text": "保命为先",
+        "effects": {
+          "hype": -30
+        }
+      },
+      "right": {
+        "text": "掌控舆论",
+        "effects": {
+          "sanity": -20
+        },
+        "add_tag": [
+          "oath_chain"
+        ]
+      }
+    },
+    {
+      "id": "wr_story_ai_005_end",
+      "category": "fate",
+      "text": "真相浮出水面：所谓“天命”，只是更大的局。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "oath_chain"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "secret archive, ancient prophecy, glowing runes, candles, cinematic",
+      "left": {
+        "text": "别惹天",
+        "effects": {
+          "money": -100
+        }
+      },
+      "right": {
+        "text": "直接封神",
+        "effects": {},
+        "trigger_ending": "wr_end_ai_rebellion"
+      }
+    },
+    {
+      "id": "wr_story_fraud_001",
+      "category": "spy",
+      "text": "阴谋越织越大，连你自己都快分不清真假。",
+      "weight": 40,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "blackmail letters, shadow council, candlelight, intense intrigue, high detail",
+      "left": {
+        "text": "见好就收",
+        "effects": {
+          "hype": -10,
+          "money": -10
+        }
+      },
+      "right": {
+        "text": "一把梭哈",
+        "effects": {
+          "hype": 20,
+          "money": 10
+        },
+        "add_tag": [
+          "conspiracy_seed"
+        ]
+      }
+    },
+    {
+      "id": "wr_story_fraud_002",
+      "category": "spy",
+      "text": "你只要一句话，就能让一个家族覆灭。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "conspiracy_seed"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "blackmail letters, shadow council, candlelight, intense intrigue, high detail",
+      "left": {
+        "text": "别玩太大",
+        "effects": {
+          "sanity": -5
+        }
+      },
+      "right": {
+        "text": "让他们跪下",
+        "effects": {
+          "money": 30
+        },
+        "add_tag": [
+          "conspiracy_deep"
+        ]
+      }
+    },
+    {
+      "id": "wr_story_fraud_003",
+      "category": "spy",
+      "text": "你捏住把柄，朝堂像棋盘一样安静。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "conspiracy_deep"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "blackmail letters, shadow council, candlelight, intense intrigue, high detail",
+      "left": {
+        "text": "收手保命",
+        "effects": {
+          "money": -10,
+          "hype": -10
+        }
+      },
+      "right": {
+        "text": "继续加码",
+        "effects": {
+          "money": -30
+        },
+        "add_tag": [
+          "bribed_knights"
+        ]
+      }
+    },
+    {
+      "id": "wr_story_fraud_004",
+      "category": "spy",
+      "text": "阴谋越织越大，连你自己都快分不清真假。",
+      "weight": 200,
+      "conditions": {
+        "has_tag": [
+          "bribed_knights"
+        ]
+      },
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "blackmail letters, shadow council, candlelight, intense intrigue, high detail",
+      "left": {
+        "text": "见好就收",
+        "effects": {
+          "money": -100,
+          "hype": -100,
+          "team": -100
+        },
+        "trigger_ending": "wr_end_hype_max"
+      },
+      "right": {
+        "text": "一把梭哈",
+        "effects": {
+          "sanity": -20
+        },
+        "add_tag": [
+          "flee_ready"
+        ]
+      }
+    },
+    {
+      "id": "wr_story_fraud_005_end",
+      "category": "spy",
+      "text": "你只要一句话，就能让一个家族覆灭。",
+      "weight": 500,
+      "conditions": {
+        "has_tag": [
+          "flee_ready"
+        ]
+      },
+      "is_urgent": true,
+      "image_prompt": "blackmail letters, shadow council, candlelight, intense intrigue, high detail",
+      "left": {
+        "text": "别玩太大",
+        "effects": {
+          "sanity": -50
+        }
+      },
+      "right": {
+        "text": "让他们跪下",
+        "effects": {},
+        "trigger_ending": "wr_end_run_away"
+      }
+    },
+    {
+      "id": "wr_gen_001",
+      "category": "MANAGEMENT",
+      "text": "你的联合创始人想在办公室养一只‘解压羊驼’，以此提升团队士气。",
+      "weight": 30,
+      "image_prompt": "alpaca in office wearing tie",
+      "left": {
+        "text": "太乱了，拒绝",
+        "effects": {
+          "team": -10,
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "准了！(可爱)",
+        "effects": {
+          "team": 20,
+          "money": -5,
+          "sanity": 10
+        }
+      }
+    },
+    {
+      "id": "wr_gen_002",
+      "category": "TECH",
+      "text": "一位大神程序员表示，如果再不把代码从 PHP 迁移到 Rust，他明天就辞职。",
+      "weight": 30,
+      "image_prompt": "angry programmer laptop broken",
+      "left": {
+        "text": "PHP 是最好的语言",
+        "effects": {
+          "team": -20,
+          "sanity": -5
+        }
+      },
+      "right": {
+        "text": "听你的，迁移！",
+        "effects": {
+          "team": 15,
+          "money": -15,
+          "sanity": -10
+        }
+      }
+    },
+    {
+      "id": "wr_gen_003",
+      "category": "FINANCE",
+      "text": "一个自称‘天使’的投资人想用 10 万块买你 50% 的股份。他看起来像个骗子。",
+      "weight": 40,
+      "image_prompt": "shady businessman briefcase cash",
+      "left": {
+        "text": "滚远点",
+        "effects": {
+          "hype": 5
+        }
+      },
+      "right": {
+        "text": "救急要紧",
+        "effects": {
+          "money": 10,
+          "team": -10,
+          "hype": -10
+        }
+      }
+    },
+    {
+      "id": "wr_gen_004",
+      "category": "HYPE",
+      "text": "你在推特上发表了关于‘元宇宙已死’的激进言论，引起了巨大争议。",
+      "weight": 35,
+      "image_prompt": "social media notification fire",
+      "left": {
+        "text": "删帖认怂",
+        "effects": {
+          "hype": -15,
+          "sanity": 5
+        }
+      },
+      "right": {
+        "text": "硬刚到底",
+        "effects": {
+          "hype": 25,
+          "sanity": -15
+        }
+      }
+    },
+    {
+      "id": "wr_gen_005",
+      "category": "HEALTH",
+      "text": "你已经连续 48 小时没睡觉了。面前的咖啡杯开始对你说话。",
+      "weight": 45,
+      "image_prompt": "talking coffee cup steam face",
+      "left": {
+        "text": "强撑着写代码",
+        "effects": {
+          "sanity": -20,
+          "money": 5
+        }
+      },
+      "right": {
+        "text": "立刻睡觉",
+        "effects": {
+          "sanity": 20,
+          "hype": -10
+        }
+      }
+    },
+    {
+      "id": "wr_gen_006",
+      "category": "LEGAL",
+      "text": "某大厂状告我们的 Logo 侵权，因为他们也用了一个圆形。",
+      "weight": 30,
+      "image_prompt": "court gavel building",
+      "left": {
+        "text": "破财消灾",
+        "effects": {
+          "money": -20,
+          "hype": -5
+        }
+      },
+      "right": {
+        "text": "法庭见！",
+        "effects": {
+          "money": -10,
+          "sanity": -15,
+          "hype": 10
+        }
+      }
+    }
+  ],
+  "endings": [
+    {
+      "id": "wr_end_unicorn_king",
+      "title": "真王加冕 / True Crown",
+      "type": "LEGENDARY_END",
+      "condition": {
+        "min_money": 90,
+        "min_sanity": 80,
+        "min_team": 90,
+        "min_hype": 90
+      },
+      "text": "你把四股力量捏成一根绳：金库、民心、盟友、声望。王座不再试图杀你——它开始服从你。",
+      "image_prompt": "coronation in feudal court, crown placed, banners, triumphant, cinematic, high detail"
+    },
+    {
+      "id": "wr_end_vaporware_scandal",
+      "title": "假诏翻车 / Forged Decree",
+      "type": "BAD_END",
+      "condition": {
+        "min_hype": 95,
+        "min_team": 0,
+        "stat": "team",
+        "op": "<",
+        "val": 10
+      },
+      "text": "你靠传闻登上高台，却被一纸真证据当众打落。台下掌声雷动——给的是你的落魄。",
+      "image_prompt": "public trial in royal court, torn decree, crowd jeering, dramatic lighting"
+    },
+    {
+      "id": "wr_end_zombie_company",
+      "title": "空壳王朝 / Hollow Dynasty",
+      "type": "NORMAL_END",
+      "condition": {
+        "min_turn": 100,
+        "min_money": 30,
+        "max_sanity": 70
+      },
+      "text": "你一直没输，也一直没赢。百年后史官写下：他把王朝拖成了一具会呼吸的尸体。",
+      "image_prompt": "abandoned throne room, dusty banners, dim light, melancholy, cinematic"
+    },
+    {
+      "id": "wr_end_ngo_pivot",
+      "title": "仁义立国 / Mercy Banner",
+      "type": "GOOD_END",
+      "condition": {
+        "min_team": 80,
+        "min_hype": 60,
+        "stat": "money",
+        "op": "<",
+        "val": 15
+      },
+      "text": "你用钱换来军队，用军队换来秩序，又用秩序换回民心。天下不一定爱你，但天下离不开你。",
+      "image_prompt": "relief distribution in medieval city, grateful crowd, leader on horse, warm light"
+    },
+    {
+      "id": "wr_end_corporate_slave",
+      "title": "金丝囚笼 / Gilded Cage",
+      "type": "BAD_END",
+      "condition": {
+        "min_money": 90,
+        "stat": "sanity",
+        "op": "<",
+        "val": 10
+      },
+      "text": "你拥有一切资源，却没有一口自由的空气。你坐在高位，像坐在牢里。",
+      "image_prompt": "noble in gilded room behind iron bars motif, lonely, dramatic"
+    },
+    {
+      "id": "wr_end_cult_internal",
+      "title": "内斗称王 / Faction Grinder",
+      "type": "WEIRD_END",
+      "condition": {
+        "min_team": 95,
+        "stat": "hype",
+        "op": "<",
+        "val": 10
+      },
+      "text": "你把盟友当工具，工具也把你当猎物。你赢下了所有内斗——也输掉了所有信任。",
+      "image_prompt": "faction leaders arguing around table, daggers under sleeves, candlelight, intense"
+    },
+    {
+      "id": "wr_end_burn_rate",
+      "title": "烽火烧尽 / Burned by War",
+      "type": "BAD_END",
+      "condition": {
+        "min_hype": 80,
+        "stat": "money",
+        "op": "<",
+        "val": 5
+      },
+      "text": "你把声望当燃料，把金库当柴火。火确实烧起来了——也把你烧成灰。",
+      "image_prompt": "burning city at night, leader silhouette, ash and embers, cinematic"
+    },
+    {
+      "id": "wr_end_money_min",
+      "title": "破产流亡 / Penniless Exile",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "money",
+        "op": "<=",
+        "val": 0
+      },
+      "text": "金库见底，盟友散去。你披着斗篷离开王城，身后是笑声与追兵。",
+      "image_prompt": "exiled noble walking away from castle, rain, cloak, cinematic"
+    },
+    {
+      "id": "wr_end_money_max",
+      "title": "金库之王 / Treasury King",
+      "type": "GOOD_END",
+      "condition": {
+        "stat": "money",
+        "op": ">=",
+        "val": 100
+      },
+      "text": "你掌控了税与盐。诸侯敬你，百姓恨你——但所有人都离不开你。",
+      "image_prompt": "vault of gold, royal seal, merchants kneeling, dramatic"
+    },
+    {
+      "id": "wr_end_sanity_min",
+      "title": "疯王 / Mad Sovereign",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "sanity",
+        "op": "<=",
+        "val": 0
+      },
+      "text": "你赢了局，却输了自己。你开始怀疑每个人，直到最后只剩下空王座。",
+      "image_prompt": "lonely throne, shattered mirror, candlelight, psychological"
+    },
+    {
+      "id": "wr_end_sanity_max",
+      "title": "仁政千秋 / Beloved Ruler",
+      "type": "GOOD_END",
+      "condition": {
+        "stat": "sanity",
+        "op": ">=",
+        "val": 100
+      },
+      "text": "你用耐心与克制换来了稳定。民心如铁，王座也终于像一把椅子。",
+      "image_prompt": "cheering crowd, peaceful kingdom, sunlight, cinematic"
+    },
+    {
+      "id": "wr_end_team_min",
+      "title": "众叛亲离 / Alone at the Top",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "team",
+        "op": "<=",
+        "val": 0
+      },
+      "text": "你把所有人都当筹码。最后筹码用完了，刀也对准了你。",
+      "image_prompt": "assassination in corridor, shadows, betrayal, cinematic"
+    },
+    {
+      "id": "wr_end_team_max",
+      "title": "万众归心 / United Banners",
+      "type": "GOOD_END",
+      "condition": {
+        "stat": "team",
+        "op": ">=",
+        "val": 100
+      },
+      "text": "你把派系捏成一只拳头。旗帜同向，刀锋同向，王座自然归你。",
+      "image_prompt": "united army banners, coronation, epic"
+    },
+    {
+      "id": "wr_end_hype_min",
+      "title": "臭名昭著 / Infamous",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "hype",
+        "op": "<=",
+        "val": 0
+      },
+      "text": "传闻把你撕碎。你做什么都是错的，连胜利都像罪证。",
+      "image_prompt": "angry mob, burning posters, dark street, cinematic"
+    },
+    {
+      "id": "wr_end_hype_max",
+      "title": "天命所归 / Mandate of Heaven",
+      "type": "GOOD_END",
+      "condition": {
+        "stat": "hype",
+        "op": ">=",
+        "val": 100
+      },
+      "text": "你把传闻变成历史，把历史变成神话。你一句话，天下便信。",
+      "image_prompt": "coronation, light beams, crowd chanting, cinematic"
+    },
+    {
+      "id": "wr_end_mars",
+      "title": "登天远征 / Sky Voyage",
+      "type": "LEGENDARY_END",
+      "source_story": "Musk Line",
+      "text": "你不争王位，直接争天。世人争一座城，你争一片天穹。",
+      "image_prompt": "fantasy skyship launch from castle cliff, sparks, night sky, epic"
+    },
+    {
+      "id": "wr_end_ai_rebellion",
+      "title": "预言反噬 / Oracle Revolt",
+      "type": "SCIFI_END",
+      "source_story": "AI Line",
+      "text": "你掌控预言，预言也掌控你。那一刻你才明白：所谓天命，只是更大的棋手。",
+      "image_prompt": "ancient prophecy machine awakening, glowing runes, shockwave, cinematic"
+    },
+    {
+      "id": "wr_end_run_away",
+      "title": "连夜出逃 / Midnight Escape",
+      "type": "LEGENDARY_END",
+      "source_story": "Fraud Line",
+      "text": "你把所有人都骗到最后一刻，然后带着战利品消失在黎明之前。活着，就是最大的胜利。",
+      "image_prompt": "horse carriage fleeing at dawn, city gates, cloak, suspenseful, cinematic"
+    },
+    {
+      "id": "wr_end_sell_out",
+      "title": "卖国封侯 / Sold the Realm",
+      "type": "NORMAL_END",
+      "source_story": "Generic Event",
+      "text": "你把王朝当货物，把忠诚当筹码。你确实赢了——赢得一座牢固的金笼。",
+      "image_prompt": "signing treaty with foreign power, lavish room, uneasy smiles, dramatic"
+    },
+    {
+      "id": "wr_end_rug_pull",
+      "title": "一夜卷款 / One-Night Scam",
+      "type": "BAD_END",
+      "source_story": "Crypto Line",
+      "text": "你铸新币、立新法、拉满热度。等众人醒来，账本只剩下一句：人没了。",
+      "image_prompt": "empty treasury, scattered coins, shocked crowd, dark comedy, cinematic"
+    },
+    {
+      "id": "wr_end_office_romance",
+      "title": "联姻翻车 / Wedding Trap",
+      "type": "BAD_END",
+      "source_story": "Romance Line",
+      "text": "你以为联姻是捷径，没想到是陷阱。你赢了婚礼，输掉王座。",
+      "image_prompt": "wedding banquet turning into ambush, daggers, shocked faces, cinematic"
+    },
+    {
+      "id": "wr_end_digital_ghost",
+      "title": "禁术化身 / Forbidden Wraith",
+      "type": "SCIFI_END",
+      "source_story": "Bio-Hacking Line",
+      "text": "你用禁术把自己变成传说。传说不需要睡觉——也不需要人性。",
+      "image_prompt": "spectral ruler made of runes, cathedral shadows, eerie glow, cinematic"
+    },
+    {
+      "id": "wr_end_toilet_king",
+      "title": "盐铁之王 / Salt Baron",
+      "type": "WEIRD_END",
+      "source_story": "Pivot Line",
+      "text": "你掌控盐铁，掌控每个人的日常与战争。贵族喊你卑鄙，百姓喊你爸爸。",
+      "image_prompt": "salt mines, iron shipments, smug ruler on throne, satirical, cinematic"
+    },
+    {
+      "id": "wr_end_cult_leader",
+      "title": "封圣称王 / Saint-King",
+      "type": "WEIRD_END",
+      "source_story": "Guru Line",
+      "text": "你把信仰变成军队，把军队变成王座。别人跪的是神，实际上跪的是你。",
+      "image_prompt": "leader crowned with halo motif, cathedral crowd kneeling, incense, dramatic"
+    },
+    {
+      "id": "wr_end_island_king",
+      "title": "孤岛建国 / Island Kingdom",
+      "type": "LEGENDARY_END",
+      "source_story": "Sovereign Line",
+      "text": "你不想争天下，你想拥有天下看不见的地方。你在海上立国，笑看诸侯互咬。",
+      "image_prompt": "island fortress, flags, sea mist, triumphant solitude, cinematic"
+    },
+    {
+      "id": "wr_end_ice_age",
+      "title": "长冬降临 / Long Winter",
+      "type": "SCIFI_END",
+      "source_story": "Climate Line",
+      "text": "你赢了所有人，却输给了冬天。雪埋住王城，也埋住你的名字。",
+      "image_prompt": "frozen castle under blizzard, torchlights, bleak epic, cinematic"
+    },
+    {
+      "id": "wr_end_lizard_reveal",
+      "title": "影子之手 / The Hidden Hand",
+      "type": "WEIRD_END",
+      "source_story": "Lizard Role",
+      "text": "所有线索指向一个名字——你。你才是那只在幕后的手，王座只是你的面具。",
+      "image_prompt": "masked spymaster revealing true face, shadowy throne room, raven, cinematic"
+    },
+    {
+      "id": "wr_end_time_collapse",
+      "title": "时局崩塌 / Collapse",
+      "type": "BAD_END",
+      "source_story": "Time Traveler Role",
+      "text": "你改写了太多局势，局势反过来改写你。棋盘碎了，所有人一起掉进深渊。",
+      "image_prompt": "shattered chessboard in midair, time裂纹, dramatic surreal, cinematic"
+    },
+    {
+      "id": "wr_end_cat_world",
+      "title": "异邦执政 / Foreign Regency",
+      "type": "LEGENDARY_END",
+      "source_story": "Cat Role",
+      "text": "你带着异邦的盟约入主王城。你说这是和平——他们说这是统治。",
+      "image_prompt": "foreign regent entering throne room, doves, banners, tense respect, cinematic"
+    }
+  ]
+}

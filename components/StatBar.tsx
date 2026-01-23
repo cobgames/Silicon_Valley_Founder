@@ -1,13 +1,15 @@
 
 import React, { useEffect, useState } from 'react';
 import { Stats, Effect } from '../types';
+import type { RulesetManifest } from '../domain/creator/packTypes';
 
 interface StatBarProps {
   stats: Stats;
   projectedEffect?: Effect | null;
+  ruleset?: RulesetManifest;
 }
 
-const STAT_CONFIG = {
+const DEFAULT_STAT_CONFIG = {
   money: { icon: '💰', label: 'CASH' },
   sanity: { icon: '🧠', label: 'MIND' },
   team: { icon: '👥', label: 'TEAM' },
@@ -16,10 +18,10 @@ const STAT_CONFIG = {
 
 const StatItem: React.FC<{ 
   statKey: keyof Stats; 
+  icon: string;
   value: number; 
   effect?: number; 
-}> = ({ statKey, value, effect }) => {
-  const config = STAT_CONFIG[statKey];
+}> = ({ statKey, icon, value, effect }) => {
   const hasEffect = effect !== undefined && effect !== 0;
   const [bouncing, setBouncing] = useState(false);
   
@@ -48,7 +50,7 @@ const StatItem: React.FC<{
 
       {/* Icon */}
       <div className={`text-2xl drop-shadow-sm filter select-none z-0 mt-1 mb-1 transition-transform ${bouncing ? 'animate-bounce-icon' : ''} ${iconShake}`}>
-        {config.icon}
+        {icon}
       </div>
       
       {/* Progress Bar - Fixed Width & Centered */}
@@ -62,15 +64,29 @@ const StatItem: React.FC<{
   );
 };
 
-export const StatBar: React.FC<StatBarProps> = ({ stats, projectedEffect }) => {
+export const StatBar: React.FC<StatBarProps> = ({ stats, projectedEffect, ruleset }) => {
+  const display = ruleset?.stat_display;
+  const config = {
+    money: display?.money ?? DEFAULT_STAT_CONFIG.money,
+    sanity: display?.sanity ?? DEFAULT_STAT_CONFIG.sanity,
+    team: display?.team ?? DEFAULT_STAT_CONFIG.team,
+    hype: display?.hype ?? DEFAULT_STAT_CONFIG.hype
+  };
+
   return (
     <div className="w-full pt-6 px-4 pb-2 z-20">
       {/* Floating HUD Container */}
       <div className="flex justify-between items-center max-w-[300px] mx-auto px-4 py-3 bg-[#F3EFE0] border-4 border-[#2C241B] rounded-2xl shadow-xl transition-all duration-300">
-        <StatItem statKey="money" value={stats.money} effect={projectedEffect?.money} />
-        <StatItem statKey="sanity" value={stats.sanity} effect={projectedEffect?.sanity} />
-        <StatItem statKey="team" value={stats.team} effect={projectedEffect?.team} />
-        <StatItem statKey="hype" value={stats.hype} effect={projectedEffect?.hype} />
+        <StatItem statKey="money" icon={config.money.icon} value={stats.money} effect={projectedEffect?.money} />
+        <StatItem statKey="sanity" icon={config.sanity.icon} value={stats.sanity} effect={projectedEffect?.sanity} />
+        <StatItem statKey="team" icon={config.team.icon} value={stats.team} effect={projectedEffect?.team} />
+        <StatItem statKey="hype" icon={config.hype.icon} value={stats.hype} effect={projectedEffect?.hype} />
+      </div>
+      <div className="mt-1 flex justify-between items-center max-w-[300px] mx-auto px-4 text-[10px] font-black uppercase tracking-widest opacity-50">
+        <div className="flex-1 text-center">{config.money.label}</div>
+        <div className="flex-1 text-center">{config.sanity.label}</div>
+        <div className="flex-1 text-center">{config.team.label}</div>
+        <div className="flex-1 text-center">{config.hype.label}</div>
       </div>
     </div>
   );

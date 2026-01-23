@@ -1,0 +1,25 @@
+{
+  "theme_id": "crimson_banners",
+  "title": "Crimson Banners / 赤旗战鼓",
+  "description": "Blood-red banners and black steel. High-contrast war council vibes.",
+  "tokens": {
+    "stage_garage_bg": "#FFE9E7",
+    "stage_garage_text": "#2A1212",
+    "stage_garage_label": "RUMORS",
+    "stage_garage_accent": "#7F1D1D",
+    "stage_garage_ui": "#FFF7F6",
+
+    "stage_hub_bg": "#1F1D1D",
+    "stage_hub_text": "#FDECEC",
+    "stage_hub_label": "WAR COUNCIL",
+    "stage_hub_accent": "#DC2626",
+    "stage_hub_ui": "#2A2323",
+
+    "stage_empire_bg": "#0B0A0A",
+    "stage_empire_text": "#FDECEC",
+    "stage_empire_label": "BLOOD OATHS",
+    "stage_empire_accent": "#FBBF24",
+    "stage_empire_ui": "#1C1515"
+  }
+}
+

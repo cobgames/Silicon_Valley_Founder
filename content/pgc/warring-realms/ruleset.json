@@ -1,0 +1,20 @@
+{
+  "pack_id": "warring-realms",
+  "version": "1.0.0",
+  "title": "诸国权谋 (PGC) / Warring Realms (PGC)",
+  "description": "Feudal intrigue + branching endings. PGC series built on the core template.",
+  "stats": [
+    "money",
+    "sanity",
+    "team",
+    "hype"
+  ],
+  "recommended_length": "medium",
+  "creator_tier_required": "tier0",
+  "default_theme_id": "stone_keep",
+  "available_theme_ids": [
+    "stone_keep",
+    "crimson_banners",
+    "winter_north"
+  ]
+}

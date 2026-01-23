@@ -1,14 +1,13 @@
 
 import { useState, useCallback } from 'react';
-import { ROLES, ENDINGS } from '../constants';
-import { GameState, MetaData, Role, Ending, Stats, ShopItem, GameMode } from '../types';
+import { GameState, MetaData, Role, Ending, Stats, ShopItem, GameMode, Card, Relic, StatKey } from '../types';
 import { saveMeta, loadMeta } from '../services/storage';
-import { pickNextCard } from '../services/gameLogic';
 import { initAudio, playSfx } from '../services/audioManager';
 import { rng } from '../services/random';
-import { applyChoice, clamp } from '../domain/engine';
-import { getPgcTheme, PGC_THEME_DEFAULT_ID, PGC_THEME_IDS } from '../constants';
+import { applyChoice, clamp, pickNextCard } from '../domain/engine';
 import { resolveStageTheme } from '../domain/theme';
+import type { ThemePack } from '../domain/theme';
+import type { RulesetManifest } from '../domain/creator/packTypes';
 
 export enum View {
   MENU,
@@ -18,7 +17,19 @@ export enum View {
   GRAVEYARD
 }
 
-export const useGameEngine = () => {
+export interface GameEngineContent {
+  roles: Role[];
+  cards: Card[];
+  endings: Ending[];
+  relics: Relic[];
+  ruleset: RulesetManifest;
+  themes: Record<string, ThemePack>;
+  themeIds: string[];
+  defaultThemeId: string;
+  storageKey: string;
+}
+
+export const useGameEngine = (content: GameEngineContent) => {
   const [view, setView] = useState<View>(View.MENU);
   const [meta, setMeta] = useState<MetaData>(loadMeta());
   const [gameState, setGameState] = useState<GameState | null>(null);
@@ -34,13 +45,13 @@ export const useGameEngine = () => {
 
   const [debugThemeId, setDebugThemeId] = useState<string>(() => {
     try {
-      return localStorage.getItem('sv_founder_theme_debug') || PGC_THEME_DEFAULT_ID;
+      return localStorage.getItem(content.storageKey) || content.defaultThemeId;
     } catch {
-      return PGC_THEME_DEFAULT_ID;
+      return content.defaultThemeId;
     }
   });
 
-  const selectedRole = ROLES[selectedRoleIndex];
+  const selectedRole = content.roles[selectedRoleIndex] ?? content.roles[0];
 
   const launchGame = () => {
     initAudio();
@@ -89,7 +100,7 @@ export const useGameEngine = () => {
         gameMode: activeGameMode
     };
 
-    const firstCard = pickNextCard(state);
+    const firstCard = pickNextCard(content.cards, state, rng);
     setPrevStats(stats);
     setGameState({ ...state, currentCard: firstCard, history: firstCard ? [firstCard.id] : [] });
     setView(View.GAME);
@@ -102,21 +113,29 @@ export const useGameEngine = () => {
     const card = gameState.currentCard;
     const choice = direction === 'left' ? card.left : card.right;
 
-    const { nextState, ending } = applyChoice(gameState, choice, ENDINGS);
+    const { nextState, ending } = applyChoice(gameState, choice, content.endings);
 
-    if (ending) {
-        playSfx(ending.type.includes('GOOD') ? 'SUCCESS' : 'GAME_OVER');
-        const newMeta = {
-            ...meta,
-            coins: meta.coins + nextState.turnCount, // 每生存一天获得一金币
-            unlockedEndings: Array.from(new Set([...meta.unlockedEndings, ending.id]))
-        };
-        setMeta(newMeta);
-        saveMeta(newMeta);
-        setGameState({ ...nextState, isGameOver: true, ending });
-        setView(View.ENDING);
+      if (ending) {
+          playSfx(ending.type.includes('GOOD') ? 'SUCCESS' : 'GAME_OVER');
+          const unlockedRelics = new Set(meta.unlockedRelics);
+          for (const relic of content.relics) {
+            const c = relic.condition;
+            if (c?.ending_id && c.ending_id === ending.id) unlockedRelics.add(relic.id);
+            const statKey = c?.stat_max_reached as StatKey | undefined;
+            if (statKey && (nextState.stats as any)?.[statKey] >= 100) unlockedRelics.add(relic.id);
+          }
+          const newMeta = {
+              ...meta,
+              coins: meta.coins + nextState.turnCount, // 每生存一天获得一金币
+              unlockedEndings: Array.from(new Set([...meta.unlockedEndings, ending.id])),
+              unlockedRelics: Array.from(unlockedRelics)
+          };
+          setMeta(newMeta);
+          saveMeta(newMeta);
+          setGameState({ ...nextState, isGameOver: true, ending });
+          setView(View.ENDING);
     } else {
-        const nextCard = pickNextCard(nextState);
+        const nextCard = pickNextCard(content.cards, nextState, rng);
         setGameState({ ...nextState, currentCard: nextCard, history: [...nextState.history, nextCard?.id || ""] });
     }
     
@@ -129,15 +148,16 @@ export const useGameEngine = () => {
     theme: (() => {
         const turns = gameState?.turnCount ?? 0;
         const stage = turns > 50 ? 'empire' : (turns > 20 ? 'hub' : 'garage');
-        return resolveStageTheme(getPgcTheme(debugThemeId), stage);
+        return resolveStageTheme(content.themes[debugThemeId] ?? null, stage);
     })(),
     debugTheme: {
       themeId: debugThemeId,
-      themeIds: PGC_THEME_IDS,
+      themeIds: content.themeIds,
+      storageKeyLabel: content.storageKey,
       setThemeId: (id: string) => {
         setDebugThemeId(id);
         try {
-          localStorage.setItem('sv_founder_theme_debug', id);
+          localStorage.setItem(content.storageKey, id);
         } catch {
           // ignore
         }
@@ -145,7 +165,11 @@ export const useGameEngine = () => {
     },
     selectRole: (dir: 'next' | 'prev') => {
         playSfx('POP');
-        setSelectedRoleIndex(p => dir === 'next' ? (p + 1) % ROLES.length : (p - 1 + ROLES.length) % ROLES.length);
+        setSelectedRoleIndex(p =>
+          dir === 'next'
+            ? (p + 1) % content.roles.length
+            : (p - 1 + content.roles.length) % content.roles.length
+        );
     },
     prepareGame: (mode: GameMode) => {
         let seed = mode === 'DAILY' ? `DAILY-${new Date().toDateString()}` : Math.random().toString(36).substring(7);

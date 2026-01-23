@@ -1,6 +1,6 @@
 
 import { StoryCardData } from '../types';
-import { MOCK_STORIES } from '../data/stories';
+import { MOCK_STORIES_WITH_PROJECTS } from '../data/stories';
 import { MOCK_FEATURED } from '../data/featured';
 
 export interface StoryFilter {
@@ -31,7 +31,7 @@ export const storyService = {
     // 模拟网络延迟
     await new Promise(resolve => setTimeout(resolve, 300));
 
-    let results = [...MOCK_STORIES];
+    let results = [...MOCK_STORIES_WITH_PROJECTS];
 
     // 根据分类过滤
     if (filter?.category && filter.category !== 'all') {
@@ -53,6 +53,6 @@ export const storyService = {
    * 根据 ID 获取单个故事详情
    */
   async getStoryById(id: string): Promise<StoryCardData | undefined> {
-    return MOCK_STORIES.find(s => s.id === id) || MOCK_FEATURED.find(s => s.id === id);
+    return MOCK_STORIES_WITH_PROJECTS.find(s => s.id === id) || MOCK_FEATURED.find(s => s.id === id);
   }
 };

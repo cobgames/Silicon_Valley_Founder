@@ -3,6 +3,13 @@ import type { RulesetBundle, RulesetManifest } from './packTypes';
 
 const StatKeySchema = z.enum(['money', 'sanity', 'team', 'hype']);
 
+const StatDisplaySchema = z
+  .object({
+    icon: z.string().min(1),
+    label: z.string().min(1)
+  })
+  .strict();
+
 const ConditionSchema = z
   .object({
     min_money: z.number().int().optional(),
@@ -101,6 +108,15 @@ export const RulesetManifestSchema = z
     title: z.string().min(1),
     description: z.string().optional(),
     stats: z.array(StatKeySchema).min(1),
+    stat_display: z
+      .object({
+        money: StatDisplaySchema.optional(),
+        sanity: StatDisplaySchema.optional(),
+        team: StatDisplaySchema.optional(),
+        hype: StatDisplaySchema.optional()
+      })
+      .strict()
+      .optional(),
     recommended_length: z.enum(['short', 'medium']).optional(),
     creator_tier_required: z.enum(['tier0', 'tier1', 'tier2']).optional(),
     default_theme_id: z.string().min(1).optional(),

@@ -7,9 +7,10 @@ interface ShareCardProps {
   gameState: GameState;
   role: Role;
   ending: Ending;
+  seriesTitle?: string;
 }
 
-export const ShareCard: React.FC<ShareCardProps> = ({ gameState, role, ending }) => {
+export const ShareCard: React.FC<ShareCardProps> = ({ gameState, role, ending, seriesTitle }) => {
   const [copied, setCopied] = useState(false);
 
   // Style configs based on Ending Type
@@ -40,11 +41,13 @@ export const ShareCard: React.FC<ShareCardProps> = ({ gameState, role, ending })
   }
 
   // Generate QR Code URL (pointing to current page)
-  const currentUrl = typeof window !== 'undefined' ? window.location.href : 'https://siliconvalley.game';
+  const currentUrl = typeof window !== 'undefined' ? window.location.href : 'https://projectsanctuary.local';
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(currentUrl)}&bgcolor=${isWeird ? '111827' : 'ffffff'}&color=${isWeird ? '10B981' : '000000'}`;
 
   const handleCopy = () => {
-    const shareText = `🚀 I founded a startup as a ${role.name} and survived ${gameState.turnCount} days!\n\n🏆 Ending: ${ending.title}\n🌱 Seed: ${gameState.seed}\n\nCan you beat my startup? Play here: ${currentUrl} #SiliconValleyFounder`;
+    const title = seriesTitle || 'Project Sanctuary';
+    const hashtag = `#${title.replace(/[^a-zA-Z0-9]+/g, '') || 'ProjectSanctuary'}`;
+    const shareText = `🎭 ${title}\n\n🏷️ Role: ${role.name}\n🏆 Ending: ${ending.title}\n🗓️ Survived: ${gameState.turnCount} turns\n🌱 Seed: ${gameState.seed}\n\nPlay here: ${currentUrl} ${hashtag}`;
     navigator.clipboard.writeText(shareText);
     playSfx('SUCCESS');
     setCopied(true);
@@ -98,7 +101,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({ gameState, role, ending })
                     <span className="text-[8px] font-mono leading-tight max-w-[120px]">
                         Scan to play this seed and beat my score.
                     </span>
-                    <span className="text-[12px] font-black mt-1">#SiliconValleyFounder</span>
+                    <span className="text-[12px] font-black mt-1">{seriesTitle || '#ProjectSanctuary'}</span>
                 </div>
                 <div className="bg-white p-1 rounded-sm border border-black/10">
                     <img src={qrCodeUrl} alt="QR Code" className="w-16 h-16 mix-blend-multiply" />

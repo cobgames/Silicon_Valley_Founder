@@ -1,0 +1,25 @@
+{
+  "theme_id": "stone_keep",
+  "title": "Stone Keep / 石砌城堡",
+  "description": "Cold stone, parchment, iron. A grounded court-intrigue baseline.",
+  "tokens": {
+    "stage_garage_bg": "#E7E0D2",
+    "stage_garage_text": "#2B2620",
+    "stage_garage_label": "COURT",
+    "stage_garage_accent": "#2B2620",
+    "stage_garage_ui": "#F6F1E7",
+
+    "stage_hub_bg": "#D9D0BF",
+    "stage_hub_text": "#241F1A",
+    "stage_hub_label": "COUNCIL",
+    "stage_hub_accent": "#2B2620",
+    "stage_hub_ui": "#F6F1E7",
+
+    "stage_empire_bg": "#1B1A18",
+    "stage_empire_text": "#F6F1E7",
+    "stage_empire_label": "DYNASTY",
+    "stage_empire_accent": "#B08D57",
+    "stage_empire_ui": "#2A2723"
+  }
+}
+

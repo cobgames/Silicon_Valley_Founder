@@ -11,7 +11,25 @@
       "hype"
     ],
     "recommended_length": "medium",
-    "creator_tier_required": "tier0"
+    "creator_tier_required": "tier0",
+    "stat_display": {
+      "money": {
+        "icon": "??",
+        "label": "CASH / ??"
+      },
+      "sanity": {
+        "icon": "??",
+        "label": "SANITY / ??"
+      },
+      "team": {
+        "icon": "??",
+        "label": "TEAM / ??"
+      },
+      "hype": {
+        "icon": "??",
+        "label": "HYPE / ??"
+      }
+    }
   },
   "roles": [
     {

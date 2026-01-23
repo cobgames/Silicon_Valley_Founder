@@ -1,0 +1,111 @@
+import React from 'react';
+import { View as GameViewType, useGameEngine } from '../../hooks/useGameEngine';
+import { MenuView } from '../../views/MenuView';
+import { ShopView } from '../../views/ShopView';
+import { GameView } from '../../views/GameView';
+import { EndingView } from '../../views/EndingView';
+import { GraveyardView } from '../../views/GraveyardView';
+import type { ResolvedStageTheme } from '../../domain/theme';
+import { getPgcSeriesContent } from '../../core/pgcContent';
+
+interface PgcSeriesEngineProps {
+  seriesId: string;
+  onExit: (data: any) => void;
+}
+
+export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onExit }) => {
+  const series = getPgcSeriesContent(seriesId);
+  const storageKey = `${seriesId.replace(/-/g, '_')}_theme_debug`;
+
+  const engine = useGameEngine({
+    roles: series.bundle.roles ?? [],
+    cards: series.bundle.cards,
+    endings: series.bundle.endings,
+    relics: series.relics,
+    ruleset: series.bundle.ruleset,
+    themes: series.themes,
+    themeIds: series.themeIds,
+    defaultThemeId: series.defaultThemeId,
+    storageKey
+  });
+
+  const handleBackToPlatform = () => {
+    onExit({ coins: engine.meta.coins });
+  };
+
+  const seriesTitle = series.bundle.ruleset.title ?? seriesId;
+  const shopItems = series.shopItems.length > 0 ? series.shopItems : [];
+  const relics = series.relics.length > 0 ? series.relics : [];
+
+  switch (engine.view) {
+    case GameViewType.MENU:
+      return (
+        <MenuView
+          meta={engine.meta}
+          role={engine.selectedRole}
+          roleIndex={engine.selectedRoleIndex}
+          onSelectRole={engine.selectRole}
+          onPrepareGame={engine.prepareGame}
+          onChangeView={engine.setView}
+          theme={engine.theme as ResolvedStageTheme}
+          debugTheme={engine.debugTheme}
+          ruleset={series.bundle.ruleset}
+          onExit={handleBackToPlatform}
+        />
+      );
+    case GameViewType.SHOP:
+      return (
+        <ShopView
+          meta={engine.meta}
+          role={engine.selectedRole}
+          items={shopItems}
+          selectedPerks={engine.selectedPerks}
+          activeSeed={engine.activeSeed}
+          onTogglePerk={engine.togglePerk}
+          onLaunch={engine.launchGame}
+          onChangeView={engine.setView}
+          theme={engine.theme as ResolvedStageTheme}
+          debugTheme={engine.debugTheme}
+          ruleset={series.bundle.ruleset}
+        />
+      );
+    case GameViewType.GAME:
+      return engine.gameState ? (
+        <GameView
+          gameState={engine.gameState}
+          role={engine.selectedRole}
+          theme={engine.theme as ResolvedStageTheme}
+          ruleset={series.bundle.ruleset}
+          prevStats={engine.prevStats}
+          triggerShake={engine.triggerShake}
+          projectedEffect={engine.projectedEffect}
+          setProjectedEffect={engine.setProjectedEffect}
+          onChoice={engine.handleChoice}
+          onQuit={handleBackToPlatform}
+          debugTheme={engine.debugTheme}
+        />
+      ) : null;
+    case GameViewType.ENDING:
+      return engine.gameState ? (
+        <EndingView
+          gameState={engine.gameState}
+          role={engine.selectedRole}
+          theme={engine.theme as ResolvedStageTheme}
+          seriesTitle={seriesTitle}
+          onChangeView={(v) => (v === GameViewType.MENU ? handleBackToPlatform() : engine.setView(v))}
+        />
+      ) : null;
+    case GameViewType.GRAVEYARD:
+      return (
+        <GraveyardView
+          meta={engine.meta}
+          endings={series.bundle.endings}
+          relics={relics}
+          theme={engine.theme as ResolvedStageTheme}
+          onChangeView={engine.setView}
+        />
+      );
+    default:
+      return null;
+  }
+};

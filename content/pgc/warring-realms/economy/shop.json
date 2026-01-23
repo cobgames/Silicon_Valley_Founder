@@ -1,0 +1,35 @@
+[
+  {
+    "id": "perk_bribe",
+    "name": "贿赂钱袋",
+    "description": "钱能买到沉默，也能买到忠诚（至少一晚）。Money +15",
+    "price": 120,
+    "icon": "💰",
+    "effect": { "money": 15 }
+  },
+  {
+    "id": "perk_oath",
+    "name": "誓约徽记",
+    "description": "给盟友一个理由站在你这边。Team +15",
+    "price": 120,
+    "icon": "🤝",
+    "effect": { "team": 15 }
+  },
+  {
+    "id": "perk_rumor",
+    "name": "谣言小队",
+    "description": "让传闻替你开路，让真相替别人背锅。Hype +15",
+    "price": 120,
+    "icon": "🕯️",
+    "effect": { "hype": 15 }
+  },
+  {
+    "id": "perk_priest",
+    "name": "告解赦免",
+    "description": "每个秘密都会腐烂，除非你把它埋得更深。Sanity +15",
+    "price": 120,
+    "icon": "⛪",
+    "effect": { "sanity": 15 }
+  }
+]
+

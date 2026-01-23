@@ -120,6 +120,14 @@
 
 内容: 官方账号 (Official Bot) 的发帖频率、赛季更新节奏 (Season Roadmap)。
 
+52_PGC_Series_Warring_Realms_Plan.md - PGC 系列制作任务列表（诸国权谋）
+
+内容: 角色/卡牌/结局/Theme 的产出清单、分层建议、健康检查与验收口径。
+
+53_Warring_Realms_Endings_Playbook.md - PGC 结局设计与爽点手册（诸国权谋）
+
+内容: 29 个结局的爽点关键词、触发方式（Condition/Trigger Card）与下一轮迭代建议。
+
 06. Creator & Modding (创作者与规则包)
 面向 PGC/UGC 创作者的规则包格式、条件语法、发布与安全规范。
 
