@@ -2,7 +2,7 @@
   "ruleset": {
     "pack_id": "warring-realms",
     "version": "1.0.0",
-    "title": "???? (PGC) / Warring Realms (PGC)",
+    "title": "诸国权谋 (PGC) / Warring Realms (PGC)",
     "description": "Feudal intrigue + branching endings. PGC series built on the core template.",
     "stats": [
       "money",
@@ -40,10 +40,10 @@
   "roles": [
     {
       "id": "wr_role_default",
-      "name": "?????",
-      "description": "????????????????????????????????",
+      "name": "边陲小贵族",
+      "description": "封地不大却命悬一线，你要在诸侯夹缝里活下去。",
       "price": 0,
-      "icon": "???",
+      "icon": "🛡️",
       "start_stats": {
         "money": 40,
         "sanity": 50,
@@ -57,10 +57,10 @@
     },
     {
       "id": "wr_role_programmer",
-      "name": "?????",
-      "description": "??????????????????????????????????",
+      "name": "宫廷书记",
+      "description": "你掌控文书与密报，沉默却危险。",
       "price": 500,
-      "icon": "??",
+      "icon": "✒️",
       "start_stats": {
         "money": 20,
         "sanity": 30,
@@ -75,10 +75,10 @@
     },
     {
       "id": "wr_role_rich_kid",
-      "name": "?????",
-      "description": "??????????????????????????????",
+      "name": "豪门继承人",
+      "description": "身世显赫却被轻视，你要证明自己配得上家徽。",
       "price": 1500,
-      "icon": "??",
+      "icon": "👑",
       "start_stats": {
         "money": 95,
         "sanity": 80,
@@ -93,10 +93,10 @@
     },
     {
       "id": "wr_role_influencer",
-      "name": "????",
-      "description": "????????????????????????????????",
+      "name": "宫廷歌者",
+      "description": "名声是你的武器，赞颂与流言都能改写局势。",
       "price": 2000,
-      "icon": "??",
+      "icon": "🎭",
       "start_stats": {
         "money": 30,
         "sanity": 40,
@@ -111,10 +111,10 @@
     },
     {
       "id": "wr_role_scammer",
-      "name": "????",
-      "description": "????????????????????????????????",
+      "name": "暗市掮客",
+      "description": "你在阴影里做交易，勒索与背叛是你的筹码。",
       "price": 2500,
-      "icon": "???",
+      "icon": "🕴️",
       "start_stats": {
         "money": 50,
         "sanity": 60,
@@ -129,10 +129,10 @@
     },
     {
       "id": "wr_role_musk_fan",
-      "name": "?????",
-      "description": "??????????????????????????????????",
+      "name": "炼金狂徒",
+      "description": "你迷信禁术与火药，赌一次就能改天换地。",
       "price": 3000,
-      "icon": "??",
+      "icon": "⚗️",
       "start_stats": {
         "money": 20,
         "sanity": 40,
@@ -146,10 +146,10 @@
     },
     {
       "id": "wr_role_boomer",
-      "name": "???",
-      "description": "?????????????????????????",
+      "name": "老臣",
+      "description": "你见过太多王朝更迭，保守却根基深。",
       "price": 4000,
-      "icon": "??",
+      "icon": "🧓",
       "start_stats": {
         "money": 80,
         "sanity": 60,
@@ -163,10 +163,10 @@
     },
     {
       "id": "wr_role_lizard",
-      "name": "????",
-      "description": "??????????????????????????????????",
+      "name": "影卫统领",
+      "description": "你不见光，但你让所有人都害怕黑暗。",
       "price": 5000,
-      "icon": "???",
+      "icon": "🕶️",
       "start_stats": {
         "money": 100,
         "sanity": 100,
@@ -180,10 +180,10 @@
     },
     {
       "id": "wr_role_time_traveler",
-      "name": "????",
-      "description": "????????????????????????????",
+      "name": "流亡王嗣",
+      "description": "你有合法血脉，却没有合法的王座。",
       "price": 8000,
-      "icon": "??",
+      "icon": "🗡️",
       "start_stats": {
         "money": 10,
         "sanity": 20,
@@ -197,10 +197,10 @@
     },
     {
       "id": "wr_role_cat",
-      "name": "????",
-      "description": "????????????????????????????",
+      "name": "异邦使者",
+      "description": "你来自外境，被称为异类，却可能是破局钥匙。",
       "price": 15000,
-      "icon": "???",
+      "icon": "🐈",
       "start_stats": {
         "money": 10,
         "sanity": 100,
@@ -1760,7 +1760,7 @@
     {
       "id": "wr_story_ai_003",
       "category": "fate",
-      "text": "密库里有一套“预言算法”。谁掌握它，谁掌握未来。",
+      "text": "密库里有一套“神谕机括”。谁掌握它，谁掌握未来。",
       "weight": 200,
       "conditions": {
         "has_tag": [
@@ -1770,7 +1770,7 @@
       "config": {
         "unique": true
       },
-      "image_prompt": "secret archive, ancient prophecy, glowing runes, candles, cinematic",
+      "image_prompt": "secret archive, prophecy device, glowing runes, candles, cinematic",
       "left": {
         "text": "把预言锁起来",
         "effects": {
@@ -2015,18 +2015,18 @@
     {
       "id": "wr_gen_002",
       "category": "TECH",
-      "text": "一位大神程序员表示，如果再不把代码从 PHP 迁移到 Rust，他明天就辞职。",
+      "text": "首席军械匠表示，如果再不把旧制兵器改为新式，他明天就辞印。",
       "weight": 30,
-      "image_prompt": "angry programmer laptop broken",
+      "image_prompt": "master armorer, broken blueprint, candlelit workshop, medieval, cinematic",
       "left": {
-        "text": "PHP 是最好的语言",
+        "text": "祖传工艺最稳",
         "effects": {
           "team": -20,
           "sanity": -5
         }
       },
       "right": {
-        "text": "听你的，迁移！",
+        "text": "听你的，立刻改制！",
         "effects": {
           "team": 15,
           "money": -15,
@@ -2037,17 +2037,17 @@
     {
       "id": "wr_gen_003",
       "category": "FINANCE",
-      "text": "一个自称‘天使’的投资人想用 10 万块买你 50% 的股份。他看起来像个骗子。",
+      "text": "一名自称“商会赞助人”的人想用十箱金换你半个封地。他看起来像个骗子。",
       "weight": 40,
-      "image_prompt": "shady businessman briefcase cash",
+      "image_prompt": "merchant envoy offering gold chests, medieval hall, candlelight",
       "left": {
-        "text": "滚远点",
+        "text": "拒绝赞助",
         "effects": {
           "hype": 5
         }
       },
       "right": {
-        "text": "救急要紧",
+        "text": "先解燃眉",
         "effects": {
           "money": 10,
           "team": -10,
@@ -2058,11 +2058,11 @@
     {
       "id": "wr_gen_004",
       "category": "HYPE",
-      "text": "你在推特上发表了关于‘元宇宙已死’的激进言论，引起了巨大争议。",
+      "text": "你在城门张贴告示宣称“神谕已死”，引起巨大争议。",
       "weight": 35,
-      "image_prompt": "social media notification fire",
+      "image_prompt": "town square notice board, angry crowd, banners, medieval city",
       "left": {
-        "text": "删帖认怂",
+        "text": "撤回告示",
         "effects": {
           "hype": -15,
           "sanity": 5
@@ -2079,11 +2079,11 @@
     {
       "id": "wr_gen_005",
       "category": "HEALTH",
-      "text": "你已经连续 48 小时没睡觉了。面前的咖啡杯开始对你说话。",
+      "text": "你已连续两夜未眠。烛火仿佛在对你说话。",
       "weight": 45,
-      "image_prompt": "talking coffee cup steam face",
+      "image_prompt": "sleepless noble, candlelit desk, hallucination, medieval, cinematic",
       "left": {
-        "text": "强撑着写代码",
+        "text": "强撑写奏折",
         "effects": {
           "sanity": -20,
           "money": 5
@@ -2313,7 +2313,7 @@
       "id": "wr_end_mars",
       "title": "登天远征 / Sky Voyage",
       "type": "LEGENDARY_END",
-      "source_story": "Musk Line",
+      "source_story": "Sky Line",
       "text": "你不争王位，直接争天。世人争一座城，你争一片天穹。",
       "image_prompt": "fantasy skyship launch from castle cliff, sparks, night sky, epic"
     },
@@ -2321,7 +2321,7 @@
       "id": "wr_end_ai_rebellion",
       "title": "预言反噬 / Oracle Revolt",
       "type": "SCIFI_END",
-      "source_story": "AI Line",
+      "source_story": "Oracle Line",
       "text": "你掌控预言，预言也掌控你。那一刻你才明白：所谓天命，只是更大的棋手。",
       "image_prompt": "ancient prophecy machine awakening, glowing runes, shockwave, cinematic"
     },
@@ -2329,7 +2329,7 @@
       "id": "wr_end_run_away",
       "title": "连夜出逃 / Midnight Escape",
       "type": "LEGENDARY_END",
-      "source_story": "Fraud Line",
+      "source_story": "Conspiracy Line",
       "text": "你把所有人都骗到最后一刻，然后带着战利品消失在黎明之前。活着，就是最大的胜利。",
       "image_prompt": "horse carriage fleeing at dawn, city gates, cloak, suspenseful, cinematic"
     },
@@ -2345,7 +2345,7 @@
       "id": "wr_end_rug_pull",
       "title": "一夜卷款 / One-Night Scam",
       "type": "BAD_END",
-      "source_story": "Crypto Line",
+      "source_story": "Mint Line",
       "text": "你铸新币、立新法、拉满热度。等众人醒来，账本只剩下一句：人没了。",
       "image_prompt": "empty treasury, scattered coins, shocked crowd, dark comedy, cinematic"
     },

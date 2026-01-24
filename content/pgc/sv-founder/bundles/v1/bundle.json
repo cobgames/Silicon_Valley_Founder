@@ -14,20 +14,20 @@
     "creator_tier_required": "tier0",
     "stat_display": {
       "money": {
-        "icon": "??",
-        "label": "CASH / ??"
+        "icon": "💰",
+        "label": "CASH / 现金"
       },
       "sanity": {
-        "icon": "??",
-        "label": "SANITY / ??"
+        "icon": "🧠",
+        "label": "SANITY / 理智"
       },
       "team": {
-        "icon": "??",
-        "label": "TEAM / ??"
+        "icon": "👥",
+        "label": "TEAM / 团队"
       },
       "hype": {
-        "icon": "??",
-        "label": "HYPE / ??"
+        "icon": "🚀",
+        "label": "HYPE / 热度"
       }
     }
   },

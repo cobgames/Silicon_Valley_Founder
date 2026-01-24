@@ -105,6 +105,12 @@
   box-shadow: 0 12px 24px rgba(15, 23, 42, 0.2);
 }
 
+.life-theater-project {
+  height: 100%;
+  width: 100%;
+  background: #0f172a;
+}
+
 .life-theater-about {
   position: absolute;
   inset: 0;

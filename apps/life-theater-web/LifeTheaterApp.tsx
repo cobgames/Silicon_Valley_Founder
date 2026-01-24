@@ -3,6 +3,8 @@ import { Settings, ShoppingCart } from 'lucide-react';
 import './life-theater.css';
 import type { LifeTheaterRoute } from './routes';
 import { lifeTheaterTheme } from './theme';
+import { ProjectContainer } from '../../views/ProjectContainer';
+import { ProjectId } from '../../core/registry';
 
 type ThemeCard = {
   id: string;
@@ -11,6 +13,7 @@ type ThemeCard = {
   tagline: string;
   blurb: string;
   background: string;
+  projectId: ProjectId;
 };
 
 const THEME_CARDS: ThemeCard[] = [
@@ -20,7 +23,8 @@ const THEME_CARDS: ThemeCard[] = [
     subtitle: 'Slow down, then restart',
     tagline: 'A second-act reset for grown-ups.',
     blurb: 'Short, grounded choices. Quiet wins. Real changes.',
-    background: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png'
+    background: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
+    projectId: 'midlife-reboot'
   },
   {
     id: 'silicon-valley-gold-rush',
@@ -28,7 +32,17 @@ const THEME_CARDS: ThemeCard[] = [
     subtitle: 'Do not fear the next road',
     tagline: 'Disrupting sleep, one bug at a time.',
     blurb: 'Founders, forks, and a long night before launch.',
-    background: '/Assets/life-theater/life-theater-bg-sv-placeholder.png'
+    background: '/Assets/life-theater/life-theater-bg-sv-placeholder.png',
+    projectId: 'sv-founder'
+  },
+  {
+    id: 'warring-realms',
+    title: 'WARRING REALMS',
+    subtitle: 'Thrones of whispers',
+    tagline: 'Feudal intrigue, one decree at a time.',
+    blurb: 'Allegiances shift. The crown never sleeps.',
+    background: '/Assets/life-theater/life-theater-bg-warring-placeholder.png',
+    projectId: 'warring-realms'
   }
 ];
 
@@ -46,6 +60,7 @@ interface LifeTheaterAppProps {
 
 export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteChange }) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [activeProjectId, setActiveProjectId] = useState<ProjectId | null>(null);
   const [dragX, setDragX] = useState(0);
   const startX = useRef<number | null>(null);
   const isDragging = useRef(false);
@@ -88,12 +103,29 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
   const panel = route === 'home' || route === 'about' ? null : route;
   const isAbout = route === 'about';
   const bgSrc = activeCard.background;
+  const isInProject = Boolean(activeProjectId);
 
   const themeStyle: React.CSSProperties = {
     color: lifeTheaterTheme.text,
     ['--life-theater-dot' as any]: lifeTheaterTheme.dotInactive,
     ['--life-theater-dot-active' as any]: lifeTheaterTheme.dotActive
   };
+
+  const handleEnterTheme = () => {
+    onRouteChange('home');
+    setActiveProjectId(activeCard.projectId);
+  };
+
+  if (isInProject && activeProjectId) {
+    return (
+      <div className="life-theater-project">
+        <ProjectContainer
+          projectId={activeProjectId}
+          onExit={() => setActiveProjectId(null)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div
@@ -145,7 +177,7 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
           <p className="mt-2 text-sm text-slate-600">{activeCard.tagline}</p>
           <p className="mt-3 text-xs text-slate-500">{activeCard.blurb}</p>
           <div className="mt-4 flex flex-col gap-3">
-            <button className="life-theater-cta">进入该主题</button>
+            <button className="life-theater-cta" onClick={handleEnterTheme}>进入该主题</button>
             <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
               <span>Swipe left/right to browse</span>
               <span>{activeIndex + 1}/{THEME_CARDS.length}</span>

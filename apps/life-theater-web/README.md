@@ -22,6 +22,7 @@ npm run dev
 - `/Assets/life-theater/life-theater-logo.png`
 - `/Assets/life-theater/life-theater-bg-midlife-placeholder.png`
 - `/Assets/life-theater/life-theater-bg-sv-placeholder.png`
+- `/Assets/life-theater/life-theater-bg-warring-placeholder.png`
 - `/Assets/life-theater/life-theater-hero-placeholder.svg`（当前未启用）
 - `/Assets/life-theater/life-theater-about-story.png`
 - `/Assets/life-theater/life-theater-about-mission.png`

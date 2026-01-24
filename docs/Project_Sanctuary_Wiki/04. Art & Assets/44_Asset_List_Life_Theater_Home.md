@@ -14,6 +14,7 @@
 | Logo 主标识 | life-theater-logo.png | 256x256 | PNG | /Assets/life-theater/ |
 | 首页背景图（中年再启） | life-theater-bg-midlife-placeholder.png | 1080x1920 | PNG | /Assets/life-theater/ |
 | 首页背景图（硅谷淘金） | life-theater-bg-sv-placeholder.png | 1080x1920 | PNG | /Assets/life-theater/ |
+| 首页背景图（诸国权谋） | life-theater-bg-warring-placeholder.png | 1080x1920 | PNG | /Assets/life-theater/ |
 | 主视觉插画（当前未启用） | life-theater-hero-placeholder.svg | 720x900 | SVG | /Assets/life-theater/ |
 | About-Story 插图 | life-theater-about-story.png | 240x160 | PNG | /Assets/life-theater/ |
 | About-Mission 插图 | life-theater-about-mission.png | 240x160 | PNG | /Assets/life-theater/ |
