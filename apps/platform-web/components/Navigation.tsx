@@ -1,6 +1,5 @@
-
 import React from 'react';
-import { Compass, Coffee, Feather, ShoppingBag, User, Hexagon } from 'lucide-react';
+import { Compass, Coffee, Feather, ShoppingBag, Hexagon } from 'lucide-react';
 
 type Tab = 'explore' | 'lounge' | 'dream' | 'supply' | 'space';
 
@@ -20,7 +19,6 @@ export const Navigation: React.FC<NavigationProps> = ({ activeTab, setActiveTab 
 
   return (
     <nav className="flex-none h-20 nav-blur border-t border-black/5 px-4 flex items-center justify-around z-50 rounded-t-[2.5rem] relative">
-      {/* Notch background for the center FAB */}
       <div className="nav-notch-bg shadow-[0_-4px_10px_rgba(0,0,0,0.02)]" />
       
       {tabs.map((tab) => {
