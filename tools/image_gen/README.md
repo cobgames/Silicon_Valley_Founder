@@ -1,0 +1,61 @@
+# Image Generation Toolchain (Gemini API)
+
+This folder provides a minimal Python toolchain for generating game images via
+the Gemini image generation API (google-genai SDK). It is designed to be
+provider-agnostic and easy to extend with presets later.
+
+## Directory layout
+
+- `generate.py`             CLI entry for text-to-image generation
+- `config.example.json`     Sample config (copy to `config.json`)
+- `presets/`                Prompt presets (optional)
+- `outputs/`                Generated images and run metadata
+
+## Quick start
+
+1) Install dependencies:
+
+```bash
+pip install -r tools/image_gen/requirements.txt
+```
+
+2) Set your API key in `tools/image_gen/config.json` (this file is git-ignored).
+
+3) Optional: environment variable overrides the config:
+
+```bash
+export GEMINI_API_KEY="YOUR_KEY"
+```
+
+3) Generate an image:
+
+```bash
+python tools/image_gen/generate.py --prompt "medieval court, candlelight"
+```
+
+## Background removal (transparent-background)
+
+```bash
+python tools/image_gen/remove_bg.py --input tools/image_gen/outputs/*.png
+```
+
+Options:
+- `--mode base|fast` (default: base)
+- `--out-dir PATH`
+- `--suffix _cutout`
+
+## Common options
+
+```bash
+python tools/image_gen/generate.py \
+  --prompt "quiet castle corridor, torch light" \
+  --model "imagen-4.0-generate-001" \
+  --aspect "9:16" \
+  --num 2 \
+  --out-prefix "warring-realms"
+```
+
+## Notes
+
+- Update `model` in `config.json` to match the latest Imagen model you want to use.
+- The tool stores a `run.json` file alongside the outputs for traceability.

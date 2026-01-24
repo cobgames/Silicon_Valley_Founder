@@ -1,0 +1,10 @@
+{
+  "api_key": "YOUR_GEMINI_API_KEY",
+  "model": "imagen-4.0-generate-001",
+  "output_dir": "tools/image_gen/outputs",
+  "default_image_config": {
+    "number_of_images": 1,
+    "aspect_ratio": "1:1",
+    "output_mime_type": "image/png"
+  }
+}
