@@ -1,0 +1,34 @@
+[
+  {
+    "id": "perk_buffer",
+    "name": "缓冲储蓄",
+    "description": "先把现金流稳住，再谈选择。Cashflow +15",
+    "price": 120,
+    "icon": "💼",
+    "effect": { "money": 15 }
+  },
+  {
+    "id": "perk_routine",
+    "name": "作息守护",
+    "description": "规律能把焦虑压到可控范围。Stability +15",
+    "price": 100,
+    "icon": "🫧",
+    "effect": { "sanity": 15 }
+  },
+  {
+    "id": "perk_network",
+    "name": "人脉回访",
+    "description": "看似不重要的联系，会在关键时刻出现。Support +15",
+    "price": 110,
+    "icon": "🧩",
+    "effect": { "team": 15 }
+  },
+  {
+    "id": "perk_visibility",
+    "name": "行业露面",
+    "description": "保持一点点能见度，机会更容易靠近。Visibility +15",
+    "price": 110,
+    "icon": "📣",
+    "effect": { "hype": 15 }
+  }
+]

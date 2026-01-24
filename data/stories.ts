@@ -86,6 +86,14 @@ export const MOCK_OFFICIAL_PROJECTS: StoryCardData[] = [
     author: { name: 'Official', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=official' },
     stats: { heat: 18000, likes: 860 },
     tags: ['PGC', 'Intrigue', 'Dynasty']
+  },
+  {
+    id: 'midlife-reboot',
+    title: '中年再启 · Midlife Reboot',
+    coverImage: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80',
+    author: { name: 'Official', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=official' },
+    stats: { heat: 15000, likes: 640 },
+    tags: ['PGC', 'Reboot', 'Realism']
   }
 ];
 

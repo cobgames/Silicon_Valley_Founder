@@ -40,7 +40,7 @@ Project Sanctuary 不仅仅是一款游戏。它是一个基于人工智能驱�
 * 每一枚贴纸都有一段隐喻，让收藏行为产生深度。
 
 ### 2.4 轻量化与无缝接入 (H5 & Global Accessibility)
-* 基于 Web 技术（Next.js）构建，实现“点开即玩”。
+* 基于 Web 技术（React + Vite）构建，实现“点开即玩”。
 * 针对全球市场进行优化，尤其是新兴市场（如非洲）和成熟市场（如欧洲、中国）的本地化适配。
 
 ---
@@ -57,40 +57,14 @@ Project Sanctuary 不仅仅是一款游戏。它是一个基于人工智能驱�
 
 ---
 
-## 4. 核心循环 (Core Gameplay Loop)
-
-* **充能 (Refill)**：通过会员权益或能量吧台获取 Sparks 代币。
-* **发现与创作 (Discover & Create)**：在 Explore 中通过 AI 生图发现新的梦境。
-* **收集与拆箱 (Collect & Unbox)**：在 Supply 商店抽取主题卡包，获取贴纸资产。
-* **展示与社交 (Display & Social)**：在个人 Space 装饰空间，在 Lounge 进行轻社交。
-* **回收与循环 (Recycle)**：分解重复贴纸回笼资金，开启新一轮探索。
-
----
-
-## 5. 商业化哲学 (Monetization Philosophy)
-
-### 5.1 尊重用户，拒绝诱导
-* 不采用破坏沉浸感的强迫式插屏广告。
-* 采用 IAA（激励视频广告）+ IAP（内购）+ Subscription（会员订阅）的混合模型。
-
-### 5.2 价值感优先
-* 确保每一笔付费都能获得立竿见影的“视觉反馈”和“特权感受”。
-* 免费玩家可以通过观看广告获得基础体验，付费玩家则购买“效率”与“独特性”。
+## 4. 文档指引 (References)
+核心循环、商业化与美术规范等请以以下文档为主：
+- `docs/Project_Sanctuary_Wiki/00. General/00_Producer_Overview.md`
+- `docs/Project_Sanctuary_Wiki/00. General/01_Game_Loop_Diagram.md`
+- `docs/Project_Sanctuary_Wiki/05. Business & Operations/50_Monetization_Strategy.md`
+- `docs/Project_Sanctuary_Wiki/04. Art & Assets/40_Art_Style_Guide.md`
 
 ---
 
-## 6. 视觉与声音指导原则 (Art & Audio Direction)
-
-### 视觉原则：Cozy 3D Clay Style
-* **圆润**：避免尖锐的直角，所有模型应像手工揉捏而成。
-* **触感**：强调材质的微小瑕疵（如指纹、木纹、划痕）。
-* **光效**：采用暖调环境光，强调柔和的漫反射。
-
-### 声音原则：Lo-fi & ASMR
-* **音乐**：背景音乐以低频、舒缓的 Lo-fi 为主，不干扰用户思考。
-* **音效**：点击音效模拟物理碰撞，如木头敲击声、纸张摩擦声、液体流动声。
-
----
-
-## 7. 结语 (Closing)
+## 5. 结语 (Closing)
 Project Sanctuary 是给成年人的数字童话。在这里，我们不竞争，不比较，只创造，只停留。

@@ -1,0 +1,1640 @@
+{
+  "ruleset": {
+    "pack_id": "midlife-reboot",
+    "version": "0.1.0",
+    "title": "Midlife Reboot / 中年再启 (PGC)",
+    "description": "现实向的中年再出发主题规则集。",
+    "stats": [
+      "money",
+      "sanity",
+      "team",
+      "hype"
+    ],
+    "recommended_length": "medium",
+    "creator_tier_required": "tier0",
+    "stat_display": {
+      "money": {
+        "icon": "💼",
+        "label": "现金流 / CASHFLOW"
+      },
+      "sanity": {
+        "icon": "🫧",
+        "label": "稳定性 / STABILITY"
+      },
+      "team": {
+        "icon": "🧩",
+        "label": "支持度 / SUPPORT"
+      },
+      "hype": {
+        "icon": "📣",
+        "label": "能见度 / VISIBILITY"
+      }
+    },
+    "default_theme_id": "midlife_ash",
+    "available_theme_ids": [
+      "midlife_ash",
+      "midlife_sage"
+    ]
+  },
+  "roles": [
+    {
+      "id": "role_mid_manager",
+      "name": "被裁中层",
+      "description": "稳定被打断，你需要在体面与现实之间重新站稳。",
+      "price": 0,
+      "icon": "🧑‍💼",
+      "start_stats": {
+        "money": 45,
+        "sanity": 55,
+        "team": 40,
+        "hype": 20
+      },
+      "start_tags": [
+        "laid_off",
+        "mid_manager",
+        "mortgage"
+      ],
+      "avatar_prompt": "middle-aged manager, warm light, calm face, office casual"
+    },
+    {
+      "id": "role_returning_home",
+      "name": "返乡再出发",
+      "description": "回到小城，支持度上升，但机会变少。",
+      "price": 600,
+      "icon": "🏡",
+      "start_stats": {
+        "money": 50,
+        "sanity": 60,
+        "team": 60,
+        "hype": 15
+      },
+      "start_tags": [
+        "returning_home",
+        "family_pressure"
+      ],
+      "avatar_prompt": "returning hometown, soft daylight, simple clothes, calm"
+    },
+    {
+      "id": "role_caregiver",
+      "name": "照护者重返",
+      "description": "时间被切割，你要在责任与自我之间找回节奏。",
+      "price": 800,
+      "icon": "🫶",
+      "start_stats": {
+        "money": 35,
+        "sanity": 45,
+        "team": 70,
+        "hype": 10
+      },
+      "start_tags": [
+        "caregiver",
+        "resume_gap",
+        "support_system"
+      ],
+      "avatar_prompt": "caregiver, warm indoor light, gentle eyes, quiet strength"
+    },
+    {
+      "id": "role_legacy_engineer",
+      "name": "转型工程师",
+      "description": "基础扎实，但技能更新压力很大。",
+      "price": 1000,
+      "icon": "🛠️",
+      "start_stats": {
+        "money": 55,
+        "sanity": 50,
+        "team": 45,
+        "hype": 25
+      },
+      "start_tags": [
+        "skill_gap",
+        "long_game"
+      ],
+      "avatar_prompt": "senior engineer, workshop vibe, muted colors, focused"
+    },
+    {
+      "id": "role_freelancer",
+      "name": "多线自由者",
+      "description": "现金流波动，但能见度上升更快。",
+      "price": 1200,
+      "icon": "🧑‍💻",
+      "start_stats": {
+        "money": 40,
+        "sanity": 50,
+        "team": 30,
+        "hype": 45
+      },
+      "start_tags": [
+        "side_hustle",
+        "networking"
+      ],
+      "avatar_prompt": "freelancer workspace, laptop, coffee, soft warm light"
+    },
+    {
+      "id": "role_system_transfer",
+      "name": "体制内转型",
+      "description": "稳定性强，但市场能见度偏低。",
+      "price": 1400,
+      "icon": "📎",
+      "start_stats": {
+        "money": 60,
+        "sanity": 70,
+        "team": 50,
+        "hype": 10
+      },
+      "start_tags": [
+        "stable_path",
+        "good_reputation"
+      ],
+      "avatar_prompt": "steady professional, neutral tone, calm demeanor, tidy desk"
+    },
+    {
+      "id": "role_former_founder",
+      "name": "前老板",
+      "description": "能见度仍在，但压力与债务缠身。",
+      "price": 1600,
+      "icon": "📉",
+      "start_stats": {
+        "money": 30,
+        "sanity": 40,
+        "team": 55,
+        "hype": 50
+      },
+      "start_tags": [
+        "risk_play",
+        "debt",
+        "good_reputation"
+      ],
+      "avatar_prompt": "former founder, tired but composed, muted palette, dusk light"
+    }
+  ],
+  "cards": [
+    {
+      "id": "mr_core_001",
+      "category": "CORE",
+      "text": "部门裁撤名单上有你。邮件里的语气很客气，现实一点也不客气。",
+      "weight": 100,
+      "image_prompt": "quiet office, empty desk, warm dusk light, muted colors",
+      "left": {
+        "text": "先领补偿、稳住现金流",
+        "effects": {
+          "money": 10,
+          "sanity": 5,
+          "hype": -5
+        },
+        "add_tag": [
+          "laid_off"
+        ]
+      },
+      "right": {
+        "text": "争取更好的条件",
+        "effects": {
+          "money": 15,
+          "sanity": -5,
+          "team": -5
+        },
+        "add_tag": [
+          "laid_off"
+        ]
+      }
+    },
+    {
+      "id": "mr_core_002",
+      "category": "CORE",
+      "text": "空档期要怎么写？你知道面试官只看三秒。",
+      "weight": 100,
+      "image_prompt": "resume on wooden desk, soft light, paper texture",
+      "left": {
+        "text": "稍微粉饰",
+        "effects": {
+          "hype": 10,
+          "sanity": -5
+        },
+        "add_tag": [
+          "resume_gap"
+        ]
+      },
+      "right": {
+        "text": "坦诚说明",
+        "effects": {
+          "team": 5,
+          "sanity": 5,
+          "hype": -5
+        },
+        "add_tag": [
+          "good_reputation"
+        ]
+      }
+    },
+    {
+      "id": "mr_family_001",
+      "category": "FAMILY",
+      "text": "饭桌上的话题总会绕回你的工作，孩子看着你。",
+      "weight": 100,
+      "image_prompt": "warm dinner table, muted colors, family silhouettes",
+      "left": {
+        "text": "直说近况并给出计划",
+        "effects": {
+          "team": 10,
+          "sanity": -5
+        },
+        "add_tag": [
+          "family_pressure"
+        ]
+      },
+      "right": {
+        "text": "转移话题",
+        "effects": {
+          "sanity": 5,
+          "team": -5
+        },
+        "add_tag": [
+          "family_pressure"
+        ]
+      }
+    },
+    {
+      "id": "mr_skill_001",
+      "category": "SKILL",
+      "text": "新岗位要求的工具你没用过，但你知道这是硬伤。",
+      "weight": 100,
+      "image_prompt": "notebook, online course screen, soft warm light",
+      "left": {
+        "text": "报名系统课程",
+        "effects": {
+          "money": -10,
+          "sanity": 5,
+          "hype": 5
+        },
+        "add_tag": [
+          "upskill"
+        ]
+      },
+      "right": {
+        "text": "自学硬啃",
+        "effects": {
+          "sanity": -5,
+          "team": 5
+        },
+        "add_tag": [
+          "long_game"
+        ]
+      }
+    },
+    {
+      "id": "mr_opportunity_001",
+      "category": "OPPORTUNITY",
+      "text": "老同事说可以内推，但薪资会比以前低一截。",
+      "weight": 100,
+      "image_prompt": "cafe meeting, quiet conversation, muted palette",
+      "left": {
+        "text": "接受降薪，先回到轨道",
+        "effects": {
+          "money": -5,
+          "team": 10,
+          "hype": 5
+        },
+        "add_tag": [
+          "referral",
+          "salary_cut"
+        ]
+      },
+      "right": {
+        "text": "保持价位，坚持谈判",
+        "effects": {
+          "hype": 5,
+          "sanity": -5
+        },
+        "add_tag": [
+          "long_game"
+        ]
+      }
+    },
+    {
+      "id": "mr_health_001",
+      "category": "HEALTH",
+      "text": "体检报告上有几项被圈了出来，你盯着它看了很久。",
+      "weight": 100,
+      "image_prompt": "medical report, soft light, quiet room",
+      "left": {
+        "text": "预约检查并调整作息",
+        "effects": {
+          "money": -5,
+          "sanity": 10
+        },
+        "add_tag": [
+          "health_alarm"
+        ],
+        "remove_tag": [
+          "burnout"
+        ]
+      },
+      "right": {
+        "text": "先不管，等忙完再说",
+        "effects": {
+          "sanity": -10
+        },
+        "add_tag": [
+          "burnout"
+        ]
+      }
+    },
+    {
+      "id": "mr_opportunity_002",
+      "category": "OPPORTUNITY",
+      "text": "朋友提议一起做个小副业，赚点稳定现金流。",
+      "weight": 100,
+      "image_prompt": "late night desk, side project, muted colors",
+      "left": {
+        "text": "试着做一阵",
+        "effects": {
+          "money": 5,
+          "sanity": -5,
+          "hype": 5
+        },
+        "add_tag": [
+          "side_hustle"
+        ]
+      },
+      "right": {
+        "text": "专注主线",
+        "effects": {
+          "sanity": 5,
+          "team": 5
+        },
+        "add_tag": [
+          "long_game"
+        ]
+      }
+    },
+    {
+      "id": "mr_relation_001",
+      "category": "RELATION",
+      "text": "一位前辈愿意指导你，但他的话不太好听。",
+      "weight": 100,
+      "image_prompt": "mentor meeting, warm desk lamp, notebook",
+      "left": {
+        "text": "接受建议，调整方向",
+        "effects": {
+          "team": 10,
+          "sanity": 5
+        },
+        "add_tag": [
+          "mentor"
+        ]
+      },
+      "right": {
+        "text": "坚持自己的路",
+        "effects": {
+          "hype": 5,
+          "team": -10
+        },
+        "add_tag": [
+          "skill_gap"
+        ]
+      }
+    },
+    {
+      "id": "mr_finance_001",
+      "category": "FINANCE",
+      "text": "银行打来电话，提出可以延长还款周期。",
+      "weight": 100,
+      "image_prompt": "mortgage papers, muted beige tones, soft light",
+      "left": {
+        "text": "拉长周期换空间",
+        "effects": {
+          "money": 10,
+          "sanity": -5
+        },
+        "add_tag": [
+          "mortgage"
+        ]
+      },
+      "right": {
+        "text": "卖掉一部分资产",
+        "effects": {
+          "money": 15,
+          "sanity": -10
+        },
+        "add_tag": [
+          "mortgage"
+        ]
+      }
+    },
+    {
+      "id": "mr_skill_002",
+      "category": "SKILL",
+      "text": "新系统上线，你被安排去做接口对接。",
+      "weight": 100,
+      "image_prompt": "old laptop, sticky notes, late night light",
+      "left": {
+        "text": "求助年轻同事",
+        "effects": {
+          "team": 10,
+          "sanity": -5
+        },
+        "add_tag": [
+          "support_system"
+        ]
+      },
+      "right": {
+        "text": "自己扛到凌晨",
+        "effects": {
+          "sanity": -10
+        },
+        "add_tag": [
+          "burnout"
+        ]
+      }
+    },
+    {
+      "id": "mr_family_002",
+      "category": "FAMILY",
+      "text": "孩子的课外班要续费，你看着账单犹豫。",
+      "weight": 100,
+      "image_prompt": "tuition receipt, warm indoor light, paper texture",
+      "left": {
+        "text": "砍掉开支",
+        "effects": {
+          "money": 10,
+          "sanity": -5,
+          "team": -5
+        },
+        "add_tag": [
+          "family_pressure"
+        ]
+      },
+      "right": {
+        "text": "接临时兼职",
+        "effects": {
+          "money": 5,
+          "sanity": -10
+        },
+        "add_tag": [
+          "side_hustle"
+        ]
+      }
+    },
+    {
+      "id": "mr_opportunity_003",
+      "category": "OPPORTUNITY",
+      "text": "面试通过了，但薪资低于预期。",
+      "weight": 100,
+      "image_prompt": "job offer letter, quiet office, muted colors",
+      "left": {
+        "text": "先接下来",
+        "effects": {
+          "money": 5,
+          "hype": 5
+        },
+        "add_tag": [
+          "salary_cut"
+        ]
+      },
+      "right": {
+        "text": "正式还价",
+        "effects": {
+          "hype": 10,
+          "sanity": -5,
+          "team": -5
+        },
+        "add_tag": [
+          "good_reputation"
+        ]
+      }
+    },
+    {
+      "id": "mr_core_003",
+      "category": "CORE",
+      "text": "周末有场行业沙龙，你不知道值不值得去。",
+      "weight": 100,
+      "image_prompt": "small conference room, soft light, muted palette",
+      "left": {
+        "text": "去露个面",
+        "effects": {
+          "hype": 10,
+          "money": -5,
+          "sanity": -5
+        },
+        "add_tag": [
+          "networking"
+        ]
+      },
+      "right": {
+        "text": "把时间留给家人",
+        "effects": {
+          "sanity": 5,
+          "hype": -5
+        },
+        "add_tag": [
+          "family_pressure"
+        ]
+      }
+    },
+    {
+      "id": "mr_risk_001",
+      "category": "RISK",
+      "text": "有人暗示你‘更适合稳定岗位’。",
+      "weight": 100,
+      "image_prompt": "office corridor, muted tones, subtle tension",
+      "left": {
+        "text": "用成果回应",
+        "effects": {
+          "hype": 5,
+          "sanity": -5
+        },
+        "add_tag": [
+          "ageism",
+          "good_reputation"
+        ]
+      },
+      "right": {
+        "text": "正面交锋",
+        "effects": {
+          "sanity": 5,
+          "team": -5
+        },
+        "add_tag": [
+          "ageism"
+        ]
+      }
+    },
+    {
+      "id": "mr_core_004",
+      "category": "CORE",
+      "text": "临时项目要救火，经理点名让你顶上。",
+      "weight": 100,
+      "image_prompt": "late office, warm lamp, papers scattered",
+      "left": {
+        "text": "硬上，顶住",
+        "effects": {
+          "team": 10,
+          "sanity": -10,
+          "hype": 5
+        },
+        "add_tag": [
+          "long_game"
+        ]
+      },
+      "right": {
+        "text": "守住边界",
+        "effects": {
+          "sanity": 10,
+          "hype": -5
+        },
+        "add_tag": [
+          "boundary"
+        ]
+      }
+    },
+    {
+      "id": "mr_finance_002",
+      "category": "FINANCE",
+      "text": "现金流快见底了，你想起了一个老朋友。",
+      "weight": 100,
+      "image_prompt": "phone call, warm light, quiet room",
+      "left": {
+        "text": "开口求助",
+        "effects": {
+          "team": 10,
+          "sanity": -5
+        },
+        "add_tag": [
+          "support_system"
+        ]
+      },
+      "right": {
+        "text": "高息贷款",
+        "effects": {
+          "money": 15,
+          "sanity": -10
+        },
+        "add_tag": [
+          "debt"
+        ]
+      }
+    },
+    {
+      "id": "mr_relation_002",
+      "category": "RELATION",
+      "text": "伴侣建议你去重新系统学习，你有点不甘心。",
+      "weight": 100,
+      "image_prompt": "home desk, warm light, books, quiet mood",
+      "left": {
+        "text": "接受建议",
+        "effects": {
+          "money": -10,
+          "sanity": 5,
+          "team": 10
+        },
+        "add_tag": [
+          "upskill"
+        ]
+      },
+      "right": {
+        "text": "坚持旧路径",
+        "effects": {
+          "hype": 5,
+          "team": -10
+        },
+        "add_tag": [
+          "skill_gap"
+        ]
+      }
+    },
+    {
+      "id": "mr_opportunity_004",
+      "category": "OPPORTUNITY",
+      "text": "一个小型论坛邀请你做分享，报酬不高。",
+      "weight": 100,
+      "image_prompt": "small stage, soft spotlight, warm tones",
+      "left": {
+        "text": "上台分享",
+        "effects": {
+          "hype": 15,
+          "sanity": -5
+        },
+        "add_tag": [
+          "good_reputation"
+        ]
+      },
+      "right": {
+        "text": "谢绝",
+        "effects": {
+          "sanity": 5
+        },
+        "add_tag": [
+          "long_game"
+        ]
+      }
+    },
+    {
+      "id": "mr_core_005",
+      "category": "CORE",
+      "text": "你发现自己已经很久没按时吃饭了。",
+      "weight": 100,
+      "image_prompt": "simple meal, warm light, quiet room",
+      "left": {
+        "text": "固定作息",
+        "effects": {
+          "sanity": 10,
+          "team": 5
+        },
+        "remove_tag": [
+          "burnout"
+        ]
+      },
+      "right": {
+        "text": "再扛一阵",
+        "effects": {
+          "money": 5,
+          "sanity": -10
+        },
+        "add_tag": [
+          "burnout"
+        ]
+      }
+    },
+    {
+      "id": "mr_opportunity_005",
+      "category": "OPPORTUNITY",
+      "text": "老同学邀你加入一家公司，风险高但空间大。",
+      "weight": 100,
+      "image_prompt": "night city, muted colors, quiet decision mood",
+      "left": {
+        "text": "试一把",
+        "effects": {
+          "hype": 10,
+          "money": -10,
+          "sanity": -5
+        },
+        "add_tag": [
+          "risk_play"
+        ]
+      },
+      "right": {
+        "text": "走稳妥路线",
+        "effects": {
+          "team": 10,
+          "money": 5
+        },
+        "add_tag": [
+          "stable_path"
+        ]
+      }
+    },
+    {
+      "id": "mr_opportunity_006",
+      "category": "OPPORTUNITY",
+      "conditions": {
+        "min_turn": 20
+      },
+      "text": "社区有一笔再就业补助，只是手续繁琐。",
+      "weight": 90,
+      "image_prompt": "community office desk, paper forms, soft warm light",
+      "left": {
+        "text": "递交申请",
+        "effects": {
+          "money": 20,
+          "sanity": 5
+        },
+        "add_tag": [
+          "gov_grant"
+        ]
+      },
+      "right": {
+        "text": "算了，先缓缓",
+        "effects": {
+          "sanity": 5,
+          "hype": -5
+        }
+      }
+    },
+    {
+      "id": "mr_risk_002",
+      "category": "RISK",
+      "conditions": {
+        "min_turn": 25
+      },
+      "text": "一篇负面评价开始扩散，细节并不全对。",
+      "weight": 90,
+      "image_prompt": "phone screen, muted colors, soft shadow",
+      "left": {
+        "text": "公开澄清",
+        "effects": {
+          "hype": -5,
+          "team": 10,
+          "sanity": -5
+        },
+        "add_tag": [
+          "good_reputation"
+        ]
+      },
+      "right": {
+        "text": "低调处理",
+        "effects": {
+          "sanity": 5,
+          "hype": -10
+        }
+      }
+    },
+    {
+      "id": "mr_relation_003",
+      "category": "RELATION",
+      "conditions": {
+        "min_turn": 30,
+        "has_tag": [
+          "support_system"
+        ]
+      },
+      "text": "你意识到一直求助会让身边的人疲惫。",
+      "weight": 90,
+      "image_prompt": "quiet living room, warm light, muted tones",
+      "left": {
+        "text": "降低求助频率",
+        "effects": {
+          "sanity": 10,
+          "team": -5
+        },
+        "add_tag": [
+          "boundary"
+        ]
+      },
+      "right": {
+        "text": "继续借力",
+        "effects": {
+          "team": 5,
+          "sanity": -10
+        },
+        "add_tag": [
+          "debt"
+        ]
+      }
+    },
+    {
+      "id": "mr_health_002",
+      "category": "HEALTH",
+      "conditions": {
+        "min_turn": 30,
+        "has_tag": [
+          "health_alarm"
+        ]
+      },
+      "text": "复诊结果不太理想，你需要做个决定。",
+      "weight": 90,
+      "image_prompt": "clinic hallway, soft light, muted palette",
+      "left": {
+        "text": "强制休整",
+        "effects": {
+          "money": -15,
+          "sanity": 20
+        },
+        "remove_tag": [
+          "burnout"
+        ]
+      },
+      "right": {
+        "text": "继续硬扛",
+        "effects": {
+          "money": 10,
+          "sanity": -20
+        },
+        "add_tag": [
+          "burnout"
+        ]
+      }
+    },
+    {
+      "id": "mr_core_006",
+      "category": "CORE",
+      "conditions": {
+        "min_turn": 35
+      },
+      "text": "行业突然降温，机会像潮水一样退去。",
+      "weight": 85,
+      "image_prompt": "empty office, cool dusk light, muted colors",
+      "left": {
+        "text": "缩编开支",
+        "effects": {
+          "money": 15,
+          "hype": -10,
+          "team": -5
+        }
+      },
+      "right": {
+        "text": "加码曝光",
+        "effects": {
+          "money": -10,
+          "hype": 20,
+          "sanity": -10
+        }
+      }
+    },
+    {
+      "id": "mr_family_003",
+      "category": "FAMILY",
+      "conditions": {
+        "min_turn": 40,
+        "has_tag": [
+          "family_pressure"
+        ]
+      },
+      "text": "你需要给家人一个更清晰的边界。",
+      "weight": 80,
+      "image_prompt": "family photo, warm light, soft shadow",
+      "left": {
+        "text": "设立规则",
+        "effects": {
+          "sanity": 22,
+          "team": -15
+        },
+        "add_tag": [
+          "boundary"
+        ]
+      },
+      "right": {
+        "text": "继续妥协",
+        "effects": {
+          "team": 15,
+          "sanity": -22
+        }
+      }
+    },
+    {
+      "id": "mr_opportunity_007",
+      "category": "OPPORTUNITY",
+      "conditions": {
+        "min_turn": 45,
+        "has_tag": [
+          "good_reputation"
+        ]
+      },
+      "text": "口碑开始回响，有人主动找上门。",
+      "weight": 75,
+      "image_prompt": "conference invite, warm light, paper texture",
+      "left": {
+        "text": "接受采访",
+        "effects": {
+          "hype": 30,
+          "sanity": -15
+        }
+      },
+      "right": {
+        "text": "稳住节奏",
+        "effects": {
+          "team": 15,
+          "sanity": 15
+        }
+      }
+    },
+    {
+      "id": "mr_finance_003",
+      "category": "FINANCE",
+      "conditions": {
+        "min_turn": 35,
+        "stat": "money",
+        "op": "<=",
+        "val": 20
+      },
+      "text": "现金流开始告急，你必须立刻做出选择。",
+      "weight": 120,
+      "is_urgent": true,
+      "image_prompt": "wallet, empty table, muted colors, soft shadow",
+      "left": {
+        "text": "紧急止损",
+        "effects": {
+          "money": 25,
+          "sanity": -10,
+          "team": -5
+        }
+      },
+      "right": {
+        "text": "孤注一掷",
+        "effects": {
+          "money": -10,
+          "hype": 25,
+          "sanity": -10
+        },
+        "add_tag": [
+          "risk_play"
+        ]
+      }
+    },
+    {
+      "id": "mr_crisis_ending",
+      "category": "CRISIS",
+      "conditions": {
+        "min_turn": 35,
+        "has_tag": [
+          "burnout"
+        ]
+      },
+      "text": "你在地铁站站不稳，世界安静了一瞬。",
+      "weight": 60,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "subway platform, dim light, muted tones",
+      "left": {
+        "text": "停下来",
+        "effects": {},
+        "trigger_ending": "end_midlife_breakdown"
+      },
+      "right": {
+        "text": "继续硬撑",
+        "effects": {
+          "sanity": -20,
+          "money": 10
+        },
+        "add_tag": [
+          "debt"
+        ]
+      }
+    },
+    {
+      "id": "mr_opportunity_008",
+      "category": "OPPORTUNITY",
+      "conditions": {
+        "min_turn": 50,
+        "has_tag": [
+          "good_reputation",
+          "long_game"
+        ]
+      },
+      "text": "一封邀请函放在桌上，是你等了很久的机会。",
+      "weight": 50,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "envelope on wooden desk, soft light, muted colors",
+      "left": {
+        "text": "接受邀请",
+        "effects": {},
+        "trigger_ending": "end_midlife_unexpected"
+      },
+      "right": {
+        "text": "谨慎拒绝",
+        "effects": {
+          "sanity": 15,
+          "team": 8
+        }
+      }
+    },
+    {
+      "id": "mr_arc_001",
+      "category": "CORE",
+      "conditions": {
+        "min_turn": 25,
+        "has_tag": [
+          "laid_off"
+        ]
+      },
+      "text": "你决定做一次复盘。过去的经验还能不能为你用？",
+      "weight": 120,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "notebook, warm light, muted colors, paper texture",
+      "left": {
+        "text": "写出 90 天计划",
+        "effects": {
+          "sanity": 10,
+          "hype": 5,
+          "money": -5
+        },
+        "add_tag": [
+          "long_game"
+        ]
+      },
+      "right": {
+        "text": "先接短期单",
+        "effects": {
+          "money": 10,
+          "sanity": -10
+        },
+        "add_tag": [
+          "side_hustle"
+        ]
+      }
+    },
+    {
+      "id": "mr_arc_002",
+      "category": "SKILL",
+      "conditions": {
+        "min_turn": 30,
+        "has_tag": [
+          "long_game"
+        ]
+      },
+      "text": "计划执行到一半，你开始怀疑自己的方向。",
+      "weight": 120,
+      "image_prompt": "half-filled checklist, soft light, muted palette",
+      "left": {
+        "text": "坚持学习",
+        "effects": {
+          "sanity": -5,
+          "hype": 10
+        },
+        "add_tag": [
+          "upskill"
+        ]
+      },
+      "right": {
+        "text": "暂停学习接单",
+        "effects": {
+          "money": 10,
+          "sanity": -10
+        },
+        "add_tag": [
+          "side_hustle"
+        ]
+      }
+    },
+    {
+      "id": "mr_arc_003",
+      "category": "OPPORTUNITY",
+      "conditions": {
+        "min_turn": 38,
+        "has_tag": [
+          "upskill"
+        ]
+      },
+      "text": "一个岗位开放了，你的能力刚好够到门槛。",
+      "weight": 120,
+      "image_prompt": "job listing, warm light, paper texture",
+      "left": {
+        "text": "投递并公开项目",
+        "effects": {
+          "hype": 15,
+          "sanity": -5
+        },
+        "add_tag": [
+          "good_reputation"
+        ]
+      },
+      "right": {
+        "text": "只投递不曝光",
+        "effects": {
+          "sanity": 5,
+          "team": 5
+        },
+        "add_tag": [
+          "long_game"
+        ]
+      }
+    },
+    {
+      "id": "mr_arc_004",
+      "category": "CORE",
+      "conditions": {
+        "min_turn": 45,
+        "has_tag": [
+          "good_reputation"
+        ]
+      },
+      "text": "负责人提出让你带一个小组，机会和压力同时出现。",
+      "weight": 120,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "team meeting, warm indoor light, muted colors",
+      "left": {
+        "text": "接受带队",
+        "effects": {
+          "team": 22,
+          "sanity": -15,
+          "hype": 15
+        },
+        "add_tag": [
+          "risk_play"
+        ]
+      },
+      "right": {
+        "text": "只当骨干",
+        "effects": {
+          "sanity": 15,
+          "hype": -8
+        },
+        "add_tag": [
+          "boundary"
+        ]
+      }
+    },
+    {
+      "id": "mr_arc_005",
+      "category": "FINANCE",
+      "conditions": {
+        "min_turn": 30,
+        "has_tag": [
+          "debt"
+        ]
+      },
+      "text": "还款日逼近，你必须选一条更稳的路。",
+      "weight": 120,
+      "image_prompt": "payment notice, muted colors, soft shadow",
+      "left": {
+        "text": "与银行协商",
+        "effects": {
+          "money": 10,
+          "sanity": 5
+        },
+        "add_tag": [
+          "stable_path"
+        ]
+      },
+      "right": {
+        "text": "借新还旧",
+        "effects": {
+          "money": 15,
+          "sanity": -15
+        },
+        "add_tag": [
+          "debt"
+        ]
+      }
+    },
+    {
+      "id": "mr_arc_006",
+      "category": "RELATION",
+      "conditions": {
+        "min_turn": 40,
+        "has_tag": [
+          "family_pressure"
+        ]
+      },
+      "text": "家人希望你给出一个明确的时间表。",
+      "weight": 120,
+      "image_prompt": "calendar on desk, warm light, muted palette",
+      "left": {
+        "text": "给出节点",
+        "effects": {
+          "team": 15,
+          "sanity": -8
+        },
+        "add_tag": [
+          "boundary"
+        ]
+      },
+      "right": {
+        "text": "含糊其辞",
+        "effects": {
+          "sanity": -15,
+          "team": -15
+        }
+      }
+    },
+    {
+      "id": "mr_arc_007",
+      "category": "OPPORTUNITY",
+      "conditions": {
+        "min_turn": 50,
+        "has_tag": [
+          "stable_path"
+        ]
+      },
+      "text": "你被邀请参与一个长期项目，路线稳定但不耀眼。",
+      "weight": 120,
+      "image_prompt": "project brief, warm light, muted tones",
+      "left": {
+        "text": "接受稳定路线",
+        "effects": {
+          "money": 15,
+          "sanity": 15,
+          "hype": -8
+        },
+        "add_tag": [
+          "long_game"
+        ]
+      },
+      "right": {
+        "text": "转向更高曝光",
+        "effects": {
+          "hype": 22,
+          "sanity": -15
+        },
+        "add_tag": [
+          "risk_play"
+        ]
+      }
+    },
+    {
+      "id": "mr_arc_008",
+      "category": "HEALTH",
+      "conditions": {
+        "min_turn": 45,
+        "has_tag": [
+          "health_alarm"
+        ]
+      },
+      "text": "恢复开始起效，你要不要趁机加速？",
+      "weight": 120,
+      "image_prompt": "morning light, quiet room, muted colors",
+      "left": {
+        "text": "保持节奏",
+        "effects": {
+          "sanity": 22,
+          "money": -8
+        },
+        "remove_tag": [
+          "burnout"
+        ]
+      },
+      "right": {
+        "text": "趁机加速",
+        "effects": {
+          "money": 15,
+          "sanity": -22
+        },
+        "add_tag": [
+          "burnout"
+        ]
+      }
+    },
+    {
+      "id": "mr_final_001",
+      "category": "CORE",
+      "conditions": {
+        "min_turn": 55,
+        "stat": "money",
+        "op": "<=",
+        "val": 30,
+        "min_sanity": 30
+      },
+      "text": "一份稳定但不耀眼的岗位摆在你面前，期限只剩三天。",
+      "weight": 140,
+      "is_urgent": true,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "offer letter on wooden desk, warm light, muted colors",
+      "left": {
+        "text": "接受稳定路线",
+        "effects": {},
+        "trigger_ending": "end_midlife_second_act"
+      },
+      "right": {
+        "text": "押注高曝光",
+        "effects": {},
+        "trigger_ending": "end_midlife_hard_reset"
+      }
+    },
+    {
+      "id": "mr_final_002",
+      "category": "HEALTH",
+      "conditions": {
+        "min_turn": 55,
+        "has_tag": [
+          "burnout"
+        ],
+        "stat": "sanity",
+        "op": "<=",
+        "val": 40
+      },
+      "text": "你终于意识到，如果再不按下暂停键，一切都会倒下。",
+      "weight": 130,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "empty bedroom, dawn light, muted palette",
+      "left": {
+        "text": "停下来",
+        "effects": {},
+        "trigger_ending": "end_midlife_hard_reset"
+      },
+      "right": {
+        "text": "再撑一阵",
+        "effects": {
+          "money": 15,
+          "sanity": -30
+        },
+        "add_tag": [
+          "debt"
+        ]
+      }
+    },
+    {
+      "id": "mr_easter_001",
+      "category": "OPPORTUNITY",
+      "conditions": {
+        "min_turn": 60,
+        "min_team": 70,
+        "min_hype": 70,
+        "has_tag": [
+          "good_reputation",
+          "long_game"
+        ]
+      },
+      "text": "一场行业峰会邀请你成为主旨分享人，奖金不高但分量很重。",
+      "weight": 40,
+      "config": {
+        "unique": true
+      },
+      "image_prompt": "conference stage, warm spotlight, muted tones, quiet confidence",
+      "left": {
+        "text": "上台",
+        "effects": {},
+        "trigger_ending": "end_midlife_flash"
+      },
+      "right": {
+        "text": "把机会让给团队",
+        "effects": {
+          "team": 15,
+          "sanity": 8
+        }
+      }
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_midlife_flash",
+      "title": "低调高光",
+      "type": "LEGENDARY_END",
+      "condition": {
+        "min_turn": 60,
+        "min_team": 70,
+        "min_hype": 70,
+        "has_tag": [
+          "good_reputation",
+          "long_game"
+        ]
+      },
+      "text": "没有轰动式逆袭，但你被真正重要的人看到。",
+      "image_prompt": "soft spotlight, calm stage, muted palette"
+    },
+    {
+      "id": "end_midlife_second_act",
+      "title": "第二幕开启",
+      "type": "GOOD_END",
+      "condition": {
+        "min_turn": 55,
+        "min_money": 50,
+        "min_sanity": 60,
+        "has_tag": [
+          "stable_path"
+        ]
+      },
+      "text": "你选择了稳妥的道路，但这不是退场，而是第二幕的开场。",
+      "image_prompt": "morning light through window, desk, muted warm tones"
+    },
+    {
+      "id": "end_midlife_hard_reset",
+      "title": "硬重启",
+      "type": "BAD_END",
+      "condition": {
+        "min_turn": 55,
+        "has_tag": [
+          "burnout"
+        ],
+        "stat": "sanity",
+        "op": "<=",
+        "val": 15
+      },
+      "text": "你按下了暂停键。不是失败，而是给自己一次硬重启。",
+      "image_prompt": "quiet room, soft shadows, muted palette"
+    },
+    {
+      "id": "end_midlife_cashflow_peak",
+      "title": "现金流过线",
+      "type": "GOOD_END",
+      "condition": {
+        "min_money": 95,
+        "min_turn": 20
+      },
+      "text": "你不再为下一笔账单焦虑，生活终于有了缓冲。",
+      "image_prompt": "ledger book, warm light, paper texture"
+    },
+    {
+      "id": "end_midlife_cashflow_break",
+      "title": "现金流断裂",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "money",
+        "op": "<=",
+        "val": 5,
+        "min_turn": 10
+      },
+      "text": "数字归零的那一刻，你选择按下暂停键。",
+      "image_prompt": "empty wallet, muted colors, soft shadow"
+    },
+    {
+      "id": "end_midlife_stability_peak",
+      "title": "心绪归位",
+      "type": "GOOD_END",
+      "condition": {
+        "min_sanity": 95,
+        "min_turn": 20
+      },
+      "text": "你不再被焦虑推着走，步伐终于稳了下来。",
+      "image_prompt": "quiet morning light, calm desk, muted palette"
+    },
+    {
+      "id": "end_midlife_stability_break",
+      "title": "情绪崩塌",
+      "type": "BAD_END",
+      "condition": {
+        "max_sanity": 5,
+        "min_turn": 10
+      },
+      "text": "你选择先让自己安全着陆。",
+      "image_prompt": "dim room, empty chair, muted colors"
+    },
+    {
+      "id": "end_midlife_support_peak",
+      "title": "支持满格",
+      "type": "GOOD_END",
+      "condition": {
+        "min_team": 95,
+        "min_turn": 20
+      },
+      "text": "你发现自己并不孤单，支持系统稳稳地托住了你。",
+      "image_prompt": "hands together, warm light, soft focus"
+    },
+    {
+      "id": "end_midlife_support_break",
+      "title": "关系断联",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "team",
+        "op": "<=",
+        "val": 5,
+        "min_turn": 10
+      },
+      "text": "你决定先停下来，重新修复关系。",
+      "image_prompt": "empty chairs, muted palette, soft shadow"
+    },
+    {
+      "id": "end_midlife_visibility_peak",
+      "title": "能见度上升",
+      "type": "WEIRD_END",
+      "condition": {
+        "min_hype": 95,
+        "min_turn": 20
+      },
+      "text": "你的名字被更多人记住，但你更清楚要如何使用它。",
+      "image_prompt": "spotlight, muted tones, quiet confidence"
+    },
+    {
+      "id": "end_midlife_visibility_break",
+      "title": "能见度坠落",
+      "type": "BAD_END",
+      "condition": {
+        "stat": "hype",
+        "op": "<=",
+        "val": 5,
+        "min_turn": 10
+      },
+      "text": "你从喧嚣里退回了安静。",
+      "image_prompt": "quiet street, dusk light, muted colors"
+    },
+    {
+      "id": "end_midlife_burnout",
+      "title": "过劳停摆",
+      "type": "BAD_END",
+      "condition": {
+        "has_tag": [
+          "burnout"
+        ],
+        "min_turn": 25
+      },
+      "text": "你终于承认自己需要休息。",
+      "image_prompt": "closed laptop, dim light, muted palette"
+    },
+    {
+      "id": "end_midlife_health_stop",
+      "title": "健康警报",
+      "type": "BAD_END",
+      "condition": {
+        "has_tag": [
+          "health_alarm"
+        ],
+        "min_turn": 25
+      },
+      "text": "身体提醒你，生活需要重新排序。",
+      "image_prompt": "clinic hallway, soft light, quiet mood"
+    },
+    {
+      "id": "end_midlife_breakdown",
+      "title": "突然停机",
+      "type": "BAD_END",
+      "text": "世界停了一秒，你也终于停了下来。",
+      "image_prompt": "subway platform, dim light, muted tones"
+    },
+    {
+      "id": "end_midlife_unexpected",
+      "title": "意外邀约",
+      "type": "WEIRD_END",
+      "text": "你没有准备好，但机会已经推到你面前。",
+      "image_prompt": "envelope on desk, warm light, muted palette"
+    },
+    {
+      "id": "end_midlife_stable",
+      "title": "稳定落地",
+      "type": "NORMAL_END",
+      "condition": {
+        "min_money": 60,
+        "min_sanity": 60,
+        "min_team": 50,
+        "min_turn": 40
+      },
+      "text": "你没有逆天翻盘，但你的节奏重新被你拿回。体面、稳定、可持续。",
+      "image_prompt": "warm office, wooden desk, soft dusk light, muted palette"
+    },
+    {
+      "id": "end_midlife_reframe",
+      "title": "回到轨道",
+      "type": "GOOD_END",
+      "condition": {
+        "min_sanity": 70,
+        "min_team": 60,
+        "has_tag": [
+          "mentor",
+          "good_reputation"
+        ]
+      },
+      "text": "你用稳健的方式重建了职业与自我。新的位置不耀眼，但真正属于你。",
+      "image_prompt": "handshake, quiet office, soft light, paper texture"
+    },
+    {
+      "id": "end_midlife_exhausted",
+      "title": "过载停机",
+      "type": "BAD_END",
+      "condition": {
+        "max_sanity": 20,
+        "min_turn": 25
+      },
+      "text": "你决定先停下来。不是失败，是为了不再伤害自己。",
+      "image_prompt": "dim room, empty chair, muted colors, quiet night"
+    },
+    {
+      "id": "end_midlife_legendary",
+      "title": "体面逆袭",
+      "type": "LEGENDARY_END",
+      "condition": {
+        "min_money": 80,
+        "min_sanity": 70,
+        "min_hype": 70,
+        "has_tag": [
+          "good_reputation",
+          "long_game"
+        ],
+        "min_turn": 50
+      },
+      "text": "多年积累在某个节点突然回响，你拿回了议价权与尊严。",
+      "image_prompt": "soft spotlight, subtle stage, warm tones, quiet confidence"
+    },
+    {
+      "id": "end_midlife_patron",
+      "title": "贵人出现",
+      "type": "WEIRD_END",
+      "condition": {
+        "min_team": 80,
+        "min_hype": 60,
+        "has_tag": [
+          "referral"
+        ],
+        "min_turn": 45
+      },
+      "text": "一个被遗忘的关系突然伸手，你跨过了那道反复卡住的门槛。",
+      "image_prompt": "quiet cafe, envelope on table, warm light, muted colors"
+    }
+  ]
+}

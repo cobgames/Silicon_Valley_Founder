@@ -5,6 +5,14 @@
 
 内容: 游戏一句话定义 (Elevator Pitch)、核心体验目标 (Cozy/Social)、目标用户画像。
 
+00_Producer_Overview.md - 制作人总览 (Producer Overview)
+
+内容: 制作人视角的目标、范围、下一阶段重点与项目转译方案。
+
+01_Transmutation_Spec_Midlife_Reboot.md - 转译说明书 (中年再出发)
+
+内容: 母体项目转译方案、四维属性映射、情绪与风格锚点、验收指标。
+
 01_Game_Loop_Diagram.md - 核心循环图示
 
 内容: "充值 -> 抽卡 -> 社交/生图 -> 消耗 -> 循环" 的逻辑流程图。
@@ -55,9 +63,9 @@
 
 内容: TikTok 式滑动交互细节、手势定义、沉浸式显示规则。
 
-23_Module_Space_Spec.md - Space (个人空间) 交互规范
+23_Module_Space_Spec.md - Space (创作者看板) 交互规范
 
-内容: 背包管理、图鉴翻页动效、个人数据展示。
+内容: 指标看板、项目列表、数据洞察弹层与操作入口。
 
 24_Module_Dream_Spec.md - Dream (编辑器) 交互规范
 

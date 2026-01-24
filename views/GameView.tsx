@@ -60,7 +60,7 @@ export const GameView: React.FC<GameViewProps> = ({
             ...theme.style
         }}
     >
-      <VFXLayer stats={gameState.stats} prevStats={prevStats} triggerShake={triggerShake} />
+      <VFXLayer stats={gameState.stats} prevStats={prevStats} triggerShake={triggerShake} ruleset={ruleset} />
 
       {/* Stage Indicator */}
       <div className="absolute top-2 left-0 right-0 flex justify-center pointer-events-none z-0">

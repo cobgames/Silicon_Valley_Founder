@@ -94,6 +94,34 @@
       .animate-float {
         animation: float 4s ease-in-out infinite;
       }
+
+      @keyframes vfxFloatUp {
+        0% { opacity: 0; transform: translate(-50%, 8px) scale(0.9); }
+        15% { opacity: 1; }
+        100% { opacity: 0; transform: translate(-50%, -36px) scale(1.05); }
+      }
+      @keyframes vfxFloatDown {
+        0% { opacity: 0; transform: translate(-50%, -6px) scale(0.9); }
+        15% { opacity: 1; }
+        100% { opacity: 0; transform: translate(-50%, 28px) scale(1.02); }
+      }
+      @keyframes vfxShakeHard {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        20% { transform: translate(-2px, 1px) rotate(-0.5deg); }
+        40% { transform: translate(2px, -1px) rotate(0.5deg); }
+        60% { transform: translate(-2px, -1px) rotate(-0.5deg); }
+        80% { transform: translate(2px, 1px) rotate(0.5deg); }
+        100% { transform: translate(0, 0) rotate(0deg); }
+      }
+      @keyframes vfxPulseRed {
+        0% { opacity: 0; background: rgba(239, 68, 68, 0); }
+        50% { opacity: 0.25; background: rgba(239, 68, 68, 0.35); }
+        100% { opacity: 0; background: rgba(239, 68, 68, 0); }
+      }
+      .vfx-float-up { animation: vfxFloatUp 1s ease-out forwards; }
+      .vfx-float-down { animation: vfxFloatDown 1s ease-out forwards; }
+      .vfx-shake-hard { animation: vfxShakeHard 0.35s ease-in-out; }
+      .vfx-pulse-red { animation: vfxPulseRed 1.2s ease-in-out; }
     </style>
     <script type="importmap">
 {

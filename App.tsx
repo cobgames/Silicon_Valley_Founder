@@ -15,7 +15,6 @@ const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'explore' | 'lounge' | 'dream' | 'supply' | 'space'>('explore');
   const [activeProjectId, setActiveProjectId] = useState<ProjectId | null>(null);
   const [meta, setMeta] = useState<MetaData>(loadMeta());
-  const [sparks, setSparks] = useState(420);
 
   const handleProjectExit = () => {
     setActiveProjectId(null);
@@ -49,13 +48,12 @@ const App: React.FC = () => {
             {activeTab === 'dream' && <DreamView />}
             {activeTab === 'supply' && (
               <SupplyView 
-                sparks={sparks} 
-                setSparks={setSparks} 
+                sparks={meta.sparks} 
                 meta={meta} 
                 onUpdateMeta={updateMeta} 
               />
             )}
-            {activeTab === 'space' && <SpaceView sparks={sparks} />}
+            {activeTab === 'space' && <SpaceView sparks={meta.sparks} />}
           </>
         )}
       </main>

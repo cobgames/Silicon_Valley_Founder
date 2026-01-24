@@ -2,7 +2,7 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Backpack, Check, X, Recycle, Plus, Star, Crown, BookOpen, Coffee, Zap, Package } from 'lucide-react';
-import { Product, MembershipTier, MetaData, GachaPack, Sticker } from '../types';
+import { Product, MembershipTier, MetaData, GachaPack, Sticker, Rarity } from '../types';
 import { GACHA_PACKS, ALL_STICKERS } from '../data/stickers';
 import { playSfx } from '../services/audioManager';
 import { Sprite } from '../components/Sprite';
@@ -74,6 +74,34 @@ const ENERGY_PRODUCTS: Product[] = [
   { id: 'e6', name: 'The Silo', description: 'Industrial', price: '$49.99', category: 'energy', sparkValue: 5000, tag: '💎 BEST', icon: '🏭', spriteId: 'img_supply_energy_06_silo.png' },
 ];
 
+const RECYCLE_VALUES: Record<Rarity, number> = {
+  N: 10,
+  R: 30,
+  SR: 80,
+  SSR: 200,
+  SP: 500
+};
+
+const RARITY_ORDER: Rarity[] = ['N', 'R', 'SR', 'SSR', 'SP'];
+
+const RARITY_STYLES: Record<Rarity, { border: string; badge: string; badgeClass: string }> = {
+  N: { border: 'border-white', badge: '', badgeClass: '' },
+  R: { border: 'border-[#A8E6CF]', badge: 'R', badgeClass: 'bg-[#A8E6CF] text-[#1A4D2E]' },
+  SR: { border: 'border-[#60A5FA]', badge: 'SR', badgeClass: 'bg-[#60A5FA] text-white' },
+  SSR: { border: 'border-[#FBBF24]', badge: 'SSR', badgeClass: 'bg-[#FBBF24] text-black' },
+  SP: { border: 'border-[#E879F9]', badge: 'SP', badgeClass: 'bg-[#E879F9] text-white' }
+};
+
+const pickRarity = (rates: Record<Rarity, number>): Rarity => {
+  const roll = Math.random();
+  let acc = 0;
+  for (const rarity of RARITY_ORDER) {
+    acc += rates[rarity] ?? 0;
+    if (roll <= acc) return rarity;
+  }
+  return 'N';
+};
+
 // --- Components ---
 
 const InventoryModal: React.FC<{ 
@@ -107,7 +135,7 @@ const InventoryModal: React.FC<{
   const recycleValue = Array.from(selected).reduce((acc: number, id) => {
     const item = inventoryItems.find(i => i.id === id);
     if (!item) return acc;
-    const val = item.rarity === 'legendary' ? 200 : item.rarity === 'rare' ? 50 : 10;
+    const val = RECYCLE_VALUES[item.rarity] ?? 0;
     return acc + val;
   }, 0);
 
@@ -152,32 +180,34 @@ const InventoryModal: React.FC<{
   );
 };
 
-const GachaReveal: React.FC<{ pack: GachaPack; onClose: () => void; onComplete: (stickers: Sticker[]) => void }> = ({ pack, onClose, onComplete }) => {
+const GachaReveal: React.FC<{ pack: GachaPack; sparks: number; onClose: () => void; onComplete: (stickers: Sticker[], cost: number) => void }> = ({ pack, sparks, onClose, onComplete }) => {
   const [stage, setStage] = useState<'pack' | 'open' | 'show'>('pack');
   const [revealed, setRevealed] = useState<Sticker[]>([]);
+  const [drawCount, setDrawCount] = useState(1);
 
   const handleOpen = () => {
-    playSfx('SWIPE_START'); 
+    const cost = pack.price * drawCount;
+    if (cost > sparks) {
+      playSfx('DAMAGE');
+      return;
+    }
+    playSfx('SWIPE_START');
     setStage('open');
     const results: Sticker[] = [];
-    const count = 1;
-    for(let i=0; i<count; i++) {
-       const rand = Math.random();
-       let rarity: 'common'|'rare'|'legendary' = 'common';
-       if (rand > 0.9) rarity = 'legendary';
-       else if (rand > 0.6) rarity = 'rare';
-       
-       const pool = ALL_STICKERS.filter(s => pack.pool.includes(s.id) && s.rarity === rarity);
-       const fallback = ALL_STICKERS.filter(s => pack.pool.includes(s.id));
-       const pick = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : fallback[Math.floor(Math.random() * fallback.length)];
-       results.push(pick);
+    const count = drawCount;
+    for (let i = 0; i < count; i++) {
+      const rarity = pickRarity(pack.rates);
+      const pool = ALL_STICKERS.filter(s => pack.pool.includes(s.id) && s.rarity === rarity);
+      const fallback = ALL_STICKERS.filter(s => pack.pool.includes(s.id));
+      const pick = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : fallback[Math.floor(Math.random() * fallback.length)];
+      results.push(pick);
     }
     
     setTimeout(() => {
         setRevealed(results);
         setStage('show');
         playSfx('SUCCESS');
-        onComplete(results);
+        onComplete(results, cost);
     }, 1000);
   };
 
@@ -198,6 +228,19 @@ const GachaReveal: React.FC<{ pack: GachaPack; onClose: () => void; onComplete: 
                    <h2 className="text-3xl font-black text-[#4A453F] uppercase tracking-tighter leading-none mb-2">{pack.name}</h2>
                    <div className="px-4 py-1 bg-black/10 rounded-full text-xs font-bold text-[#4A453F]">TAP TO RIP OPEN</div>
                 </div>
+                <div className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-2">
+                  {[1, 10].map(count => (
+                    <button
+                      key={count}
+                      onClick={(e) => { e.stopPropagation(); setDrawCount(count); }}
+                      className={`px-3 py-1 text-[10px] font-black rounded-full border ${
+                        drawCount === count ? 'bg-[#4A453F] text-white border-[#4A453F]' : 'bg-white/80 text-[#4A453F] border-white/60'
+                      }`}
+                    >
+                      {count}x
+                    </button>
+                  ))}
+                </div>
                 <div className="absolute top-0 inset-x-0 h-4 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+PHBhdGggZD0iTTAgMCBMNSAxMCAxMCAwIFoiIGZpbGw9InJnYmEoMCwwLDAsMC4xKSIvPjwvc3ZnPg==')] opacity-50" />
                 <div className="absolute bottom-0 inset-x-0 h-4 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+PHBhdGggZD0iTTAgMTAgTDUgMCAxMCAxMCBaIiBmaWxsPSJyZ2JhKDAsMCwwLDAuMSkiLz48L3N2Zz4=')] opacity-50" />
              </motion.div>
@@ -206,19 +249,27 @@ const GachaReveal: React.FC<{ pack: GachaPack; onClose: () => void; onComplete: 
           {stage === 'show' && (
              <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center gap-6">
                 <div className="text-white text-2xl font-black uppercase tracking-widest animate-bounce">Got It!</div>
-                <div className="grid grid-cols-1 gap-4">
+                <div className={`grid ${revealed.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-4`}>
                    {revealed.map((s, i) => (
+                      (() => {
+                        const style = RARITY_STYLES[s.rarity];
+                        const multi = revealed.length > 1;
+                        return (
                       <motion.div 
                         key={i} 
                         initial={{ y: 50, opacity: 0, rotateY: 90 }} 
                         animate={{ y: 0, opacity: 1, rotateY: 0 }} 
                         transition={{ delay: i * 0.2 }}
-                        className={`w-40 h-40 bg-white rounded-2xl flex flex-col items-center justify-center shadow-[0_0_50px_rgba(255,255,255,0.5)] border-4 ${s.rarity === 'legendary' ? 'border-[#FBBF24]' : 'border-white'}`}
+                        className={`${multi ? 'w-28 h-28' : 'w-40 h-40'} bg-white rounded-2xl flex flex-col items-center justify-center shadow-[0_0_50px_rgba(255,255,255,0.5)] border-4 ${style.border}`}
                       >
-                         <div className="text-6xl mb-2">{s.emoji}</div>
-                         <div className="text-sm font-black text-[#4A453F]">{s.name}</div>
-                         {s.rarity === 'legendary' && <div className="bg-[#FBBF24] text-black text-[8px] font-black px-2 py-0.5 rounded mt-1">LEGENDARY</div>}
+                         <div className={`${multi ? 'text-4xl' : 'text-6xl'} mb-2`}>{s.emoji}</div>
+                         <div className={`${multi ? 'text-[10px]' : 'text-sm'} font-black text-[#4A453F]`}>{s.name}</div>
+                         {s.rarity !== 'N' && (
+                           <div className={`${style.badgeClass} text-[8px] font-black px-2 py-0.5 rounded mt-1`}>{style.badge}</div>
+                         )}
                       </motion.div>
+                        );
+                      })()
                    ))}
                 </div>
                 <button onClick={onClose} className="bg-white text-black px-8 py-3 rounded-full font-black uppercase tracking-widest hover:scale-105 transition-transform">Collect All</button>
@@ -229,12 +280,12 @@ const GachaReveal: React.FC<{ pack: GachaPack; onClose: () => void; onComplete: 
   );
 };
 
-export const SupplyView: React.FC<{ sparks: number; setSparks: (v: number) => void; meta?: MetaData; onUpdateMeta?: (u: Partial<MetaData>) => void }> = ({ sparks, setSparks, meta, onUpdateMeta }) => {
+export const SupplyView: React.FC<{ sparks: number; meta: MetaData; onUpdateMeta: (u: Partial<MetaData>) => void }> = ({ sparks, meta, onUpdateMeta }) => {
   const [activeCardIndex, setActiveCardIndex] = useState(1);
   const [showInventory, setShowInventory] = useState(false);
   const [openingPack, setOpeningPack] = useState<GachaPack | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const activeMembership = meta?.activeMembership || 'none';
+  const activeMembership = meta.activeMembership || 'none';
 
   // Scroll Snap Detection
   const handleScroll = () => {
@@ -250,34 +301,30 @@ export const SupplyView: React.FC<{ sparks: number; setSparks: (v: number) => vo
 
   const handleSubscribe = (id: MembershipTier) => {
     playSfx('SUCCESS');
-    onUpdateMeta?.({ activeMembership: id });
+    onUpdateMeta({ activeMembership: id });
   };
 
   const handleRefill = (p: Product) => {
     playSfx('COIN');
-    if (p.sparkValue) setSparks(sparks + p.sparkValue);
+    if (p.sparkValue) onUpdateMeta({ sparks: sparks + p.sparkValue });
   };
 
-  const handleGachaComplete = (stickers: Sticker[]) => {
-    if (!meta) return;
+  const handleGachaComplete = (stickers: Sticker[], cost: number) => {
     const newInv = { ...meta.inventory };
     stickers.forEach(s => {
        newInv[s.id] = (newInv[s.id] || 0) + 1;
     });
-    if (openingPack?.price) setSparks(sparks - openingPack.price);
-    onUpdateMeta?.({ inventory: newInv });
+    onUpdateMeta({ inventory: newInv, sparks: sparks - cost });
     setOpeningPack(null);
   };
 
   const handleRecycle = (amount: number, ids: string[]) => {
-    if (!meta) return;
     const newInv = { ...meta.inventory };
     ids.forEach(id => {
        if (newInv[id] > 0) newInv[id]--;
        if (newInv[id] === 0) delete newInv[id];
     });
-    setSparks(sparks + amount);
-    onUpdateMeta?.({ inventory: newInv });
+    onUpdateMeta({ sparks: sparks + amount, inventory: newInv });
     setShowInventory(false);
     playSfx('COIN');
   };
@@ -437,13 +484,13 @@ export const SupplyView: React.FC<{ sparks: number; setSparks: (v: number) => vo
       </div>
 
       <AnimatePresence>
-        {showInventory && meta && (
+        {showInventory && (
           <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} className="fixed inset-0 z-[150]">
              <InventoryModal meta={meta} onClose={() => setShowInventory(false)} onRecycle={handleRecycle} />
           </motion.div>
         )}
         {openingPack && (
-           <GachaReveal pack={openingPack} onClose={() => setOpeningPack(null)} onComplete={handleGachaComplete} />
+           <GachaReveal pack={openingPack} sparks={sparks} onClose={() => setOpeningPack(null)} onComplete={handleGachaComplete} />
         )}
       </AnimatePresence>
 

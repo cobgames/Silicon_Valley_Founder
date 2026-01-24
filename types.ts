@@ -41,7 +41,7 @@ export interface Relic {
   };
 }
 
-export type Rarity = 'common' | 'rare' | 'legendary' | 'mythic';
+export type Rarity = 'N' | 'R' | 'SR' | 'SSR' | 'SP';
 
 export interface Sticker {
   id: string;

@@ -45,7 +45,7 @@
     * `pack_id`: 卡包 ID。
     * `count`: 抽取次数（1 或 10）。
 * **业务逻辑**: 
-    * 扣除 Sparks 余额（单抽 100 / 十连 900）。
+    * 扣除 Sparks 余额（按 `pack.price * count` 计算）。
     * 服务器运行 `12_Gacha_Sticker_System.md` 定义的随机算法及保底逻辑。
 * **返回关键字段**: `results` (Array of sticker_id, rarity, is_new), `pity_progress`。
 

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "relic_cashflow_reset",
+    "name": "现金流缓冲垫",
+    "description": "那段日子教会你：缓冲比冲动更重要。",
+    "icon": "🧺",
+    "condition": { "stat_max_reached": "money" }
+  },
+  {
+    "id": "relic_stability_badge",
+    "name": "稳定徽章",
+    "description": "你把生活重新摆回正轨。",
+    "icon": "🪙",
+    "condition": { "stat_max_reached": "sanity" }
+  },
+  {
+    "id": "relic_support_letter",
+    "name": "支持来信",
+    "description": "一封信，证明你不是一个人。",
+    "icon": "✉️",
+    "condition": { "stat_max_reached": "team" }
+  },
+  {
+    "id": "relic_stable_landing",
+    "name": "稳定落地证明",
+    "description": "你没有翻天，但你稳稳落地。",
+    "icon": "📄",
+    "condition": { "ending_id": "end_midlife_stable" }
+  },
+  {
+    "id": "relic_reframe",
+    "name": "回到轨道",
+    "description": "旧路新走，换个速度继续。",
+    "icon": "🛤️",
+    "condition": { "ending_id": "end_midlife_reframe" }
+  },
+  {
+    "id": "relic_second_act",
+    "name": "第二幕门票",
+    "description": "你为自己争取到了新的位置。",
+    "icon": "🎟️",
+    "condition": { "ending_id": "end_midlife_legendary" }
+  }
+]

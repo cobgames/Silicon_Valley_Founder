@@ -76,7 +76,7 @@ graph LR
     E --> F[合并风格锚点]
     F --> G[生成 3D 粘土图]
     G --> H[Supabase Storage]
-    H --> I[用户 Space 呈现]
+    H --> I[用户内容流呈现 (Explore/Lounge)]
 
 4.2 负面提示词库 (Global Negative Prompts)
 系统默认排除以下元素以防止风格崩坏：
