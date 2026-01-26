@@ -1,0 +1,8 @@
+{
+  "api_key": "AIzaSyApl_MawBHSnAS8ErEjaI9LmSzOfHZrC10",
+  "proxy_url": "http://127.0.0.1:7897",
+  "model": "imagen-4.0-generate-001",
+  "default_image_config": {
+    "numberOfImages": 1
+  }
+}

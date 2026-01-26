@@ -1,0 +1,13 @@
+{
+  "name": "imagegen-web-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.38.0",
+    "express": "^5.2.1",
+    "undici": "^7.19.1"
+  }
+}

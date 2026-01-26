@@ -44,6 +44,24 @@ Options:
 - `--out-dir PATH`
 - `--suffix _cutout`
 
+## Business presets
+
+Role avatar (3:4, person_generation=ALLOW_ALL, safety_filter_level=BLOCK_LOW_AND_ABOVE):
+```bash
+python tools/image_gen/business.py role-avatar --prompt "calm middle-aged manager, soft light"
+```
+Default output: `tools/image_gen/outputs/avatars/`
+
+Role background (9:16, person_generation=ALLOW_ALL, safety_filter_level=BLOCK_LOW_AND_ABOVE):
+```bash
+python tools/image_gen/business.py role-background --prompt "quiet office at dusk, warm lamp"
+```
+Default output: `tools/image_gen/outputs/backgrounds/`
+
+## Web Studio
+
+See `tools/image_gen/web/README.md` for the visual web toolchain.
+
 ## Common options
 
 ```bash

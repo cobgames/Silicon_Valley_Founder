@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <title>ImageGen Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Sora:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="panel panel-left">
+        <div class="brand">
+          <div class="brand-mark">IG</div>
+          <div>
+            <h1>ImageGen Studio</h1>
+            <p>Life Theater • Asset Lab</p>
+          </div>
+        </div>
+
+        <section class="section">
+          <div class="section-title">业务预设</div>
+          <div class="preset-list" id="presetList"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-title">提示词</div>
+          <textarea
+            id="promptInput"
+            placeholder="输入画面描述，例如：温暖写实的中年再启角色头像"
+          ></textarea>
+        </section>
+
+        <section class="section">
+          <div class="section-title">参数配置</div>
+          <div class="grid-2">
+            <label>
+              模型
+              <input id="modelInput" type="text" list="modelOptions" placeholder="imagen-4.0-generate-001" />
+            </label>
+            <datalist id="modelOptions">
+              <option value="imagen-4.0-generate-001"></option>
+              <option value="gemini-2.5-flash-image"></option>
+              <option value="gemini-3-pro-image-preview"></option>
+            </datalist>
+            <label>
+              输出数量
+              <input id="countInput" type="number" min="1" max="4" step="1" />
+            </label>
+            <label>
+              输出分辨率
+              <select id="imageSizeInput">
+                <option value="1K">1K</option>
+                <option value="2K">2K</option>
+                <option value="4K">4K</option>
+              </select>
+            </label>
+            <label>
+              思考等级
+              <select id="thinkingLevelInput">
+                <option value="">默认</option>
+                <option value="MINIMAL">MINIMAL</option>
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+              </select>
+            </label>
+            <label>
+              画幅比例
+              <select id="aspectInput">
+                <option value="1:1">1:1</option>
+                <option value="3:4">3:4</option>
+                <option value="4:5">4:5</option>
+                <option value="9:16">9:16</option>
+                <option value="16:9">16:9</option>
+              </select>
+            </label>
+            <label>
+              媒体分辨率
+              <select id="mediaResolutionInput">
+                <option value="">默认</option>
+                <option value="MEDIA_RESOLUTION_LOW">MEDIA_RESOLUTION_LOW</option>
+                <option value="MEDIA_RESOLUTION_MEDIUM">MEDIA_RESOLUTION_MEDIUM</option>
+                <option value="MEDIA_RESOLUTION_HIGH">MEDIA_RESOLUTION_HIGH</option>
+              </select>
+            </label>
+            <label>
+              人物生成
+              <select id="personInput">
+                <option value="ALLOW_ALL">ALLOW_ALL</option>
+                <option value="ALLOW_ADULT">ALLOW_ADULT</option>
+                <option value="DONT_ALLOW">DONT_ALLOW</option>
+              </select>
+            </label>
+            <label>
+              安全过滤
+              <select id="safetyInput">
+                <option value="BLOCK_LOW_AND_ABOVE">BLOCK_LOW_AND_ABOVE</option>
+                <option value="BLOCK_ONLY_HIGH">BLOCK_ONLY_HIGH</option>
+                <option value="BLOCK_NONE">BLOCK_NONE</option>
+              </select>
+            </label>
+            <label>
+              输出格式
+              <select id="mimeInput">
+                <option value="image/png">image/png</option>
+                <option value="image/webp">image/webp</option>
+                <option value="image/jpeg">image/jpeg</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <button id="generateBtn" class="primary-btn">
+          生成图像
+        </button>
+        <p class="hint" id="statusText">准备就绪</p>
+        <pre class="error-box" id="errorBox"></pre>
+      </aside>
+
+      <main class="panel panel-right">
+        <div class="preview-header">
+          <div>
+            <h2>预览区</h2>
+            <p>生成完成后可直接预览与下载。</p>
+          </div>
+          <div class="preview-meta" id="requestMeta">—</div>
+        </div>
+
+        <div class="preview-grid" id="previewGrid">
+          <div class="preview-empty">
+            <p>等待生成结果</p>
+            <span>输入提示词并点击“生成图像”</span>
+          </div>
+        </div>
+
+        <section class="history-section">
+          <div class="history-header">
+            <div>
+              <h3>生成历史</h3>
+              <p>查看历史批次与生成结果。</p>
+            </div>
+            <div class="history-actions">
+              <span class="history-meta" id="historyMeta">—</span>
+              <button class="ghost-btn" id="historyRefreshBtn">刷新</button>
+            </div>
+          </div>
+          <div class="history-grid" id="historyGrid">
+            <div class="history-empty">
+              <p>暂无历史记录</p>
+              <span>生成过的图片会自动保存到历史</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
