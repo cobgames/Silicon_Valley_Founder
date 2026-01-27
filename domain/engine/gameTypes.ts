@@ -59,6 +59,8 @@ export interface Role {
   start_stats: Stats;
   start_tags: string[];
   avatar_prompt: string;
+  portrait_prompt?: string;
+  background_prompt?: string;
 }
 
 export type EndingType =

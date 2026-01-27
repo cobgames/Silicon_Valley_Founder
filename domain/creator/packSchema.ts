@@ -97,7 +97,9 @@ const RoleSchema = z
       })
       .strict(),
     start_tags: z.array(z.string().min(1)),
-    avatar_prompt: z.string().min(1)
+    avatar_prompt: z.string().min(1),
+    portrait_prompt: z.string().min(1).optional(),
+    background_prompt: z.string().min(1).optional()
   })
   .strict();
 

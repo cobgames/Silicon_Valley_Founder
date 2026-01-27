@@ -1,4 +1,4 @@
-
+﻿
 import React, { useEffect, useState } from 'react';
 import { Stats, Effect } from '../types';
 import type { RulesetManifest } from '../domain/creator/packTypes';
@@ -118,3 +118,5 @@ export const StatBar: React.FC<StatBarProps> = ({ stats, projectedEffect, rulese
     </div>
   );
 };
+
+

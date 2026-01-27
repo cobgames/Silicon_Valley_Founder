@@ -281,6 +281,10 @@ app.get(/.*/, (_req, res) => {
 });
 
 const port = process.env.PORT || 5178;
-app.listen(port, () => {
+const host = process.env.HOST || config.host || "0.0.0.0";
+app.listen(port, host, () => {
   console.log(`ImageGen Web Studio running at http://localhost:${port}`);
+  if (host === "0.0.0.0") {
+    console.log(`ImageGen Web Studio bound on 0.0.0.0:${port} (LAN accessible).`);
+  }
 });
