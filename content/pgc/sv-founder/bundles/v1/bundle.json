@@ -47,7 +47,9 @@
       "start_tags": [
         "newbie"
       ],
-      "avatar_prompt": "young tech founder geeky glasses hoodie"
+      "avatar_prompt": "same character identity: young startup founder, messy hair, round glasses, hoodie, upbeat grin. head-and-shoulders portrait, satirical tech illustration, clean linework, vibrant but balanced colors",
+      "portrait_prompt": "same character identity: young startup founder, messy hair, round glasses, hoodie, upbeat grin. full-body standing, sneakers and cheap laptop in hand, satirical tech illustration, clean linework",
+      "background_prompt": "tiny garage startup, mismatched desks, tangled cables, old PC tower, neon city glow through window, no people, satirical vibe"
     },
     {
       "id": "role_programmer",
@@ -65,7 +67,9 @@
         "tech_genius",
         "introvert"
       ],
-      "avatar_prompt": "hacker cyber punk dark circles keyboard"
+      "avatar_prompt": "same character identity: thin coder, pale skin, messy hair, tired eyes, dark hoodie. head-and-shoulders portrait, satirical tech illustration, cool neon accents",
+      "portrait_prompt": "same character identity: thin coder, pale skin, messy hair, tired eyes, dark hoodie. full-body standing, holding a mechanical keyboard, satirical tech illustration, cool neon accents",
+      "background_prompt": "dark coding room with multiple monitors, green terminal glow, energy drink cans, neon accents, no people"
     },
     {
       "id": "role_rich_kid",
@@ -83,7 +87,9 @@
         "rich_kid_buff",
         "arrogant"
       ],
-      "avatar_prompt": "wealthy young man silk suit gold watch"
+      "avatar_prompt": "same character identity: young wealthy heir, slick hair, designer suit, gold watch, smug smile. head-and-shoulders portrait, satirical illustration, crisp lighting",
+      "portrait_prompt": "same character identity: young wealthy heir, slick hair, designer suit, gold watch, smug smile. full-body standing, luxury posture, satirical illustration, crisp lighting",
+      "background_prompt": "luxury penthouse office with marble desk, city skyline at night, ambient neon reflections, no people"
     },
     {
       "id": "role_influencer",
@@ -101,7 +107,9 @@
         "clout_chaser",
         "internet_celebrity"
       ],
-      "avatar_prompt": "beauty influencer ring light selfie"
+      "avatar_prompt": "same character identity: young influencer, long dyed hair, trendy outfit, confident gaze, phone in hand. head-and-shoulders portrait, satirical illustration, bright but balanced colors",
+      "portrait_prompt": "same character identity: young influencer, long dyed hair, trendy outfit, confident gaze, phone in hand. full-body standing with ring light, satirical illustration, bright but balanced colors",
+      "background_prompt": "streaming studio with ring lights, LED panels, pastel props, camera gear, no people"
     },
     {
       "id": "role_scammer",
@@ -119,7 +127,9 @@
         "scammer_vibes",
         "fraud_expert"
       ],
-      "avatar_prompt": "slick salesman sharp suit fake smile"
+      "avatar_prompt": "same character identity: slick pitchman, sharp suit, gelled hair, charming grin. head-and-shoulders portrait, satirical illustration",
+      "portrait_prompt": "same character identity: slick pitchman, sharp suit, gelled hair, charming grin. full-body standing, holding a laser pointer and glossy pitch deck, satirical illustration",
+      "background_prompt": "startup demo stage with giant screen, spotlights, empty chairs, dramatic lighting, no people"
     },
     {
       "id": "role_musk_fan",
@@ -136,7 +146,9 @@
       "start_tags": [
         "musk_follower"
       ],
-      "avatar_prompt": "tech bro space x tshirt cheering"
+      "avatar_prompt": "same character identity: space-obsessed founder, short hair, rocket jacket with patches, starry-eyed look. head-and-shoulders portrait, satirical illustration",
+      "portrait_prompt": "same character identity: space-obsessed founder, short hair, rocket jacket with patches, starry-eyed look. full-body standing, holding a model rocket, satirical illustration",
+      "background_prompt": "space-tech lab with rocket parts, launch posters, cold blue light, no people"
     },
     {
       "id": "role_boomer",
@@ -153,7 +165,9 @@
       "start_tags": [
         "boomer_energy"
       ],
-      "avatar_prompt": "old man gray hair high end suit glasses"
+      "avatar_prompt": "same character identity: retired executive, gray hair, glasses, classic suit and tie, stern expression. head-and-shoulders portrait, satirical illustration",
+      "portrait_prompt": "same character identity: retired executive, gray hair, glasses, classic suit and tie, stern expression. full-body standing, holding a floppy disk, satirical illustration",
+      "background_prompt": "old-school executive office with wood paneling, vintage computer, bookshelf, warm light, no people"
     },
     {
       "id": "role_lizard",
@@ -170,7 +184,9 @@
       "start_tags": [
         "lizard_disguise"
       ],
-      "avatar_prompt": "man with slightly green skin reptilian eyes"
+      "avatar_prompt": "same character identity: reptilian humanoid in a business suit, subtle green skin, reptile eyes, calm demeanor. head-and-shoulders portrait, satirical illustration",
+      "portrait_prompt": "same character identity: reptilian humanoid in a business suit, subtle green skin, reptile eyes, calm demeanor. full-body standing, satirical illustration",
+      "background_prompt": "underground control room with finance charts on screens, cold green light, no people"
     },
     {
       "id": "role_time_traveler",
@@ -187,7 +203,9 @@
       "start_tags": [
         "time_traveler"
       ],
-      "avatar_prompt": "futuristic person glowing blue eyes tech gear"
+      "avatar_prompt": "same character identity: futuristic traveler, short silver hair, glowing wrist device, confident look. head-and-shoulders portrait, satirical sci-fi illustration",
+      "portrait_prompt": "same character identity: futuristic traveler, short silver hair, glowing wrist device, confident look. full-body standing in tech gear, satirical sci-fi illustration",
+      "background_prompt": "futuristic lab with a time portal, blue light, floating particles, no people"
     },
     {
       "id": "role_cat",
@@ -204,7 +222,9 @@
       "start_tags": [
         "is_cat"
       ],
-      "avatar_prompt": "tabby cat wearing tie sitting at desk"
+      "avatar_prompt": "same character identity: anthropomorphic tabby cat CEO, suit and tiny tie, confident expression. head-and-shoulders portrait, satirical illustration",
+      "portrait_prompt": "same character identity: anthropomorphic tabby cat CEO, suit and tiny tie, confident expression. full-body standing, satirical illustration",
+      "background_prompt": "startup office with subtle cat toys, warm light, city view window, no people"
     }
   ],
   "cards": [

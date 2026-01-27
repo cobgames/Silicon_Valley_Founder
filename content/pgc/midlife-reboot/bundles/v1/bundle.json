@@ -54,7 +54,9 @@
         "mid_manager",
         "mortgage"
       ],
-      "avatar_prompt": "middle-aged manager, warm light, calm face, office casual"
+      "avatar_prompt": "same character identity: middle-aged professional man, short black hair, slightly tired eyes, average build, navy blazer and light shirt. head-and-shoulders portrait, warm soft office light, muted low-saturation palette, realistic illustration",
+      "portrait_prompt": "same character identity: middle-aged professional man, short black hair, slightly tired eyes, average build, navy blazer and light shirt. full-body standing, holding a cardboard box with office items, warm indoor light, muted palette, realistic illustration, high detail",
+      "background_prompt": "empty modern corporate office at dusk, cubicles and a few boxes, rain streaks on window, muted blue-gray palette, cinematic soft light, no people"
     },
     {
       "id": "role_returning_home",
@@ -72,7 +74,9 @@
         "returning_home",
         "family_pressure"
       ],
-      "avatar_prompt": "returning hometown, soft daylight, simple clothes, calm"
+      "avatar_prompt": "same character identity: middle-aged adult, short neat hair, gentle eyes, simple linen shirt and light jacket, calm demeanor. head-and-shoulders portrait, soft daylight, muted palette, realistic illustration",
+      "portrait_prompt": "same character identity: middle-aged adult, short neat hair, gentle eyes, simple linen shirt and light jacket, calm demeanor. full-body standing, carrying a travel bag, soft daylight, muted palette, realistic illustration",
+      "background_prompt": "quiet small-town street, low-rise houses and small shops, warm afternoon sun, nostalgic mood, no people"
     },
     {
       "id": "role_caregiver",
@@ -91,7 +95,9 @@
         "resume_gap",
         "support_system"
       ],
-      "avatar_prompt": "caregiver, warm indoor light, gentle eyes, quiet strength"
+      "avatar_prompt": "same character identity: middle-aged woman, warm eyes, shoulder-length dark hair, soft cardigan, caring expression. head-and-shoulders portrait, warm indoor light, muted palette, realistic illustration",
+      "portrait_prompt": "same character identity: middle-aged woman, warm eyes, shoulder-length dark hair, soft cardigan, caring expression. full-body standing, holding a notebook, warm indoor light, muted palette, realistic illustration",
+      "background_prompt": "modest home interior, warm lamp glow, tidy living room with family photos blurred, no people"
     },
     {
       "id": "role_legacy_engineer",
@@ -109,7 +115,9 @@
         "skill_gap",
         "long_game"
       ],
-      "avatar_prompt": "senior engineer, workshop vibe, muted colors, focused"
+      "avatar_prompt": "same character identity: late-40s engineer, short hair, practical look, work jacket, focused eyes. head-and-shoulders portrait, workshop lighting, muted colors, realistic illustration",
+      "portrait_prompt": "same character identity: late-40s engineer, short hair, practical look, work jacket, focused eyes. full-body standing, holding a soldering iron, workshop vibe, muted colors, realistic illustration",
+      "background_prompt": "old electronics workshop with tools, oscilloscopes, and blueprints, soft industrial light, no people"
     },
     {
       "id": "role_freelancer",
@@ -127,7 +135,9 @@
         "side_hustle",
         "networking"
       ],
-      "avatar_prompt": "freelancer workspace, laptop, coffee, soft warm light"
+      "avatar_prompt": "same character identity: middle-aged freelancer, short hair, slim build, casual smart outfit, relaxed smile. head-and-shoulders portrait, soft warm light, muted palette, realistic illustration",
+      "portrait_prompt": "same character identity: middle-aged freelancer, short hair, slim build, casual smart outfit, relaxed smile. full-body standing, laptop bag and coffee cup, soft warm light, muted palette, realistic illustration",
+      "background_prompt": "small coworking corner with plants, wooden desk, window light, calm atmosphere, no people"
     },
     {
       "id": "role_system_transfer",
@@ -145,7 +155,9 @@
         "stable_path",
         "good_reputation"
       ],
-      "avatar_prompt": "steady professional, neutral tone, calm demeanor, tidy desk"
+      "avatar_prompt": "same character identity: steady public-sector professional, neat short hair, calm expression, tidy business casual. head-and-shoulders portrait, neutral office light, realistic illustration",
+      "portrait_prompt": "same character identity: steady public-sector professional, neat short hair, calm expression, tidy business casual. full-body standing, holding a clipboard, neutral office light, realistic illustration",
+      "background_prompt": "government office corridor, clean tiles, bulletin board, cool neutral light, no people"
     },
     {
       "id": "role_former_founder",
@@ -164,7 +176,9 @@
         "debt",
         "good_reputation"
       ],
-      "avatar_prompt": "former founder, tired but composed, muted palette, dusk light"
+      "avatar_prompt": "same character identity: former startup founder in late 30s, light stubble, tired but determined eyes, rolled sleeves. head-and-shoulders portrait, dusk light, muted palette, realistic illustration",
+      "portrait_prompt": "same character identity: former startup founder in late 30s, light stubble, tired but determined eyes, rolled sleeves. full-body standing, holding a notebook, dusk light, muted palette, realistic illustration",
+      "background_prompt": "late-night startup office, scattered pitch decks, glowing city lights through window, moody dusk, no people"
     }
   ],
   "cards": [

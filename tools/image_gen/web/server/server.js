@@ -44,8 +44,18 @@ const mimeToExt = {
   "image/webp": "webp"
 };
 const geminiImageModels = new Set(["gemini-2.5-flash-image", "gemini-3-pro-image-preview"]);
+const geminiAspectRatios = new Set(["1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9"]);
+const geminiImageSizes = new Set(["1K", "2K", "4K"]);
+const geminiThinkingLevels = new Set(["MINIMAL", "LOW", "MEDIUM", "HIGH"]);
+const geminiMediaResolutions = new Set([
+  "MEDIA_RESOLUTION_LOW",
+  "MEDIA_RESOLUTION_MEDIUM",
+  "MEDIA_RESOLUTION_HIGH"
+]);
 
 const isGeminiImageModel = (modelName) => geminiImageModels.has(modelName);
+
+const normalizeEnum = (value) => (value ? String(value).trim().toUpperCase() : "");
 
 app.post("/api/generate", async (req, res) => {
   if (!apiKey) {
@@ -75,28 +85,24 @@ app.post("/api/generate", async (req, res) => {
 
     let images = [];
     if (isGeminiImageModel(modelName)) {
-      const thinkingLevel = restParams.thinkingLevel
-        ? String(restParams.thinkingLevel).toUpperCase()
-        : null;
-      const mediaResolution = restParams.mediaResolution
-        ? String(restParams.mediaResolution).toUpperCase()
-        : null;
+      const thinkingLevel = normalizeEnum(restParams.thinkingLevel);
+      const mediaResolution = normalizeEnum(restParams.mediaResolution);
       const geminiImageConfig = {};
-      if (restParams.aspectRatio) {
+      if (restParams.aspectRatio && geminiAspectRatios.has(restParams.aspectRatio)) {
         geminiImageConfig.aspectRatio = restParams.aspectRatio;
       }
-      if (restParams.imageSize) {
+      if (restParams.imageSize && geminiImageSizes.has(restParams.imageSize)) {
         geminiImageConfig.imageSize = restParams.imageSize;
       }
       const contentConfig = {
-        responseModalities: ["TEXT", "IMAGE"]
+        responseModalities: ["IMAGE"]
       };
-      if (thinkingLevel) {
+      if (thinkingLevel && geminiThinkingLevels.has(thinkingLevel)) {
         contentConfig.thinkingConfig = {
           thinkingLevel
         };
       }
-      if (mediaResolution) {
+      if (mediaResolution && geminiMediaResolutions.has(mediaResolution)) {
         contentConfig.mediaResolution = mediaResolution;
       }
       if (Object.keys(geminiImageConfig).length) {
@@ -108,7 +114,7 @@ app.post("/api/generate", async (req, res) => {
       }
       const response = await ai.models.generateContent({
         model: modelName,
-        contents: effectivePrompt,
+        contents: [{ role: "user", parts: [{ text: effectivePrompt }] }],
         config: contentConfig
       });
       const parts = response?.candidates?.[0]?.content?.parts || [];
@@ -195,6 +201,11 @@ app.post("/api/generate", async (req, res) => {
     const detail = error?.stack || null;
     const cause = error?.cause ? String(error.cause) : null;
     const code = error?.code || null;
+    console.error("[ImageGen] Generate request snapshot:", {
+      model: model || defaultModel,
+      promptPreview: prompt?.slice(0, 120),
+      config: { ...defaultImageConfig, ...(userConfig || {}) }
+    });
     console.error("[ImageGen] Generate error:", {
       message,
       code,

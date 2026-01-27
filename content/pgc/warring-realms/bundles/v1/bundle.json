@@ -53,7 +53,9 @@
       "start_tags": [
         "minor_noble"
       ],
-      "avatar_prompt": "young minor noble in worn cloak, candlelight, medieval portrait"
+      "avatar_prompt": "same character identity: young minor noble, short brown hair, worn cloak, light armor, cautious eyes. head-and-shoulders portrait, historical fantasy illustration, painterly",
+      "portrait_prompt": "same character identity: young minor noble, short brown hair, worn cloak, light armor, cautious eyes. full-body standing, historical fantasy illustration, painterly",
+      "background_prompt": "borderland fortress walls and rugged hills, cold misty dawn, medieval atmosphere, no people"
     },
     {
       "id": "wr_role_programmer",
@@ -71,7 +73,9 @@
         "court_scribe",
         "silent_ink"
       ],
-      "avatar_prompt": "royal scribe with quill and parchment, medieval court"
+      "avatar_prompt": "same character identity: court scribe, slim build, dark hair tied back, ink-stained fingers, simple robe. head-and-shoulders portrait, historical fantasy illustration, painterly",
+      "portrait_prompt": "same character identity: court scribe, slim build, dark hair tied back, ink-stained fingers, simple robe. full-body standing, holding scrolls and quill, historical fantasy illustration",
+      "background_prompt": "royal archive room with shelves of scrolls, candlelight, no people"
     },
     {
       "id": "wr_role_rich_kid",
@@ -89,7 +93,9 @@
         "great_house",
         "spoiled_heir"
       ],
-      "avatar_prompt": "arrogant young noble in ornate armor, heraldic eagle"
+      "avatar_prompt": "same character identity: noble heir, ornate armor and embroidered robe, proud chin, polished hair. head-and-shoulders portrait, historical fantasy illustration",
+      "portrait_prompt": "same character identity: noble heir, ornate armor and embroidered robe, proud chin, polished hair. full-body standing, historical fantasy illustration",
+      "background_prompt": "grand hall with banners and family crest, warm torchlight, no people"
     },
     {
       "id": "wr_role_influencer",
@@ -107,7 +113,9 @@
         "fame_hungry",
         "bard_fame"
       ],
-      "avatar_prompt": "bard with lute, charming smile, medieval tavern"
+      "avatar_prompt": "same character identity: court singer, elegant robe, long hair, charming smile. head-and-shoulders portrait, historical fantasy illustration",
+      "portrait_prompt": "same character identity: court singer, elegant robe, long hair, charming smile. full-body standing with lute, historical fantasy illustration",
+      "background_prompt": "palace music chamber with drapes and instruments, soft golden light, no people"
     },
     {
       "id": "wr_role_scammer",
@@ -125,7 +133,9 @@
         "broker",
         "blackmail_master"
       ],
-      "avatar_prompt": "shady mercenary broker, hooded, medieval alley"
+      "avatar_prompt": "same character identity: shadow broker, hooded cloak, faint scar, sharp eyes. head-and-shoulders portrait, historical fantasy illustration",
+      "portrait_prompt": "same character identity: shadow broker, hooded cloak, faint scar, sharp eyes. full-body standing, holding a pouch of coins, historical fantasy illustration",
+      "background_prompt": "dim medieval alley market with lanterns and stalls, moody light, no people"
     },
     {
       "id": "wr_role_musk_fan",
@@ -142,7 +152,9 @@
       "start_tags": [
         "alchemy_fanatic"
       ],
-      "avatar_prompt": "fanatical alchemist, glowing flask, medieval laboratory"
+      "avatar_prompt": "same character identity: fanatical alchemist, messy hair, stained robe, intense eyes. head-and-shoulders portrait, historical fantasy illustration",
+      "portrait_prompt": "same character identity: fanatical alchemist, messy hair, stained robe, intense eyes. full-body standing, holding a glowing vial, historical fantasy illustration",
+      "background_prompt": "alchemy laboratory with bottles and firelight, smoky atmosphere, no people"
     },
     {
       "id": "wr_role_boomer",
@@ -159,7 +171,9 @@
       "start_tags": [
         "old_guard"
       ],
-      "avatar_prompt": "aged advisor, chessboard, candle, medieval council"
+      "avatar_prompt": "same character identity: aged minister, white hair and beard, long robe, stern gaze. head-and-shoulders portrait, historical fantasy illustration",
+      "portrait_prompt": "same character identity: aged minister, white hair and beard, long robe, stern gaze. full-body standing, holding a jade seal, historical fantasy illustration",
+      "background_prompt": "council chamber with long table and maps, candlelight, no people"
     },
     {
       "id": "wr_role_lizard",
@@ -176,7 +190,9 @@
       "start_tags": [
         "spymaster"
       ],
-      "avatar_prompt": "spymaster with mask, raven, dark cloak, medieval"
+      "avatar_prompt": "same character identity: shadow guard commander, dark armor, masked face, intense eyes. head-and-shoulders portrait, historical fantasy illustration",
+      "portrait_prompt": "same character identity: shadow guard commander, dark armor, masked face, intense eyes. full-body standing, historical fantasy illustration",
+      "background_prompt": "dark corridor with torchlight, heavy stone, deep shadows, no people"
     },
     {
       "id": "wr_role_time_traveler",
@@ -193,7 +209,9 @@
       "start_tags": [
         "exiled_heir"
       ],
-      "avatar_prompt": "exiled heir, broken crown, snow, medieval portrait"
+      "avatar_prompt": "same character identity: exiled royal heir, broken crown, travel cloak, determined eyes. head-and-shoulders portrait, historical fantasy illustration",
+      "portrait_prompt": "same character identity: exiled royal heir, broken crown, travel cloak, determined eyes. full-body standing, historical fantasy illustration",
+      "background_prompt": "snowy exile road with ruined gate, cold moonlight, no people"
     },
     {
       "id": "wr_role_cat",
@@ -210,7 +228,9 @@
       "start_tags": [
         "foreign_envoy"
       ],
-      "avatar_prompt": "foreign envoy, silk robes, diplomatic smile, medieval court"
+      "avatar_prompt": "same character identity: foreign envoy, exotic silk robe, diplomatic smile, neat hair. head-and-shoulders portrait, historical fantasy illustration",
+      "portrait_prompt": "same character identity: foreign envoy, exotic silk robe, diplomatic smile, neat hair. full-body standing, holding a sealed letter, historical fantasy illustration",
+      "background_prompt": "foreign embassy hall with unfamiliar motifs, soft lantern light, no people"
     }
   ],
   "cards": [
