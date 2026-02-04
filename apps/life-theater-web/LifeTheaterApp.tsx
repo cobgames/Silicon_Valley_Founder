@@ -5,6 +5,7 @@ import type { LifeTheaterRoute } from './routes';
 import { lifeTheaterTheme } from './theme';
 import { ProjectContainer } from '../../views/ProjectContainer';
 import { ProjectId } from '../../core/registry';
+import { UserInfo } from '../../src/components/UserInfo';
 
 type ThemeCard = {
   id: string;
@@ -147,6 +148,7 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
           <img src={LOGO_SRC} alt="Life Theater" className="life-theater-logo" />
         </button>
         <div className="life-theater-top-actions">
+          <UserInfo />
           <button
             className="life-theater-icon-button"
             onClick={() => onRouteChange('store')}
