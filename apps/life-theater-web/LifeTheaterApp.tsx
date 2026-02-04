@@ -5,7 +5,7 @@ import type { LifeTheaterRoute } from './routes';
 import { lifeTheaterTheme } from './theme';
 import { ProjectContainer } from '../../views/ProjectContainer';
 import { ProjectId } from '../../core/registry';
-import { UserInfo } from '../../src/components/UserInfo';
+import { useUserStore } from '../../src/stores/userStore';
 
 type ThemeCard = {
   id: string;
@@ -66,6 +66,12 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
   const startX = useRef<number | null>(null);
   const isDragging = useRef(false);
 
+  // 用户状态
+  const { user, signIn, signUp, signOut, isLoading, error, clearError } = useUserStore();
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
   const activeCard = useMemo(() => THEME_CARDS[activeIndex], [activeIndex]);
 
   const goPrev = () => {
@@ -117,6 +123,27 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
     setActiveProjectId(activeCard.projectId);
   };
 
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    clearError();
+    try {
+      if (authMode === 'signin') {
+        await signIn(email, password);
+      } else {
+        await signUp(email, password);
+      }
+      // 认证成功后清空表单
+      setEmail('');
+      setPassword('');
+    } catch (error) {
+      // 错误已在 store 中处理
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+  };
+
   if (isInProject && activeProjectId) {
     return (
       <div className="life-theater-project">
@@ -148,7 +175,6 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
           <img src={LOGO_SRC} alt="Life Theater" className="life-theater-logo" />
         </button>
         <div className="life-theater-top-actions">
-          <UserInfo />
           <button
             className="life-theater-icon-button"
             onClick={() => onRouteChange('store')}
@@ -267,21 +293,151 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
 
       {panel && (
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/40 px-6">
-          <div className="life-theater-modal w-full max-w-sm p-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-black text-slate-900">
-                {panel === 'store' ? 'Store' : 'Settings'}
-              </h3>
-              <button
-                className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white"
-                onClick={() => onRouteChange('home')}
-              >
-                Close
-              </button>
-            </div>
-            <p className="mt-3 text-sm text-slate-600">
-              Placeholder panel. Content and purchase flow will be added here.
-            </p>
+          <div className="life-theater-modal w-full max-w-sm">
+            {panel === 'store' ? (
+              // Store 面板
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-black text-slate-900">Store</h3>
+                  <button
+                    className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white"
+                    onClick={() => onRouteChange('home')}
+                  >
+                    Close
+                  </button>
+                </div>
+                <p className="text-sm text-slate-600">
+                  Placeholder panel. Content and purchase flow will be added here.
+                </p>
+              </div>
+            ) : (
+              // Settings 面板 - 包含用户认证
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-lg font-black text-slate-900 uppercase tracking-wider">Settings</h3>
+                  <button
+                    className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+                    onClick={() => onRouteChange('home')}
+                  >
+                    Close
+                  </button>
+                </div>
+
+                {/* 用户认证区域 */}
+                <div className="space-y-4">
+                  {user ? (
+                    // 已登录状态
+                    <div className="space-y-4">
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center text-white font-bold text-lg">
+                            {user.email[0].toUpperCase()}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-sm font-bold text-slate-900 truncate">
+                              {user.email.split('@')[0]}
+                            </div>
+                            <div className="text-xs text-slate-500 truncate">{user.email}</div>
+                          </div>
+                        </div>
+                        <button
+                          onClick={handleSignOut}
+                          className="w-full py-2 px-4 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
+                        >
+                          Sign Out
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    // 未登录状态
+                    <div className="space-y-4">
+                      <div className="text-center mb-4">
+                        <h4 className="text-sm font-bold text-slate-900 mb-1">
+                          {authMode === 'signin' ? 'Welcome Back' : 'Create Account'}
+                        </h4>
+                        <p className="text-xs text-slate-500">
+                          {authMode === 'signin' ? 'Sign in to save your progress' : 'Join to unlock cloud saves'}
+                        </p>
+                      </div>
+
+                      {error && (
+                        <div className="p-3 rounded-xl bg-red-50 border border-red-200">
+                          <p className="text-xs text-red-700">{error}</p>
+                        </div>
+                      )}
+
+                      <form onSubmit={handleAuth} className="space-y-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Email
+                          </label>
+                          <input
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                            placeholder="your@email.com"
+                            required
+                            disabled={isLoading}
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Password
+                          </label>
+                          <input
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                            placeholder="••••••••"
+                            required
+                            disabled={isLoading}
+                            minLength={6}
+                          />
+                        </div>
+
+                        <button
+                          type="submit"
+                          disabled={isLoading}
+                          className="w-full py-3 px-4 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {isLoading ? 'Processing...' : authMode === 'signin' ? 'Sign In' : 'Sign Up'}
+                        </button>
+                      </form>
+
+                      <div className="text-center">
+                        <button
+                          onClick={() => {
+                            setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
+                            clearError();
+                          }}
+                          disabled={isLoading}
+                          className="text-xs text-slate-600 hover:text-slate-900 font-semibold"
+                        >
+                          {authMode === 'signin' ? "Don't have an account? Sign Up" : 'Already have an account? Sign In'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 其他设置选项 */}
+                  <div className="pt-4 border-t border-slate-200">
+                    <div className="space-y-2">
+                      <button className="w-full text-left px-4 py-2.5 rounded-xl hover:bg-slate-50 transition-colors">
+                        <div className="text-sm font-semibold text-slate-900">Preferences</div>
+                        <div className="text-xs text-slate-500">Customize your experience</div>
+                      </button>
+                      <button className="w-full text-left px-4 py-2.5 rounded-xl hover:bg-slate-50 transition-colors">
+                        <div className="text-sm font-semibold text-slate-900">About</div>
+                        <div className="text-xs text-slate-500">Version 1.0.2</div>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
