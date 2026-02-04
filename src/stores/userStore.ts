@@ -1,0 +1,110 @@
+/**
+ * 用户状态管理 Store
+ * 使用 Zustand 管理用户登录状态
+ */
+
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { getPlatform } from '@/src/platform';
+import type { User, Session } from '@/src/platform/types';
+
+interface UserState {
+  // 状态
+  user: User | null;
+  session: Session | null;
+  isLoading: boolean;
+  error: string | null;
+
+  // 操作
+  signUp: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+  clearError: () => void;
+}
+
+export const useUserStore = create<UserState>()(
+  persist(
+    (set, get) => ({
+      // 初始状态
+      user: null,
+      session: null,
+      isLoading: false,
+      error: null,
+
+      // 用户注册
+      signUp: async (email: string, password: string) => {
+        set({ isLoading: true, error: null });
+        try {
+          const platform = getPlatform();
+          const user = await platform.auth.signUp(email, password);
+
+          // 注册后自动登录
+          const session = await platform.auth.signIn(email, password);
+
+          set({ user, session, isLoading: false });
+        } catch (error: any) {
+          set({ error: error.message, isLoading: false });
+          throw error;
+        }
+      },
+
+      // 用户登录
+      signIn: async (email: string, password: string) => {
+        set({ isLoading: true, error: null });
+        try {
+          const platform = getPlatform();
+          const session = await platform.auth.signIn(email, password);
+
+          set({ user: session.user, session, isLoading: false });
+        } catch (error: any) {
+          set({ error: error.message, isLoading: false });
+          throw error;
+        }
+      },
+
+      // 用户登出
+      signOut: async () => {
+        set({ isLoading: true, error: null });
+        try {
+          const platform = getPlatform();
+          await platform.auth.signOut();
+
+          set({ user: null, session: null, isLoading: false });
+        } catch (error: any) {
+          set({ error: error.message, isLoading: false });
+          throw error;
+        }
+      },
+
+      // 刷新用户信息
+      refreshUser: async () => {
+        set({ isLoading: true, error: null });
+        try {
+          const platform = getPlatform();
+          const user = await platform.auth.getCurrentUser();
+
+          if (user) {
+            set({ user, isLoading: false });
+          } else {
+            set({ user: null, session: null, isLoading: false });
+          }
+        } catch (error: any) {
+          set({ error: error.message, isLoading: false, user: null, session: null });
+        }
+      },
+
+      // 清除错误
+      clearError: () => {
+        set({ error: null });
+      },
+    }),
+    {
+      name: 'user-storage',
+      partialize: (state) => ({
+        user: state.user,
+        session: state.session,
+      }),
+    }
+  )
+);
