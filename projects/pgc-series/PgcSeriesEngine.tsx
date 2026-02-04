@@ -83,6 +83,9 @@ export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onEx
           onChoice={engine.handleChoice}
           onQuit={handleBackToPlatform}
           debugTheme={engine.debugTheme}
+          onExportState={engine.exportGameState}
+          onImportState={engine.importGameState}
+          projectId={seriesId}
         />
       ) : null;
     case GameViewType.ENDING:

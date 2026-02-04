@@ -8,6 +8,8 @@ import { VFXLayer } from '../components/VFXLayer';
 import { playSfx } from '../services/audioManager';
 import { ThemeDebugPanel } from '../components/ThemeDebugPanel';
 import type { RulesetManifest } from '../domain/creator/packTypes';
+import { GameSave } from '../src/components/GameSave';
+import { useUserStore } from '../src/stores/userStore';
 
 interface GameViewProps {
   gameState: GameState;
@@ -27,12 +29,30 @@ interface GameViewProps {
     themeIds: string[];
     setThemeId: (id: string) => void;
   };
+  // 新增：保存/加载功能
+  onExportState?: () => any;
+  onImportState?: (state: any) => boolean;
+  projectId?: string;
 }
 
-export const GameView: React.FC<GameViewProps> = ({ 
-    gameState, role, theme, ruleset, prevStats, triggerShake, projectedEffect, setProjectedEffect, onChoice, onQuit, debugTheme
+export const GameView: React.FC<GameViewProps> = ({
+    gameState, role, theme, ruleset, prevStats, triggerShake, projectedEffect, setProjectedEffect, onChoice, onQuit, debugTheme,
+    onExportState, onImportState, projectId
 }) => {
+  const { user } = useUserStore();
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+
+  // 处理加载游戏
+  const handleLoadGame = (loadedState: any) => {
+    if (onImportState) {
+      const success = onImportState(loadedState);
+      if (success) {
+        playSfx('START');
+      } else {
+        alert('加载游戏失败，请重试');
+      }
+    }
+  };
 
   // Keyboard Control
   useEffect(() => {
@@ -72,13 +92,24 @@ export const GameView: React.FC<GameViewProps> = ({
       </div>
 
       {/* Exit Button */}
-      <button 
+      <button
         onClick={() => { playSfx('POP'); setShowExitConfirm(true); }}
         className="absolute top-4 right-4 z-50 w-10 h-10 rounded-full border-2 shadow-lg flex items-center justify-center hover:scale-110 active:scale-90 transition-transform"
         style={{ backgroundColor: theme.accent, borderColor: theme.ui, color: theme.ui }}
       >
         <span className="font-bold text-lg leading-none mb-0.5">✕</span>
       </button>
+
+      {/* 保存/加载按钮 */}
+      {user && onExportState && onImportState && projectId && (
+        <div className="absolute top-4 left-4 z-50">
+          <GameSave
+            projectId={projectId}
+            gameState={onExportState()}
+            onLoad={handleLoadGame}
+          />
+        </div>
+      )}
 
       {/* Theme Debug Button (sv-founder testing) */}
       <ThemeDebugPanel theme={theme} debugTheme={debugTheme} position="top-left" />

@@ -138,9 +138,80 @@ export const useGameEngine = (content: GameEngineContent) => {
         const nextCard = pickNextCard(content.cards, nextState, rng);
         setGameState({ ...nextState, currentCard: nextCard, history: [...nextState.history, nextCard?.id || ""] });
     }
-    
+
     setProjectedEffect(null);
   }, [gameState, meta]);
+
+  // 导出完整游戏状态（用于云端保存）
+  const exportGameState = useCallback(() => {
+    return {
+      // 游戏核心状态
+      gameState,
+      view,
+
+      // 角色和配置
+      selectedRoleIndex,
+      selectedPerks,
+      activeSeed,
+      activeGameMode,
+
+      // 元数据
+      meta,
+
+      // 时间戳
+      savedAt: new Date().toISOString(),
+    };
+  }, [gameState, view, selectedRoleIndex, selectedPerks, activeSeed, activeGameMode, meta]);
+
+  // 导入游戏状态（从云端加载）
+  const importGameState = useCallback((savedState: any) => {
+    try {
+      // 恢复游戏状态
+      if (savedState.gameState) {
+        setGameState(savedState.gameState);
+      }
+
+      // 恢复视图状态
+      if (savedState.view !== undefined) {
+        setView(savedState.view);
+      }
+
+      // 恢复角色和配置
+      if (savedState.selectedRoleIndex !== undefined) {
+        setSelectedRoleIndex(savedState.selectedRoleIndex);
+      }
+      if (savedState.selectedPerks) {
+        setSelectedPerks(savedState.selectedPerks);
+      }
+      if (savedState.activeSeed !== undefined) {
+        setActiveSeed(savedState.activeSeed);
+      }
+      if (savedState.activeGameMode) {
+        setActiveGameMode(savedState.activeGameMode);
+      }
+
+      // 恢复元数据
+      if (savedState.meta) {
+        setMeta(savedState.meta);
+        saveMeta(savedState.meta);
+      }
+
+      // 如果有游戏状态且在游戏中，重新初始化 RNG
+      if (savedState.gameState && savedState.activeSeed) {
+        rng.seed(savedState.activeSeed);
+      }
+
+      // 恢复之前的统计数据（用于动画）
+      if (savedState.gameState?.stats) {
+        setPrevStats(savedState.gameState.stats);
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Failed to import game state:', error);
+      return false;
+    }
+  }, []);
 
   return {
     view, setView, meta, gameState, selectedRole, selectedRoleIndex, selectedPerks, activeSeed,
@@ -181,6 +252,8 @@ export const useGameEngine = (content: GameEngineContent) => {
         setSelectedPerks(p => p.find(x => x.id === perk.id) ? p.filter(x => x.id !== perk.id) : [...p, perk]);
     },
     launchGame,
-    handleChoice
+    handleChoice,
+    exportGameState,
+    importGameState
   };
 };
