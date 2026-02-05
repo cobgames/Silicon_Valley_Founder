@@ -1,0 +1,63 @@
+# AI Configuration Example
+
+# Copy this file to .ai-config.json and fill in your API keys
+
+{
+  "text": {
+    "defaultProvider": "gemini",
+    "providers": {
+      "gemini": {
+        "apiKey": "YOUR_GEMINI_API_KEY",
+        "model": "gemini-1.5-flash"
+      },
+      "openai": {
+        "apiKey": "YOUR_OPENAI_API_KEY",
+        "model": "gpt-4"
+      },
+      "ollama": {
+        "baseUrl": "http://localhost:11434",
+        "model": "llama2"
+      },
+      "claude": {
+        "apiKey": "YOUR_CLAUDE_API_KEY",
+        "model": "claude-3-5-sonnet-20241022"
+      }
+    }
+  },
+  "image": {
+    "defaultProvider": "gemini",
+    "providers": {
+      "gemini": {
+        "apiKey": "YOUR_GEMINI_API_KEY",
+        "model": "imagen-3.0-generate-001"
+      },
+      "stable-diffusion": {
+        "baseUrl": "http://localhost:7860"
+      },
+      "banana": {
+        "apiKey": "YOUR_BANANA_API_KEY",
+        "modelKey": "YOUR_MODEL_KEY"
+      }
+    }
+  },
+  "cache": {
+    "enabled": true,
+    "ttl": 3600,
+    "storage": "indexedDB"
+  },
+  "retry": {
+    "maxAttempts": 3,
+    "backoffMs": 1000,
+    "backoffMultiplier": 2
+  },
+  "rateLimit": {
+    "enabled": true,
+    "requestsPerMinute": 60
+  },
+  "storage": {
+    "basePath": "Assets/generated",
+    "maxFileSize": 10485760,
+    "retentionDays": 30,
+    "cleanupEnabled": true
+  }
+}

@@ -28,3 +28,10 @@ View your app in AI Studio: https://ai.studio/apps/drive/1rCB9QNW5NhlcSaoE6O9b6I
 - `npm run typecheck`: TypeScript typecheck (`tsc --noEmit`)
 - `npm run validate:pack -- --input <path>`: Validate a ruleset bundle JSON (schema + health checks)
   - Example: `npm run validate:pack -- --input "docs/Project_Sanctuary_Wiki/06. Creator & Modding/examples/sample_bundle.json"`
+
+## 📚 Documentation
+
+- **[Documentation Center](./docs/INDEX.md)** - Complete project documentation index
+- **[Developer Guide](./CLAUDE.md)** - Guide for Claude Code development
+- **[AI Service Documentation](./services/ai/README.md)** - AI content generation service
+- **[Project Wiki](./docs/Project_Sanctuary_Wiki/)** - Detailed design documentation

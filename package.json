@@ -11,7 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "validate:pack": "tsx tools/validate-pack.ts",
     "reskin:warring-realms": "tsx tools/reskin-warring-realms.ts",
-    "test:platform": "vite test-platform.html"
+    "test:platform": "vite test-platform.html",
+    "verify:ai": "tsx services/ai/verify.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.94.0",
