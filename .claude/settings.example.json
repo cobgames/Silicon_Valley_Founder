@@ -6,7 +6,10 @@
       "Bash(npm run typecheck:*)",
       "Bash(ls:*)",
       "Bash(npx tsc:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)"
     ]
   }
 }

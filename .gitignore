@@ -26,5 +26,8 @@ dist-ssr
 # AI Configuration
 .ai-config.json
 
+# Claude Code local settings
+.claude/
+
 # Generated Assets
 Assets/generated/
