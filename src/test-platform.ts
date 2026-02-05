@@ -4,7 +4,7 @@
  * 运行方式：在浏览器控制台中执行
  */
 
-import { getPlatform } from './src/platform';
+import { getPlatform } from './platform';
 
 // 测试配置
 const TEST_EMAIL = `test-${Date.now()}@example.com`;
@@ -234,7 +234,8 @@ async function testPlatform() {
       // 下载文件验证
       const downloadedBlob = await platform.storage.download(path);
       log.success(`文件下载成功！`);
-      log.info(`文件大小: ${downloadedBlob.size} bytes`);
+      const blobSize = downloadedBlob instanceof Blob ? downloadedBlob.size : downloadedBlob.length;
+      log.info(`文件大小: ${blobSize} bytes`);
 
     } catch (error: any) {
       log.error(`文件存储测试失败: ${error.message}`);

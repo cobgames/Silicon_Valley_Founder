@@ -382,16 +382,19 @@ export const CardGenerator: React.FC<CardGeneratorProps> = ({ projectId }) => {
                 <h4 className="text-sm font-medium text-gray-400 mb-1">左选项</h4>
                 <p className="text-gray-300 text-sm">{result.content.leftChoice.text}</p>
                 <div className="flex gap-2 mt-1">
-                  {Object.entries(result.content.leftChoice.effects).map(([key, value]) => (
-                    <span
-                      key={key}
-                      className={`text-xs px-2 py-1 rounded ${
-                        value > 0 ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'
-                      }`}
-                    >
-                      {key}: {value > 0 ? '+' : ''}{value}
-                    </span>
-                  ))}
+                  {Object.entries(result.content.leftChoice.effects).map(([key, value]) => {
+                    const numValue = typeof value === 'number' ? value : 0;
+                    return (
+                      <span
+                        key={key}
+                        className={`text-xs px-2 py-1 rounded ${
+                          numValue > 0 ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'
+                        }`}
+                      >
+                        {key}: {numValue > 0 ? '+' : ''}{numValue}
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -399,16 +402,19 @@ export const CardGenerator: React.FC<CardGeneratorProps> = ({ projectId }) => {
                 <h4 className="text-sm font-medium text-gray-400 mb-1">右选项</h4>
                 <p className="text-gray-300 text-sm">{result.content.rightChoice.text}</p>
                 <div className="flex gap-2 mt-1">
-                  {Object.entries(result.content.rightChoice.effects).map(([key, value]) => (
-                    <span
-                      key={key}
-                      className={`text-xs px-2 py-1 rounded ${
-                        value > 0 ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'
-                      }`}
-                    >
-                      {key}: {value > 0 ? '+' : ''}{value}
-                    </span>
-                  ))}
+                  {Object.entries(result.content.rightChoice.effects).map(([key, value]) => {
+                    const numValue = typeof value === 'number' ? value : 0;
+                    return (
+                      <span
+                        key={key}
+                        className={`text-xs px-2 py-1 rounded ${
+                          numValue > 0 ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'
+                        }`}
+                      >
+                        {key}: {numValue > 0 ? '+' : ''}{numValue}
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             </div>

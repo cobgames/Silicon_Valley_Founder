@@ -18,6 +18,11 @@ export {
 export {
   getTaskQueue,
   setTaskQueue,
+  getActiveTasks,
+  pauseTask,
+  resumeTask,
+  cancelTask,
+  deleteTask,
   TaskQueue,
   ExecutableTaskQueue,
 } from './queue';

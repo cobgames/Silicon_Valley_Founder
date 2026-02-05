@@ -96,11 +96,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ projectId }) => {
 
       // 添加启用的提供商配置
       Object.entries(providers).forEach(([name, cfg]) => {
-        if (cfg.enabled) {
+        const providerCfg = cfg as ProviderConfig;
+        if (providerCfg.enabled) {
           const providerConfig: any = {};
-          if (cfg.apiKey) providerConfig.apiKey = cfg.apiKey;
-          if (cfg.baseUrl) providerConfig.baseUrl = cfg.baseUrl;
-          if (cfg.model) providerConfig.model = cfg.model;
+          if (providerCfg.apiKey) providerConfig.apiKey = providerCfg.apiKey;
+          if (providerCfg.baseUrl) providerConfig.baseUrl = providerCfg.baseUrl;
+          if (providerCfg.model) providerConfig.model = providerCfg.model;
 
           // 判断是文本还是图片提供商
           if (['gemini', 'openai', 'ollama', 'claude'].includes(name)) {

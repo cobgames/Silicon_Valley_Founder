@@ -3,7 +3,7 @@
  * 提供登录和注册功能
  */
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useUserStore } from '@/src/stores/userStore';
 
 export function AuthModal({ onClose }: { onClose: () => void }) {

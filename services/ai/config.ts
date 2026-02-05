@@ -333,6 +333,13 @@ export function updateConfig(updates: Partial<AIConfig>): void {
 }
 
 /**
+ * Set global configuration (alias for updateConfig)
+ */
+export function setConfig(updates: Partial<AIConfig>): void {
+  updateConfig(updates);
+}
+
+/**
  * Set project-specific configuration
  */
 export function setProjectConfig(projectId: string, config: ProjectConfig): void {

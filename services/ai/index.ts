@@ -10,6 +10,7 @@ export {
   initializeConfig,
   getConfig,
   updateConfig,
+  setConfig,
   setProjectConfig,
   getProjectConfig,
   setTextProvider,
@@ -140,6 +141,7 @@ export {
   getGenerationHistory,
   getGenerationById,
   saveGenerationRecord,
+  deleteGenerationRecord,
   generationHistory,
 } from './storage/GenerationHistory';
 

@@ -4,8 +4,8 @@
  * 本文件展示如何在应用中使用平台抽象层
  */
 
-import { getPlatform } from '@/platform';
-import type { User, Game, Session } from '@/platform/types';
+import { getPlatform } from './index';
+import type { User, Game, Session } from './types';
 
 // ============================================================================
 // 示例 1: 用户认证流程
@@ -151,7 +151,8 @@ export async function exampleFileStorage() {
 
     // 4. 下载图片
     const downloadedBlob = await platform.storage.download(path);
-    console.log('图片下载成功，大小:', downloadedBlob.size);
+    const blobSize = downloadedBlob instanceof Blob ? downloadedBlob.size : downloadedBlob.length;
+    console.log('图片下载成功，大小:', blobSize);
 
     // 5. 删除图片
     // await platform.storage.delete(path);

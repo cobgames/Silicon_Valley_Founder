@@ -67,8 +67,8 @@ export const BatchTaskMonitor: React.FC<BatchTaskMonitorProps> = ({ projectId })
     try {
       // 动态导入任务队列服务
       const { getActiveTasks } = await import('../../services/ai/infrastructure/queue');
-      const activeTasks = await getActiveTasks(projectId);
-      setTasks(activeTasks);
+      const activeTasks = getActiveTasks();
+      setTasks(activeTasks as any);
     } catch (err) {
       console.error('加载任务失败:', err);
     } finally {

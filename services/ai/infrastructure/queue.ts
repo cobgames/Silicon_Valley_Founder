@@ -368,6 +368,58 @@ export class ExecutableTaskQueue<TRequest = any, TResult = any> {
   }
 
   /**
+   * 获取所有活跃任务（队列中 + 运行中）
+   */
+  getActiveTasks(): Task<TRequest>[] {
+    return [
+      ...this.queue,
+      ...Array.from(this.running.values()),
+    ];
+  }
+
+  /**
+   * 暂停任务（标记为暂停状态）
+   */
+  pauseTask(taskId: string): boolean {
+    const task = this.getTask(taskId);
+    if (!task || task.status !== 'pending') {
+      return false;
+    }
+    task.status = 'paused' as TaskStatus;
+    return true;
+  }
+
+  /**
+   * 恢复任务（从暂停状态恢复）
+   */
+  resumeTask(taskId: string): boolean {
+    const task = this.getTask(taskId);
+    if (!task || task.status !== ('paused' as TaskStatus)) {
+      return false;
+    }
+    task.status = 'pending';
+    return true;
+  }
+
+  /**
+   * 取消任务（别名方法，与 cancel 一致）
+   */
+  cancelTask(taskId: string): boolean {
+    return this.cancel(taskId);
+  }
+
+  /**
+   * 删除已完成的任务
+   */
+  deleteTask(taskId: string): boolean {
+    if (this.completed.has(taskId)) {
+      this.completed.delete(taskId);
+      return true;
+    }
+    return false;
+  }
+
+  /**
    * 等待任务完成
    */
   private async waitForTask(taskId: string, timeout: number = 300000): Promise<TResult> {
@@ -521,4 +573,48 @@ export function getTaskQueue(maxConcurrency?: number): ExecutableTaskQueue {
 
 export function setTaskQueue(queue: ExecutableTaskQueue): void {
   globalTaskQueue = queue;
+}
+
+// ============================================================================
+// 便捷函数
+// ============================================================================
+
+/**
+ * 获取所有活跃任务
+ */
+export function getActiveTasks(): any[] {
+  const queue = getTaskQueue();
+  return queue.getActiveTasks();
+}
+
+/**
+ * 暂停任务
+ */
+export function pauseTask(taskId: string): boolean {
+  const queue = getTaskQueue();
+  return queue.pauseTask(taskId);
+}
+
+/**
+ * 恢复任务
+ */
+export function resumeTask(taskId: string): boolean {
+  const queue = getTaskQueue();
+  return queue.resumeTask(taskId);
+}
+
+/**
+ * 取消任务
+ */
+export function cancelTask(taskId: string): boolean {
+  const queue = getTaskQueue();
+  return queue.cancelTask(taskId);
+}
+
+/**
+ * 删除任务
+ */
+export function deleteTask(taskId: string): boolean {
+  const queue = getTaskQueue();
+  return queue.deleteTask(taskId);
 }

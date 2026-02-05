@@ -251,3 +251,10 @@ export async function getGenerationById(id: string): Promise<GenerationRecord | 
 export async function saveGenerationRecord(record: GenerationRecord): Promise<void> {
   return generationHistory.save(record);
 }
+
+/**
+ * Delete a generation record
+ */
+export async function deleteGenerationRecord(id: string): Promise<boolean> {
+  return generationHistory.delete(id);
+}
