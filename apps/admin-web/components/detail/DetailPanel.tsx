@@ -1,0 +1,58 @@
+import React from 'react';
+import { useAdminStore, selectCurrentAsset } from '../../stores/adminStore';
+import { RoleDetailView } from './RoleDetailView';
+import { CardDetailView } from './CardDetailView';
+import { EndingDetailView } from './EndingDetailView';
+
+export const DetailPanel: React.FC = () => {
+  const asset = useAdminStore(selectCurrentAsset);
+  const selectedProjectId = useAdminStore((s) => s.selectedProjectId);
+  const projectData = useAdminStore((s) => s.projectData);
+
+  if (!asset || !selectedProjectId) {
+    return (
+      <div className="admin-detail-panel">
+        <div className="admin-empty">
+          <span>Select an asset to view details</span>
+        </div>
+      </div>
+    );
+  }
+
+  const content = projectData[selectedProjectId];
+  const ruleset = content?.bundle.ruleset;
+  const defaultThemeId = content?.defaultThemeId ?? 'default';
+  const gameStyle = ruleset?.title ?? selectedProjectId;
+
+  switch (asset.type) {
+    case 'role':
+      return (
+        <RoleDetailView
+          role={asset.data}
+          ruleset={ruleset}
+          projectId={selectedProjectId}
+          gameStyle={gameStyle}
+          themeId={defaultThemeId}
+        />
+      );
+    case 'card':
+      return (
+        <CardDetailView
+          card={asset.data}
+          ruleset={ruleset}
+          projectId={selectedProjectId}
+          gameStyle={gameStyle}
+          themeId={defaultThemeId}
+        />
+      );
+    case 'ending':
+      return (
+        <EndingDetailView
+          ending={asset.data}
+          projectId={selectedProjectId}
+          gameStyle={gameStyle}
+          themeId={defaultThemeId}
+        />
+      );
+  }
+};

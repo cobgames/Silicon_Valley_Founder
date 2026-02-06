@@ -72,6 +72,8 @@ for (const [file, mod] of Object.entries(relicModules)) {
   relicsBySeries[seriesId] = (import.meta as any).env?.DEV ? parseRelics(mod.default) : (mod.default as Relic[]);
 }
 
+export const getAvailableSeriesIds = (): string[] => Object.keys(bundles);
+
 export const getPgcSeriesContent = (seriesId: string): PgcSeriesContent => {
   const bundle = bundles[seriesId];
   if (!bundle) {
