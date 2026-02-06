@@ -27,6 +27,8 @@ pip install -r tools/image_gen/requirements.txt
 export GEMINI_API_KEY="YOUR_KEY"
 ```
 
+If your network requires a proxy, set `HTTPS_PROXY`/`HTTP_PROXY` in shell.
+
 3) Generate an image:
 
 ```bash
@@ -62,6 +64,58 @@ Default output: `tools/image_gen/outputs/backgrounds/`
 
 See `tools/image_gen/web/README.md` for the visual web toolchain.
 
+## Asset manifest
+
+Generate a role-level asset registry from bundles and `Assets/roles`:
+
+```bash
+python tools/image_gen/build_asset_manifest.py
+```
+
+Output file:
+- `tools/image_gen/manifests/asset-manifest.json`
+
+## Asset audit
+
+Run production checks for role prompts and generated assets:
+
+```bash
+python tools/image_gen/asset_audit.py
+```
+
+Strict mode (non-zero exit when any role is not fully ready):
+
+```bash
+python tools/image_gen/asset_audit.py --strict
+```
+
+Output file:
+- `tools/image_gen/manifests/asset-audit.json`
+
+## Prompt version sync
+
+Auto-manage prompt versions for each role in `bundle.json`:
+
+```bash
+python tools/image_gen/prompt_version_sync.py
+```
+
+Dry-run:
+
+```bash
+python tools/image_gen/prompt_version_sync.py --dry-run
+```
+
+What it writes per role:
+- `prompt_versions.avatar_prompt`
+- `prompt_versions.portrait_prompt`
+- `prompt_versions.background_prompt`
+
+Each item contains:
+- `version`
+- `last_updated`
+- `hash`
+
 ## Common options
 
 ```bash
@@ -77,3 +131,4 @@ python tools/image_gen/generate.py \
 
 - Update `model` in `config.json` to match the latest Imagen model you want to use.
 - The tool stores a `run.json` file alongside the outputs for traceability.
+- `default_image_config` accepts snake_case and camelCase keys; CLI normalizes to snake_case internally.

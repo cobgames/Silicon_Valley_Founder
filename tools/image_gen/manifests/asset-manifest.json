@@ -1,0 +1,1439 @@
+{
+  "generated_at": "2026-02-06T13:29:54.573429+00:00",
+  "content_root": "content/pgc",
+  "assets_root": "Assets/roles",
+  "summary": {
+    "projects": 3,
+    "bundles": 3,
+    "roles": 27,
+    "ready": 0,
+    "partial": 0,
+    "pending": 27
+  },
+  "projects": [
+    {
+      "project_id": "midlife-reboot",
+      "bundle_id": "v1",
+      "bundle_path": "content/pgc/midlife-reboot/bundles/v1/bundle.json",
+      "roles": [
+        {
+          "role_id": "role_mid_manager",
+          "name": "被裁中层",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: middle-aged professional man, short black hair, slightly tired eyes, average build, navy blazer and light shirt. head-and-shoulders portrait, warm soft office light, muted low-saturation palette, realistic illustration",
+            "portrait_prompt": "same character identity: middle-aged professional man, short black hair, slightly tired eyes, average build, navy blazer and light shirt. full-body standing, holding a cardboard box with office items, warm indoor light, muted palette, realistic illustration, high detail",
+            "background_prompt": "empty modern corporate office at dusk, cubicles and a few boxes, rain streaks on window, muted blue-gray palette, cinematic soft light, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:55b497050242d0ac"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:a9baef01daa940d2"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:98d9f42903a04166"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/portraits/role_mid_manager.png",
+                "Assets/roles/midlife-reboot/portraits/role_mid_manager.webp",
+                "Assets/roles/midlife-reboot/portraits/role_mid_manager.jpg",
+                "Assets/roles/midlife-reboot/portraits/role_mid_manager.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/backgrounds/role_mid_manager.png",
+                "Assets/roles/midlife-reboot/backgrounds/role_mid_manager.webp",
+                "Assets/roles/midlife-reboot/backgrounds/role_mid_manager.jpg",
+                "Assets/roles/midlife-reboot/backgrounds/role_mid_manager.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_returning_home",
+          "name": "返乡再出发",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: middle-aged adult, short neat hair, gentle eyes, simple linen shirt and light jacket, calm demeanor. head-and-shoulders portrait, soft daylight, muted palette, realistic illustration",
+            "portrait_prompt": "same character identity: middle-aged adult, short neat hair, gentle eyes, simple linen shirt and light jacket, calm demeanor. full-body standing, carrying a travel bag, soft daylight, muted palette, realistic illustration",
+            "background_prompt": "quiet small-town street, low-rise houses and small shops, warm afternoon sun, nostalgic mood, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:53c2b7da473973c1"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:9f776b76b95a9c69"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:9833fcbfff8aba93"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/portraits/role_returning_home.png",
+                "Assets/roles/midlife-reboot/portraits/role_returning_home.webp",
+                "Assets/roles/midlife-reboot/portraits/role_returning_home.jpg",
+                "Assets/roles/midlife-reboot/portraits/role_returning_home.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/backgrounds/role_returning_home.png",
+                "Assets/roles/midlife-reboot/backgrounds/role_returning_home.webp",
+                "Assets/roles/midlife-reboot/backgrounds/role_returning_home.jpg",
+                "Assets/roles/midlife-reboot/backgrounds/role_returning_home.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_caregiver",
+          "name": "照护者重返",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: middle-aged woman, warm eyes, shoulder-length dark hair, soft cardigan, caring expression. head-and-shoulders portrait, warm indoor light, muted palette, realistic illustration",
+            "portrait_prompt": "same character identity: middle-aged woman, warm eyes, shoulder-length dark hair, soft cardigan, caring expression. full-body standing, holding a notebook, warm indoor light, muted palette, realistic illustration",
+            "background_prompt": "modest home interior, warm lamp glow, tidy living room with family photos blurred, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:1bbc49a9d7b10a04"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:bf2fed4bd1d99a43"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:0249412371d366e9"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/portraits/role_caregiver.png",
+                "Assets/roles/midlife-reboot/portraits/role_caregiver.webp",
+                "Assets/roles/midlife-reboot/portraits/role_caregiver.jpg",
+                "Assets/roles/midlife-reboot/portraits/role_caregiver.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/backgrounds/role_caregiver.png",
+                "Assets/roles/midlife-reboot/backgrounds/role_caregiver.webp",
+                "Assets/roles/midlife-reboot/backgrounds/role_caregiver.jpg",
+                "Assets/roles/midlife-reboot/backgrounds/role_caregiver.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_legacy_engineer",
+          "name": "转型工程师",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: late-40s engineer, short hair, practical look, work jacket, focused eyes. head-and-shoulders portrait, workshop lighting, muted colors, realistic illustration",
+            "portrait_prompt": "same character identity: late-40s engineer, short hair, practical look, work jacket, focused eyes. full-body standing, holding a soldering iron, workshop vibe, muted colors, realistic illustration",
+            "background_prompt": "old electronics workshop with tools, oscilloscopes, and blueprints, soft industrial light, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:e671318000f876a3"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:f19d63b27e1eef0a"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:77c3eddd1c953cdd"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/portraits/role_legacy_engineer.png",
+                "Assets/roles/midlife-reboot/portraits/role_legacy_engineer.webp",
+                "Assets/roles/midlife-reboot/portraits/role_legacy_engineer.jpg",
+                "Assets/roles/midlife-reboot/portraits/role_legacy_engineer.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/backgrounds/role_legacy_engineer.png",
+                "Assets/roles/midlife-reboot/backgrounds/role_legacy_engineer.webp",
+                "Assets/roles/midlife-reboot/backgrounds/role_legacy_engineer.jpg",
+                "Assets/roles/midlife-reboot/backgrounds/role_legacy_engineer.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_freelancer",
+          "name": "多线自由者",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: middle-aged freelancer, short hair, slim build, casual smart outfit, relaxed smile. head-and-shoulders portrait, soft warm light, muted palette, realistic illustration",
+            "portrait_prompt": "same character identity: middle-aged freelancer, short hair, slim build, casual smart outfit, relaxed smile. full-body standing, laptop bag and coffee cup, soft warm light, muted palette, realistic illustration",
+            "background_prompt": "small coworking corner with plants, wooden desk, window light, calm atmosphere, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:e4fc46003892976d"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:76503990960e2b63"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:b0444d5a6fcc35c7"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/portraits/role_freelancer.png",
+                "Assets/roles/midlife-reboot/portraits/role_freelancer.webp",
+                "Assets/roles/midlife-reboot/portraits/role_freelancer.jpg",
+                "Assets/roles/midlife-reboot/portraits/role_freelancer.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/backgrounds/role_freelancer.png",
+                "Assets/roles/midlife-reboot/backgrounds/role_freelancer.webp",
+                "Assets/roles/midlife-reboot/backgrounds/role_freelancer.jpg",
+                "Assets/roles/midlife-reboot/backgrounds/role_freelancer.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_system_transfer",
+          "name": "体制内转型",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: steady public-sector professional, neat short hair, calm expression, tidy business casual. head-and-shoulders portrait, neutral office light, realistic illustration",
+            "portrait_prompt": "same character identity: steady public-sector professional, neat short hair, calm expression, tidy business casual. full-body standing, holding a clipboard, neutral office light, realistic illustration",
+            "background_prompt": "government office corridor, clean tiles, bulletin board, cool neutral light, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:068571868e5840b4"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:cc13d6fe51304dba"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:a42a1294bdb215cd"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/portraits/role_system_transfer.png",
+                "Assets/roles/midlife-reboot/portraits/role_system_transfer.webp",
+                "Assets/roles/midlife-reboot/portraits/role_system_transfer.jpg",
+                "Assets/roles/midlife-reboot/portraits/role_system_transfer.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/backgrounds/role_system_transfer.png",
+                "Assets/roles/midlife-reboot/backgrounds/role_system_transfer.webp",
+                "Assets/roles/midlife-reboot/backgrounds/role_system_transfer.jpg",
+                "Assets/roles/midlife-reboot/backgrounds/role_system_transfer.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_former_founder",
+          "name": "前老板",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: former startup founder in late 30s, light stubble, tired but determined eyes, rolled sleeves. head-and-shoulders portrait, dusk light, muted palette, realistic illustration",
+            "portrait_prompt": "same character identity: former startup founder in late 30s, light stubble, tired but determined eyes, rolled sleeves. full-body standing, holding a notebook, dusk light, muted palette, realistic illustration",
+            "background_prompt": "late-night startup office, scattered pitch decks, glowing city lights through window, moody dusk, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:5050254e30131e81"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:4337fac7454a89f3"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:366d230bc5307efc"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/portraits/role_former_founder.png",
+                "Assets/roles/midlife-reboot/portraits/role_former_founder.webp",
+                "Assets/roles/midlife-reboot/portraits/role_former_founder.jpg",
+                "Assets/roles/midlife-reboot/portraits/role_former_founder.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/midlife-reboot/backgrounds/role_former_founder.png",
+                "Assets/roles/midlife-reboot/backgrounds/role_former_founder.webp",
+                "Assets/roles/midlife-reboot/backgrounds/role_former_founder.jpg",
+                "Assets/roles/midlife-reboot/backgrounds/role_former_founder.jpeg"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "project_id": "sv-founder",
+      "bundle_id": "v1",
+      "bundle_path": "content/pgc/sv-founder/bundles/v1/bundle.json",
+      "roles": [
+        {
+          "role_id": "role_default",
+          "name": "草根创业者",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: young startup founder, messy hair, round glasses, hoodie, upbeat grin. head-and-shoulders portrait, satirical tech illustration, clean linework, vibrant but balanced colors",
+            "portrait_prompt": "same character identity: young startup founder, messy hair, round glasses, hoodie, upbeat grin. full-body standing, sneakers and cheap laptop in hand, satirical tech illustration, clean linework",
+            "background_prompt": "tiny garage startup, mismatched desks, tangled cables, old PC tower, neon city glow through window, no people, satirical vibe"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:cbbf6ee997dc1479"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:149465fbaafc23e4"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:4639cd8c4f94ef9d"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/portraits/role_default.png",
+                "Assets/roles/sv-founder/portraits/role_default.webp",
+                "Assets/roles/sv-founder/portraits/role_default.jpg",
+                "Assets/roles/sv-founder/portraits/role_default.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/backgrounds/role_default.png",
+                "Assets/roles/sv-founder/backgrounds/role_default.webp",
+                "Assets/roles/sv-founder/backgrounds/role_default.jpg",
+                "Assets/roles/sv-founder/backgrounds/role_default.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_programmer",
+          "name": "全栈大神",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: thin coder, pale skin, messy hair, tired eyes, dark hoodie. head-and-shoulders portrait, satirical tech illustration, cool neon accents",
+            "portrait_prompt": "same character identity: thin coder, pale skin, messy hair, tired eyes, dark hoodie. full-body standing, holding a mechanical keyboard, satirical tech illustration, cool neon accents",
+            "background_prompt": "dark coding room with multiple monitors, green terminal glow, energy drink cans, neon accents, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:675b29ac66813569"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:dae83350cb9493b7"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:b46c0d48d7eb54b0"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/portraits/role_programmer.png",
+                "Assets/roles/sv-founder/portraits/role_programmer.webp",
+                "Assets/roles/sv-founder/portraits/role_programmer.jpg",
+                "Assets/roles/sv-founder/portraits/role_programmer.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/backgrounds/role_programmer.png",
+                "Assets/roles/sv-founder/backgrounds/role_programmer.webp",
+                "Assets/roles/sv-founder/backgrounds/role_programmer.jpg",
+                "Assets/roles/sv-founder/backgrounds/role_programmer.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_rich_kid",
+          "name": "煤老板之子",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: young wealthy heir, slick hair, designer suit, gold watch, smug smile. head-and-shoulders portrait, satirical illustration, crisp lighting",
+            "portrait_prompt": "same character identity: young wealthy heir, slick hair, designer suit, gold watch, smug smile. full-body standing, luxury posture, satirical illustration, crisp lighting",
+            "background_prompt": "luxury penthouse office with marble desk, city skyline at night, ambient neon reflections, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:c1515f541e3609e1"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:e568c71f2e81acdd"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:42fb8f3fc1510f8b"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/portraits/role_rich_kid.png",
+                "Assets/roles/sv-founder/portraits/role_rich_kid.webp",
+                "Assets/roles/sv-founder/portraits/role_rich_kid.jpg",
+                "Assets/roles/sv-founder/portraits/role_rich_kid.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/backgrounds/role_rich_kid.png",
+                "Assets/roles/sv-founder/backgrounds/role_rich_kid.webp",
+                "Assets/roles/sv-founder/backgrounds/role_rich_kid.jpg",
+                "Assets/roles/sv-founder/backgrounds/role_rich_kid.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_influencer",
+          "name": "过气网红",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: young influencer, long dyed hair, trendy outfit, confident gaze, phone in hand. head-and-shoulders portrait, satirical illustration, bright but balanced colors",
+            "portrait_prompt": "same character identity: young influencer, long dyed hair, trendy outfit, confident gaze, phone in hand. full-body standing with ring light, satirical illustration, bright but balanced colors",
+            "background_prompt": "streaming studio with ring lights, LED panels, pastel props, camera gear, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:934ce55e3c10d9a3"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:9987bdf101977866"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:1b955777f40ca904"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/portraits/role_influencer.png",
+                "Assets/roles/sv-founder/portraits/role_influencer.webp",
+                "Assets/roles/sv-founder/portraits/role_influencer.jpg",
+                "Assets/roles/sv-founder/portraits/role_influencer.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/backgrounds/role_influencer.png",
+                "Assets/roles/sv-founder/backgrounds/role_influencer.webp",
+                "Assets/roles/sv-founder/backgrounds/role_influencer.jpg",
+                "Assets/roles/sv-founder/backgrounds/role_influencer.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_scammer",
+          "name": "PPT 建筑师",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: slick pitchman, sharp suit, gelled hair, charming grin. head-and-shoulders portrait, satirical illustration",
+            "portrait_prompt": "same character identity: slick pitchman, sharp suit, gelled hair, charming grin. full-body standing, holding a laser pointer and glossy pitch deck, satirical illustration",
+            "background_prompt": "startup demo stage with giant screen, spotlights, empty chairs, dramatic lighting, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:7cfbbb1afb88aeff"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:a73b4b04fae75dcf"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:8bf4d13928082057"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/portraits/role_scammer.png",
+                "Assets/roles/sv-founder/portraits/role_scammer.webp",
+                "Assets/roles/sv-founder/portraits/role_scammer.jpg",
+                "Assets/roles/sv-founder/portraits/role_scammer.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/backgrounds/role_scammer.png",
+                "Assets/roles/sv-founder/backgrounds/role_scammer.webp",
+                "Assets/roles/sv-founder/backgrounds/role_scammer.jpg",
+                "Assets/roles/sv-founder/backgrounds/role_scammer.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_musk_fan",
+          "name": "火星信徒",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: space-obsessed founder, short hair, rocket jacket with patches, starry-eyed look. head-and-shoulders portrait, satirical illustration",
+            "portrait_prompt": "same character identity: space-obsessed founder, short hair, rocket jacket with patches, starry-eyed look. full-body standing, holding a model rocket, satirical illustration",
+            "background_prompt": "space-tech lab with rocket parts, launch posters, cold blue light, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:c43944f8a62e2ea2"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:7e0a80a99662d9ac"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:10e8506e2f17a23c"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/portraits/role_musk_fan.png",
+                "Assets/roles/sv-founder/portraits/role_musk_fan.webp",
+                "Assets/roles/sv-founder/portraits/role_musk_fan.jpg",
+                "Assets/roles/sv-founder/portraits/role_musk_fan.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/backgrounds/role_musk_fan.png",
+                "Assets/roles/sv-founder/backgrounds/role_musk_fan.webp",
+                "Assets/roles/sv-founder/backgrounds/role_musk_fan.jpg",
+                "Assets/roles/sv-founder/backgrounds/role_musk_fan.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_boomer",
+          "name": "退休高管",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: retired executive, gray hair, glasses, classic suit and tie, stern expression. head-and-shoulders portrait, satirical illustration",
+            "portrait_prompt": "same character identity: retired executive, gray hair, glasses, classic suit and tie, stern expression. full-body standing, holding a floppy disk, satirical illustration",
+            "background_prompt": "old-school executive office with wood paneling, vintage computer, bookshelf, warm light, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:baebad5c38a9af97"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:ad79b35537a45e95"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:33145a5526f37d3d"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/portraits/role_boomer.png",
+                "Assets/roles/sv-founder/portraits/role_boomer.webp",
+                "Assets/roles/sv-founder/portraits/role_boomer.jpg",
+                "Assets/roles/sv-founder/portraits/role_boomer.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/backgrounds/role_boomer.png",
+                "Assets/roles/sv-founder/backgrounds/role_boomer.webp",
+                "Assets/roles/sv-founder/backgrounds/role_boomer.jpg",
+                "Assets/roles/sv-founder/backgrounds/role_boomer.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_lizard",
+          "name": "匿名蜥蜴人",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: reptilian humanoid in a business suit, subtle green skin, reptile eyes, calm demeanor. head-and-shoulders portrait, satirical illustration",
+            "portrait_prompt": "same character identity: reptilian humanoid in a business suit, subtle green skin, reptile eyes, calm demeanor. full-body standing, satirical illustration",
+            "background_prompt": "underground control room with finance charts on screens, cold green light, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:33e3edeea3214eb9"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:1a975899949c2e16"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:b8e062c7f2baf7e2"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/portraits/role_lizard.png",
+                "Assets/roles/sv-founder/portraits/role_lizard.webp",
+                "Assets/roles/sv-founder/portraits/role_lizard.jpg",
+                "Assets/roles/sv-founder/portraits/role_lizard.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/backgrounds/role_lizard.png",
+                "Assets/roles/sv-founder/backgrounds/role_lizard.webp",
+                "Assets/roles/sv-founder/backgrounds/role_lizard.jpg",
+                "Assets/roles/sv-founder/backgrounds/role_lizard.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_time_traveler",
+          "name": "时间旅行者",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: futuristic traveler, short silver hair, glowing wrist device, confident look. head-and-shoulders portrait, satirical sci-fi illustration",
+            "portrait_prompt": "same character identity: futuristic traveler, short silver hair, glowing wrist device, confident look. full-body standing in tech gear, satirical sci-fi illustration",
+            "background_prompt": "futuristic lab with a time portal, blue light, floating particles, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:1584bc7124fd4a7c"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:1f638ba326d7398b"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:650cb60f47983468"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/portraits/role_time_traveler.png",
+                "Assets/roles/sv-founder/portraits/role_time_traveler.webp",
+                "Assets/roles/sv-founder/portraits/role_time_traveler.jpg",
+                "Assets/roles/sv-founder/portraits/role_time_traveler.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/backgrounds/role_time_traveler.png",
+                "Assets/roles/sv-founder/backgrounds/role_time_traveler.webp",
+                "Assets/roles/sv-founder/backgrounds/role_time_traveler.jpg",
+                "Assets/roles/sv-founder/backgrounds/role_time_traveler.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "role_cat",
+          "name": "喵星 CEO",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: anthropomorphic tabby cat CEO, suit and tiny tie, confident expression. head-and-shoulders portrait, satirical illustration",
+            "portrait_prompt": "same character identity: anthropomorphic tabby cat CEO, suit and tiny tie, confident expression. full-body standing, satirical illustration",
+            "background_prompt": "startup office with subtle cat toys, warm light, city view window, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:2971690506f32f3d"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:d8d3ee3a23ae4385"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:e0e85397de0da1ac"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/portraits/role_cat.png",
+                "Assets/roles/sv-founder/portraits/role_cat.webp",
+                "Assets/roles/sv-founder/portraits/role_cat.jpg",
+                "Assets/roles/sv-founder/portraits/role_cat.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/sv-founder/backgrounds/role_cat.png",
+                "Assets/roles/sv-founder/backgrounds/role_cat.webp",
+                "Assets/roles/sv-founder/backgrounds/role_cat.jpg",
+                "Assets/roles/sv-founder/backgrounds/role_cat.jpeg"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "project_id": "warring-realms",
+      "bundle_id": "v1",
+      "bundle_path": "content/pgc/warring-realms/bundles/v1/bundle.json",
+      "roles": [
+        {
+          "role_id": "wr_role_default",
+          "name": "边陲小贵族",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: young minor noble, short brown hair, worn cloak, light armor, cautious eyes. head-and-shoulders portrait, historical fantasy illustration, painterly",
+            "portrait_prompt": "same character identity: young minor noble, short brown hair, worn cloak, light armor, cautious eyes. full-body standing, historical fantasy illustration, painterly",
+            "background_prompt": "borderland fortress walls and rugged hills, cold misty dawn, medieval atmosphere, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:77b0560b41b10b5c"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:03ca3f349b074609"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:175da3774fb19183"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/portraits/wr_role_default.png",
+                "Assets/roles/warring-realms/portraits/role_wr_role_default.png",
+                "Assets/roles/warring-realms/portraits/wr_role_default.webp",
+                "Assets/roles/warring-realms/portraits/role_wr_role_default.webp",
+                "Assets/roles/warring-realms/portraits/wr_role_default.jpg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_default.jpg",
+                "Assets/roles/warring-realms/portraits/wr_role_default.jpeg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_default.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/backgrounds/wr_role_default.png",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_default.png",
+                "Assets/roles/warring-realms/backgrounds/wr_role_default.webp",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_default.webp",
+                "Assets/roles/warring-realms/backgrounds/wr_role_default.jpg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_default.jpg",
+                "Assets/roles/warring-realms/backgrounds/wr_role_default.jpeg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_default.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "wr_role_programmer",
+          "name": "宫廷书记",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: court scribe, slim build, dark hair tied back, ink-stained fingers, simple robe. head-and-shoulders portrait, historical fantasy illustration, painterly",
+            "portrait_prompt": "same character identity: court scribe, slim build, dark hair tied back, ink-stained fingers, simple robe. full-body standing, holding scrolls and quill, historical fantasy illustration",
+            "background_prompt": "royal archive room with shelves of scrolls, candlelight, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:f65684a1554e2801"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:7e12d7dc80bb21cb"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:26df6adad7e8acfd"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/portraits/wr_role_programmer.png",
+                "Assets/roles/warring-realms/portraits/role_wr_role_programmer.png",
+                "Assets/roles/warring-realms/portraits/wr_role_programmer.webp",
+                "Assets/roles/warring-realms/portraits/role_wr_role_programmer.webp",
+                "Assets/roles/warring-realms/portraits/wr_role_programmer.jpg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_programmer.jpg",
+                "Assets/roles/warring-realms/portraits/wr_role_programmer.jpeg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_programmer.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/backgrounds/wr_role_programmer.png",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_programmer.png",
+                "Assets/roles/warring-realms/backgrounds/wr_role_programmer.webp",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_programmer.webp",
+                "Assets/roles/warring-realms/backgrounds/wr_role_programmer.jpg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_programmer.jpg",
+                "Assets/roles/warring-realms/backgrounds/wr_role_programmer.jpeg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_programmer.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "wr_role_rich_kid",
+          "name": "豪门继承人",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: noble heir, ornate armor and embroidered robe, proud chin, polished hair. head-and-shoulders portrait, historical fantasy illustration",
+            "portrait_prompt": "same character identity: noble heir, ornate armor and embroidered robe, proud chin, polished hair. full-body standing, historical fantasy illustration",
+            "background_prompt": "grand hall with banners and family crest, warm torchlight, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:284e007862c32be4"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:ad41ae3e5dc352f3"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:4f317a11194502ae"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/portraits/wr_role_rich_kid.png",
+                "Assets/roles/warring-realms/portraits/role_wr_role_rich_kid.png",
+                "Assets/roles/warring-realms/portraits/wr_role_rich_kid.webp",
+                "Assets/roles/warring-realms/portraits/role_wr_role_rich_kid.webp",
+                "Assets/roles/warring-realms/portraits/wr_role_rich_kid.jpg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_rich_kid.jpg",
+                "Assets/roles/warring-realms/portraits/wr_role_rich_kid.jpeg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_rich_kid.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/backgrounds/wr_role_rich_kid.png",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_rich_kid.png",
+                "Assets/roles/warring-realms/backgrounds/wr_role_rich_kid.webp",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_rich_kid.webp",
+                "Assets/roles/warring-realms/backgrounds/wr_role_rich_kid.jpg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_rich_kid.jpg",
+                "Assets/roles/warring-realms/backgrounds/wr_role_rich_kid.jpeg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_rich_kid.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "wr_role_influencer",
+          "name": "宫廷歌者",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: court singer, elegant robe, long hair, charming smile. head-and-shoulders portrait, historical fantasy illustration",
+            "portrait_prompt": "same character identity: court singer, elegant robe, long hair, charming smile. full-body standing with lute, historical fantasy illustration",
+            "background_prompt": "palace music chamber with drapes and instruments, soft golden light, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:90bb624a6bfad153"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:1dc6ce56a6e53f39"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:cdefb164cf2dd5d9"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/portraits/wr_role_influencer.png",
+                "Assets/roles/warring-realms/portraits/role_wr_role_influencer.png",
+                "Assets/roles/warring-realms/portraits/wr_role_influencer.webp",
+                "Assets/roles/warring-realms/portraits/role_wr_role_influencer.webp",
+                "Assets/roles/warring-realms/portraits/wr_role_influencer.jpg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_influencer.jpg",
+                "Assets/roles/warring-realms/portraits/wr_role_influencer.jpeg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_influencer.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/backgrounds/wr_role_influencer.png",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_influencer.png",
+                "Assets/roles/warring-realms/backgrounds/wr_role_influencer.webp",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_influencer.webp",
+                "Assets/roles/warring-realms/backgrounds/wr_role_influencer.jpg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_influencer.jpg",
+                "Assets/roles/warring-realms/backgrounds/wr_role_influencer.jpeg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_influencer.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "wr_role_scammer",
+          "name": "暗市掮客",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: shadow broker, hooded cloak, faint scar, sharp eyes. head-and-shoulders portrait, historical fantasy illustration",
+            "portrait_prompt": "same character identity: shadow broker, hooded cloak, faint scar, sharp eyes. full-body standing, holding a pouch of coins, historical fantasy illustration",
+            "background_prompt": "dim medieval alley market with lanterns and stalls, moody light, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:a375e96210eb7414"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:2e0feb4ccd4fceb2"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:d0c489bbf28a5fb7"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/portraits/wr_role_scammer.png",
+                "Assets/roles/warring-realms/portraits/role_wr_role_scammer.png",
+                "Assets/roles/warring-realms/portraits/wr_role_scammer.webp",
+                "Assets/roles/warring-realms/portraits/role_wr_role_scammer.webp",
+                "Assets/roles/warring-realms/portraits/wr_role_scammer.jpg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_scammer.jpg",
+                "Assets/roles/warring-realms/portraits/wr_role_scammer.jpeg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_scammer.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/backgrounds/wr_role_scammer.png",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_scammer.png",
+                "Assets/roles/warring-realms/backgrounds/wr_role_scammer.webp",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_scammer.webp",
+                "Assets/roles/warring-realms/backgrounds/wr_role_scammer.jpg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_scammer.jpg",
+                "Assets/roles/warring-realms/backgrounds/wr_role_scammer.jpeg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_scammer.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "wr_role_musk_fan",
+          "name": "炼金狂徒",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: fanatical alchemist, messy hair, stained robe, intense eyes. head-and-shoulders portrait, historical fantasy illustration",
+            "portrait_prompt": "same character identity: fanatical alchemist, messy hair, stained robe, intense eyes. full-body standing, holding a glowing vial, historical fantasy illustration",
+            "background_prompt": "alchemy laboratory with bottles and firelight, smoky atmosphere, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:b2c492cad5548440"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:2f93540c2dd9c997"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:182cdf4b2a4dc156"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/portraits/wr_role_musk_fan.png",
+                "Assets/roles/warring-realms/portraits/role_wr_role_musk_fan.png",
+                "Assets/roles/warring-realms/portraits/wr_role_musk_fan.webp",
+                "Assets/roles/warring-realms/portraits/role_wr_role_musk_fan.webp",
+                "Assets/roles/warring-realms/portraits/wr_role_musk_fan.jpg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_musk_fan.jpg",
+                "Assets/roles/warring-realms/portraits/wr_role_musk_fan.jpeg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_musk_fan.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/backgrounds/wr_role_musk_fan.png",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_musk_fan.png",
+                "Assets/roles/warring-realms/backgrounds/wr_role_musk_fan.webp",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_musk_fan.webp",
+                "Assets/roles/warring-realms/backgrounds/wr_role_musk_fan.jpg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_musk_fan.jpg",
+                "Assets/roles/warring-realms/backgrounds/wr_role_musk_fan.jpeg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_musk_fan.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "wr_role_boomer",
+          "name": "老臣",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: aged minister, white hair and beard, long robe, stern gaze. head-and-shoulders portrait, historical fantasy illustration",
+            "portrait_prompt": "same character identity: aged minister, white hair and beard, long robe, stern gaze. full-body standing, holding a jade seal, historical fantasy illustration",
+            "background_prompt": "council chamber with long table and maps, candlelight, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:cf3c1aa01d3d4897"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:b3e8001a62a63274"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:1a6a79ff6f9bebf9"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/portraits/wr_role_boomer.png",
+                "Assets/roles/warring-realms/portraits/role_wr_role_boomer.png",
+                "Assets/roles/warring-realms/portraits/wr_role_boomer.webp",
+                "Assets/roles/warring-realms/portraits/role_wr_role_boomer.webp",
+                "Assets/roles/warring-realms/portraits/wr_role_boomer.jpg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_boomer.jpg",
+                "Assets/roles/warring-realms/portraits/wr_role_boomer.jpeg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_boomer.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/backgrounds/wr_role_boomer.png",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_boomer.png",
+                "Assets/roles/warring-realms/backgrounds/wr_role_boomer.webp",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_boomer.webp",
+                "Assets/roles/warring-realms/backgrounds/wr_role_boomer.jpg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_boomer.jpg",
+                "Assets/roles/warring-realms/backgrounds/wr_role_boomer.jpeg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_boomer.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "wr_role_lizard",
+          "name": "影卫统领",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: shadow guard commander, dark armor, masked face, intense eyes. head-and-shoulders portrait, historical fantasy illustration",
+            "portrait_prompt": "same character identity: shadow guard commander, dark armor, masked face, intense eyes. full-body standing, historical fantasy illustration",
+            "background_prompt": "dark corridor with torchlight, heavy stone, deep shadows, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:a4dcd57f587376d6"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:5ed07f656252df64"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:7eb18f843630cc4c"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/portraits/wr_role_lizard.png",
+                "Assets/roles/warring-realms/portraits/role_wr_role_lizard.png",
+                "Assets/roles/warring-realms/portraits/wr_role_lizard.webp",
+                "Assets/roles/warring-realms/portraits/role_wr_role_lizard.webp",
+                "Assets/roles/warring-realms/portraits/wr_role_lizard.jpg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_lizard.jpg",
+                "Assets/roles/warring-realms/portraits/wr_role_lizard.jpeg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_lizard.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/backgrounds/wr_role_lizard.png",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_lizard.png",
+                "Assets/roles/warring-realms/backgrounds/wr_role_lizard.webp",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_lizard.webp",
+                "Assets/roles/warring-realms/backgrounds/wr_role_lizard.jpg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_lizard.jpg",
+                "Assets/roles/warring-realms/backgrounds/wr_role_lizard.jpeg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_lizard.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "wr_role_time_traveler",
+          "name": "流亡王嗣",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: exiled royal heir, broken crown, travel cloak, determined eyes. head-and-shoulders portrait, historical fantasy illustration",
+            "portrait_prompt": "same character identity: exiled royal heir, broken crown, travel cloak, determined eyes. full-body standing, historical fantasy illustration",
+            "background_prompt": "snowy exile road with ruined gate, cold moonlight, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:fac3942d00dd241f"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:f4b0ae0f286be327"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:7635be30ffdf04ab"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/portraits/wr_role_time_traveler.png",
+                "Assets/roles/warring-realms/portraits/role_wr_role_time_traveler.png",
+                "Assets/roles/warring-realms/portraits/wr_role_time_traveler.webp",
+                "Assets/roles/warring-realms/portraits/role_wr_role_time_traveler.webp",
+                "Assets/roles/warring-realms/portraits/wr_role_time_traveler.jpg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_time_traveler.jpg",
+                "Assets/roles/warring-realms/portraits/wr_role_time_traveler.jpeg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_time_traveler.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/backgrounds/wr_role_time_traveler.png",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_time_traveler.png",
+                "Assets/roles/warring-realms/backgrounds/wr_role_time_traveler.webp",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_time_traveler.webp",
+                "Assets/roles/warring-realms/backgrounds/wr_role_time_traveler.jpg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_time_traveler.jpg",
+                "Assets/roles/warring-realms/backgrounds/wr_role_time_traveler.jpeg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_time_traveler.jpeg"
+              ]
+            }
+          }
+        },
+        {
+          "role_id": "wr_role_cat",
+          "name": "异邦使者",
+          "status": "pending",
+          "prompts": {
+            "avatar_prompt": "same character identity: foreign envoy, exotic silk robe, diplomatic smile, neat hair. head-and-shoulders portrait, historical fantasy illustration",
+            "portrait_prompt": "same character identity: foreign envoy, exotic silk robe, diplomatic smile, neat hair. full-body standing, holding a sealed letter, historical fantasy illustration",
+            "background_prompt": "foreign embassy hall with unfamiliar motifs, soft lantern light, no people"
+          },
+          "prompt_versions": {
+            "avatar_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:f7ceef1a5bea80c4"
+            },
+            "portrait_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:f339613c41029d68"
+            },
+            "background_prompt": {
+              "version": 1,
+              "last_updated": "2026-02-06",
+              "hash": "sha256:f2655147a563b706"
+            }
+          },
+          "assets": {
+            "portrait": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/portraits/wr_role_cat.png",
+                "Assets/roles/warring-realms/portraits/role_wr_role_cat.png",
+                "Assets/roles/warring-realms/portraits/wr_role_cat.webp",
+                "Assets/roles/warring-realms/portraits/role_wr_role_cat.webp",
+                "Assets/roles/warring-realms/portraits/wr_role_cat.jpg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_cat.jpg",
+                "Assets/roles/warring-realms/portraits/wr_role_cat.jpeg",
+                "Assets/roles/warring-realms/portraits/role_wr_role_cat.jpeg"
+              ]
+            },
+            "background": {
+              "status": "missing",
+              "file": null,
+              "expected": [
+                "Assets/roles/warring-realms/backgrounds/wr_role_cat.png",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_cat.png",
+                "Assets/roles/warring-realms/backgrounds/wr_role_cat.webp",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_cat.webp",
+                "Assets/roles/warring-realms/backgrounds/wr_role_cat.jpg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_cat.jpg",
+                "Assets/roles/warring-realms/backgrounds/wr_role_cat.jpeg",
+                "Assets/roles/warring-realms/backgrounds/role_wr_role_cat.jpeg"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -21,6 +21,10 @@
   - `portrait_prompt`：角色立绘提示词（人物主体）  
   - `background_prompt`：角色专属背景提示词  
 - 统一风格与结构，便于 Gemini-3-Pro-Image-Preview 批量生成。  
+- 阶段出口检查：  
+  - `python tools/image_gen/prompt_version_sync.py`  
+  - `python tools/image_gen/build_asset_manifest.py`  
+  - `python tools/image_gen/asset_audit.py --strict`  
 
 **阶段 2：角色选择界面图片驱动**  
 - 角色卡片显示真实立绘与背景图。  
@@ -66,4 +70,3 @@ clear depth layers, subtle textures, readable shapes, 9:16 vertical composition
 ```
 
 > 说明：实际提示词已按角色写入 `bundle.json`，可直接用于 Gemini 生成。
-

@@ -1,44 +1,77 @@
-const presets = [
+const fallbackProfiles = [
   {
     id: "role-avatar",
     name: "角色头像",
     description: "3:4 竖版角色头像",
-    config: {
-      sampleCount: 1,
-      aspectRatio: "3:4",
-      personGeneration: "ALLOW_ALL",
-      safetyFilterLevel: "BLOCK_LOW_AND_ABOVE",
-      outputMimeType: "image/png"
-    }
+    defaultVersionId: "v1-imagen",
+    versions: [
+      {
+        id: "v1-imagen",
+        name: "V1 · Imagen 稳定版",
+        notes: "固定核心参数，优先稳定出图。",
+        model: "imagen-4.0-generate-001",
+        config: {
+          numberOfImages: 1,
+          aspectRatio: "3:4",
+          personGeneration: "ALLOW_ALL",
+          safetyFilterLevel: "BLOCK_LOW_AND_ABOVE",
+          outputMimeType: "image/png"
+        },
+        lockedFields: ["model", "aspectRatio", "personGeneration", "safetyFilterLevel"]
+      }
+    ]
   },
   {
     id: "role-background",
     name: "角色背景",
-    description: "9:16 场景背景图",
-    config: {
-      sampleCount: 1,
-      aspectRatio: "9:16",
-      personGeneration: "ALLOW_ALL",
-      safetyFilterLevel: "BLOCK_LOW_AND_ABOVE",
-      outputMimeType: "image/png"
-    }
+    description: "9:16 竖屏背景图",
+    defaultVersionId: "v1-imagen",
+    versions: [
+      {
+        id: "v1-imagen",
+        name: "V1 · Imagen 背景版",
+        notes: "固定 9:16，无人物。",
+        model: "imagen-4.0-generate-001",
+        config: {
+          numberOfImages: 1,
+          aspectRatio: "9:16",
+          personGeneration: "DONT_ALLOW",
+          safetyFilterLevel: "BLOCK_LOW_AND_ABOVE",
+          outputMimeType: "image/png"
+        },
+        lockedFields: ["model", "aspectRatio", "personGeneration", "safetyFilterLevel"]
+      }
+    ]
   },
   {
     id: "custom",
     name: "自定义",
-    description: "自由调参生成",
-    config: {
-      sampleCount: 1,
-      aspectRatio: "1:1",
-      personGeneration: "ALLOW_ALL",
-      safetyFilterLevel: "BLOCK_LOW_AND_ABOVE",
-      outputMimeType: "image/png"
-    }
+    description: "自由调参",
+    defaultVersionId: "v1-free",
+    versions: [
+      {
+        id: "v1-free",
+        name: "V1 · Free",
+        notes: "全部参数可编辑。",
+        model: "imagen-4.0-generate-001",
+        config: {
+          numberOfImages: 1,
+          aspectRatio: "1:1",
+          personGeneration: "ALLOW_ALL",
+          safetyFilterLevel: "BLOCK_LOW_AND_ABOVE",
+          outputMimeType: "image/png"
+        },
+        lockedFields: []
+      }
+    ]
   }
 ];
 
 const ui = {
   presetList: document.getElementById("presetList"),
+  presetVersion: document.getElementById("presetVersionInput"),
+  presetNotes: document.getElementById("presetNotes"),
+  lockedFields: document.getElementById("lockedFields"),
   prompt: document.getElementById("promptInput"),
   model: document.getElementById("modelInput"),
   count: document.getElementById("countInput"),
@@ -59,27 +92,111 @@ const ui = {
   historyRefreshBtn: document.getElementById("historyRefreshBtn")
 };
 
-let activePreset = presets[0];
+const fieldMap = {
+  model: ui.model,
+  numberOfImages: ui.count,
+  imageSize: ui.imageSize,
+  thinkingLevel: ui.thinkingLevel,
+  aspectRatio: ui.aspect,
+  mediaResolution: ui.mediaResolution,
+  personGeneration: ui.person,
+  safetyFilterLevel: ui.safety,
+  outputMimeType: ui.mime
+};
+
+const lockLabel = {
+  model: "模型",
+  numberOfImages: "输出数量",
+  imageSize: "输出分辨率",
+  thinkingLevel: "思考等级",
+  aspectRatio: "画幅比例",
+  mediaResolution: "媒体分辨率",
+  personGeneration: "人物生成",
+  safetyFilterLevel: "安全过滤",
+  outputMimeType: "输出格式"
+};
+
+const state = {
+  profiles: fallbackProfiles,
+  activeProfileId: fallbackProfiles[0].id,
+  activeVersionId: fallbackProfiles[0].defaultVersionId
+};
+
+function normalizeProfiles(profiles) {
+  if (!Array.isArray(profiles) || !profiles.length) {
+    return fallbackProfiles;
+  }
+  const normalized = profiles
+    .map((profile) => {
+      const versions = Array.isArray(profile.versions)
+        ? profile.versions
+            .map((version) => ({
+              id: String(version.id || "").trim(),
+              name: String(version.name || "").trim() || "Unnamed",
+              notes: String(version.notes || "").trim(),
+              model: String(version.model || "imagen-4.0-generate-001").trim() || "imagen-4.0-generate-001",
+              config: version.config || {},
+              lockedFields: Array.isArray(version.lockedFields) ? version.lockedFields.map(String) : []
+            }))
+            .filter((version) => version.id)
+        : [];
+
+      if (!versions.length) {
+        return null;
+      }
+
+      const fallbackVersionId = versions[0].id;
+      const requestedDefaultId = String(profile.defaultVersionId || fallbackVersionId);
+      const defaultVersionId = versions.some((version) => version.id === requestedDefaultId)
+        ? requestedDefaultId
+        : fallbackVersionId;
+
+      return {
+        id: String(profile.id || "").trim(),
+        name: String(profile.name || "").trim() || "Unnamed profile",
+        description: String(profile.description || "").trim(),
+        defaultVersionId,
+        versions
+      };
+    })
+    .filter((profile) => profile && profile.id);
+
+  return normalized.length ? normalized : fallbackProfiles;
+}
+
+function getActiveProfile() {
+  return state.profiles.find((profile) => profile.id === state.activeProfileId) || state.profiles[0];
+}
+
+function getActiveVersion(profile = getActiveProfile()) {
+  const preferredId = state.activeVersionId || profile.defaultVersionId;
+  return profile.versions.find((version) => version.id === preferredId) || profile.versions[0];
+}
 
 function renderPresets() {
   ui.presetList.innerHTML = "";
-  presets.forEach((preset) => {
+  state.profiles.forEach((profile) => {
     const button = document.createElement("button");
-    button.className = `preset-btn ${preset.id === activePreset.id ? "active" : ""}`;
-    button.innerHTML = `<h4>${preset.name}</h4><p>${preset.description}</p>`;
-    button.addEventListener("click", () => selectPreset(preset));
+    button.className = `preset-btn ${profile.id === state.activeProfileId ? "active" : ""}`;
+    button.innerHTML = `<h4>${profile.name}</h4><p>${profile.description || ""}</p>`;
+    button.addEventListener("click", () => selectProfile(profile.id));
     ui.presetList.appendChild(button);
   });
 }
 
-function selectPreset(preset) {
-  activePreset = preset;
-  applyConfig(preset.config);
-  renderPresets();
+function renderVersionOptions(profile) {
+  ui.presetVersion.innerHTML = "";
+  profile.versions.forEach((version) => {
+    const option = document.createElement("option");
+    option.value = version.id;
+    option.textContent = version.name;
+    ui.presetVersion.appendChild(option);
+  });
+  ui.presetVersion.value = state.activeVersionId;
 }
 
 function applyConfig(config) {
-  ui.count.value = config.sampleCount || config.numberOfImages || 1;
+  ui.count.value = config.numberOfImages || config.sampleCount || 1;
   ui.imageSize.value = config.imageSize || "1K";
   ui.thinkingLevel.value = config.thinkingLevel || "";
   ui.aspect.value = config.aspectRatio || "1:1";
@@ -89,9 +206,65 @@ function applyConfig(config) {
   ui.mime.value = config.outputMimeType || "image/png";
 }
 
+function setLockedState(version) {
+  const locked = new Set(Array.isArray(version.lockedFields) ? version.lockedFields : []);
+  Object.entries(fieldMap).forEach(([key, element]) => {
+    if (!element) {
+      return;
+    }
+    element.disabled = locked.has(key);
+  });
+
+  ui.lockedFields.innerHTML = "";
+  if (!locked.size) {
+    ui.lockedFields.innerHTML = `<span class="lock-empty">当前版本无锁定字段</span>`;
+    return;
+  }
+
+  [...locked].forEach((key) => {
+    const chip = document.createElement("span");
+    chip.className = "lock-chip";
+    chip.textContent = `锁定: ${lockLabel[key] || key}`;
+    ui.lockedFields.appendChild(chip);
+  });
+}
+
+function applyActiveTemplate() {
+  const profile = getActiveProfile();
+  const version = getActiveVersion(profile);
+  state.activeVersionId = version.id;
+
+  renderVersionOptions(profile);
+  ui.presetNotes.textContent = version.notes || "—";
+  ui.model.value = version.model || "imagen-4.0-generate-001";
+  applyConfig(version.config || {});
+  setLockedState(version);
+}
+
+function selectProfile(profileId) {
+  const profile = state.profiles.find((item) => item.id === profileId);
+  if (!profile) {
+    return;
+  }
+  state.activeProfileId = profile.id;
+  state.activeVersionId = profile.defaultVersionId;
+  renderPresets();
+  applyActiveTemplate();
+}
+
+function selectVersion(versionId) {
+  const profile = getActiveProfile();
+  const version = profile.versions.find((item) => item.id === versionId);
+  if (!version) {
+    return;
+  }
+  state.activeVersionId = version.id;
+  applyActiveTemplate();
+}
+
 function gatherConfig() {
   return {
-    sampleCount: Number(ui.count.value || 1),
+    numberOfImages: Number(ui.count.value || 1),
     imageSize: ui.imageSize.value,
     thinkingLevel: ui.thinkingLevel.value || undefined,
     aspectRatio: ui.aspect.value,
@@ -137,7 +310,7 @@ function renderPreview(images) {
     card.querySelector(".download-btn").addEventListener("click", () => {
       const link = document.createElement("a");
       link.href = dataUrl;
-      link.download = `image_${index + 1}.png`;
+      link.download = img.filename || `image_${index + 1}.png`;
       link.click();
     });
     ui.previewGrid.appendChild(card);
@@ -189,11 +362,6 @@ function renderHistory(data) {
         <span class="history-tag">比例: ${config.aspectRatio || "-"}</span>
         <span class="history-tag">数量: ${config.numberOfImages || config.sampleCount || "-"}</span>
         <span class="history-tag">尺寸: ${config.imageSize || "-"}</span>
-        <span class="history-tag">思考: ${config.thinkingLevel || "-"}</span>
-        <span class="history-tag">媒体: ${config.mediaResolution || "-"}</span>
-        <span class="history-tag">人物: ${config.personGeneration || "-"}</span>
-        <span class="history-tag">安全: ${config.safetyFilterLevel || "-"}</span>
-        <span class="history-tag">格式: ${config.outputMimeType || "-"}</span>
       </div>
     `;
 
@@ -237,6 +405,30 @@ async function loadHistory() {
   }
 }
 
+async function loadStudioProfiles() {
+  try {
+    const res = await fetch("/api/studio/profiles");
+    const data = await res.json();
+    if (!res.ok) {
+      const detail = data.detail ? `\n${data.detail}` : "";
+      throw new Error(`${data.error || "加载模板失败"}${detail}`);
+    }
+    state.profiles = normalizeProfiles(data.profiles);
+    const first = state.profiles[0];
+    state.activeProfileId = first.id;
+    state.activeVersionId = first.defaultVersionId;
+  } catch (error) {
+    console.warn("[ImageGen] load profiles failed, fallback to local presets", error);
+    state.profiles = fallbackProfiles;
+    state.activeProfileId = fallbackProfiles[0].id;
+    state.activeVersionId = fallbackProfiles[0].defaultVersionId;
+    setStatus("模板加载失败，已切换到内置模板", true);
+  }
+
+  renderPresets();
+  applyActiveTemplate();
+}
+
 async function handleGenerate() {
   const prompt = ui.prompt.value.trim();
   if (!prompt) {
@@ -244,13 +436,18 @@ async function handleGenerate() {
     setError("prompt 不能为空。");
     return;
   }
+
   ui.generateBtn.disabled = true;
   setStatus("生成中，请稍候...");
   setError("");
   ui.requestMeta.textContent = "—";
 
+  const profile = getActiveProfile();
+  const version = getActiveVersion(profile);
   const payload = {
     prompt,
+    presetId: profile.id,
+    presetVersionId: version.id,
     model: ui.model.value.trim() || undefined,
     config: gatherConfig()
   };
@@ -268,7 +465,10 @@ async function handleGenerate() {
     }
     renderPreview(data.images || []);
     const meta = data.request || {};
-    ui.requestMeta.textContent = `${meta.model || "-"} · ${meta.config?.aspectRatio || "-"}`;
+    const preset = meta.preset;
+    ui.requestMeta.textContent = preset
+      ? `${preset.name} / ${preset.versionName}`
+      : `${meta.model || "-"} · ${meta.config?.aspectRatio || "-"}`;
     setStatus("完成");
     loadHistory();
   } catch (error) {
@@ -280,9 +480,11 @@ async function handleGenerate() {
   }
 }
 
+ui.presetVersion.addEventListener("change", (event) => {
+  selectVersion(event.target.value);
+});
 ui.generateBtn.addEventListener("click", handleGenerate);
 ui.historyRefreshBtn.addEventListener("click", loadHistory);
 
-renderPresets();
-applyConfig(activePreset.config);
+loadStudioProfiles();
 loadHistory();

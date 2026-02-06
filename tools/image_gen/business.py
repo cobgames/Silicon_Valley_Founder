@@ -13,6 +13,25 @@ from io import BytesIO
 import tempfile
 
 
+def normalize_image_config_keys(raw_config: Dict[str, Any]) -> Dict[str, Any]:
+    mapped = dict(raw_config or {})
+    aliases = {
+        "numberOfImages": "number_of_images",
+        "aspectRatio": "aspect_ratio",
+        "imageSize": "image_size",
+        "personGeneration": "person_generation",
+        "safetyFilterLevel": "safety_filter_level",
+        "outputMimeType": "output_mime_type",
+        "outputCompressionQuality": "output_compression_quality",
+        "negativePrompt": "negative_prompt",
+    }
+    for from_key, to_key in aliases.items():
+        if from_key in mapped and to_key not in mapped:
+            mapped[to_key] = mapped[from_key]
+        mapped.pop(from_key, None)
+    return mapped
+
+
 def read_json(path: Path) -> Dict[str, Any]:
     if not path.exists():
         return {}
@@ -112,7 +131,7 @@ def save_outputs(images: List[bytes], output_dir: Path, out_prefix: str):
 
 
 def build_base_config(config: Dict[str, Any], overrides: Dict[str, Any], args) -> Dict[str, Any]:
-    image_config = dict(config.get("default_image_config", {}))
+    image_config = normalize_image_config_keys(config.get("default_image_config", {}))
     image_config.update(overrides)
     if args.num:
         image_config["number_of_images"] = args.num

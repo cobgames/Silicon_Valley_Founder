@@ -55,7 +55,24 @@
       ],
       "avatar_prompt": "same character identity: young minor noble, short brown hair, worn cloak, light armor, cautious eyes. head-and-shoulders portrait, historical fantasy illustration, painterly",
       "portrait_prompt": "same character identity: young minor noble, short brown hair, worn cloak, light armor, cautious eyes. full-body standing, historical fantasy illustration, painterly",
-      "background_prompt": "borderland fortress walls and rugged hills, cold misty dawn, medieval atmosphere, no people"
+      "background_prompt": "borderland fortress walls and rugged hills, cold misty dawn, medieval atmosphere, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:77b0560b41b10b5c"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:03ca3f349b074609"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:175da3774fb19183"
+        }
+      }
     },
     {
       "id": "wr_role_programmer",
@@ -75,7 +92,24 @@
       ],
       "avatar_prompt": "same character identity: court scribe, slim build, dark hair tied back, ink-stained fingers, simple robe. head-and-shoulders portrait, historical fantasy illustration, painterly",
       "portrait_prompt": "same character identity: court scribe, slim build, dark hair tied back, ink-stained fingers, simple robe. full-body standing, holding scrolls and quill, historical fantasy illustration",
-      "background_prompt": "royal archive room with shelves of scrolls, candlelight, no people"
+      "background_prompt": "royal archive room with shelves of scrolls, candlelight, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:f65684a1554e2801"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:7e12d7dc80bb21cb"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:26df6adad7e8acfd"
+        }
+      }
     },
     {
       "id": "wr_role_rich_kid",
@@ -95,7 +129,24 @@
       ],
       "avatar_prompt": "same character identity: noble heir, ornate armor and embroidered robe, proud chin, polished hair. head-and-shoulders portrait, historical fantasy illustration",
       "portrait_prompt": "same character identity: noble heir, ornate armor and embroidered robe, proud chin, polished hair. full-body standing, historical fantasy illustration",
-      "background_prompt": "grand hall with banners and family crest, warm torchlight, no people"
+      "background_prompt": "grand hall with banners and family crest, warm torchlight, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:284e007862c32be4"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:ad41ae3e5dc352f3"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:4f317a11194502ae"
+        }
+      }
     },
     {
       "id": "wr_role_influencer",
@@ -115,7 +166,24 @@
       ],
       "avatar_prompt": "same character identity: court singer, elegant robe, long hair, charming smile. head-and-shoulders portrait, historical fantasy illustration",
       "portrait_prompt": "same character identity: court singer, elegant robe, long hair, charming smile. full-body standing with lute, historical fantasy illustration",
-      "background_prompt": "palace music chamber with drapes and instruments, soft golden light, no people"
+      "background_prompt": "palace music chamber with drapes and instruments, soft golden light, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:90bb624a6bfad153"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:1dc6ce56a6e53f39"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:cdefb164cf2dd5d9"
+        }
+      }
     },
     {
       "id": "wr_role_scammer",
@@ -135,7 +203,24 @@
       ],
       "avatar_prompt": "same character identity: shadow broker, hooded cloak, faint scar, sharp eyes. head-and-shoulders portrait, historical fantasy illustration",
       "portrait_prompt": "same character identity: shadow broker, hooded cloak, faint scar, sharp eyes. full-body standing, holding a pouch of coins, historical fantasy illustration",
-      "background_prompt": "dim medieval alley market with lanterns and stalls, moody light, no people"
+      "background_prompt": "dim medieval alley market with lanterns and stalls, moody light, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:a375e96210eb7414"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:2e0feb4ccd4fceb2"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:d0c489bbf28a5fb7"
+        }
+      }
     },
     {
       "id": "wr_role_musk_fan",
@@ -154,7 +239,24 @@
       ],
       "avatar_prompt": "same character identity: fanatical alchemist, messy hair, stained robe, intense eyes. head-and-shoulders portrait, historical fantasy illustration",
       "portrait_prompt": "same character identity: fanatical alchemist, messy hair, stained robe, intense eyes. full-body standing, holding a glowing vial, historical fantasy illustration",
-      "background_prompt": "alchemy laboratory with bottles and firelight, smoky atmosphere, no people"
+      "background_prompt": "alchemy laboratory with bottles and firelight, smoky atmosphere, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:b2c492cad5548440"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:2f93540c2dd9c997"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:182cdf4b2a4dc156"
+        }
+      }
     },
     {
       "id": "wr_role_boomer",
@@ -173,7 +275,24 @@
       ],
       "avatar_prompt": "same character identity: aged minister, white hair and beard, long robe, stern gaze. head-and-shoulders portrait, historical fantasy illustration",
       "portrait_prompt": "same character identity: aged minister, white hair and beard, long robe, stern gaze. full-body standing, holding a jade seal, historical fantasy illustration",
-      "background_prompt": "council chamber with long table and maps, candlelight, no people"
+      "background_prompt": "council chamber with long table and maps, candlelight, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:cf3c1aa01d3d4897"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:b3e8001a62a63274"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:1a6a79ff6f9bebf9"
+        }
+      }
     },
     {
       "id": "wr_role_lizard",
@@ -192,7 +311,24 @@
       ],
       "avatar_prompt": "same character identity: shadow guard commander, dark armor, masked face, intense eyes. head-and-shoulders portrait, historical fantasy illustration",
       "portrait_prompt": "same character identity: shadow guard commander, dark armor, masked face, intense eyes. full-body standing, historical fantasy illustration",
-      "background_prompt": "dark corridor with torchlight, heavy stone, deep shadows, no people"
+      "background_prompt": "dark corridor with torchlight, heavy stone, deep shadows, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:a4dcd57f587376d6"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:5ed07f656252df64"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:7eb18f843630cc4c"
+        }
+      }
     },
     {
       "id": "wr_role_time_traveler",
@@ -211,7 +347,24 @@
       ],
       "avatar_prompt": "same character identity: exiled royal heir, broken crown, travel cloak, determined eyes. head-and-shoulders portrait, historical fantasy illustration",
       "portrait_prompt": "same character identity: exiled royal heir, broken crown, travel cloak, determined eyes. full-body standing, historical fantasy illustration",
-      "background_prompt": "snowy exile road with ruined gate, cold moonlight, no people"
+      "background_prompt": "snowy exile road with ruined gate, cold moonlight, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:fac3942d00dd241f"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:f4b0ae0f286be327"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:7635be30ffdf04ab"
+        }
+      }
     },
     {
       "id": "wr_role_cat",
@@ -230,7 +383,24 @@
       ],
       "avatar_prompt": "same character identity: foreign envoy, exotic silk robe, diplomatic smile, neat hair. head-and-shoulders portrait, historical fantasy illustration",
       "portrait_prompt": "same character identity: foreign envoy, exotic silk robe, diplomatic smile, neat hair. full-body standing, holding a sealed letter, historical fantasy illustration",
-      "background_prompt": "foreign embassy hall with unfamiliar motifs, soft lantern light, no people"
+      "background_prompt": "foreign embassy hall with unfamiliar motifs, soft lantern light, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:f7ceef1a5bea80c4"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:f339613c41029d68"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:f2655147a563b706"
+        }
+      }
     }
   ],
   "cards": [

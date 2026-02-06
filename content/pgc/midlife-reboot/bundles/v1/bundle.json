@@ -56,7 +56,24 @@
       ],
       "avatar_prompt": "same character identity: middle-aged professional man, short black hair, slightly tired eyes, average build, navy blazer and light shirt. head-and-shoulders portrait, warm soft office light, muted low-saturation palette, realistic illustration",
       "portrait_prompt": "same character identity: middle-aged professional man, short black hair, slightly tired eyes, average build, navy blazer and light shirt. full-body standing, holding a cardboard box with office items, warm indoor light, muted palette, realistic illustration, high detail",
-      "background_prompt": "empty modern corporate office at dusk, cubicles and a few boxes, rain streaks on window, muted blue-gray palette, cinematic soft light, no people"
+      "background_prompt": "empty modern corporate office at dusk, cubicles and a few boxes, rain streaks on window, muted blue-gray palette, cinematic soft light, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:55b497050242d0ac"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:a9baef01daa940d2"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:98d9f42903a04166"
+        }
+      }
     },
     {
       "id": "role_returning_home",
@@ -76,7 +93,24 @@
       ],
       "avatar_prompt": "same character identity: middle-aged adult, short neat hair, gentle eyes, simple linen shirt and light jacket, calm demeanor. head-and-shoulders portrait, soft daylight, muted palette, realistic illustration",
       "portrait_prompt": "same character identity: middle-aged adult, short neat hair, gentle eyes, simple linen shirt and light jacket, calm demeanor. full-body standing, carrying a travel bag, soft daylight, muted palette, realistic illustration",
-      "background_prompt": "quiet small-town street, low-rise houses and small shops, warm afternoon sun, nostalgic mood, no people"
+      "background_prompt": "quiet small-town street, low-rise houses and small shops, warm afternoon sun, nostalgic mood, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:53c2b7da473973c1"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:9f776b76b95a9c69"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:9833fcbfff8aba93"
+        }
+      }
     },
     {
       "id": "role_caregiver",
@@ -97,7 +131,24 @@
       ],
       "avatar_prompt": "same character identity: middle-aged woman, warm eyes, shoulder-length dark hair, soft cardigan, caring expression. head-and-shoulders portrait, warm indoor light, muted palette, realistic illustration",
       "portrait_prompt": "same character identity: middle-aged woman, warm eyes, shoulder-length dark hair, soft cardigan, caring expression. full-body standing, holding a notebook, warm indoor light, muted palette, realistic illustration",
-      "background_prompt": "modest home interior, warm lamp glow, tidy living room with family photos blurred, no people"
+      "background_prompt": "modest home interior, warm lamp glow, tidy living room with family photos blurred, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:1bbc49a9d7b10a04"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:bf2fed4bd1d99a43"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:0249412371d366e9"
+        }
+      }
     },
     {
       "id": "role_legacy_engineer",
@@ -117,7 +168,24 @@
       ],
       "avatar_prompt": "same character identity: late-40s engineer, short hair, practical look, work jacket, focused eyes. head-and-shoulders portrait, workshop lighting, muted colors, realistic illustration",
       "portrait_prompt": "same character identity: late-40s engineer, short hair, practical look, work jacket, focused eyes. full-body standing, holding a soldering iron, workshop vibe, muted colors, realistic illustration",
-      "background_prompt": "old electronics workshop with tools, oscilloscopes, and blueprints, soft industrial light, no people"
+      "background_prompt": "old electronics workshop with tools, oscilloscopes, and blueprints, soft industrial light, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:e671318000f876a3"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:f19d63b27e1eef0a"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:77c3eddd1c953cdd"
+        }
+      }
     },
     {
       "id": "role_freelancer",
@@ -137,7 +205,24 @@
       ],
       "avatar_prompt": "same character identity: middle-aged freelancer, short hair, slim build, casual smart outfit, relaxed smile. head-and-shoulders portrait, soft warm light, muted palette, realistic illustration",
       "portrait_prompt": "same character identity: middle-aged freelancer, short hair, slim build, casual smart outfit, relaxed smile. full-body standing, laptop bag and coffee cup, soft warm light, muted palette, realistic illustration",
-      "background_prompt": "small coworking corner with plants, wooden desk, window light, calm atmosphere, no people"
+      "background_prompt": "small coworking corner with plants, wooden desk, window light, calm atmosphere, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:e4fc46003892976d"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:76503990960e2b63"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:b0444d5a6fcc35c7"
+        }
+      }
     },
     {
       "id": "role_system_transfer",
@@ -157,7 +242,24 @@
       ],
       "avatar_prompt": "same character identity: steady public-sector professional, neat short hair, calm expression, tidy business casual. head-and-shoulders portrait, neutral office light, realistic illustration",
       "portrait_prompt": "same character identity: steady public-sector professional, neat short hair, calm expression, tidy business casual. full-body standing, holding a clipboard, neutral office light, realistic illustration",
-      "background_prompt": "government office corridor, clean tiles, bulletin board, cool neutral light, no people"
+      "background_prompt": "government office corridor, clean tiles, bulletin board, cool neutral light, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:068571868e5840b4"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:cc13d6fe51304dba"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:a42a1294bdb215cd"
+        }
+      }
     },
     {
       "id": "role_former_founder",
@@ -178,7 +280,24 @@
       ],
       "avatar_prompt": "same character identity: former startup founder in late 30s, light stubble, tired but determined eyes, rolled sleeves. head-and-shoulders portrait, dusk light, muted palette, realistic illustration",
       "portrait_prompt": "same character identity: former startup founder in late 30s, light stubble, tired but determined eyes, rolled sleeves. full-body standing, holding a notebook, dusk light, muted palette, realistic illustration",
-      "background_prompt": "late-night startup office, scattered pitch decks, glowing city lights through window, moody dusk, no people"
+      "background_prompt": "late-night startup office, scattered pitch decks, glowing city lights through window, moody dusk, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:5050254e30131e81"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:4337fac7454a89f3"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:366d230bc5307efc"
+        }
+      }
     }
   ],
   "cards": [

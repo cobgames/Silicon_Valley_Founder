@@ -94,6 +94,14 @@
 
 内容: 首发 H5/PWA/套壳交付、后端一致性、AI Provider 可插拔、资产强约束、观测与运营策略。
 
+35_AI_Toolchain_Governance.md - AI 工具链治理规范
+
+内容: AI 生成工具的模型矩阵、参数白名单、配置规范、资产台账与发布检查流程。
+
+36_Admin_Web_Control_Tower_Alignment.md - Admin Web 控制台对齐提案
+
+内容: admin-web 与 services/ai/docs 的目标对齐、能力矩阵、差距分析与分阶段落地方案。
+
 04. Art & Assets (美术与资源)
 美术需求与风格指南。
 
@@ -116,6 +124,10 @@
 44_Theme_Packs.md - 主题风格包目录与规划
 
 内容: 官方 Theme Pack 列表、定位与后续扩展待办。
+
+46_Asset_Production_SOP.md - 角色视觉资产生产 SOP
+
+内容: 角色立绘/背景图从提示词到产图到审计到接入的执行闭环与验收门槛。
 
 05. Business & Operations (商业与运营)
 赚钱与运营相关。

@@ -9,16 +9,155 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 const clientDir = path.join(rootDir, "client");
-const outputDir = path.join(rootDir, "outputs");
 
 const configPath = path.join(__dirname, "config.json");
 const config = fs.existsSync(configPath)
   ? JSON.parse(fs.readFileSync(configPath, "utf-8"))
   : {};
 
+const toCamelImageConfig = (rawConfig = {}) => {
+  const mapped = { ...rawConfig };
+  const aliases = {
+    number_of_images: "numberOfImages",
+    aspect_ratio: "aspectRatio",
+    image_size: "imageSize",
+    person_generation: "personGeneration",
+    safety_filter_level: "safetyFilterLevel",
+    output_mime_type: "outputMimeType",
+    output_compression_quality: "outputCompressionQuality",
+    negative_prompt: "negativePrompt",
+    thinking_level: "thinkingLevel",
+    media_resolution: "mediaResolution"
+  };
+  Object.entries(aliases).forEach(([fromKey, toKey]) => {
+    if (mapped[fromKey] !== undefined && mapped[toKey] === undefined) {
+      mapped[toKey] = mapped[fromKey];
+    }
+    delete mapped[fromKey];
+  });
+  return mapped;
+};
+
 const apiKey = process.env.GEMINI_API_KEY || config.api_key;
 const defaultModel = config.model || "imagen-4.0-generate-001";
-const defaultImageConfig = config.default_image_config || {};
+const defaultImageConfig = toCamelImageConfig(config.default_image_config || {});
+const outputDir = path.resolve(rootDir, config.output_dir || "outputs");
+const defaultStudioProfiles = [
+  {
+    id: "role-avatar",
+    name: "角色头像",
+    description: "3:4 头像，强调角色识别和风格一致。",
+    defaultVersionId: "v1-imagen",
+    versions: [
+      {
+        id: "v1-imagen",
+        name: "V1 · Imagen 稳定版",
+        notes: "推荐基线。固定 3:4 与安全等级，可调整数量/尺寸。",
+        model: "imagen-4.0-generate-001",
+        config: {
+          numberOfImages: 1,
+          aspectRatio: "3:4",
+          personGeneration: "ALLOW_ALL",
+          safetyFilterLevel: "BLOCK_LOW_AND_ABOVE",
+          outputMimeType: "image/png"
+        },
+        lockedFields: ["model", "aspectRatio", "personGeneration", "safetyFilterLevel"],
+        editableFields: ["numberOfImages", "imageSize", "outputMimeType"]
+      },
+      {
+        id: "v2-gemini-pro",
+        name: "V2 · Gemini Pro 语义版",
+        notes: "适合复杂构图与文本渲染，固定 3:4。",
+        model: "gemini-3-pro-image-preview",
+        config: {
+          numberOfImages: 1,
+          aspectRatio: "3:4",
+          imageSize: "1K",
+          thinkingLevel: "HIGH",
+          mediaResolution: "MEDIA_RESOLUTION_HIGH",
+          personGeneration: "ALLOW_ALL",
+          safetyFilterLevel: "BLOCK_LOW_AND_ABOVE",
+          outputMimeType: "image/png"
+        },
+        lockedFields: ["model", "aspectRatio", "personGeneration", "safetyFilterLevel"],
+        editableFields: ["numberOfImages", "imageSize", "thinkingLevel", "mediaResolution"]
+      }
+    ]
+  },
+  {
+    id: "role-background",
+    name: "角色背景",
+    description: "9:16 竖屏背景，优先无人物场景。",
+    defaultVersionId: "v1-imagen",
+    versions: [
+      {
+        id: "v1-imagen",
+        name: "V1 · Imagen 背景版",
+        notes: "固定 9:16，无人物，适合主背景。",
+        model: "imagen-4.0-generate-001",
+        config: {
+          numberOfImages: 1,
+          aspectRatio: "9:16",
+          personGeneration: "DONT_ALLOW",
+          safetyFilterLevel: "BLOCK_LOW_AND_ABOVE",
+          outputMimeType: "image/png"
+        },
+        lockedFields: ["model", "aspectRatio", "personGeneration", "safetyFilterLevel"],
+        editableFields: ["numberOfImages", "imageSize", "outputMimeType"]
+      },
+      {
+        id: "v2-gemini-pro",
+        name: "V2 · Gemini Pro 背景版",
+        notes: "复杂场景优先，固定 9:16 + 高思考。",
+        model: "gemini-3-pro-image-preview",
+        config: {
+          numberOfImages: 1,
+          aspectRatio: "9:16",
+          imageSize: "1K",
+          thinkingLevel: "HIGH",
+          mediaResolution: "MEDIA_RESOLUTION_HIGH",
+          personGeneration: "DONT_ALLOW",
+          safetyFilterLevel: "BLOCK_LOW_AND_ABOVE",
+          outputMimeType: "image/png"
+        },
+        lockedFields: ["model", "aspectRatio", "personGeneration", "safetyFilterLevel"],
+        editableFields: ["numberOfImages", "imageSize", "thinkingLevel", "mediaResolution"]
+      }
+    ]
+  },
+  {
+    id: "custom",
+    name: "自定义",
+    description: "自由调参，适合实验与临时需求。",
+    defaultVersionId: "v1-free",
+    versions: [
+      {
+        id: "v1-free",
+        name: "V1 · Free",
+        notes: "全部参数可编辑。",
+        model: defaultModel,
+        config: {
+          numberOfImages: 1,
+          aspectRatio: "1:1",
+          personGeneration: "ALLOW_ALL",
+          safetyFilterLevel: "BLOCK_LOW_AND_ABOVE",
+          outputMimeType: "image/png"
+        },
+        lockedFields: [],
+        editableFields: [
+          "numberOfImages",
+          "aspectRatio",
+          "imageSize",
+          "thinkingLevel",
+          "mediaResolution",
+          "personGeneration",
+          "safetyFilterLevel",
+          "outputMimeType"
+        ]
+      }
+    ]
+  }
+];
 const proxyUrl =
   config.proxy_url ||
   process.env.HTTPS_PROXY ||
@@ -56,18 +195,137 @@ const geminiMediaResolutions = new Set([
 const isGeminiImageModel = (modelName) => geminiImageModels.has(modelName);
 
 const normalizeEnum = (value) => (value ? String(value).trim().toUpperCase() : "");
+const toStringArray = (input) => {
+  if (!Array.isArray(input)) {
+    return [];
+  }
+  return input.map((item) => String(item).trim()).filter(Boolean);
+};
+
+const normalizeStudioProfiles = (rawProfiles) => {
+  const source = Array.isArray(rawProfiles) && rawProfiles.length ? rawProfiles : defaultStudioProfiles;
+  return source
+    .map((profile) => {
+      const versions = Array.isArray(profile?.versions) ? profile.versions : [];
+      const normalizedVersions = versions
+        .map((version) => ({
+          id: String(version?.id || "").trim(),
+          name: String(version?.name || "").trim() || "Unnamed",
+          notes: String(version?.notes || "").trim(),
+          model: String(version?.model || defaultModel).trim() || defaultModel,
+          config: toCamelImageConfig(version?.config || {}),
+          lockedFields: toStringArray(version?.lockedFields),
+          editableFields: toStringArray(version?.editableFields)
+        }))
+        .filter((version) => version.id);
+
+      if (!normalizedVersions.length) {
+        return null;
+      }
+
+      const defaultVersionId = String(profile?.defaultVersionId || normalizedVersions[0].id).trim();
+      const hasDefault = normalizedVersions.some((version) => version.id === defaultVersionId);
+
+      return {
+        id: String(profile?.id || "").trim(),
+        name: String(profile?.name || "").trim() || "Unnamed profile",
+        description: String(profile?.description || "").trim(),
+        defaultVersionId: hasDefault ? defaultVersionId : normalizedVersions[0].id,
+        versions: normalizedVersions
+      };
+    })
+    .filter((profile) => profile && profile.id);
+};
+
+const studioProfiles = normalizeStudioProfiles(config.studio_profiles);
+
+const findStudioProfile = (presetId) => {
+  if (!presetId) {
+    return null;
+  }
+  return studioProfiles.find((profile) => profile.id === presetId) || null;
+};
+
+const findProfileVersion = (profile, versionId) => {
+  if (!profile) {
+    return null;
+  }
+  const preferredId = versionId || profile.defaultVersionId;
+  const chosen = profile.versions.find((version) => version.id === preferredId);
+  return chosen || profile.versions[0] || null;
+};
+
+const applyPresetConfig = ({ defaultConfig, userConfig, presetVersion }) => {
+  const baseConfig = {
+    ...defaultConfig,
+    ...(presetVersion?.config || {})
+  };
+  const mergedConfig = {
+    ...baseConfig,
+    ...userConfig
+  };
+
+  const lockedFields = new Set(presetVersion?.lockedFields || []);
+  lockedFields.forEach((field) => {
+    if (presetVersion?.config?.[field] !== undefined) {
+      mergedConfig[field] = presetVersion.config[field];
+    }
+  });
+
+  const editableFields = new Set(presetVersion?.editableFields || []);
+  if (editableFields.size > 0) {
+    Object.keys(mergedConfig).forEach((key) => {
+      const isDefaultKey = defaultConfig[key] !== undefined;
+      const isPresetKey = presetVersion?.config?.[key] !== undefined;
+      const isLocked = lockedFields.has(key);
+      const isEditable = editableFields.has(key);
+      if (!isLocked && !isEditable && !isDefaultKey && !isPresetKey) {
+        delete mergedConfig[key];
+      }
+    });
+  }
+
+  return mergedConfig;
+};
+
+const resolveModelName = ({ requestModel, presetVersion }) => {
+  const lockedModel = (presetVersion?.lockedFields || []).includes("model");
+  if (lockedModel) {
+    return presetVersion?.model || defaultModel;
+  }
+  return requestModel || presetVersion?.model || defaultModel;
+};
+
+app.get("/api/studio/profiles", (_req, res) => {
+  return res.json({
+    defaultModel,
+    defaultImageConfig,
+    profiles: studioProfiles
+  });
+});
 
 app.post("/api/generate", async (req, res) => {
   if (!apiKey) {
     return res.status(400).json({ error: "Missing GEMINI_API_KEY in config.json or env." });
   }
 
-  const { prompt, model, config: userConfig } = req.body || {};
+  const { prompt, model, config: userConfig, presetId, presetVersionId } = req.body || {};
   if (!prompt || typeof prompt !== "string") {
     return res.status(400).json({ error: "prompt is required." });
   }
 
-  const merged = { ...defaultImageConfig, ...(userConfig || {}) };
+  const normalizedUserConfig = toCamelImageConfig(userConfig || {});
+  const selectedProfile = findStudioProfile(presetId);
+  const selectedVersion = findProfileVersion(selectedProfile, presetVersionId);
+
+  const merged = selectedVersion
+    ? applyPresetConfig({
+        defaultConfig: defaultImageConfig,
+        userConfig: normalizedUserConfig,
+        presetVersion: selectedVersion
+      })
+    : { ...defaultImageConfig, ...normalizedUserConfig };
+
   if ("negativePrompt" in merged) {
     delete merged.negativePrompt;
   }
@@ -75,7 +333,10 @@ app.post("/api/generate", async (req, res) => {
 
   try {
     const ai = new GoogleGenAI({ apiKey });
-    const modelName = model || defaultModel;
+    const modelName = resolveModelName({
+      requestModel: model,
+      presetVersion: selectedVersion
+    });
     const { sampleCount: _sampleCount, numberOfImages: _number, ...restParams } = merged;
     const genConfig = {
       numberOfImages,
@@ -192,8 +453,16 @@ app.post("/api/generate", async (req, res) => {
     return res.json({
       images,
       request: {
-        model: model || defaultModel,
-        config: genConfig
+        model: modelName,
+        config: genConfig,
+        preset: selectedVersion
+          ? {
+              id: selectedProfile.id,
+              name: selectedProfile.name,
+              versionId: selectedVersion.id,
+              versionName: selectedVersion.name
+            }
+          : null
       }
     });
   } catch (error) {
@@ -202,8 +471,13 @@ app.post("/api/generate", async (req, res) => {
     const cause = error?.cause ? String(error.cause) : null;
     const code = error?.code || null;
     console.error("[ImageGen] Generate request snapshot:", {
-      model: model || defaultModel,
+      model: resolveModelName({
+        requestModel: model,
+        presetVersion: selectedVersion
+      }),
       promptPreview: prompt?.slice(0, 120),
+      presetId,
+      presetVersionId,
       config: { ...defaultImageConfig, ...(userConfig || {}) }
     });
     console.error("[ImageGen] Generate error:", {

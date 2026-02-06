@@ -49,7 +49,24 @@
       ],
       "avatar_prompt": "same character identity: young startup founder, messy hair, round glasses, hoodie, upbeat grin. head-and-shoulders portrait, satirical tech illustration, clean linework, vibrant but balanced colors",
       "portrait_prompt": "same character identity: young startup founder, messy hair, round glasses, hoodie, upbeat grin. full-body standing, sneakers and cheap laptop in hand, satirical tech illustration, clean linework",
-      "background_prompt": "tiny garage startup, mismatched desks, tangled cables, old PC tower, neon city glow through window, no people, satirical vibe"
+      "background_prompt": "tiny garage startup, mismatched desks, tangled cables, old PC tower, neon city glow through window, no people, satirical vibe",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:cbbf6ee997dc1479"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:149465fbaafc23e4"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:4639cd8c4f94ef9d"
+        }
+      }
     },
     {
       "id": "role_programmer",
@@ -69,7 +86,24 @@
       ],
       "avatar_prompt": "same character identity: thin coder, pale skin, messy hair, tired eyes, dark hoodie. head-and-shoulders portrait, satirical tech illustration, cool neon accents",
       "portrait_prompt": "same character identity: thin coder, pale skin, messy hair, tired eyes, dark hoodie. full-body standing, holding a mechanical keyboard, satirical tech illustration, cool neon accents",
-      "background_prompt": "dark coding room with multiple monitors, green terminal glow, energy drink cans, neon accents, no people"
+      "background_prompt": "dark coding room with multiple monitors, green terminal glow, energy drink cans, neon accents, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:675b29ac66813569"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:dae83350cb9493b7"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:b46c0d48d7eb54b0"
+        }
+      }
     },
     {
       "id": "role_rich_kid",
@@ -89,7 +123,24 @@
       ],
       "avatar_prompt": "same character identity: young wealthy heir, slick hair, designer suit, gold watch, smug smile. head-and-shoulders portrait, satirical illustration, crisp lighting",
       "portrait_prompt": "same character identity: young wealthy heir, slick hair, designer suit, gold watch, smug smile. full-body standing, luxury posture, satirical illustration, crisp lighting",
-      "background_prompt": "luxury penthouse office with marble desk, city skyline at night, ambient neon reflections, no people"
+      "background_prompt": "luxury penthouse office with marble desk, city skyline at night, ambient neon reflections, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:c1515f541e3609e1"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:e568c71f2e81acdd"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:42fb8f3fc1510f8b"
+        }
+      }
     },
     {
       "id": "role_influencer",
@@ -109,7 +160,24 @@
       ],
       "avatar_prompt": "same character identity: young influencer, long dyed hair, trendy outfit, confident gaze, phone in hand. head-and-shoulders portrait, satirical illustration, bright but balanced colors",
       "portrait_prompt": "same character identity: young influencer, long dyed hair, trendy outfit, confident gaze, phone in hand. full-body standing with ring light, satirical illustration, bright but balanced colors",
-      "background_prompt": "streaming studio with ring lights, LED panels, pastel props, camera gear, no people"
+      "background_prompt": "streaming studio with ring lights, LED panels, pastel props, camera gear, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:934ce55e3c10d9a3"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:9987bdf101977866"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:1b955777f40ca904"
+        }
+      }
     },
     {
       "id": "role_scammer",
@@ -129,7 +197,24 @@
       ],
       "avatar_prompt": "same character identity: slick pitchman, sharp suit, gelled hair, charming grin. head-and-shoulders portrait, satirical illustration",
       "portrait_prompt": "same character identity: slick pitchman, sharp suit, gelled hair, charming grin. full-body standing, holding a laser pointer and glossy pitch deck, satirical illustration",
-      "background_prompt": "startup demo stage with giant screen, spotlights, empty chairs, dramatic lighting, no people"
+      "background_prompt": "startup demo stage with giant screen, spotlights, empty chairs, dramatic lighting, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:7cfbbb1afb88aeff"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:a73b4b04fae75dcf"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:8bf4d13928082057"
+        }
+      }
     },
     {
       "id": "role_musk_fan",
@@ -148,7 +233,24 @@
       ],
       "avatar_prompt": "same character identity: space-obsessed founder, short hair, rocket jacket with patches, starry-eyed look. head-and-shoulders portrait, satirical illustration",
       "portrait_prompt": "same character identity: space-obsessed founder, short hair, rocket jacket with patches, starry-eyed look. full-body standing, holding a model rocket, satirical illustration",
-      "background_prompt": "space-tech lab with rocket parts, launch posters, cold blue light, no people"
+      "background_prompt": "space-tech lab with rocket parts, launch posters, cold blue light, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:c43944f8a62e2ea2"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:7e0a80a99662d9ac"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:10e8506e2f17a23c"
+        }
+      }
     },
     {
       "id": "role_boomer",
@@ -167,7 +269,24 @@
       ],
       "avatar_prompt": "same character identity: retired executive, gray hair, glasses, classic suit and tie, stern expression. head-and-shoulders portrait, satirical illustration",
       "portrait_prompt": "same character identity: retired executive, gray hair, glasses, classic suit and tie, stern expression. full-body standing, holding a floppy disk, satirical illustration",
-      "background_prompt": "old-school executive office with wood paneling, vintage computer, bookshelf, warm light, no people"
+      "background_prompt": "old-school executive office with wood paneling, vintage computer, bookshelf, warm light, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:baebad5c38a9af97"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:ad79b35537a45e95"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:33145a5526f37d3d"
+        }
+      }
     },
     {
       "id": "role_lizard",
@@ -186,7 +305,24 @@
       ],
       "avatar_prompt": "same character identity: reptilian humanoid in a business suit, subtle green skin, reptile eyes, calm demeanor. head-and-shoulders portrait, satirical illustration",
       "portrait_prompt": "same character identity: reptilian humanoid in a business suit, subtle green skin, reptile eyes, calm demeanor. full-body standing, satirical illustration",
-      "background_prompt": "underground control room with finance charts on screens, cold green light, no people"
+      "background_prompt": "underground control room with finance charts on screens, cold green light, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:33e3edeea3214eb9"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:1a975899949c2e16"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:b8e062c7f2baf7e2"
+        }
+      }
     },
     {
       "id": "role_time_traveler",
@@ -205,7 +341,24 @@
       ],
       "avatar_prompt": "same character identity: futuristic traveler, short silver hair, glowing wrist device, confident look. head-and-shoulders portrait, satirical sci-fi illustration",
       "portrait_prompt": "same character identity: futuristic traveler, short silver hair, glowing wrist device, confident look. full-body standing in tech gear, satirical sci-fi illustration",
-      "background_prompt": "futuristic lab with a time portal, blue light, floating particles, no people"
+      "background_prompt": "futuristic lab with a time portal, blue light, floating particles, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:1584bc7124fd4a7c"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:1f638ba326d7398b"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:650cb60f47983468"
+        }
+      }
     },
     {
       "id": "role_cat",
@@ -224,7 +377,24 @@
       ],
       "avatar_prompt": "same character identity: anthropomorphic tabby cat CEO, suit and tiny tie, confident expression. head-and-shoulders portrait, satirical illustration",
       "portrait_prompt": "same character identity: anthropomorphic tabby cat CEO, suit and tiny tie, confident expression. full-body standing, satirical illustration",
-      "background_prompt": "startup office with subtle cat toys, warm light, city view window, no people"
+      "background_prompt": "startup office with subtle cat toys, warm light, city view window, no people",
+      "prompt_versions": {
+        "avatar_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:2971690506f32f3d"
+        },
+        "portrait_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:d8d3ee3a23ae4385"
+        },
+        "background_prompt": {
+          "version": 1,
+          "last_updated": "2026-02-06",
+          "hash": "sha256:e0e85397de0da1ac"
+        }
+      }
     }
   ],
   "cards": [

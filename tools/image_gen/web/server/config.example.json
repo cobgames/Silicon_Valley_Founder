@@ -1,8 +1,13 @@
 {
-  "api_key": "AIzaSyApl_MawBHSnAS8ErEjaI9LmSzOfHZrC10",
+  "api_key": "YOUR_GEMINI_API_KEY",
   "proxy_url": "http://127.0.0.1:7897",
   "model": "imagen-4.0-generate-001",
+  "output_dir": "outputs",
+  "host": "0.0.0.0",
   "default_image_config": {
-    "numberOfImages": 1
-  }
+    "number_of_images": 1,
+    "aspect_ratio": "1:1",
+    "image_size": "1K"
+  },
+  "studio_profiles": []
 }
