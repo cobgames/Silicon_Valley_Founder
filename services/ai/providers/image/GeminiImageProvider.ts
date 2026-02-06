@@ -83,6 +83,11 @@ export class GeminiImageProvider extends BaseProvider implements IImageProvider 
         body.seed = request.seed;
       }
 
+      // Provider-specific passthrough params for advanced model controls.
+      if (request.params && typeof request.params === 'object') {
+        Object.assign(body, request.params);
+      }
+
       const response = await fetch(url, {
         method: 'POST',
         headers: {
@@ -138,14 +143,15 @@ export class GeminiImageProvider extends BaseProvider implements IImageProvider 
    * Generate cache key for request
    */
   private generateCacheKey(request: ImageGenerationRequest): string {
-    const parts = [
-      this.name,
-      this.config.model,
-      request.prompt,
-      request.negativePrompt || '',
-      request.aspectRatio || '1:1',
-      request.seed || 'random',
-    ];
+      const parts = [
+        this.name,
+        this.config.model,
+        request.prompt,
+        request.negativePrompt || '',
+        request.aspectRatio || '1:1',
+        request.seed || 'random',
+        request.params ? JSON.stringify(request.params) : '',
+      ];
     return `image:${parts.join(':')}`;
   }
 

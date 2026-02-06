@@ -184,17 +184,15 @@ async function testRoleImageGeneration() {
     log.data('最终图片路径', result.finalAsset.path);
 
     if (result.stage1) {
-      log.data('阶段 1 - 提示词', result.stage1.output.enhancedPrompt.substring(0, 100) + '...');
-      log.data('阶段 1 - 使用模型', result.stage1.model);
+      log.data('阶段 1 - 提示词', result.stage1.enhancedPrompt.substring(0, 100) + '...');
     }
 
     if (result.stage2) {
-      log.data('阶段 2 - 原始图片', result.stage2.output.rawImagePath);
-      log.data('阶段 2 - 使用模型', result.stage2.model);
+      log.data('阶段 2 - 原始图片', result.stage2.rawImagePath);
     }
 
     if (result.stage3) {
-      log.data('阶段 3 - 处理后图片', result.stage3.output.processedImagePath);
+      log.data('阶段 3 - 处理后图片', result.stage3.processedImagePath);
     }
 
     log.success('✅ 角色图片生成测试通过');
@@ -337,13 +335,16 @@ async function testSimpleImageGeneration() {
     log.step('开始生成');
     const startTime = Date.now();
 
-    const result = await generateImage(request);
+    const result = await generateImage(request.prompt, {
+      projectId: request.projectId,
+      aspectRatio: request.aspectRatio,
+    });
 
     const duration = ((Date.now() - startTime) / 1000).toFixed(2);
     log.success(`生成完成！耗时: ${duration} 秒`);
 
-    log.data('图片路径', result.imagePath);
-    log.data('生成 ID', result.generationId);
+    log.data('图片 URL', result.url ?? '(none)');
+    log.data('图片 Base64', result.base64 ? `length=${result.base64.length}` : '(none)');
 
     log.success('✅ 简单图片生成测试通过');
     return result;

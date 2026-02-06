@@ -17,6 +17,57 @@ import { StorageError } from '../infrastructure/errors';
 const generationRecords = new Map<string, GenerationRecord>();
 const projectIndex = new Map<string, Set<string>>();
 const assetIndex = new Map<string, Set<string>>();
+const HISTORY_STORAGE_KEY = 'ai_generation_history_v1';
+let storageInitialized = false;
+
+function canUseLocalStorage(): boolean {
+  return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
+}
+
+function rebuildIndexes(): void {
+  projectIndex.clear();
+  assetIndex.clear();
+  for (const record of generationRecords.values()) {
+    if (!projectIndex.has(record.projectId)) {
+      projectIndex.set(record.projectId, new Set());
+    }
+    projectIndex.get(record.projectId)!.add(record.id);
+
+    const assetKey = `${record.projectId}:${record.assetType}:${record.assetId}`;
+    if (!assetIndex.has(assetKey)) {
+      assetIndex.set(assetKey, new Set());
+    }
+    assetIndex.get(assetKey)!.add(record.id);
+  }
+}
+
+function persistHistoryToLocalStorage(): void {
+  if (!canUseLocalStorage()) return;
+  try {
+    const records = Array.from(generationRecords.values());
+    window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(records));
+  } catch (error) {
+    console.warn('[GenerationHistory] Failed to persist history:', error);
+  }
+}
+
+function loadHistoryFromLocalStorage(): void {
+  if (storageInitialized || !canUseLocalStorage()) return;
+  storageInitialized = true;
+  try {
+    const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (!raw) return;
+    const records = JSON.parse(raw) as GenerationRecord[];
+    generationRecords.clear();
+    for (const record of records) {
+      if (!record?.id) continue;
+      generationRecords.set(record.id, record);
+    }
+    rebuildIndexes();
+  } catch (error) {
+    console.warn('[GenerationHistory] Failed to load persisted history:', error);
+  }
+}
 
 // ============================================================================
 // Generation History Operations
@@ -27,21 +78,11 @@ export class GenerationHistory {
    * Save a generation record
    */
   async save(record: GenerationRecord): Promise<void> {
+    loadHistoryFromLocalStorage();
     try {
       generationRecords.set(record.id, record);
-
-      // Update project index
-      if (!projectIndex.has(record.projectId)) {
-        projectIndex.set(record.projectId, new Set());
-      }
-      projectIndex.get(record.projectId)!.add(record.id);
-
-      // Update asset index
-      const assetKey = `${record.projectId}:${record.assetType}:${record.assetId}`;
-      if (!assetIndex.has(assetKey)) {
-        assetIndex.set(assetKey, new Set());
-      }
-      assetIndex.get(assetKey)!.add(record.id);
+      rebuildIndexes();
+      persistHistoryToLocalStorage();
 
       console.log(`[GenerationHistory] Saved record: ${record.id}`);
     } catch (error) {
@@ -56,6 +97,7 @@ export class GenerationHistory {
    * Get a generation record by ID
    */
   async getById(id: string): Promise<GenerationRecord | null> {
+    loadHistoryFromLocalStorage();
     return generationRecords.get(id) || null;
   }
 
@@ -63,6 +105,7 @@ export class GenerationHistory {
    * Query generation records
    */
   async query(query: GenerationQuery): Promise<GenerationHistoryResult> {
+    loadHistoryFromLocalStorage();
     try {
       let records = Array.from(generationRecords.values());
 
@@ -156,25 +199,15 @@ export class GenerationHistory {
    * Delete a generation record
    */
   async delete(id: string): Promise<boolean> {
+    loadHistoryFromLocalStorage();
     const record = generationRecords.get(id);
     if (!record) return false;
 
     try {
       // Remove from main storage
       generationRecords.delete(id);
-
-      // Remove from project index
-      const projectRecordIds = projectIndex.get(record.projectId);
-      if (projectRecordIds) {
-        projectRecordIds.delete(id);
-      }
-
-      // Remove from asset index
-      const assetKey = `${record.projectId}:${record.assetType}:${record.assetId}`;
-      const assetRecordIds = assetIndex.get(assetKey);
-      if (assetRecordIds) {
-        assetRecordIds.delete(id);
-      }
+      rebuildIndexes();
+      persistHistoryToLocalStorage();
 
       console.log(`[GenerationHistory] Deleted record: ${id}`);
       return true;
@@ -215,9 +248,13 @@ export class GenerationHistory {
    * Clear all records (for testing)
    */
   async clear(): Promise<void> {
+    loadHistoryFromLocalStorage();
     generationRecords.clear();
     projectIndex.clear();
     assetIndex.clear();
+    if (canUseLocalStorage()) {
+      window.localStorage.removeItem(HISTORY_STORAGE_KEY);
+    }
   }
 }
 

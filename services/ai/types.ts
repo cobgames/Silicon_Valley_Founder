@@ -63,6 +63,7 @@ export interface ImageGenerationRequest {
   numImages?: number;
   style?: string;
   seed?: number;
+  params?: Record<string, unknown>;
 }
 
 export interface GeneratedImage {

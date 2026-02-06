@@ -17,11 +17,15 @@ type StudioTab = 'cards' | 'story' | 'game' | 'batch' | 'history' | 'settings';
 interface AIContentStudioProps {
   projectId?: string;
   onClose?: () => void;
+  embedded?: boolean;
+  showHeader?: boolean;
 }
 
 export const AIContentStudio: React.FC<AIContentStudioProps> = ({
   projectId = 'sv-founder',
-  onClose
+  onClose,
+  embedded = false,
+  showHeader = true,
 }) => {
   const [activeTab, setActiveTab] = useState<StudioTab>('cards');
 
@@ -34,31 +38,40 @@ export const AIContentStudio: React.FC<AIContentStudioProps> = ({
     { id: 'settings' as StudioTab, label: '配置', icon: Settings },
   ];
 
+  const rootClass = embedded
+    ? 'w-full h-full'
+    : 'fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4';
+  const shellClass = embedded
+    ? 'bg-gradient-to-br from-gray-900 to-gray-800 w-full h-full flex flex-col overflow-hidden border border-gray-700'
+    : 'bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl shadow-2xl w-full max-w-7xl h-[90vh] flex flex-col overflow-hidden border border-gray-700';
+
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl shadow-2xl w-full max-w-7xl h-[90vh] flex flex-col overflow-hidden border border-gray-700">
+    <div className={rootClass}>
+      <div className={shellClass}>
 
         {/* 头部 */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-700 bg-gray-900/50">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-              <Wand2 className="w-6 h-6 text-white" />
+        {showHeader && (
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-700 bg-gray-900/50">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                <Wand2 className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-white">AI 内容生成工作室</h1>
+                <p className="text-sm text-gray-400">项目: {projectId}</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl font-bold text-white">AI 内容生成工作室</h1>
-              <p className="text-sm text-gray-400">项目: {projectId}</p>
-            </div>
-          </div>
 
-          {onClose && (
-            <button
-              onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white transition-colors"
-            >
-              关闭
-            </button>
-          )}
-        </div>
+            {onClose && (
+              <button
+                onClick={onClose}
+                className="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white transition-colors"
+              >
+                关闭
+              </button>
+            )}
+          </div>
+        )}
 
         {/* 主体内容 */}
         <div className="flex flex-1 overflow-hidden">

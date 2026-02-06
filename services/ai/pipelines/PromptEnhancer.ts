@@ -17,10 +17,16 @@ import { PromptGenerationError } from '../infrastructure/errors';
 export class PromptEnhancer {
   constructor(private textProvider: ITextProvider) {}
 
+  private readonly defaultTemperature = 0.7;
+  private readonly defaultMaxTokens = 500;
+
   /**
    * Enhance a prompt for image generation
    */
-  async enhance(input: PromptGenerationInput): Promise<PromptGenerationOutput> {
+  async enhance(
+    input: PromptGenerationInput,
+    options?: { temperature?: number; maxTokens?: number }
+  ): Promise<PromptGenerationOutput> {
     try {
       const systemPrompt = this.buildSystemPrompt(input);
       const userPrompt = this.buildUserPrompt(input);
@@ -28,8 +34,8 @@ export class PromptEnhancer {
       const response = await this.textProvider.generate({
         prompt: userPrompt,
         systemPrompt,
-        temperature: 0.7,
-        maxTokens: 500,
+        temperature: options?.temperature ?? this.defaultTemperature,
+        maxTokens: options?.maxTokens ?? this.defaultMaxTokens,
         format: 'json',
         schema: {
           type: 'object',

@@ -21,6 +21,7 @@ interface AdminState {
   selectCategory: (cat: AssetCategory) => void;
   selectAsset: (id: string | null) => void;
   setSearch: (q: string) => void;
+  replaceProjectContent: (projectId: string, content: PgcSeriesContent) => void;
 }
 
 export const useAdminStore = create<AdminState>((set) => ({
@@ -63,6 +64,30 @@ export const useAdminStore = create<AdminState>((set) => ({
   selectCategory: (cat) => set({ selectedCategory: cat, selectedAssetId: null, searchQuery: '' }),
   selectAsset: (id) => set({ selectedAssetId: id }),
   setSearch: (q) => set({ searchQuery: q }),
+  replaceProjectContent: (projectId, content) => set((state) => {
+    if (!state.projectData[projectId]) return state;
+    const nextProjectData = {
+      ...state.projectData,
+      [projectId]: content,
+    };
+    const nextProjects = state.projects.map((project) =>
+      project.id === projectId
+        ? {
+            ...project,
+            title: content.bundle.ruleset.title,
+            roleCount: content.bundle.roles?.length ?? 0,
+            cardCount: content.bundle.cards.length,
+            endingCount: content.bundle.endings.length,
+          }
+        : project
+    );
+    return {
+      projectData: nextProjectData,
+      projects: nextProjects,
+      selectedAssetId: null,
+      searchQuery: '',
+    };
+  }),
 }));
 
 // ============================================================================
