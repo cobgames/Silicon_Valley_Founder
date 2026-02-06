@@ -62,21 +62,27 @@ export class OllamaTextProvider extends BaseProvider implements ITextProvider {
   private async executeGeneration(request: TextGenerationRequest): Promise<TextGenerationResponse> {
     const model = this.config.model || 'llama2';
     const baseUrl = this.config.baseUrl || 'http://localhost:11434';
-    const url = `${baseUrl}/api/generate`;
+    const url = `${baseUrl}/api/chat`;
 
-    // Construct prompt with system message if provided
-    let fullPrompt = request.prompt;
+    // Build messages array for chat API
+    const messages: Array<{ role: string; content: string }> = [];
     if (request.systemPrompt) {
-      fullPrompt = `${request.systemPrompt}\n\n${request.prompt}`;
+      messages.push({ role: 'system', content: request.systemPrompt });
     }
+    messages.push({ role: 'user', content: request.prompt });
+
+    // For thinking models (e.g. qwen3), num_predict includes thinking tokens.
+    // Local models have no cost per token, so use a generous minimum.
+    const requestedTokens = request.maxTokens ?? 4096;
+    const numPredict = Math.max(requestedTokens, 4096);
 
     const body: any = {
       model,
-      prompt: fullPrompt,
+      messages,
       stream: false,
       options: {
         temperature: request.temperature ?? 0.7,
-        num_predict: request.maxTokens ?? 2048,
+        num_predict: numPredict,
       },
     };
 
@@ -91,7 +97,7 @@ export class OllamaTextProvider extends BaseProvider implements ITextProvider {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(this.config.timeout || 60000), // Longer timeout for local models
+      signal: AbortSignal.timeout(this.config.timeout || 120000),
     });
 
     if (!response.ok) {
@@ -100,8 +106,8 @@ export class OllamaTextProvider extends BaseProvider implements ITextProvider {
 
     const data = await response.json();
 
-    // Extract text from response
-    const text = data.response || '';
+    // Chat API returns message.content
+    const text = data.message?.content || '';
 
     if (!text) {
       throw new APIError(
@@ -124,6 +130,7 @@ export class OllamaTextProvider extends BaseProvider implements ITextProvider {
       usage,
       metadata: {
         model,
+        thinking: data.message?.thinking,
         totalDuration: data.total_duration,
         loadDuration: data.load_duration,
         evalDuration: data.eval_duration,

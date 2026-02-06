@@ -146,68 +146,83 @@ function getDefaultConfig(): AIConfig {
 // Environment Variable Loading
 // ============================================================================
 
+/**
+ * 获取环境变量（兼容浏览器和 Node.js）
+ */
+function getEnv(key: string): string | undefined {
+  // Node.js 环境
+  if (typeof process !== 'undefined' && process.env) {
+    return process.env[key];
+  }
+  // 浏览器环境（Vite）
+  if (typeof import.meta !== 'undefined' && import.meta.env) {
+    return import.meta.env[key] as string | undefined;
+  }
+  return undefined;
+}
+
 function loadFromEnv(): Partial<AIConfig> {
   const config: Partial<AIConfig> = {
     text: {
-      defaultProvider: (import.meta.env.AI_TEXT_PROVIDER as TextProviderType) || 'gemini',
+      defaultProvider: (getEnv('AI_TEXT_PROVIDER') as TextProviderType) || 'gemini',
       providers: {},
     },
     image: {
-      defaultProvider: (import.meta.env.AI_IMAGE_PROVIDER as ImageProviderType) || 'gemini',
+      defaultProvider: (getEnv('AI_IMAGE_PROVIDER') as ImageProviderType) || 'gemini',
       providers: {},
     },
   };
 
   // Gemini configuration
-  if (import.meta.env.GEMINI_API_KEY) {
+  if (getEnv('GEMINI_API_KEY')) {
     config.text!.providers!.gemini = {
-      apiKey: import.meta.env.GEMINI_API_KEY,
-      model: import.meta.env.GEMINI_TEXT_MODEL || 'gemini-1.5-flash',
+      apiKey: getEnv('GEMINI_API_KEY'),
+      model: getEnv('GEMINI_TEXT_MODEL') || 'gemini-1.5-flash',
     };
     config.image!.providers!.gemini = {
-      apiKey: import.meta.env.GEMINI_API_KEY,
-      model: import.meta.env.GEMINI_IMAGE_MODEL || 'imagen-3.0-generate-001',
+      apiKey: getEnv('GEMINI_API_KEY'),
+      model: getEnv('GEMINI_IMAGE_MODEL') || 'imagen-3.0-generate-001',
     };
   }
 
   // OpenAI configuration
-  if (import.meta.env.OPENAI_API_KEY) {
+  if (getEnv('OPENAI_API_KEY')) {
     config.text!.providers!.openai = {
-      apiKey: import.meta.env.OPENAI_API_KEY,
-      model: import.meta.env.OPENAI_MODEL || 'gpt-4',
-      baseUrl: import.meta.env.OPENAI_BASE_URL,
+      apiKey: getEnv('OPENAI_API_KEY'),
+      model: getEnv('OPENAI_MODEL') || 'gpt-4',
+      baseUrl: getEnv('OPENAI_BASE_URL'),
     };
   }
 
   // Ollama configuration
-  if (import.meta.env.OLLAMA_BASE_URL) {
+  if (getEnv('OLLAMA_BASE_URL')) {
     config.text!.providers!.ollama = {
-      baseUrl: import.meta.env.OLLAMA_BASE_URL,
-      model: import.meta.env.OLLAMA_MODEL || 'llama2',
+      baseUrl: getEnv('OLLAMA_BASE_URL'),
+      model: getEnv('OLLAMA_MODEL') || 'llama2',
     };
   }
 
   // Claude configuration
-  if (import.meta.env.CLAUDE_API_KEY) {
+  if (getEnv('CLAUDE_API_KEY')) {
     config.text!.providers!.claude = {
-      apiKey: import.meta.env.CLAUDE_API_KEY,
-      model: import.meta.env.CLAUDE_MODEL || 'claude-3-5-sonnet-20241022',
+      apiKey: getEnv('CLAUDE_API_KEY'),
+      model: getEnv('CLAUDE_MODEL') || 'claude-3-5-sonnet-20241022',
     };
   }
 
   // Stable Diffusion configuration
-  if (import.meta.env.SD_BASE_URL) {
+  if (getEnv('SD_BASE_URL')) {
     config.image!.providers!['stable-diffusion'] = {
-      baseUrl: import.meta.env.SD_BASE_URL,
-      apiKey: import.meta.env.SD_API_KEY,
+      baseUrl: getEnv('SD_BASE_URL'),
+      apiKey: getEnv('SD_API_KEY'),
     };
   }
 
   // Banana configuration
-  if (import.meta.env.BANANA_API_KEY) {
+  if (getEnv('BANANA_API_KEY')) {
     config.image!.providers!.banana = {
-      apiKey: import.meta.env.BANANA_API_KEY,
-      modelKey: import.meta.env.BANANA_MODEL_KEY,
+      apiKey: getEnv('BANANA_API_KEY'),
+      modelKey: getEnv('BANANA_MODEL_KEY'),
     };
   }
 

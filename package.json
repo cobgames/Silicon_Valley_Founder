@@ -12,7 +12,9 @@
     "validate:pack": "tsx tools/validate-pack.ts",
     "reskin:warring-realms": "tsx tools/reskin-warring-realms.ts",
     "test:platform": "vite test-platform.html",
-    "verify:ai": "tsx services/ai/verify.ts"
+    "verify:ai": "tsx services/ai/verify.ts",
+    "test:ai": "tsx tools/test-ai-service.ts",
+    "test:ollama": "tsx tools/test-ollama-prompt.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.94.0",
