@@ -7,6 +7,8 @@ interface Props {
   snapshots: PublishSnapshot[];
   onClose: () => void;
   onRollback: (snapshot: PublishSnapshot) => void;
+  onExport: () => void;
+  onImport: (file: File) => void;
 }
 
 export const PublishHistoryPanel: React.FC<Props> = ({
@@ -15,6 +17,8 @@ export const PublishHistoryPanel: React.FC<Props> = ({
   snapshots,
   onClose,
   onRollback,
+  onExport,
+  onImport,
 }) => {
   if (!open) return null;
 
@@ -27,6 +31,22 @@ export const PublishHistoryPanel: React.FC<Props> = ({
             <p>{projectTitle || '未选择项目'}</p>
           </div>
           <div className="admin-modal-actions">
+            <button
+              className="admin-btn"
+              onClick={() => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'application/json,.json';
+                input.onchange = () => {
+                  const file = input.files?.[0];
+                  if (file) onImport(file);
+                };
+                input.click();
+              }}
+            >
+              导入 JSON
+            </button>
+            <button className="admin-btn" onClick={onExport}>导出 JSON</button>
             <button className="admin-btn" onClick={onClose}>关闭</button>
           </div>
         </div>
@@ -72,4 +92,3 @@ export const PublishHistoryPanel: React.FC<Props> = ({
     </div>
   );
 };
-

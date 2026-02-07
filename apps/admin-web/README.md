@@ -14,8 +14,17 @@
 - 发布门禁：检查提示词版本与图片产物完整性
 - 门禁阻断：门禁不通过时“发布”按钮不可用
 - 发布快照：发布时自动保存快照，可在“发布历史”执行回滚
+- 快照导入导出：支持 JSON 导出与跨机器导入回滚
 - 运营指标：顶栏显示失败率、平均时延、P95 时延、总成本、成功率
 - 模型关键设置：项目级 Provider/Model/Temperature/MaxTokens + 图像关键参数
+
+## 账单口径配置
+- 为使用真实账单成本，请在前端环境变量中配置：
+  - `VITE_BILLING_API_BASE_URL`
+  - `VITE_BILLING_API_KEY`（可选）
+- 账单 API 约定：
+  - `GET {VITE_BILLING_API_BASE_URL}/projects/{projectId}/summary`
+  - 返回字段至少包含：`totalCost`（或 `total_cost`），可选：`currency`、`source`、`lastSyncedAt`
 
 ## 启动方式
 ```bash

@@ -1,4 +1,5 @@
 import { generationHistory } from '@/services/ai/storage/GenerationHistory';
+import { fetchProjectBillingSummary, type BillingStatus } from './billingService';
 
 type GenerationStage = 'prompt' | 'image';
 type GenerationStatus = 'success' | 'error';
@@ -20,7 +21,11 @@ export interface ProjectMetricsSummary {
   failureRate: number;
   averageLatencyMs: number;
   p95LatencyMs: number;
-  totalCost: number;
+  totalCost: number | null;
+  currency: string;
+  billingSource: string;
+  billingStatus: BillingStatus;
+  billingErrorMessage?: string;
   totalGenerations: number;
 }
 
@@ -81,7 +86,10 @@ export async function getProjectMetricsSummary(projectId: string): Promise<Proje
     : 0;
   const p95LatencyMs = Math.round(computePercentile(latencies, 95));
 
-  const projectStats = await generationHistory.getProjectStats(projectId);
+  const [projectStats, billing] = await Promise.all([
+    generationHistory.getProjectStats(projectId),
+    fetchProjectBillingSummary(projectId),
+  ]);
 
   return {
     totalRuns,
@@ -89,8 +97,11 @@ export async function getProjectMetricsSummary(projectId: string): Promise<Proje
     failureRate: totalRuns > 0 ? failureCount / totalRuns : 0,
     averageLatencyMs,
     p95LatencyMs,
-    totalCost: Number(projectStats.totalCost || 0),
+    totalCost: billing.totalCost,
+    currency: billing.currency,
+    billingSource: billing.source,
+    billingStatus: billing.status,
+    billingErrorMessage: billing.errorMessage,
     totalGenerations: Number(projectStats.totalGenerations || 0),
   };
 }
-

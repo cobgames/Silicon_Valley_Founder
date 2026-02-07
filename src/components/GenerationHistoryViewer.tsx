@@ -5,67 +5,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { History, Search, Filter, Eye, Download, Trash2, RefreshCw, ChevronDown, ChevronRight } from 'lucide-react';
+import type { GenerationRecord, GenerationHistoryResult } from '../../services/ai/storage/types';
 
 interface GenerationHistoryViewerProps {
   projectId: string;
-}
-
-// 生成记录类型（简化版，实际应该从 services/ai/storage/types.ts 导入）
-interface GenerationRecord {
-  id: string;
-  projectId: string;
-  assetType: 'card' | 'role' | 'ending';
-  assetId: string;
-
-  stage1: {
-    input: {
-      gameStyle: string;
-      cardContext: string;
-      themeId: string;
-    };
-    output: {
-      enhancedPrompt: string;
-      negativePrompt?: string;
-    };
-    model: string;
-    timestamp: number;
-  };
-
-  stage2: {
-    input: {
-      prompt: string;
-      params: any;
-    };
-    output: {
-      rawImagePath: string;
-      seed?: number;
-    };
-    model: string;
-    timestamp: number;
-  };
-
-  stage3: {
-    operations: Array<{
-      type: 'resize' | 'compress' | 'convert';
-      params: any;
-    }>;
-    output: {
-      processedImagePath: string;
-    };
-    timestamp: number;
-  };
-
-  finalAsset: {
-    path: string;
-    url?: string;
-  };
-
-  metadata: {
-    createdAt: number;
-    createdBy: string;
-    tags: string[];
-    version: number;
-  };
 }
 
 type FilterType = 'all' | 'card' | 'role' | 'ending';
@@ -133,7 +76,13 @@ export const GenerationHistoryViewer: React.FC<GenerationHistoryViewerProps> = (
         projectId,
       });
 
-      setRecords(history);
+      // 兼容两种返回格式：
+      // 1) 新格式: { records, total, hasMore }
+      // 2) 旧格式: GenerationRecord[]
+      const nextRecords = Array.isArray(history)
+        ? history
+        : ((history as GenerationHistoryResult)?.records ?? []);
+      setRecords(nextRecords as GenerationRecord[]);
     } catch (err) {
       setError(err instanceof Error ? err.message : '加载历史失败');
       console.error('加载生成历史错误:', err);

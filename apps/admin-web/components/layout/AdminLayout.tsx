@@ -11,6 +11,8 @@ import { PublishHistoryPanel } from './PublishHistoryPanel';
 import { ModelSettingsPanel } from './ModelSettingsPanel';
 import {
   createPublishSnapshot,
+  exportPublishSnapshotsJSON,
+  importPublishSnapshotsJSON,
   listPublishSnapshots,
   type PublishSnapshot,
 } from '../../services/publishSnapshot';
@@ -105,6 +107,26 @@ export const AdminLayout: React.FC = () => {
     window.alert(`已回滚到快照 ${snapshot.id}。`);
   };
 
+  const handleExportSnapshots = () => {
+    if (!selectedProjectId) return;
+    const json = exportPublishSnapshotsJSON(selectedProjectId);
+    const blob = new Blob([json], { type: 'application/json' });
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = `publish_snapshots_${selectedProjectId}_${Date.now()}.json`;
+    link.click();
+    URL.revokeObjectURL(href);
+  };
+
+  const handleImportSnapshots = async (file: File) => {
+    if (!selectedProjectId) return;
+    const raw = await file.text();
+    const result = importPublishSnapshotsJSON(raw, { projectId: selectedProjectId });
+    setSnapshots(listPublishSnapshots(selectedProjectId));
+    window.alert(`导入完成：新增 ${result.imported}，跳过 ${result.skipped}`);
+  };
+
   const handlePublish = () => {
     if (!selectedProjectId || gateReport?.projectId !== selectedProjectId || !gateReport.pass) {
       setGateOpen(true);
@@ -129,8 +151,14 @@ export const AdminLayout: React.FC = () => {
   const failureRate = metrics ? `${(metrics.failureRate * 100).toFixed(1)}%` : '--';
   const avgLatency = metrics ? `${metrics.averageLatencyMs}ms` : '--';
   const p95Latency = metrics ? `${metrics.p95LatencyMs}ms` : '--';
-  const totalCost = metrics ? metrics.totalCost.toFixed(2) : '--';
+  const totalCost = metrics?.totalCost != null ? `${metrics.totalCost.toFixed(2)} ${metrics.currency}` : '--';
   const successRate = metrics ? `${(metrics.successRate * 100).toFixed(1)}%` : '--';
+  const billingStatus = metrics?.billingStatus || 'unconfigured';
+  const billingStatusLabel = billingStatus === 'live'
+    ? `账单源: ${metrics?.billingSource || 'api'}`
+    : billingStatus === 'error'
+      ? `账单异常: ${metrics?.billingErrorMessage || 'unknown'}`
+      : '账单未接入';
 
   const handleSettingsSaved = (settings: ProjectModelSettings) => {
     setModelSettings(settings);
@@ -213,6 +241,9 @@ export const AdminLayout: React.FC = () => {
               <span className="admin-metric-label">成功率</span>
               <span className="admin-metric-value">{successRate}</span>
             </div>
+            <span className={`admin-badge ${billingStatus === 'live' ? 'green' : billingStatus === 'error' ? 'red' : 'yellow'}`}>
+              {billingStatusLabel}
+            </span>
             {metricsLoading && <span className="admin-badge">加载中</span>}
           </div>
         </div>
@@ -248,6 +279,8 @@ export const AdminLayout: React.FC = () => {
         snapshots={snapshots}
         onClose={() => setHistoryOpen(false)}
         onRollback={handleRollback}
+        onExport={handleExportSnapshots}
+        onImport={handleImportSnapshots}
       />
       <ModelSettingsPanel
         open={settingsOpen}

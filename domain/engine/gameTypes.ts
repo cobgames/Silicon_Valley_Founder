@@ -27,6 +27,12 @@ export interface Condition {
   val?: number;
 }
 
+export interface PromptVersionMeta {
+  version: number;
+  last_updated?: string;
+  hash?: string;
+}
+
 export interface Choice {
   text: string;
   effects: Effect;
@@ -48,6 +54,9 @@ export interface Card {
   config?: {
     unique?: boolean;
   };
+  prompt_versions?: {
+    image_prompt?: PromptVersionMeta;
+  };
 }
 
 export interface Role {
@@ -61,6 +70,11 @@ export interface Role {
   avatar_prompt: string;
   portrait_prompt?: string;
   background_prompt?: string;
+  prompt_versions?: {
+    avatar_prompt?: PromptVersionMeta;
+    portrait_prompt?: PromptVersionMeta;
+    background_prompt?: PromptVersionMeta;
+  };
 }
 
 export type EndingType =
@@ -79,6 +93,9 @@ export interface Ending {
   text: string;
   image_prompt: string;
   source_story?: string;
+  prompt_versions?: {
+    image_prompt?: PromptVersionMeta;
+  };
 }
 
 export type GameMode = 'NORMAL' | 'DAILY' | 'CUSTOM';

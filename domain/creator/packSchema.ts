@@ -49,6 +49,34 @@ const ChoiceSchema = z
   })
   .strict();
 
+const PromptVersionMetaSchema = z
+  .object({
+    version: z.number().int().positive(),
+    last_updated: z.string().min(1).optional(),
+    hash: z.string().min(1).optional()
+  })
+  .strict();
+
+const CardPromptVersionsSchema = z
+  .object({
+    image_prompt: PromptVersionMetaSchema.optional()
+  })
+  .strict();
+
+const RolePromptVersionsSchema = z
+  .object({
+    avatar_prompt: PromptVersionMetaSchema.optional(),
+    portrait_prompt: PromptVersionMetaSchema.optional(),
+    background_prompt: PromptVersionMetaSchema.optional()
+  })
+  .strict();
+
+const EndingPromptVersionsSchema = z
+  .object({
+    image_prompt: PromptVersionMetaSchema.optional()
+  })
+  .strict();
+
 const CardSchema = z
   .object({
     id: z.string().min(1),
@@ -56,6 +84,7 @@ const CardSchema = z
     text: z.string().min(1),
     weight: z.number().int().positive(),
     image_prompt: z.string().min(1),
+    prompt_versions: CardPromptVersionsSchema.optional(),
     left: ChoiceSchema,
     right: ChoiceSchema,
     conditions: ConditionSchema.optional(),
@@ -77,6 +106,7 @@ const EndingSchema = z
     condition: ConditionSchema.optional(),
     text: z.string().min(1),
     image_prompt: z.string().min(1),
+    prompt_versions: EndingPromptVersionsSchema.optional(),
     source_story: z.string().min(1).optional()
   })
   .strict();
@@ -99,7 +129,8 @@ const RoleSchema = z
     start_tags: z.array(z.string().min(1)),
     avatar_prompt: z.string().min(1),
     portrait_prompt: z.string().min(1).optional(),
-    background_prompt: z.string().min(1).optional()
+    background_prompt: z.string().min(1).optional(),
+    prompt_versions: RolePromptVersionsSchema.optional()
   })
   .strict();
 

@@ -11,6 +11,18 @@ export interface PublishSnapshot {
   modelSettings?: Record<string, unknown>;
 }
 
+export interface PublishSnapshotExportPayload {
+  schemaVersion: '1.0';
+  exportedAt: number;
+  source: 'admin-web';
+  snapshots: PublishSnapshot[];
+}
+
+export interface ImportPublishSnapshotsResult {
+  imported: number;
+  skipped: number;
+}
+
 interface CreatePublishSnapshotInput {
   projectId: string;
   projectTitle: string;
@@ -80,3 +92,74 @@ export function getPublishSnapshot(snapshotId: string): PublishSnapshot | null {
   return snapshots.find((item) => item.id === snapshotId) ?? null;
 }
 
+function isObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isValidSnapshot(value: unknown): value is PublishSnapshot {
+  if (!isObject(value)) return false;
+  const candidate = value as Partial<PublishSnapshot>;
+  return typeof candidate.id === 'string'
+    && typeof candidate.projectId === 'string'
+    && typeof candidate.projectTitle === 'string'
+    && typeof candidate.createdAt === 'number'
+    && isObject(candidate.gateReport)
+    && isObject(candidate.content);
+}
+
+export function exportPublishSnapshotsPayload(projectId?: string): PublishSnapshotExportPayload {
+  return {
+    schemaVersion: '1.0',
+    exportedAt: Date.now(),
+    source: 'admin-web',
+    snapshots: listPublishSnapshots(projectId),
+  };
+}
+
+export function exportPublishSnapshotsJSON(projectId?: string): string {
+  return JSON.stringify(exportPublishSnapshotsPayload(projectId), null, 2);
+}
+
+export function importPublishSnapshotsJSON(
+  raw: string,
+  options?: { projectId?: string }
+): ImportPublishSnapshotsResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error('导入失败：JSON 格式不合法。');
+  }
+
+  const payload = parsed as Partial<PublishSnapshotExportPayload>;
+  const rawSnapshots = Array.isArray(payload?.snapshots) ? payload.snapshots : [];
+  const allowedProjectId = options?.projectId;
+
+  const existing = loadSnapshots();
+  const seenIds = new Set(existing.map((item) => item.id));
+  const merged = [...existing];
+  let imported = 0;
+  let skipped = 0;
+
+  for (const rawItem of rawSnapshots) {
+    if (!isValidSnapshot(rawItem)) {
+      skipped += 1;
+      continue;
+    }
+    if (allowedProjectId && rawItem.projectId !== allowedProjectId) {
+      skipped += 1;
+      continue;
+    }
+    if (seenIds.has(rawItem.id)) {
+      skipped += 1;
+      continue;
+    }
+    merged.push(rawItem);
+    seenIds.add(rawItem.id);
+    imported += 1;
+  }
+
+  const next = merged.sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_SNAPSHOTS);
+  saveSnapshots(next);
+  return { imported, skipped };
+}
