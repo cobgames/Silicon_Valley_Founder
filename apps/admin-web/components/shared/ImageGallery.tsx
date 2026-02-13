@@ -4,9 +4,22 @@ import type { ImageVersion } from '../../types';
 interface Props {
   images: ImageVersion[];
   promptVersion: number;
+  activeImageKey?: string | null;
+  onUseAsAsset?: (image: ImageVersion) => void;
+  onFinalizeAsAsset?: (image: ImageVersion) => void | Promise<void>;
+  finalizingImageKey?: string | null;
+  onRevealImagePath?: (image: ImageVersion) => void | Promise<void>;
 }
 
-export const ImageGallery: React.FC<Props> = ({ images, promptVersion }) => {
+export const ImageGallery: React.FC<Props> = ({
+  images,
+  promptVersion,
+  activeImageKey,
+  onUseAsAsset,
+  onFinalizeAsAsset,
+  finalizingImageKey,
+  onRevealImagePath,
+}) => {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   if (images.length === 0) return null;
@@ -46,6 +59,89 @@ export const ImageGallery: React.FC<Props> = ({ images, promptVersion }) => {
             }}>
               v{iv.promptVersion}.{iv.imageIndex}
             </div>
+            {activeImageKey === `${iv.promptVersion}.${iv.imageIndex}` && (
+              <div style={{
+                position: 'absolute',
+                top: 4,
+                left: 4,
+                fontSize: 10,
+                fontWeight: 700,
+                color: '#a7f3d0',
+                background: 'rgba(6, 78, 59, 0.92)',
+                padding: '1px 6px',
+                borderRadius: 4,
+              }}>
+                ACTIVE
+              </div>
+            )}
+            {(onUseAsAsset || onFinalizeAsAsset) && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 4,
+                  right: 4,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                }}
+              >
+                {onUseAsAsset && (
+                  <button
+                    className="admin-btn"
+                    style={{
+                      fontSize: 10,
+                      padding: '2px 6px',
+                      minHeight: 'auto',
+                      lineHeight: 1.2,
+                      background: 'rgba(15, 23, 42, 0.85)',
+                    }}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onUseAsAsset(iv);
+                    }}
+                  >
+                    Use
+                  </button>
+                )}
+                {onFinalizeAsAsset && (
+                  <button
+                    className="admin-btn"
+                    style={{
+                      fontSize: 10,
+                      padding: '2px 6px',
+                      minHeight: 'auto',
+                      lineHeight: 1.2,
+                      background: 'rgba(30, 41, 59, 0.92)',
+                    }}
+                    disabled={finalizingImageKey === `${iv.promptVersion}.${iv.imageIndex}`}
+                    onClick={async (event) => {
+                      event.stopPropagation();
+                      await onFinalizeAsAsset(iv);
+                    }}
+                  >
+                    {finalizingImageKey === `${iv.promptVersion}.${iv.imageIndex}` ? 'Finalizing…' : 'Finalize'}
+                  </button>
+                )}
+                {onRevealImagePath && iv.originalPath && (
+                  <button
+                    className="admin-btn"
+                    style={{
+                      fontSize: 10,
+                      padding: '2px 6px',
+                      minHeight: 'auto',
+                      lineHeight: 1.2,
+                      background: 'rgba(51, 65, 85, 0.95)',
+                    }}
+                    onClick={async (event) => {
+                      event.stopPropagation();
+                      await onRevealImagePath(iv);
+                    }}
+                  >
+                    Path
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -80,6 +176,7 @@ export const ImageGallery: React.FC<Props> = ({ images, promptVersion }) => {
               {' — '}{currentImage.model}
               {currentImage.seed != null && ` — seed: ${currentImage.seed}`}
               {' — '}{new Date(currentImage.timestamp).toLocaleString()}
+              {currentImage.originalPath ? ` — ${currentImage.originalPath}` : ''}
             </div>
 
             {/* Nav arrows */}

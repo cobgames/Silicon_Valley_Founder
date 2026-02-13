@@ -3,7 +3,21 @@ import { useGenerationStore } from '../../stores/generationStore';
 import { ImageGallery } from './ImageGallery';
 import { VersionTimeline } from './VersionTimeline';
 import { getImageCountsByPromptVersion } from '../../services/adminStorage';
-import type { PromptSlot } from '../../types';
+import type { PromptSlot, ImageVersion } from '../../types';
+import {
+  clearAssetMap,
+  getAssetMap,
+  setFinalAssetMap,
+  setGeneratedAssetMap,
+} from '@/core/assetMap';
+import {
+  finalizeGeneratedImage,
+  getSlotFinalizeSpec,
+} from '../../services/assetFinalizer';
+import {
+  revealPathInFinder,
+  saveGeneratedFinalToDisk,
+} from '../../services/adminPublishApi';
 
 interface Props {
   projectId: string;
@@ -36,11 +50,59 @@ export const PromptWorkstation: React.FC<Props> = ({
   const [editText, setEditText] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [imgCounts, setImgCounts] = useState<Record<number, number>>({});
+  const [mappedAsset, setMappedAsset] = useState<ReturnType<typeof getAssetMap> | null>(null);
+  const [finalizingImageKey, setFinalizingImageKey] = useState<string | null>(null);
+  const [assetPipelineError, setAssetPipelineError] = useState<string | null>(null);
+  const [imageGenerationStartedAt, setImageGenerationStartedAt] = useState<number | null>(null);
+  const [imageGenerationElapsedSec, setImageGenerationElapsedSec] = useState(0);
+  const [lastImageSuccessAt, setLastImageSuccessAt] = useState<number | null>(null);
+  const [lastImageErrorAt, setLastImageErrorAt] = useState<number | null>(null);
+
+  const refreshAssetMap = useCallback(() => {
+    setMappedAsset(getAssetMap(projectId, assetId, promptSlot));
+  }, [projectId, assetId, promptSlot]);
 
   // Load persisted data on mount / when asset changes
   useEffect(() => {
     loadSlot(projectId, assetId, promptSlot);
   }, [projectId, assetId, promptSlot, loadSlot]);
+
+  useEffect(() => {
+    refreshAssetMap();
+  }, [refreshAssetMap]);
+
+  useEffect(() => {
+    if (slot.imageStatus === 'done') refreshAssetMap();
+  }, [slot.imageStatus, refreshAssetMap]);
+
+  useEffect(() => {
+    if (slot.imageStatus === 'generating') {
+      setImageGenerationStartedAt((prev) => prev ?? Date.now());
+      return;
+    }
+    if (slot.imageStatus === 'done') {
+      setLastImageSuccessAt(Date.now());
+      setImageGenerationStartedAt(null);
+      setImageGenerationElapsedSec(0);
+      return;
+    }
+    if (slot.imageStatus === 'error') {
+      setLastImageErrorAt(Date.now());
+      setImageGenerationStartedAt(null);
+      setImageGenerationElapsedSec(0);
+      return;
+    }
+    setImageGenerationStartedAt(null);
+    setImageGenerationElapsedSec(0);
+  }, [slot.imageStatus]);
+
+  useEffect(() => {
+    if (!imageGenerationStartedAt) return;
+    const timer = window.setInterval(() => {
+      setImageGenerationElapsedSec(Math.max(0, Math.floor((Date.now() - imageGenerationStartedAt) / 1000)));
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [imageGenerationStartedAt]);
 
   // Load image counts for timeline when versions change
   useEffect(() => {
@@ -73,6 +135,188 @@ export const PromptWorkstation: React.FC<Props> = ({
   const handleGenerateImage = useCallback(() => {
     generateImage(projectId, assetId, promptSlot);
   }, [projectId, assetId, promptSlot, generateImage]);
+
+  const handleUseGeneratedAsset = useCallback((image: ImageVersion) => {
+    setAssetPipelineError(null);
+    setGeneratedAssetMap({
+      projectId,
+      assetId,
+      slot: promptSlot,
+      promptVersion: image.promptVersion,
+      imageIndex: image.imageIndex,
+      imageBase64: image.imageBase64,
+      mimeType: 'image/png',
+    });
+    refreshAssetMap();
+  }, [projectId, assetId, promptSlot, refreshAssetMap]);
+
+  const handleFinalizeGeneratedAsset = useCallback(async (image: ImageVersion) => {
+    const imageKey = `${image.promptVersion}.${image.imageIndex}`;
+    setFinalizingImageKey(imageKey);
+    setAssetPipelineError(null);
+    try {
+      const finalized = await finalizeGeneratedImage({
+        projectId,
+        assetId,
+        slot: promptSlot,
+        promptVersion: image.promptVersion,
+        imageIndex: image.imageIndex,
+        imageBase64: image.imageBase64,
+        sourceMimeType: image.mimeType || 'image/png',
+      });
+      let persistedFinalPath = finalized.outputPath;
+      let persistedFinalAbsolutePath: string | undefined;
+      try {
+        const persisted = await saveGeneratedFinalToDisk({
+          projectId,
+          assetId,
+          slot: promptSlot,
+          promptVersion: finalized.promptVersion,
+          imageIndex: finalized.imageIndex,
+          base64: finalized.outputBase64,
+          mimeType: finalized.outputMimeType,
+          width: finalized.width,
+          height: finalized.height,
+        });
+        persistedFinalPath = persisted.relativePath;
+        persistedFinalAbsolutePath = persisted.absolutePath;
+      } catch (persistError) {
+        console.warn('[PromptWorkstation] save final failed:', persistError);
+      }
+      setFinalAssetMap({
+        projectId,
+        assetId,
+        slot: promptSlot,
+        promptVersion: finalized.promptVersion,
+        imageIndex: finalized.imageIndex,
+        finalPath: persistedFinalPath,
+        finalAbsolutePath: persistedFinalAbsolutePath,
+        finalBase64: finalized.outputBase64,
+        mimeType: finalized.outputMimeType,
+        finalWidth: finalized.width,
+        finalHeight: finalized.height,
+        finalFormat: finalized.format,
+      });
+      refreshAssetMap();
+    } catch (error) {
+      setAssetPipelineError(error instanceof Error ? error.message : 'Finalize 失败。');
+    } finally {
+      setFinalizingImageKey(null);
+    }
+  }, [projectId, assetId, promptSlot, refreshAssetMap]);
+
+  const handleClearMap = useCallback(() => {
+    setAssetPipelineError(null);
+    clearAssetMap(projectId, assetId, promptSlot);
+    refreshAssetMap();
+  }, [projectId, assetId, promptSlot, refreshAssetMap]);
+
+  const inferMimeTypeFromBase64 = useCallback((base64: string): string => {
+    const head = String(base64 || '').slice(0, 20);
+    if (head.startsWith('iVBOR')) return 'image/png';
+    if (head.startsWith('/9j/')) return 'image/jpeg';
+    if (head.startsWith('UklGR')) return 'image/webp';
+    return 'image/png';
+  }, []);
+
+  const toFileExt = useCallback((mimeType: string): 'png' | 'jpg' | 'webp' => {
+    if (mimeType === 'image/jpeg') return 'jpg';
+    if (mimeType === 'image/webp') return 'webp';
+    return 'png';
+  }, []);
+
+  const downloadBase64Image = useCallback((base64: string, mimeType: string, filename: string) => {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const blob = new Blob([bytes], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }, []);
+
+  const mappedImage = mappedAsset && (mappedAsset.source === 'generated' || mappedAsset.source === 'final')
+    ? slot.imageVersions.find((item) => (
+      item.promptVersion === mappedAsset.promptVersion
+      && item.imageIndex === mappedAsset.imageIndex
+    )) || null
+    : null;
+
+  const handleOpenMappedPreview = useCallback(() => {
+    if (!mappedAsset) return;
+    const mime = mappedAsset.mimeType || inferMimeTypeFromBase64(mappedAsset.finalBase64 || mappedAsset.imageBase64 || '');
+    const base64 = mappedAsset.source === 'final' ? mappedAsset.finalBase64 : mappedAsset.imageBase64;
+    if (!base64) return;
+    const win = window.open('', '_blank');
+    if (!win) return;
+    win.document.title = `${assetId}.${promptSlot}`;
+    win.document.body.style.margin = '0';
+    win.document.body.style.background = '#111827';
+    win.document.body.innerHTML = `
+      <img alt="preview" src="data:${mime};base64,${base64}" style="max-width:100vw;max-height:100vh;display:block;margin:0 auto;" />
+    `;
+  }, [mappedAsset, inferMimeTypeFromBase64, assetId, promptSlot]);
+
+  const handleRevealMappedPath = useCallback(async () => {
+    const pathValue = mappedAsset?.finalAbsolutePath || mappedAsset?.finalPath;
+    if (!pathValue) return;
+    try {
+      await revealPathInFinder(pathValue);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : '打开路径失败');
+    }
+  }, [mappedAsset]);
+
+  const handleRevealOriginalPath = useCallback(async (image: ImageVersion) => {
+    const pathValue = image.originalAbsolutePath || image.originalPath;
+    if (!pathValue) return;
+    try {
+      await revealPathInFinder(pathValue);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : '打开路径失败');
+    }
+  }, []);
+
+  const handleCopyMappedPath = useCallback(async () => {
+    if (!mappedAsset?.finalPath) return;
+    try {
+      await navigator.clipboard.writeText(mappedAsset.finalPath);
+      window.alert(`路径已复制：${mappedAsset.finalPath}`);
+    } catch {
+      window.alert(`复制失败，请手动复制：${mappedAsset.finalPath}`);
+    }
+  }, [mappedAsset]);
+
+  const handleDownloadMappedOriginal = useCallback(() => {
+    if (!mappedImage) return;
+    const mimeType = inferMimeTypeFromBase64(mappedImage.imageBase64);
+    const ext = toFileExt(mimeType);
+    const filename = `${projectId}_${assetId}_${promptSlot}_v${mappedImage.promptVersion}.${mappedImage.imageIndex}.${ext}`;
+    downloadBase64Image(mappedImage.imageBase64, mimeType, filename);
+  }, [mappedImage, inferMimeTypeFromBase64, toFileExt, projectId, assetId, promptSlot, downloadBase64Image]);
+
+  const handleDownloadMappedFinal = useCallback(() => {
+    if (!mappedAsset?.finalBase64) return;
+    const mimeType = mappedAsset.mimeType || inferMimeTypeFromBase64(mappedAsset.finalBase64);
+    const ext = toFileExt(mimeType);
+    const filename = `${projectId}_${assetId}_${promptSlot}_v${mappedAsset.promptVersion}.${mappedAsset.imageIndex}_final.${ext}`;
+    downloadBase64Image(mappedAsset.finalBase64, mimeType, filename);
+  }, [mappedAsset, inferMimeTypeFromBase64, toFileExt, projectId, assetId, promptSlot, downloadBase64Image]);
+
+  const handleDownloadAllCurrentVersion = useCallback(() => {
+    if (slot.imageVersions.length === 0) return;
+    slot.imageVersions.forEach((image) => {
+      const mimeType = inferMimeTypeFromBase64(image.imageBase64);
+      const ext = toFileExt(mimeType);
+      const filename = `${projectId}_${assetId}_${promptSlot}_v${image.promptVersion}.${image.imageIndex}.${ext}`;
+      downloadBase64Image(image.imageBase64, mimeType, filename);
+    });
+  }, [slot.imageVersions, inferMimeTypeFromBase64, toFileExt, projectId, assetId, promptSlot, downloadBase64Image]);
 
   return (
     <div className="admin-workstation">
@@ -181,6 +425,23 @@ export const PromptWorkstation: React.FC<Props> = ({
                   )}
                 </button>
               </div>
+              <div className="admin-inline-feedback-wrap">
+                {slot.imageStatus === 'generating' && (
+                  <div className="admin-inline-feedback info">
+                    正在生成图片，已等待 {imageGenerationElapsedSec}s（可继续操作页面）
+                  </div>
+                )}
+                {slot.imageStatus === 'done' && lastImageSuccessAt && (
+                  <div className="admin-inline-feedback success">
+                    最近一次生成完成：{new Date(lastImageSuccessAt).toLocaleTimeString()}，当前版本已保存 {slot.imageVersions.length} 张原图（v{slot.activePromptVersion}）
+                  </div>
+                )}
+                {slot.imageStatus === 'error' && lastImageErrorAt && (
+                  <div className="admin-inline-feedback error">
+                    生成失败：{new Date(lastImageErrorAt).toLocaleTimeString()}，请检查模型参数或网络代理配置
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -210,9 +471,86 @@ export const PromptWorkstation: React.FC<Props> = ({
       {/* Image gallery */}
       {slot.imageVersions.length > 0 && (
         <div style={{ marginTop: 12 }}>
-          <ImageGallery images={slot.imageVersions} promptVersion={slot.activePromptVersion} />
+          <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'flex-end' }}>
+            <button className="admin-btn" onClick={handleDownloadAllCurrentVersion}>
+              下载当前版本全部原图
+            </button>
+          </div>
+          <ImageGallery
+            images={slot.imageVersions}
+            promptVersion={slot.activePromptVersion}
+            activeImageKey={(mappedAsset?.source === 'generated' || mappedAsset?.source === 'final')
+              ? `${mappedAsset.promptVersion}.${mappedAsset.imageIndex}`
+              : null}
+            onUseAsAsset={handleUseGeneratedAsset}
+            onFinalizeAsAsset={handleFinalizeGeneratedAsset}
+            finalizingImageKey={finalizingImageKey}
+            onRevealImagePath={handleRevealOriginalPath}
+          />
         </div>
       )}
+
+      {/* Asset mapping controls */}
+      <div style={{ marginTop: 12, borderTop: '1px solid #1e2030', paddingTop: 10 }}>
+        <div style={{ fontSize: 11, color: '#64748b', marginBottom: 6 }}>AI Asset Mapping</div>
+        <div style={{ fontSize: 12, color: '#cbd5e1', marginBottom: 6 }}>
+          当前素材来源：
+          {mappedAsset
+            ? (
+              <span style={{ marginLeft: 6 }}>
+                {mappedAsset.source === 'generated'
+                  ? `Generated v${mappedAsset.promptVersion}.${mappedAsset.imageIndex}`
+                  : mappedAsset.source === 'final'
+                    ? `Final ${mappedAsset.finalWidth || '-'}x${mappedAsset.finalHeight || '-'}（逻辑路径：${mappedAsset.finalPath || '-'}）`
+                    : 'Local（非 AI 生成，发布门禁会阻断）'}
+              </span>
+            )
+            : <span style={{ marginLeft: 6, color: '#94a3b8' }}>未映射</span>}
+        </div>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: 12, color: '#94a3b8' }}>
+            `Use` 为原图直连，`Finalize` 会按 {getSlotFinalizeSpec(promptSlot).width}x{getSlotFinalizeSpec(promptSlot).height} 输出最终素材。
+          </span>
+          {(mappedAsset?.source === 'generated' || mappedAsset?.source === 'final') && (
+            <button className="admin-btn" onClick={handleOpenMappedPreview}>
+              Open Preview
+            </button>
+          )}
+          {mappedAsset?.source === 'generated' && mappedImage && (
+            <button className="admin-btn" onClick={handleDownloadMappedOriginal}>
+              下载当前原图
+            </button>
+          )}
+          {mappedAsset?.source === 'final' && mappedAsset.finalBase64 && (
+            <button className="admin-btn" onClick={handleDownloadMappedFinal}>
+              下载 Final
+            </button>
+          )}
+          {mappedAsset?.source === 'final' && (mappedAsset.finalAbsolutePath || mappedAsset.finalPath) && (
+            <button className="admin-btn" onClick={handleRevealMappedPath}>
+              打开路径
+            </button>
+          )}
+          {mappedAsset?.source === 'final' && mappedAsset.finalPath && (
+            <button className="admin-btn" onClick={handleCopyMappedPath}>
+              复制 Final 路径
+            </button>
+          )}
+          <button className="admin-btn" onClick={handleClearMap}>
+            Clear
+          </button>
+        </div>
+        {mappedAsset?.source === 'final' && (
+          <div style={{ marginTop: 6, fontSize: 12, color: '#94a3b8' }}>
+            提示：`/Assets/...` 是项目内逻辑路径，浏览器环境不会自动写入磁盘。请点击“下载 Final”落盘到本地。
+          </div>
+        )}
+        {assetPipelineError && (
+          <div style={{ marginTop: 6, color: '#fda4af', fontSize: 12 }}>
+            {assetPipelineError}
+          </div>
+        )}
+      </div>
 
       {/* Version timeline */}
       {slot.promptVersions.length > 1 && (

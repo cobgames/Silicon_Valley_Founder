@@ -48,6 +48,12 @@ export const StoryGenerator: React.FC<StoryGeneratorProps> = ({ projectId }) => 
 
       const storyResult = await generateCompleteStory(request);
       setResult(storyResult);
+
+      const { markStudioStoryGenerated } = await import('../../apps/admin-web/services/studioWorkflow');
+      markStudioStoryGenerated(projectId, {
+        sourceProjectId: projectId,
+        projectTitle: storyResult.storyArc.title,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : '生成失败');
       console.error('故事生成错误:', err);

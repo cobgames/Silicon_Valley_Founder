@@ -42,6 +42,10 @@ export const ModelSettingsPanel: React.FC<Props> = ({
   if (!open) return null;
 
   const disabled = !projectId || !settings;
+  const currentImageModel = settings?.image.model?.trim().toLowerCase() ?? '';
+  const isGeminiNativeImageModel =
+    currentImageModel === 'gemini-2.5-flash-image'
+    || currentImageModel === 'gemini-3-pro-image-preview';
 
   const handleSave = () => {
     if (!projectId || !settings) return;
@@ -209,6 +213,7 @@ export const ModelSettingsPanel: React.FC<Props> = ({
                   <span>Thinking Level</span>
                   <select
                     value={settings.image.thinkingLevel}
+                    disabled={isGeminiNativeImageModel}
                     onChange={(e) => setSettings({
                       ...settings,
                       image: { ...settings.image, thinkingLevel: e.target.value as ThinkingLevel },
@@ -219,10 +224,16 @@ export const ModelSettingsPanel: React.FC<Props> = ({
                     ))}
                   </select>
                 </label>
+                {isGeminiNativeImageModel && (
+                  <div className="admin-model-note">
+                    当前 Gemini 原生生图模型不支持 Thinking Level，生成时会自动忽略该参数。
+                  </div>
+                )}
                 <label className="admin-model-field">
                   <span>Media Resolution</span>
                   <select
                     value={settings.image.mediaResolution}
+                    disabled={isGeminiNativeImageModel}
                     onChange={(e) => setSettings({
                       ...settings,
                       image: { ...settings.image, mediaResolution: e.target.value as MediaResolution },
@@ -233,6 +244,11 @@ export const ModelSettingsPanel: React.FC<Props> = ({
                     ))}
                   </select>
                 </label>
+                {isGeminiNativeImageModel && (
+                  <div className="admin-model-note">
+                    当前 Gemini 原生生图模型不支持 Media Resolution，生成时会自动忽略该参数。
+                  </div>
+                )}
                 <label className="admin-model-field">
                   <span>Image Size</span>
                   <select
@@ -255,4 +271,3 @@ export const ModelSettingsPanel: React.FC<Props> = ({
     </div>
   );
 };
-

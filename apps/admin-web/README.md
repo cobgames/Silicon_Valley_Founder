@@ -11,9 +11,24 @@
 ## 关键能力
 - 模式切换：Studio / Assets
 - 项目切换：PGC 系列项目
+- Studio 运行时注册：构建后可一键注册为可运行项目，并直接试玩
+- Studio 运行时持久化：运行时项目会写入本地仓库，刷新后自动恢复
+- Studio 项目包：支持项目包 JSON 导出与导入（跨机器迁移/备份回滚）
+- Studio 流程状态：记录故事/卡牌/构建阶段完成状态
+- Assets 素材映射：支持将 AI 生成图绑定到角色/卡牌素材槽位
+- 本地提示词编排：Assets 的提示词增强由本地规则引擎生成（不调用 Gemini 文本）
+- 生成即生效：每次生成完成后默认自动绑定该轮第一张图为生效素材
+- Finalize 后处理：可将生成图按槽位规格（尺寸/格式）输出为最终素材并映射到游戏
+- 原图写盘：Generate Image 后会将每张原图按版本落盘到 `Assets/projects/.../originals/...`
+- Final 写盘：Finalize 后会将最终图落盘到 `Assets/projects/.../final/...`
 - 发布门禁：检查提示词版本与图片产物完整性
+- 流程门禁：对 Studio 管理项目额外检查“故事/卡牌/构建”流程完成度
+- 质量门禁：角色/卡牌/结局数量、卡牌结构完整性、分类覆盖检查
+- 模型一致性门禁：生成产物模型与当前模型配置不一致时阻断发布
+- Studio 素材门禁：Studio 管理项目必须绑定 AI generated 素材图（非 local）
 - 门禁阻断：门禁不通过时“发布”按钮不可用
 - 发布快照：发布时自动保存快照，可在“发布历史”执行回滚
+- 磁盘发布：发布时调用 `admin-api` 生成磁盘快照与 `snapshot.current.json` 指针
 - 快照导入导出：支持 JSON 导出与跨机器导入回滚
 - 运营指标：顶栏显示失败率、平均时延、P95 时延、总成本、成功率
 - 模型关键设置：项目级 Provider/Model/Temperature/MaxTokens + 图像关键参数
@@ -33,6 +48,15 @@ npm run dev
 
 访问：
 - `http://localhost:3000/?app=admin`
+
+## Admin API 联动
+- 需同时启动 `apps/admin-api`（用于落盘与发布）：
+```bash
+npm run admin-api:start
+```
+- 前端默认请求 `http://127.0.0.1:8787`。
+- 如需改地址，在 `.env.local` 设置：
+  - `VITE_ADMIN_API_URL=http://127.0.0.1:8787`
 
 ## 相关文件
 - `apps/admin-web/components/layout/AdminLayout.tsx`

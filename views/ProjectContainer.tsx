@@ -1,14 +1,14 @@
 
 import React, { Suspense } from 'react';
-import { ProjectRegistry, ProjectId } from '../core/registry';
+import { getProjectById } from '../core/registry';
 
 interface ProjectContainerProps {
-  projectId: ProjectId;
+  projectId: string;
   onExit: () => void;
 }
 
 export const ProjectContainer: React.FC<ProjectContainerProps> = ({ projectId, onExit }) => {
-  const project = ProjectRegistry[projectId];
+  const project = getProjectById(projectId);
   
   if (!project) {
     return (

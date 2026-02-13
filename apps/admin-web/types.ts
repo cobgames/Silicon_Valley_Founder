@@ -74,6 +74,9 @@ export interface ImageVersion {
   model: string;
   seed?: number;
   timestamp: number;
+  mimeType?: string;
+  originalPath?: string;
+  originalAbsolutePath?: string;
 }
 
 export type GenerationStatus = 'idle' | 'generating' | 'done' | 'error';

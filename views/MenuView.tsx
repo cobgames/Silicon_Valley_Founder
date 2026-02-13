@@ -6,6 +6,7 @@ import { playSfx } from '../services/audioManager';
 import type { ResolvedStageTheme } from '../domain/theme';
 import { ThemeDebugPanel, type ThemeDebugState } from '../components/ThemeDebugPanel';
 import type { RulesetManifest } from '../domain/creator/packTypes';
+import { getAssetMapImageSrc } from '../core/assetMap';
 
 // Color mapping for all 10 roles
 const ROLE_COLORS: Record<string, string> = {
@@ -32,12 +33,16 @@ interface MenuViewProps {
   theme?: ResolvedStageTheme;
   debugTheme?: ThemeDebugState;
   ruleset?: RulesetManifest;
+  projectId?: string;
 }
 
-export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSelectRole, onPrepareGame, onChangeView, onExit, theme, debugTheme, ruleset }) => {
+export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSelectRole, onPrepareGame, onChangeView, onExit, theme, debugTheme, ruleset, projectId }) => {
   const isUnlocked = role.price === 0 || meta.unlockedRoles.includes(role.id);
   const bgColor = ROLE_COLORS[role.id] || '#ffffff';
   const canStart = isUnlocked || meta.coins >= role.price;
+  const mappedAvatar = projectId ? getAssetMapImageSrc(projectId, role.id, 'avatar') : null;
+  const mappedBackground = projectId ? getAssetMapImageSrc(projectId, role.id, 'background') : null;
+  const avatarSrc = mappedAvatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${role.avatar_prompt}&backgroundColor=transparent`;
   const t: ResolvedStageTheme = theme ?? {
     bg: '#C8B88A',
     text: '#2C241B',
@@ -58,6 +63,12 @@ export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSel
         className="flex flex-col h-full overflow-hidden relative transition-colors duration-500"
         style={{ backgroundColor: t.bg, color: t.text }}
       >
+        {mappedBackground && (
+          <div
+            className="absolute inset-0 opacity-30 bg-cover bg-center pointer-events-none"
+            style={{ backgroundImage: `url(${mappedBackground})` }}
+          />
+        )}
         <ThemeDebugPanel theme={t} debugTheme={debugTheme} position="top-right" />
         <button 
           onClick={() => { 
@@ -87,7 +98,7 @@ export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSel
                     style={{ backgroundColor: bgColor, borderColor: t.accent }}
                 >
                      <img 
-                        src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${role.avatar_prompt}&backgroundColor=transparent`}
+                        src={avatarSrc}
                         alt={role.name}
                         className="w-3/4 h-3/4 object-contain drop-shadow-lg transform translate-y-2" 
                     />

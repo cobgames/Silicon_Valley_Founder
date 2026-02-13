@@ -1,0 +1,96 @@
+import type { PgcSeriesContent } from '@/core/pgcContent';
+import type { PublishGateReport } from './publishGate';
+import type { AssetMapEntry } from '@/core/assetMap';
+
+const DEFAULT_ADMIN_API_BASE = 'http://127.0.0.1:8787';
+
+function getAdminApiBase(): string {
+  const value = (import.meta as any).env?.VITE_ADMIN_API_URL;
+  return String(value || DEFAULT_ADMIN_API_BASE).replace(/\/+$/, '');
+}
+
+async function postJSON<T>(pathname: string, payload: Record<string, unknown>): Promise<T> {
+  const url = `${getAdminApiBase()}${pathname}`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  let data: any = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+  if (!response.ok || data?.ok === false) {
+    const message = data?.error || `Request failed: ${response.status}`;
+    throw new Error(message);
+  }
+  return data as T;
+}
+
+export interface SaveAssetResponse {
+  ok: true;
+  bytes: number;
+  mimeType: string;
+  absolutePath: string;
+  relativePath: string;
+  width?: number | null;
+  height?: number | null;
+}
+
+export async function saveGeneratedOriginalToDisk(input: {
+  projectId: string;
+  assetId: string;
+  slot: 'image' | 'avatar' | 'portrait' | 'background';
+  promptVersion: number;
+  imageIndex: number;
+  base64: string;
+  mimeType?: string;
+}): Promise<SaveAssetResponse> {
+  return postJSON<SaveAssetResponse>('/api/assets/save-original', input as Record<string, unknown>);
+}
+
+export async function saveGeneratedFinalToDisk(input: {
+  projectId: string;
+  assetId: string;
+  slot: 'image' | 'avatar' | 'portrait' | 'background';
+  promptVersion: number;
+  imageIndex: number;
+  base64: string;
+  mimeType?: string;
+  width?: number;
+  height?: number;
+}): Promise<SaveAssetResponse> {
+  return postJSON<SaveAssetResponse>('/api/assets/save-final', input as Record<string, unknown>);
+}
+
+export async function revealPathInFinder(pathValue: string): Promise<void> {
+  await postJSON('/api/fs/reveal', { path: pathValue });
+}
+
+export interface PublishSnapshotAPIResponse {
+  ok: true;
+  snapshotId: string;
+  snapshotDir: string;
+  manifestPath: string;
+  pointerPath: string;
+  canonicalSynced: boolean;
+  canonicalRoot: string;
+}
+
+export async function publishSnapshotToDisk(input: {
+  projectId: string;
+  projectTitle: string;
+  gateReport: PublishGateReport;
+  content: PgcSeriesContent;
+  modelSettings?: Record<string, unknown>;
+  assetMaps: AssetMapEntry[];
+  syncCanonicalSources?: boolean;
+}): Promise<PublishSnapshotAPIResponse> {
+  return postJSON<PublishSnapshotAPIResponse>('/api/snapshots/publish', input as Record<string, unknown>);
+}
+
+export function getAdminApiInfo(): { baseUrl: string } {
+  return { baseUrl: getAdminApiBase() };
+}

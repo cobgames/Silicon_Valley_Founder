@@ -50,6 +50,7 @@ export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onEx
           theme={engine.theme as ResolvedStageTheme}
           debugTheme={engine.debugTheme}
           ruleset={series.bundle.ruleset}
+          projectId={seriesId}
           onExit={handleBackToPlatform}
         />
       );
@@ -95,6 +96,7 @@ export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onEx
           role={engine.selectedRole}
           theme={engine.theme as ResolvedStageTheme}
           seriesTitle={seriesTitle}
+          projectId={seriesId}
           onChangeView={(v) => (v === GameViewType.MENU ? handleBackToPlatform() : engine.setView(v))}
         />
       ) : null;

@@ -42,6 +42,7 @@
 - [配置指南](./guides/configuration.md) - 配置说明
 - [提供商开发](./guides/provider-development.md) - 如何添加新提供商
 - [故障排查](./guides/troubleshooting.md) - 常见问题解决
+- [Assets 生产规范](./guides/assets-production-spec.md) - Prompt→生图→Finalize 流水线
 
 ---
 

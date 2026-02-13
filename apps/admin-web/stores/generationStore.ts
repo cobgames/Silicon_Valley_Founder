@@ -4,6 +4,9 @@ import * as storage from '../services/adminStorage';
 import * as aiService from '../services/adminAIService';
 import { getProjectModelSettings } from '../services/modelSettings';
 import { recordGenerationMetric } from '../services/adminMetrics';
+import { setGeneratedAssetMap } from '@/core/assetMap';
+import { composePromptLocally, LOCAL_PROMPT_COMPOSER_MODEL } from '../services/localPromptComposer';
+import { saveGeneratedOriginalToDisk } from '../services/adminPublishApi';
 
 // ============================================================================
 // Per-slot state
@@ -31,6 +34,14 @@ function getSlotDefaultAspectRatio(slot: PromptSlot): string {
   if (slot === 'avatar' || slot === 'portrait') return '3:4';
   if (slot === 'background') return '9:16';
   return '1:1';
+}
+
+function inferImageMimeFromBase64(base64: string): string {
+  const head = String(base64 || '').slice(0, 24);
+  if (head.startsWith('iVBOR')) return 'image/png';
+  if (head.startsWith('/9j/')) return 'image/jpeg';
+  if (head.startsWith('UklGR')) return 'image/webp';
+  return 'image/png';
 }
 
 // ============================================================================
@@ -118,7 +129,6 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
   generatePrompt: async (projectId, assetId, slot, originalPrompt, gameStyle, themeId) => {
     const key = makeKey(projectId, assetId, slot);
     const startedAt = Date.now();
-    const modelSettings = getProjectModelSettings(projectId);
 
     set((s) => ({
       slots: {
@@ -128,16 +138,13 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
     }));
 
     try {
-      const result = await aiService.enhancePrompt({
-        gameStyle,
-        cardContext: originalPrompt,
-        themeId,
-      }, {
+      const result = composePromptLocally({
         projectId,
-        provider: modelSettings.text.provider,
-        model: modelSettings.text.model,
-        temperature: modelSettings.text.temperature,
-        maxTokens: modelSettings.text.maxTokens,
+        assetId,
+        slot,
+        originalPrompt,
+        gameStyle,
+        themeId,
       });
 
       const nextVersion = (await storage.getLatestPromptVersion(projectId, assetId, slot)) + 1;
@@ -146,7 +153,7 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
         originalPrompt,
         enhancedPrompt: result.enhancedPrompt,
         negativePrompt: result.negativePrompt,
-        model: aiService.getTextModelName(),
+        model: LOCAL_PROMPT_COMPOSER_MODEL,
         timestamp: Date.now(),
         isEdited: false,
       };
@@ -172,7 +179,7 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
         projectId,
         stage: 'prompt',
         status: 'success',
-        model: modelSettings.text.model,
+        model: LOCAL_PROMPT_COMPOSER_MODEL,
         startedAt,
         endedAt: Date.now(),
         latencyMs: Date.now() - startedAt,
@@ -193,7 +200,7 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
         projectId,
         stage: 'prompt',
         status: 'error',
-        model: modelSettings.text.model,
+        model: LOCAL_PROMPT_COMPOSER_MODEL,
         startedAt,
         endedAt: Date.now(),
         latencyMs: Date.now() - startedAt,
@@ -266,16 +273,56 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
 
       for (let i = 0; i < response.images.length; i++) {
         const img = response.images[i];
+        const imageBase64 = img.base64 ?? '';
+        const mimeType = inferImageMimeFromBase64(imageBase64);
+        let originalPath: string | undefined;
+        let originalAbsolutePath: string | undefined;
+        try {
+          if (imageBase64) {
+            const saved = await saveGeneratedOriginalToDisk({
+              projectId,
+              assetId,
+              slot,
+              promptVersion: pv.version,
+              imageIndex: nextIdx + i,
+              base64: imageBase64,
+              mimeType,
+            });
+            originalPath = saved.relativePath;
+            originalAbsolutePath = saved.absolutePath;
+          }
+        } catch (saveError) {
+          console.warn('[generationStore] save original failed:', saveError);
+        }
+
         const iv: ImageVersion = {
           promptVersion: pv.version,
           imageIndex: nextIdx + i,
-          imageBase64: img.base64 ?? '',
-          thumbnailBase64: img.base64 ?? '', // TODO: generate proper thumbnail
+          imageBase64,
+          thumbnailBase64: imageBase64, // TODO: generate proper thumbnail
           model: aiService.getImageModelName(),
           seed: img.seed,
           timestamp: Date.now(),
+          mimeType,
+          originalPath,
+          originalAbsolutePath,
         };
         await storage.saveImageVersion(projectId, assetId, slot, iv);
+      }
+
+      // 默认将本次生成的第一张图绑定为当前生效素材，确保项目可直接使用 AI 产物。
+      const firstImage = response.images[0];
+      if (firstImage?.base64) {
+        const firstMimeType = inferImageMimeFromBase64(firstImage.base64);
+        setGeneratedAssetMap({
+          projectId,
+          assetId,
+          slot,
+          promptVersion: pv.version,
+          imageIndex: nextIdx,
+          imageBase64: firstImage.base64,
+          mimeType: firstMimeType,
+        });
       }
 
       const imageVersions = await storage.getImageVersions(

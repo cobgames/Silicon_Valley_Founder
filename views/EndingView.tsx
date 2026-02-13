@@ -12,9 +12,10 @@ interface EndingViewProps {
   onChangeView: (view: View) => void;
   theme?: ResolvedStageTheme;
   seriesTitle?: string;
+  projectId?: string;
 }
 
-export const EndingView: React.FC<EndingViewProps> = ({ gameState, role, onChangeView, theme, seriesTitle }) => {
+export const EndingView: React.FC<EndingViewProps> = ({ gameState, role, onChangeView, theme, seriesTitle, projectId }) => {
     if (!gameState.ending) return null;
 
     const t: ResolvedStageTheme = theme ?? {
@@ -28,7 +29,7 @@ export const EndingView: React.FC<EndingViewProps> = ({ gameState, role, onChang
     return (
       <div className="flex flex-col h-full p-6 text-center justify-center items-center overflow-y-auto transition-colors duration-500" style={{ backgroundColor: t.bg, color: t.text }}>
         <div className="w-full max-w-sm">
-           <ShareCard gameState={gameState} role={role} ending={gameState.ending} seriesTitle={seriesTitle} />
+           <ShareCard gameState={gameState} role={role} ending={gameState.ending} seriesTitle={seriesTitle} projectId={projectId} />
         </div>
 
         <div className="w-full max-w-sm flex gap-3 mt-4">

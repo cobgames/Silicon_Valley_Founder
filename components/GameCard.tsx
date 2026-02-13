@@ -2,14 +2,16 @@
 import React, { useState, useRef } from 'react';
 import { Card, Choice } from '../types';
 import { playSfx } from '../services/audioManager';
+import { getAssetMapImageSrc } from '../core/assetMap';
 
 interface GameCardProps {
   card: Card;
+  projectId?: string;
   onSwipe: (direction: 'left' | 'right') => void;
   onHover: (choice: Choice | null) => void;
 }
 
-export const GameCard: React.FC<GameCardProps> = ({ card, onSwipe, onHover }) => {
+export const GameCard: React.FC<GameCardProps> = ({ card, projectId, onSwipe, onHover }) => {
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [exitDirection, setExitDirection] = useState<'left' | 'right' | null>(null);
@@ -86,6 +88,8 @@ export const GameCard: React.FC<GameCardProps> = ({ card, onSwipe, onHover }) =>
   };
   const bgColor = getCardColor(card.category);
   const avatarSeed = card.image_prompt.replace(/\s/g, '');
+  const mappedCardImage = projectId ? getAssetMapImageSrc(projectId, card.id, 'image') : null;
+  const cardImageSrc = mappedCardImage || `https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed}&backgroundColor=transparent`;
 
   // URGENT STYLING
   const isUrgent = card.is_urgent;
@@ -136,7 +140,7 @@ export const GameCard: React.FC<GameCardProps> = ({ card, onSwipe, onHover }) =>
             {/* Image Container - Center cropped */}
             <div className="flex-1 w-full flex items-center justify-center p-4">
                  <img 
-                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed}&backgroundColor=transparent`}
+                    src={cardImageSrc}
                     alt="Character"
                     className="w-full h-full object-contain drop-shadow-lg filter contrast-125"
                     draggable={false}

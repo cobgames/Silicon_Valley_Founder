@@ -102,6 +102,10 @@
 
 内容: admin-web 与 services/ai/docs 的目标对齐、能力矩阵、差距分析与分阶段落地方案。
 
+36_Admin_Runtime_Release_Architecture.md - Admin 与 Runtime 发布架构
+
+内容: Control Plane / Data Plane 分层、素材写盘、发布快照、canonical 源同步与回滚策略。
+
 04. Art & Assets (美术与资源)
 美术需求与风格指南。
 

@@ -2,16 +2,20 @@
 import React, { useState } from 'react';
 import { Ending, Role, GameState } from '../types';
 import { playSfx } from '../services/audioManager';
+import { getAssetMapImageSrc } from '../core/assetMap';
 
 interface ShareCardProps {
   gameState: GameState;
   role: Role;
   ending: Ending;
   seriesTitle?: string;
+  projectId?: string;
 }
 
-export const ShareCard: React.FC<ShareCardProps> = ({ gameState, role, ending, seriesTitle }) => {
+export const ShareCard: React.FC<ShareCardProps> = ({ gameState, role, ending, seriesTitle, projectId }) => {
   const [copied, setCopied] = useState(false);
+  const mappedAvatar = projectId ? getAssetMapImageSrc(projectId, role.id, 'avatar') : null;
+  const avatarSrc = mappedAvatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${role.avatar_prompt}&backgroundColor=transparent`;
 
   // Style configs based on Ending Type
   const isBad = ending.type === 'BAD_END';
@@ -72,7 +76,7 @@ export const ShareCard: React.FC<ShareCardProps> = ({ gameState, role, ending, s
 
             {/* Avatar Mugshot/Portrait */}
             <div className={`w-28 h-28 rounded-full border-[6px] overflow-hidden mb-4 bg-white relative shadow-lg mt-2 ${accentColor}`}>
-               <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${role.avatar_prompt}&backgroundColor=transparent`} className="w-full h-full scale-110" />
+               <img src={avatarSrc} className="w-full h-full scale-110" />
                {isBad && <div className="absolute inset-0 bg-black/50 flex items-center justify-center transform -rotate-12"><span className="border-4 border-red-500 text-red-500 font-black text-xl px-2 py-1 rounded bg-black/80">BUSTED</span></div>}
                {isLegendary && <div className="absolute inset-0 flex items-end justify-center"><span className="bg-[#F59E0B] text-white text-[10px] font-bold px-2 py-0.5 rounded-t-lg w-full text-center">PERSON OF THE YEAR</span></div>}
             </div>

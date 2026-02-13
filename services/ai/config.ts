@@ -100,7 +100,7 @@ function getDefaultConfig(): AIConfig {
       defaultProvider: 'gemini',
       providers: {
         gemini: {
-          model: 'imagen-3.0-generate-001',
+          model: 'gemini-3-pro-image-preview',
           timeout: 60000,
         },
         'stable-diffusion': {
@@ -181,7 +181,7 @@ function loadFromEnv(): Partial<AIConfig> {
     };
     config.image!.providers!.gemini = {
       apiKey: getEnv('GEMINI_API_KEY'),
-      model: getEnv('GEMINI_IMAGE_MODEL') || 'imagen-3.0-generate-001',
+      model: getEnv('GEMINI_IMAGE_MODEL') || 'gemini-3-pro-image-preview',
     };
   }
 

@@ -3,6 +3,7 @@ import { AdminSidebar } from './AdminSidebar';
 import { AssetListPanel } from '../list/AssetListPanel';
 import { DetailPanel } from '../detail/DetailPanel';
 import { useAdminStore } from '../../stores/adminStore';
+import { getPgcSeriesContent } from '@/core/pgcContent';
 import { getTextModelName, getImageModelName } from '../../services/adminAIService';
 import { AIContentStudio } from '@/src/components/AIContentStudio';
 import { PublishGatePanel } from './PublishGatePanel';
@@ -22,6 +23,12 @@ import {
   saveProjectModelSettings,
   type ProjectModelSettings,
 } from '../../services/modelSettings';
+import {
+  exportStudioProjectPackageJSON,
+  importStudioProjectPackageJSON,
+} from '../../services/studioPackage';
+import { listProjectAssetMaps, replaceProjectAssetMaps } from '@/core/assetMap';
+import { publishSnapshotToDisk } from '../../services/adminPublishApi';
 
 type WorkspaceMode = 'studio' | 'assets';
 
@@ -37,6 +44,7 @@ export const AdminLayout: React.FC = () => {
   const projects = useAdminStore((s) => s.projects);
   const selectProject = useAdminStore((s) => s.selectProject);
   const replaceProjectContent = useAdminStore((s) => s.replaceProjectContent);
+  const upsertProjectContent = useAdminStore((s) => s.upsertProjectContent);
   const [workspace, setWorkspace] = useState<WorkspaceMode>('studio');
   const [gateOpen, setGateOpen] = useState(false);
   const [gateLoading, setGateLoading] = useState(false);
@@ -98,6 +106,7 @@ export const AdminLayout: React.FC = () => {
 
   const handleRollback = (snapshot: PublishSnapshot) => {
     replaceProjectContent(snapshot.projectId, snapshot.content);
+    replaceProjectAssetMaps(snapshot.projectId, snapshot.assetMaps || []);
     if (isProjectModelSettings(snapshot.modelSettings)) {
       saveProjectModelSettings(snapshot.projectId, snapshot.modelSettings);
       setModelSettings(getProjectModelSettings(snapshot.projectId));
@@ -134,16 +143,62 @@ export const AdminLayout: React.FC = () => {
     }
     const content = projectData[selectedProjectId];
     if (!content) return;
+    const assetMaps = listProjectAssetMaps(selectedProjectId);
 
     const snapshot = createPublishSnapshot({
       projectId: selectedProjectId,
       projectTitle: currentProjectTitle || selectedProjectId,
       gateReport,
       content,
+      assetMaps,
       modelSettings: modelSettings ?? undefined,
     });
     setSnapshots(listPublishSnapshots(selectedProjectId));
-    window.alert(`项目 ${currentProjectTitle || selectedProjectId} 发布快照已保存：${snapshot.id}`);
+    publishSnapshotToDisk({
+      projectId: selectedProjectId,
+      projectTitle: currentProjectTitle || selectedProjectId,
+      gateReport,
+      content,
+      modelSettings: modelSettings ?? undefined,
+      assetMaps,
+      syncCanonicalSources: true,
+    })
+      .then((result) => {
+        window.alert(
+          `项目已发布。\n快照: ${snapshot.id}\n磁盘快照: ${result.snapshotId}\nmanifest: ${result.manifestPath}\ncanonical: ${result.canonicalRoot}`
+        );
+      })
+      .catch((error) => {
+        const message = error instanceof Error ? error.message : String(error);
+        window.alert(`本地快照已保存（${snapshot.id}），但写盘发布失败：${message}`);
+      });
+  };
+
+  const handleExportProjectPackage = () => {
+    if (!selectedProjectId) return;
+    const content = projectData[selectedProjectId];
+    if (!content) return;
+    const json = exportStudioProjectPackageJSON(selectedProjectId, content, modelSettings);
+    const blob = new Blob([json], { type: 'application/json' });
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = `studio_project_${selectedProjectId}_${Date.now()}.json`;
+    link.click();
+    URL.revokeObjectURL(href);
+  };
+
+  const handleImportProjectPackage = async (file: File) => {
+    const raw = await file.text();
+    const result = importStudioProjectPackageJSON(raw);
+    upsertProjectContent(result.projectId, result.content);
+    selectProject(result.projectId);
+    setWorkspace('assets');
+    if (result.renamed) {
+      window.alert(`项目包导入成功，因重名已重命名为 ${result.projectId}`);
+    } else {
+      window.alert(`项目包导入成功：${result.projectId}`);
+    }
   };
 
   const textModelLabel = modelSettings?.text.model || (selectedProjectId ? getTextModelName(selectedProjectId) : getTextModelName());
@@ -164,62 +219,97 @@ export const AdminLayout: React.FC = () => {
     setModelSettings(settings);
   };
 
+  const handleStudioProjectRegistered = (studioProjectId: string) => {
+    try {
+      const content = getPgcSeriesContent(studioProjectId);
+      upsertProjectContent(studioProjectId, content);
+      window.alert(`已注册项目：${studioProjectId}。可在顶部项目选择器切换并进入 Assets 微调素材。`);
+    } catch (error) {
+      console.error('[AdminLayout] Failed to mount studio runtime project into assets:', error);
+      window.alert(`项目已注册但挂载到 Assets 失败：${studioProjectId}`);
+    }
+  };
+
   return (
     <div className="admin-layout">
       {/* Top bar */}
       <div className="admin-topbar">
-        <span className="admin-topbar-title">Admin Control Tower</span>
-        <div className="admin-topbar-right">
-          <div className="admin-workspace-switch">
-            <button
-              className={`admin-workspace-btn ${workspace === 'studio' ? 'active' : ''}`}
-              onClick={() => setWorkspace('studio')}
+        <div className="admin-topbar-main">
+          <span className="admin-topbar-title">Admin Control Tower</span>
+          <div className="admin-topbar-controls">
+            <div className="admin-workspace-switch">
+              <button
+                className={`admin-workspace-btn ${workspace === 'studio' ? 'active' : ''}`}
+                onClick={() => setWorkspace('studio')}
+              >
+                Studio
+              </button>
+              <button
+                className={`admin-workspace-btn ${workspace === 'assets' ? 'active' : ''}`}
+                onClick={() => setWorkspace('assets')}
+              >
+                Assets
+              </button>
+            </div>
+            <select
+              className="admin-project-select"
+              value={selectedProjectId || ''}
+              onChange={(e) => selectProject(e.target.value)}
             >
-              Studio
+              {projects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.title}
+                </option>
+              ))}
+            </select>
+            {selectedProjectId && (
+              <span className="admin-badge blue" style={{ fontSize: 11 }}>
+                {selectedProjectId}
+              </span>
+            )}
+            <button className="admin-btn" onClick={() => setSettingsOpen(true)} disabled={!selectedProjectId}>
+              模型设置
+            </button>
+            <button className="admin-btn" onClick={handleExportProjectPackage} disabled={!selectedProjectId || !projectData[selectedProjectId]}>
+              导出项目包
             </button>
             <button
-              className={`admin-workspace-btn ${workspace === 'assets' ? 'active' : ''}`}
-              onClick={() => setWorkspace('assets')}
+              className="admin-btn"
+              onClick={() => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'application/json,.json';
+                input.onchange = () => {
+                  const file = input.files?.[0];
+                  if (file) handleImportProjectPackage(file).catch((error) => {
+                    const message = error instanceof Error ? error.message : String(error);
+                    window.alert(`导入失败：${message}`);
+                  });
+                };
+                input.click();
+              }}
             >
-              Assets
+              导入项目包
+            </button>
+            <button className="admin-btn" onClick={() => setHistoryOpen(true)} disabled={!selectedProjectId}>
+              发布历史
+            </button>
+            <button className="admin-btn" onClick={handleRunGate}>
+              发布门禁
+            </button>
+            <button
+              className="admin-btn primary"
+              onClick={handlePublish}
+              disabled={!selectedProjectId || gateReport?.projectId !== selectedProjectId || !gateReport.pass}
+              title={gateReport?.projectId === selectedProjectId && gateReport.pass ? '门禁已通过' : '请先通过门禁检查'}
+            >
+              发布
             </button>
           </div>
-          <select
-            className="admin-project-select"
-            value={selectedProjectId || ''}
-            onChange={(e) => selectProject(e.target.value)}
-          >
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.title}
-              </option>
-            ))}
-          </select>
-          {selectedProjectId && (
-            <span className="admin-badge blue" style={{ fontSize: 11 }}>
-              {selectedProjectId}
-            </span>
-          )}
-          <button className="admin-btn" onClick={() => setSettingsOpen(true)} disabled={!selectedProjectId}>
-            模型设置
-          </button>
-          <button className="admin-btn" onClick={() => setHistoryOpen(true)} disabled={!selectedProjectId}>
-            发布历史
-          </button>
-          <button className="admin-btn" onClick={handleRunGate}>
-            发布门禁
-          </button>
-          <button
-            className="admin-btn primary"
-            onClick={handlePublish}
-            disabled={!selectedProjectId || gateReport?.projectId !== selectedProjectId || !gateReport.pass}
-            title={gateReport?.projectId === selectedProjectId && gateReport.pass ? '门禁已通过' : '请先通过门禁检查'}
-          >
-            发布
-          </button>
-          <span>Text: {textModelLabel}</span>
-          <span style={{ color: '#334155' }}>|</span>
-          <span>Image: {imageModelLabel}</span>
+        </div>
+        <div className="admin-topbar-meta">
+          <span className="admin-topbar-model">Text: {textModelLabel}</span>
+          <span className="admin-topbar-model">Image: {imageModelLabel}</span>
           <div className="admin-top-metrics">
             <div className="admin-metric-card">
               <span className="admin-metric-label">失败率</span>
@@ -255,6 +345,7 @@ export const AdminLayout: React.FC = () => {
             projectId={selectedProjectId || 'sv-founder'}
             embedded
             showHeader={false}
+            onProjectRegistered={handleStudioProjectRegistered}
           />
         </div>
       ) : (

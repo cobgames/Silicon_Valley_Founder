@@ -19,6 +19,7 @@ interface AIContentStudioProps {
   onClose?: () => void;
   embedded?: boolean;
   showHeader?: boolean;
+  onProjectRegistered?: (projectId: string) => void;
 }
 
 export const AIContentStudio: React.FC<AIContentStudioProps> = ({
@@ -26,6 +27,7 @@ export const AIContentStudio: React.FC<AIContentStudioProps> = ({
   onClose,
   embedded = false,
   showHeader = true,
+  onProjectRegistered,
 }) => {
   const [activeTab, setActiveTab] = useState<StudioTab>('cards');
 
@@ -120,7 +122,7 @@ export const AIContentStudio: React.FC<AIContentStudioProps> = ({
             {activeTab === 'game' && (
               <div>
                 <h2 className="text-2xl font-bold mb-6 text-white">游戏构建</h2>
-                <GameBuilder projectId={projectId} />
+                <GameBuilder projectId={projectId} onProjectRegistered={onProjectRegistered} />
               </div>
             )}
 

@@ -10,6 +10,7 @@ import { ThemeDebugPanel } from '../components/ThemeDebugPanel';
 import type { RulesetManifest } from '../domain/creator/packTypes';
 import { GameSave } from '../src/components/GameSave';
 import { useUserStore } from '../src/stores/userStore';
+import { getAssetMapImageSrc } from '../core/assetMap';
 
 interface GameViewProps {
   gameState: GameState;
@@ -41,6 +42,8 @@ export const GameView: React.FC<GameViewProps> = ({
 }) => {
   const { user } = useUserStore();
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const mappedAvatar = projectId ? getAssetMapImageSrc(projectId, role.id, 'avatar') : null;
+  const avatarSrc = mappedAvatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${role.avatar_prompt}&backgroundColor=transparent`;
 
   // 处理加载游戏
   const handleLoadGame = (loadedState: any) => {
@@ -145,6 +148,7 @@ export const GameView: React.FC<GameViewProps> = ({
             <GameCard 
                 key={`${gameState.currentCard.id}-${gameState.turnCount}`}
                 card={gameState.currentCard}
+                projectId={projectId}
                 onSwipe={onChoice}
                 onHover={(choice) => setProjectedEffect(choice?.effects)}
             />
@@ -163,7 +167,7 @@ export const GameView: React.FC<GameViewProps> = ({
          <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-full border-2 border-black flex items-center justify-center overflow-hidden" style={{ backgroundColor: theme.ui }}>
                  <img 
-                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${role.avatar_prompt}&backgroundColor=transparent`}
+                    src={avatarSrc}
                     className="w-8 h-8"
                  />
             </div>

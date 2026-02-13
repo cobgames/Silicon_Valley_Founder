@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { AssetCategory, AssetItem, ProjectInfo } from '../types';
 import type { PgcSeriesContent } from '@/core/pgcContent';
 import { getAvailableSeriesIds, getPgcSeriesContent } from '@/core/pgcContent';
+import { hydrateRuntimeStudioProjects } from '../services/studioProject';
 
 interface AdminState {
   // Data
@@ -22,6 +23,7 @@ interface AdminState {
   selectAsset: (id: string | null) => void;
   setSearch: (q: string) => void;
   replaceProjectContent: (projectId: string, content: PgcSeriesContent) => void;
+  upsertProjectContent: (projectId: string, content: PgcSeriesContent) => void;
 }
 
 export const useAdminStore = create<AdminState>((set) => ({
@@ -35,6 +37,12 @@ export const useAdminStore = create<AdminState>((set) => ({
   searchQuery: '',
 
   init: () => {
+    try {
+      hydrateRuntimeStudioProjects();
+    } catch (error) {
+      console.warn('[AdminStore] Failed to hydrate runtime studio projects:', error);
+    }
+
     const ids = getAvailableSeriesIds();
     const data: Record<string, PgcSeriesContent> = {};
     const projects: ProjectInfo[] = [];
@@ -84,6 +92,36 @@ export const useAdminStore = create<AdminState>((set) => ({
     return {
       projectData: nextProjectData,
       projects: nextProjects,
+      selectedAssetId: null,
+      searchQuery: '',
+    };
+  }),
+  upsertProjectContent: (projectId, content) => set((state) => {
+    const existing = state.projects.find((project) => project.id === projectId);
+    const projectInfo: ProjectInfo = {
+      id: projectId,
+      title: content.bundle.ruleset.title,
+      roleCount: content.bundle.roles?.length ?? 0,
+      cardCount: content.bundle.cards.length,
+      endingCount: content.bundle.endings.length,
+    };
+
+    const nextProjects = existing
+      ? state.projects.map((project) => (project.id === projectId ? projectInfo : project))
+      : [...state.projects, projectInfo];
+
+    const nextSeriesIds = state.seriesIds.includes(projectId)
+      ? state.seriesIds
+      : [...state.seriesIds, projectId];
+
+    return {
+      seriesIds: nextSeriesIds,
+      projectData: {
+        ...state.projectData,
+        [projectId]: content,
+      },
+      projects: nextProjects,
+      selectedProjectId: state.selectedProjectId ?? projectId,
       selectedAssetId: null,
       searchQuery: '',
     };

@@ -114,7 +114,7 @@ function getImageProvider(options?: ImageRuntimeOptions) {
   switch (provider) {
     case 'gemini':
       return new GeminiImageProvider({
-        model: 'imagen-3.0-generate-001',
+        model: 'gemini-3-pro-image-preview',
         timeout: 60000,
         ...providerCfg,
       });
@@ -126,7 +126,7 @@ function getImageProvider(options?: ImageRuntimeOptions) {
       return new DiceBearProvider(providerCfg);
     default:
       return new GeminiImageProvider({
-        model: 'imagen-3.0-generate-001',
+        model: 'gemini-3-pro-image-preview',
         timeout: 60000,
         ...providerCfg,
       });

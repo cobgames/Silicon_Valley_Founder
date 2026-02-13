@@ -59,6 +59,12 @@ export const CardGenerator: React.FC<CardGeneratorProps> = ({ projectId }) => {
 
       const cardResult = await generateCompleteCard(request);
       setResult(cardResult);
+
+      const { markStudioCardsGenerated } = await import('../../apps/admin-web/services/studioWorkflow');
+      markStudioCardsGenerated(projectId, {
+        sourceProjectId: projectId,
+        cardCount: 1,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : '生成失败');
       console.error('卡牌生成错误:', err);
@@ -91,6 +97,12 @@ export const CardGenerator: React.FC<CardGeneratorProps> = ({ projectId }) => {
         onProgress: (completed, total) => {
           setProgress({ current: completed, total });
         },
+      });
+
+      const { markStudioCardsGenerated } = await import('../../apps/admin-web/services/studioWorkflow');
+      markStudioCardsGenerated(projectId, {
+        sourceProjectId: projectId,
+        cardCount: batchCards.length,
       });
 
       alert(`成功生成 ${batchCards.length} 张卡牌！`);

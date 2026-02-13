@@ -61,7 +61,7 @@ function defaultSettings(): ProjectModelSettings {
     },
     image: {
       provider: imageProvider,
-      model: cfg.image.providers[imageProvider]?.model || 'imagen-3.0-generate-001',
+      model: cfg.image.providers[imageProvider]?.model || 'gemini-3-pro-image-preview',
       aspectRatio: '1:1',
       numberOfImages: 1,
       safetyFilterLevel: 'BLOCK_LOW_AND_ABOVE',
@@ -83,7 +83,7 @@ function normalize(settings: ProjectModelSettings): ProjectModelSettings {
     },
     image: {
       provider: settings.image.provider,
-      model: settings.image.model || 'imagen-3.0-generate-001',
+      model: settings.image.model || 'gemini-3-pro-image-preview',
       aspectRatio: settings.image.aspectRatio || '1:1',
       numberOfImages: clamp(Number(settings.image.numberOfImages || 1), 1, 4),
       safetyFilterLevel: settings.image.safetyFilterLevel || 'BLOCK_LOW_AND_ABOVE',
@@ -142,4 +142,3 @@ export function saveProjectModelSettings(projectId: string, settings: ProjectMod
   syncProjectConfig(projectId, normalized);
   return normalized;
 }
-

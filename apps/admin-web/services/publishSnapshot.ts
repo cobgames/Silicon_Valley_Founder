@@ -1,5 +1,6 @@
 import type { PgcSeriesContent } from '@/core/pgcContent';
 import type { PublishGateReport } from './publishGate';
+import type { AssetMapEntry } from '@/core/assetMap';
 
 export interface PublishSnapshot {
   id: string;
@@ -8,6 +9,7 @@ export interface PublishSnapshot {
   createdAt: number;
   gateReport: PublishGateReport;
   content: PgcSeriesContent;
+  assetMaps?: AssetMapEntry[];
   modelSettings?: Record<string, unknown>;
 }
 
@@ -28,6 +30,7 @@ interface CreatePublishSnapshotInput {
   projectTitle: string;
   gateReport: PublishGateReport;
   content: PgcSeriesContent;
+  assetMaps?: AssetMapEntry[];
   modelSettings?: Record<string, unknown>;
 }
 
@@ -78,6 +81,7 @@ export function createPublishSnapshot(input: CreatePublishSnapshotInput): Publis
     createdAt: Date.now(),
     gateReport: clone(input.gateReport),
     content: clone(input.content),
+    assetMaps: input.assetMaps ? clone(input.assetMaps) : undefined,
     modelSettings: input.modelSettings ? clone(input.modelSettings) : undefined,
   };
 

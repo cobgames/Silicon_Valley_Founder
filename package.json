@@ -14,7 +14,9 @@
     "test:platform": "vite test-platform.html",
     "verify:ai": "tsx services/ai/verify.ts",
     "test:ai": "tsx tools/test-ai-service.ts",
-    "test:ollama": "tsx tools/test-ollama-prompt.ts"
+    "test:ollama": "tsx tools/test-ollama-prompt.ts",
+    "admin-api:start": "npm --prefix apps/admin-api run start",
+    "admin-api:dev": "npm --prefix apps/admin-api run dev"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.94.0",
