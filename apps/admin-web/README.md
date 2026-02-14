@@ -34,6 +34,7 @@
 - 快照导入导出：支持 JSON 导出与跨机器导入回滚
 - 运营指标：顶栏显示失败率、平均时延、P95 时延、总成本、成功率
 - 模型关键设置：项目级 Provider/Model/Temperature/MaxTokens + 图像关键参数
+- 批量故事素材：拆分为“批量生成卡牌 / 批量生成结局”，支持“全部重生成 / 仅未激活”策略与进度显示、取消
 
 ## 账单口径配置
 - 为使用真实账单成本，请在前端环境变量中配置：
@@ -60,6 +61,14 @@ npm run admin-api:start
 - 如需改地址，在 `.env.local` 设置：
   - `VITE_ADMIN_API_URL=http://127.0.0.1:8787`
 
+## Gemini Batch 模式（调研结论）
+- Gemini 官方提供 Batch API，可异步提交 `generateContent` 任务；图片生成文档也给出“批量生成图片”的批处理写法。
+- 模型页显示 `gemini-2.5-flash-image`、`gemini-3-pro-image-preview` 支持 Batch API。
+- Batch 属于异步离线任务（文档说明完成时限最多 24 小时），适合大批量“夜间跑图”，不适合需要即时预览与即时微调的工作流。
+- 计费页显示付费层存在 Batch 模式价格项，通常低于在线模式；可作为成本优化模式，但会牺牲交互时效。
+- 当前 Admin 先采用在线串行批量（可见实时进度）；后续可追加“Batch 模式开关”用于降本批处理。
+- 当前版本已接入 `admin-api` 的 Batch 任务创建与轮询，且单次 Batch 会聚合多资产 requests；支持断线后按 `jobId` 恢复查询并回填结果。
+
 ## 相关文件
 - `apps/admin-web/components/layout/AdminLayout.tsx`
 - `apps/admin-web/components/layout/PublishGatePanel.tsx`
@@ -69,3 +78,4 @@ npm run admin-api:start
 - `apps/admin-web/services/publishSnapshot.ts`
 - `apps/admin-web/services/adminMetrics.ts`
 - `apps/admin-web/services/modelSettings.ts`
+- `apps/admin-web/stores/bulkGenerationStore.ts`

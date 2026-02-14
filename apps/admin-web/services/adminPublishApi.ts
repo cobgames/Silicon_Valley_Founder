@@ -29,6 +29,17 @@ async function postJSON<T>(pathname: string, payload: Record<string, unknown>): 
   return data as T;
 }
 
+async function getJSON<T>(pathnameWithQuery: string): Promise<T> {
+  const url = `${getAdminApiBase()}${pathnameWithQuery}`;
+  const response = await fetch(url, { method: 'GET' });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || data?.ok === false) {
+    const message = data?.error || `Request failed: ${response.status}`;
+    throw new Error(message);
+  }
+  return data as T;
+}
+
 export interface SaveAssetResponse {
   ok: true;
   bytes: number;
@@ -126,4 +137,106 @@ export async function setCurrentDiskSnapshot(projectId: string, snapshotId: stri
 
 export async function rollbackToCanonical(projectId: string): Promise<void> {
   await postJSON('/api/snapshots/rollback-canonical', { projectId });
+}
+
+export type BatchImageJobStatus =
+  | 'running'
+  | 'succeeded'
+  | 'failed'
+  | 'cancelled'
+  | 'expired';
+
+export interface BatchImageJob {
+  jobId: string;
+  projectId: string;
+  model: string;
+  mode: string;
+  status: BatchImageJobStatus;
+  createdAt: number;
+  updatedAt: number;
+  startedAt: number | null;
+  finishedAt: number | null;
+  remote: {
+    name: string | null;
+    state: string | null;
+    done: boolean;
+    lastPollAt: number | null;
+  };
+  requestItems: Array<{
+    assetId: string;
+    slot: string;
+    promptVersion: number;
+    imageIndex: number;
+  }>;
+  output: {
+    imageCount: number;
+    mimeTypes: string[];
+    responsesFile: string | null;
+    textCount: number;
+    errors: string[];
+    requestResults: Array<{
+      assetId: string;
+      slot: string;
+      promptVersion: number;
+      imageIndex: number;
+      status: 'success' | 'error';
+      imageCount: number;
+      textCount: number;
+      errors: string[];
+      images?: Array<{
+        base64: string;
+        mimeType?: string;
+      }>;
+    }>;
+  };
+  error: string | null;
+}
+
+interface BatchJobEnvelope {
+  ok: true;
+  job: BatchImageJob;
+}
+
+interface BatchJobListEnvelope {
+  ok: true;
+  projectId: string;
+  jobs: BatchImageJob[];
+}
+
+export async function createBatchImageJob(input: {
+  projectId: string;
+  model: string;
+  requests: Array<{
+    assetId: string;
+    slot: 'image' | 'avatar' | 'portrait' | 'background';
+    promptVersion: number;
+    imageIndex: number;
+    prompt: string;
+    negativePrompt?: string;
+    aspectRatio?: string;
+    imageSize?: string;
+    personGeneration?: string;
+  }>;
+}): Promise<BatchImageJob> {
+  const data = await postJSON<BatchJobEnvelope>('/api/batch/image-jobs/create', input as Record<string, unknown>);
+  return data.job;
+}
+
+export async function getBatchImageJobStatus(projectId: string, jobId: string): Promise<BatchImageJob> {
+  const data = await getJSON<BatchJobEnvelope>(
+    `/api/batch/image-jobs/status?projectId=${encodeURIComponent(projectId)}&jobId=${encodeURIComponent(jobId)}`
+  );
+  return data.job;
+}
+
+export async function listBatchImageJobs(projectId: string): Promise<BatchImageJob[]> {
+  const data = await getJSON<BatchJobListEnvelope>(
+    `/api/batch/image-jobs/list?projectId=${encodeURIComponent(projectId)}`
+  );
+  return Array.isArray(data.jobs) ? data.jobs : [];
+}
+
+export async function cancelBatchImageJob(projectId: string, jobId: string): Promise<BatchImageJob> {
+  const data = await postJSON<BatchJobEnvelope>('/api/batch/image-jobs/cancel', { projectId, jobId });
+  return data.job;
 }

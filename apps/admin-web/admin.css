@@ -113,6 +113,63 @@
   font-weight: 700;
 }
 
+.admin-bulk-progress {
+  border: 1px solid #1e2030;
+  border-radius: 8px;
+  background: #111320;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-bulk-progress.running {
+  border-color: #1d4ed8;
+}
+
+.admin-bulk-progress.done {
+  border-color: #047857;
+}
+
+.admin-bulk-progress.error,
+.admin-bulk-progress.cancelled {
+  border-color: #b91c1c;
+}
+
+.admin-bulk-progress-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.admin-bulk-progress-head .admin-btn {
+  margin-left: auto;
+}
+
+.admin-bulk-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #1e2030;
+  overflow: hidden;
+}
+
+.admin-bulk-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb 0%, #22d3ee 100%);
+  transition: width 0.2s ease;
+}
+
+.admin-bulk-progress-msg {
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.45;
+}
+
 .admin-workspace-switch {
   display: inline-flex;
   border: 1px solid #1e2030;
@@ -674,6 +731,27 @@
   color: #94a3b8;
   font-size: 11px;
   line-height: 1.45;
+}
+
+.admin-radio-row {
+  display: grid;
+  grid-template-columns: 16px auto;
+  gap: 8px 10px;
+  align-items: start;
+  padding: 8px 0;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.admin-radio-row input[type='radio'] {
+  margin-top: 3px;
+}
+
+.admin-radio-row small {
+  grid-column: 2;
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 /* Stat bar for role stats */

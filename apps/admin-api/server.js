@@ -11,6 +11,7 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const ASSET_ROOT = path.join(REPO_ROOT, 'Assets', 'projects');
 const SNAPSHOT_ROOT = path.join(REPO_ROOT, 'content', 'projects');
 const PGC_ROOT = path.join(REPO_ROOT, 'content', 'pgc');
+const BATCH_JOB_ROOT = path.join(REPO_ROOT, 'content', 'projects');
 
 const PORT = Number(process.env.ADMIN_API_PORT || 8787);
 const HOST = process.env.ADMIN_API_HOST || '127.0.0.1';
@@ -19,6 +20,46 @@ const MAX_BODY = process.env.ADMIN_API_MAX_BODY || '25mb';
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: MAX_BODY }));
+
+function parseDotEnvLine(line) {
+  const trimmed = String(line || '').trim();
+  if (!trimmed || trimmed.startsWith('#')) return null;
+  const idx = trimmed.indexOf('=');
+  if (idx <= 0) return null;
+  const key = trimmed.slice(0, idx).trim();
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) return null;
+  let value = trimmed.slice(idx + 1).trim();
+  if (
+    (value.startsWith('"') && value.endsWith('"'))
+    || (value.startsWith("'") && value.endsWith("'"))
+  ) {
+    value = value.slice(1, -1);
+  }
+  return { key, value };
+}
+
+async function loadEnvFromRepoFiles() {
+  const envCandidates = [
+    path.join(REPO_ROOT, '.env.local'),
+    path.join(REPO_ROOT, '.env'),
+  ];
+  for (const filePath of envCandidates) {
+    try {
+      const raw = await fs.readFile(filePath, 'utf8');
+      raw.split(/\r?\n/).forEach((line) => {
+        const parsed = parseDotEnvLine(line);
+        if (!parsed) return;
+        if (process.env[parsed.key] === undefined) {
+          process.env[parsed.key] = parsed.value;
+        }
+      });
+    } catch {
+      // Ignore missing env files.
+    }
+  }
+}
+
+await loadEnvFromRepoFiles();
 
 function sanitizeSegment(value) {
   return String(value || '')
@@ -196,6 +237,350 @@ function sanitizeAssetMapsForManifest(assetMaps) {
   }).filter(Boolean);
 }
 
+const REMOTE_BATCH_TERMINAL_STATES = new Set([
+  'JOB_STATE_SUCCEEDED',
+  'JOB_STATE_FAILED',
+  'JOB_STATE_CANCELLED',
+  'JOB_STATE_EXPIRED',
+  'BATCH_STATE_SUCCEEDED',
+  'BATCH_STATE_FAILED',
+  'BATCH_STATE_CANCELLED',
+  'BATCH_STATE_EXPIRED',
+]);
+
+function nowTs() {
+  return Date.now();
+}
+
+function normalizeModelName(model) {
+  const value = String(model || '').trim();
+  if (!value) return '';
+  return value.replace(/^models\//, '');
+}
+
+function getGeminiApiKey() {
+  return String(process.env.GEMINI_API_KEY || '').trim();
+}
+
+function ensureGeminiApiKey() {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is required for batch mode');
+  }
+  return apiKey;
+}
+
+function buildPromptWithConstraints({ prompt, negativePrompt, personGeneration }) {
+  const base = String(prompt || '').trim();
+  if (!base) throw new Error('prompt is required');
+  const lines = [base];
+  const negative = String(negativePrompt || '').trim();
+  if (negative) lines.push(`Avoid: ${negative}.`);
+  const person = String(personGeneration || '').trim().toUpperCase();
+  if (person === 'DONT_ALLOW') {
+    lines.push('No people, no characters, no human silhouettes.');
+  }
+  return lines.join('\n\n');
+}
+
+function ensureBatchJobsDir(projectId) {
+  const safeProjectId = sanitizeSegment(projectId);
+  if (!safeProjectId) throw new Error('projectId is required');
+  const dir = ensurePathInsideRoot(
+    BATCH_JOB_ROOT,
+    path.join(BATCH_JOB_ROOT, safeProjectId, 'batch-jobs')
+  );
+  return dir;
+}
+
+function makeBatchJobFilePath(projectId, jobId) {
+  const safeJobId = sanitizeSegment(jobId);
+  if (!safeJobId) throw new Error('jobId is required');
+  return path.join(ensureBatchJobsDir(projectId), `${safeJobId}.json`);
+}
+
+function mapRemoteStateToStatus(remoteState) {
+  const state = String(remoteState || '').toUpperCase();
+  if (!state) return 'running';
+  if (state.endsWith('SUCCEEDED')) return 'succeeded';
+  if (state.endsWith('FAILED')) return 'failed';
+  if (state.endsWith('CANCELLED')) return 'cancelled';
+  if (state.endsWith('EXPIRED')) return 'expired';
+  if (state.endsWith('RUNNING')) return 'running';
+  if (state.endsWith('PENDING')) return 'running';
+  return 'running';
+}
+
+function isRemoteTerminalState(remoteState) {
+  const state = String(remoteState || '').toUpperCase();
+  return REMOTE_BATCH_TERMINAL_STATES.has(state);
+}
+
+function createBatchJobId(projectId, assetId, promptVersion) {
+  const p = sanitizeSegment(projectId);
+  const a = sanitizeSegment(assetId);
+  return `job_${p}_${a}_v${Number(promptVersion || 0)}_${nowTs()}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+async function writeBatchJob(projectId, job) {
+  const filePath = makeBatchJobFilePath(projectId, job.jobId);
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.writeFile(filePath, `${JSON.stringify(job, null, 2)}\n`, 'utf8');
+  return filePath;
+}
+
+async function readBatchJob(projectId, jobId) {
+  const filePath = makeBatchJobFilePath(projectId, jobId);
+  const raw = await fs.readFile(filePath, 'utf8');
+  return { filePath, job: JSON.parse(raw) };
+}
+
+function sanitizeBatchJobForClient(job, options = {}) {
+  const includeImages = options.includeImages === true;
+  const requestItems = Array.isArray(job.requestItems) ? job.requestItems : [];
+  const requestResults = Array.isArray(job.output?.requestResults)
+    ? job.output.requestResults
+    : [];
+  const safe = {
+    jobId: job.jobId,
+    projectId: job.projectId,
+    model: job.model,
+    status: job.status,
+    mode: job.mode,
+    createdAt: job.createdAt,
+    updatedAt: job.updatedAt,
+    startedAt: job.startedAt || null,
+    finishedAt: job.finishedAt || null,
+    remote: {
+      name: job.remote?.name || null,
+      state: job.remote?.state || null,
+        done: Boolean(job.remote?.done),
+        lastPollAt: job.remote?.lastPollAt || null,
+      },
+      requestItems: requestItems.map((item) => ({
+        assetId: item.assetId,
+        slot: item.slot,
+        promptVersion: item.promptVersion,
+        imageIndex: item.imageIndex,
+      })),
+      output: {
+        imageCount: Number(job.output?.imageCount || 0),
+        mimeTypes: Array.isArray(job.output?.mimeTypes) ? job.output.mimeTypes : [],
+        responsesFile: job.output?.responsesFile || null,
+        textCount: Number(job.output?.textCount || 0),
+        errors: Array.isArray(job.output?.errors) ? job.output.errors : [],
+        requestResults: requestResults.map((result) => ({
+          assetId: result.assetId,
+          slot: result.slot,
+          promptVersion: result.promptVersion,
+          imageIndex: result.imageIndex,
+          status: result.status,
+          imageCount: Number(result.imageCount || 0),
+          textCount: Number(result.textCount || 0),
+          errors: Array.isArray(result.errors) ? result.errors : [],
+          ...(includeImages
+            ? {
+                images: Array.isArray(result.images) ? result.images : [],
+              }
+            : {}),
+        })),
+      },
+      error: job.error || null,
+    };
+  return safe;
+}
+
+function parseImagesFromGenerateContentResponse(responsePayload) {
+  const images = [];
+  const textParts = [];
+  const candidates = Array.isArray(responsePayload?.candidates) ? responsePayload.candidates : [];
+  candidates.forEach((candidate) => {
+    const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
+    parts.forEach((part) => {
+      if (typeof part?.text === 'string' && part.text.trim()) {
+        textParts.push(part.text.trim());
+      }
+      if (part?.inlineData?.data) {
+        images.push({
+          base64: String(part.inlineData.data),
+          mimeType: String(part.inlineData.mimeType || 'image/png'),
+        });
+      }
+    });
+  });
+  return { images, textParts };
+}
+
+function normalizeRequestIdentity(requestItem, metadata, idx) {
+  const assetId = sanitizeSegment(metadata?.assetId || requestItem?.assetId || `unknown_${idx + 1}`);
+  const slot = sanitizeSegment(metadata?.slot || requestItem?.slot || 'image');
+  const promptVersion = Number(metadata?.promptVersion || requestItem?.promptVersion || 0);
+  const imageIndex = Number(metadata?.imageIndex || requestItem?.imageIndex || 1);
+  return {
+    assetId,
+    slot,
+    promptVersion,
+    imageIndex,
+  };
+}
+
+function parseInlinedResponsesPayload(inlinedResponsesPayload, requestItems = []) {
+  const aggregateImages = [];
+  const aggregateTextParts = [];
+  const aggregateErrors = [];
+  const requestResults = [];
+  const responses = Array.isArray(inlinedResponsesPayload?.inlinedResponses)
+    ? inlinedResponsesPayload.inlinedResponses
+    : Array.isArray(inlinedResponsesPayload)
+      ? inlinedResponsesPayload
+      : [];
+
+  responses.forEach((item, idx) => {
+    const identity = normalizeRequestIdentity(requestItems[idx], item?.metadata, idx);
+    if (item?.error) {
+      const errorMessage = item.error?.message || 'unknown error';
+      aggregateErrors.push(`${identity.assetId}: ${errorMessage}`);
+      requestResults.push({
+        ...identity,
+        status: 'error',
+        imageCount: 0,
+        textCount: 0,
+        errors: [errorMessage],
+        images: [],
+      });
+      return;
+    }
+
+    const responsePayload = item?.response || item;
+    const parsed = parseImagesFromGenerateContentResponse(responsePayload);
+    const entryErrors = parsed.images.length === 0 ? ['No images returned'] : [];
+    if (entryErrors.length > 0) {
+      aggregateErrors.push(`${identity.assetId}: ${entryErrors[0]}`);
+    }
+    aggregateImages.push(...parsed.images);
+    aggregateTextParts.push(...parsed.textParts);
+    requestResults.push({
+      ...identity,
+      status: entryErrors.length > 0 ? 'error' : 'success',
+      imageCount: parsed.images.length,
+      textCount: parsed.textParts.length,
+      errors: entryErrors,
+      images: parsed.images,
+      textParts: parsed.textParts,
+    });
+  });
+
+  return {
+    images: aggregateImages,
+    textParts: aggregateTextParts,
+    errors: aggregateErrors,
+    requestResults,
+  };
+}
+
+function parseJsonlResponses(jsonlRaw, requestItems = []) {
+  const aggregateImages = [];
+  const aggregateTextParts = [];
+  const aggregateErrors = [];
+  const requestResults = [];
+  const lines = String(jsonlRaw || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  lines.forEach((line, idx) => {
+    const requestIdentity = normalizeRequestIdentity(requestItems[idx], null, idx);
+    try {
+      const payload = JSON.parse(line);
+      if (payload?.error) {
+        const errorMessage = payload.error?.message || 'unknown error';
+        aggregateErrors.push(`${requestIdentity.assetId}: ${errorMessage}`);
+        requestResults.push({
+          ...requestIdentity,
+          status: 'error',
+          imageCount: 0,
+          textCount: 0,
+          errors: [errorMessage],
+          images: [],
+        });
+        return;
+      }
+      const responsePayload = payload?.response || payload?.output?.response || payload;
+      const metadata = payload?.metadata || payload?.output?.metadata || payload?.key || null;
+      const identity = normalizeRequestIdentity(requestItems[idx], metadata, idx);
+      const parsed = parseImagesFromGenerateContentResponse(responsePayload);
+      const entryErrors = parsed.images.length === 0 ? ['No images returned'] : [];
+      if (entryErrors.length > 0) {
+        aggregateErrors.push(`${identity.assetId}: ${entryErrors[0]}`);
+      }
+      aggregateImages.push(...parsed.images);
+      aggregateTextParts.push(...parsed.textParts);
+      requestResults.push({
+        ...identity,
+        status: entryErrors.length > 0 ? 'error' : 'success',
+        imageCount: parsed.images.length,
+        textCount: parsed.textParts.length,
+        errors: entryErrors,
+        images: parsed.images,
+        textParts: parsed.textParts,
+      });
+    } catch (error) {
+      const errorMessage = 'invalid JSONL response';
+      aggregateErrors.push(`${requestIdentity.assetId}: ${errorMessage}`);
+      requestResults.push({
+        ...requestIdentity,
+        status: 'error',
+        imageCount: 0,
+        textCount: 0,
+        errors: [errorMessage],
+        images: [],
+      });
+    }
+  });
+  return {
+    images: aggregateImages,
+    textParts: aggregateTextParts,
+    errors: aggregateErrors,
+    requestResults,
+  };
+}
+
+async function geminiApiRequest({ method = 'GET', pathname, body }) {
+  const apiKey = ensureGeminiApiKey();
+  const url = `https://generativelanguage.googleapis.com${pathname}`;
+  const response = await fetch(url, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey,
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = data?.error?.message || `Gemini API request failed: ${response.status}`;
+    const error = new Error(message);
+    error.statusCode = response.status;
+    error.payload = data;
+    throw error;
+  }
+  return data;
+}
+
+async function geminiApiDownloadJSONL(responsesFile) {
+  const apiKey = ensureGeminiApiKey();
+  const fileName = String(responsesFile || '').trim().replace(/^files\//, '');
+  if (!fileName) throw new Error('responsesFile is required');
+  const url = `https://generativelanguage.googleapis.com/download/v1beta/files/${encodeURIComponent(fileName)}:download?alt=media`;
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      'x-goog-api-key': apiKey,
+    },
+  });
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(`Failed to download batch response file: ${response.status} ${text}`);
+  }
+  return text;
+}
+
 app.get('/healthz', (_req, res) => {
   res.json({
     ok: true,
@@ -203,6 +588,8 @@ app.get('/healthz', (_req, res) => {
     repoRoot: REPO_ROOT,
     assetRoot: ASSET_ROOT,
     snapshotRoot: SNAPSHOT_ROOT,
+    batchJobRoot: BATCH_JOB_ROOT,
+    geminiApiKeyConfigured: Boolean(getGeminiApiKey()),
     now: Date.now(),
   });
 });
@@ -258,6 +645,314 @@ app.post('/api/fs/reveal', async (req, res) => {
     const absPath = normalizePathToAbsolute(req.body?.path);
     await openInFileManager(absPath);
     res.json({ ok: true, absolutePath: absPath });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.post('/api/batch/image-jobs/create', async (req, res) => {
+  try {
+    const projectId = sanitizeSegment(req.body?.projectId);
+    const model = normalizeModelName(req.body?.model);
+    const rawRequests = Array.isArray(req.body?.requests)
+      ? req.body.requests
+      : (req.body?.assetId ? [req.body] : []);
+
+    if (!projectId) throw new Error('projectId is required');
+    if (!model) throw new Error('model is required');
+    if (rawRequests.length === 0) throw new Error('requests is required');
+
+    const requestItems = rawRequests.map((item, idx) => {
+      const assetId = sanitizeSegment(item?.assetId);
+      const slot = sanitizeSegment(item?.slot || 'image');
+      const promptVersion = Number(item?.promptVersion || 0);
+      const imageIndex = Number(item?.imageIndex || 1);
+      const prompt = String(item?.prompt || '');
+      const negativePrompt = String(item?.negativePrompt || '');
+      const aspectRatio = String(item?.aspectRatio || '').trim() || undefined;
+      const imageSize = String(item?.imageSize || '').trim() || undefined;
+      const personGeneration = String(item?.personGeneration || '').trim() || undefined;
+      if (!assetId) throw new Error(`requests[${idx}].assetId is required`);
+      if (!prompt.trim()) throw new Error(`requests[${idx}].prompt is required`);
+      if (Number.isNaN(promptVersion) || Number.isNaN(imageIndex)) {
+        throw new Error(`requests[${idx}].promptVersion/imageIndex must be numbers`);
+      }
+      return {
+        assetId,
+        slot,
+        promptVersion,
+        imageIndex,
+        prompt,
+        negativePrompt,
+        aspectRatio,
+        imageSize,
+        personGeneration,
+      };
+    });
+
+    if (requestItems.length > 1000) {
+      throw new Error('Too many requests for one batch job (>1000)');
+    }
+
+    ensureGeminiApiKey();
+
+    const jobId = createBatchJobId(projectId, requestItems[0].assetId, requestItems[0].promptVersion);
+    const createdAt = nowTs();
+    const displayName = `${projectId}_${requestItems.length}req_${createdAt}`;
+    const requestsPayload = requestItems.map((item) => {
+      const promptText = buildPromptWithConstraints({
+        prompt: item.prompt,
+        negativePrompt: item.negativePrompt,
+        personGeneration: item.personGeneration,
+      });
+      const request = {
+        contents: [{ role: 'user', parts: [{ text: promptText }] }],
+        generationConfig: {
+          responseModalities: ['IMAGE'],
+        },
+      };
+      if (item.aspectRatio || item.imageSize) {
+        request.generationConfig.imageConfig = {};
+        if (item.aspectRatio) request.generationConfig.imageConfig.aspectRatio = item.aspectRatio;
+        if (item.imageSize) request.generationConfig.imageConfig.imageSize = item.imageSize;
+      }
+      return {
+        request,
+        metadata: {
+          assetId: item.assetId,
+          slot: item.slot,
+          promptVersion: item.promptVersion,
+          imageIndex: item.imageIndex,
+        },
+      };
+    });
+    const body = {
+      batch: {
+        displayName,
+        inputConfig: {
+          requests: {
+            requests: requestsPayload,
+          },
+        },
+        outputConfig: {
+          inlinedResponses: {},
+        },
+      },
+    };
+
+    const createResult = await geminiApiRequest({
+      method: 'POST',
+      pathname: `/v1beta/models/${encodeURIComponent(model)}:batchGenerateContent`,
+      body,
+    });
+
+    const remoteName = String(createResult?.name || '').trim();
+    if (!remoteName) {
+      throw new Error('Gemini batch create returned empty operation name');
+    }
+    const remoteState = createResult?.metadata?.state || null;
+    const status = mapRemoteStateToStatus(remoteState);
+
+    const jobRecord = {
+      schemaVersion: '1.0',
+      jobId,
+      projectId,
+      requestItems: requestItems.map((item) => ({
+        assetId: item.assetId,
+        slot: item.slot,
+        promptVersion: item.promptVersion,
+        imageIndex: item.imageIndex,
+      })),
+      mode: 'gemini-batch',
+      model,
+      status,
+      createdAt,
+      updatedAt: createdAt,
+      startedAt: createdAt,
+      finishedAt: isRemoteTerminalState(remoteState) ? createdAt : null,
+      remote: {
+        name: remoteName,
+        state: remoteState,
+        done: Boolean(createResult?.done),
+        createResult,
+        lastPollAt: null,
+      },
+      output: {
+        imageCount: 0,
+        mimeTypes: [],
+        textCount: 0,
+        errors: [],
+        responsesFile: null,
+        requestResults: [],
+      },
+      error: null,
+    };
+
+    await writeBatchJob(projectId, jobRecord);
+    res.json({
+      ok: true,
+      job: sanitizeBatchJobForClient(jobRecord, { includeImages: false }),
+    });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.get('/api/batch/image-jobs/list', async (req, res) => {
+  try {
+    const projectId = sanitizeSegment(req.query?.projectId);
+    if (!projectId) throw new Error('projectId is required');
+    const dir = ensureBatchJobsDir(projectId);
+    let entries = [];
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true });
+    } catch {
+      entries = [];
+    }
+    const jobs = [];
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
+      try {
+        const raw = await fs.readFile(path.join(dir, entry.name), 'utf8');
+        const parsed = JSON.parse(raw);
+        jobs.push(sanitizeBatchJobForClient(parsed, { includeImages: false }));
+      } catch {
+        // Skip invalid records.
+      }
+    }
+    jobs.sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+    res.json({ ok: true, projectId, jobs });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.get('/api/batch/image-jobs/status', async (req, res) => {
+  try {
+    const projectId = sanitizeSegment(req.query?.projectId);
+    const jobId = sanitizeSegment(req.query?.jobId);
+    if (!projectId || !jobId) throw new Error('projectId and jobId are required');
+
+    const { job } = await readBatchJob(projectId, jobId);
+    const currentStatus = String(job.status || '');
+    const terminal = ['succeeded', 'failed', 'cancelled', 'expired'].includes(currentStatus);
+
+    if (!terminal && job.remote?.name) {
+      const remote = await geminiApiRequest({
+        method: 'GET',
+        pathname: `/v1beta/${job.remote.name}`,
+      });
+
+      const remoteState = remote?.metadata?.state || remote?.state || null;
+      const status = mapRemoteStateToStatus(remoteState);
+      job.status = status;
+      job.updatedAt = nowTs();
+      job.remote = {
+        ...(job.remote || {}),
+        state: remoteState,
+        done: Boolean(remote?.done),
+        lastPollAt: nowTs(),
+        lastResult: remote,
+      };
+
+      if (isRemoteTerminalState(remoteState) || remote?.done) {
+        job.finishedAt = nowTs();
+        if (status === 'succeeded') {
+          const response = remote?.response || remote?.output || remote || {};
+          let parsed = { images: [], textParts: [], errors: [] };
+          const requestItems = Array.isArray(job.requestItems) ? job.requestItems : [];
+
+          if (response?.inlinedResponses) {
+            parsed = parseInlinedResponsesPayload(response.inlinedResponses, requestItems);
+          } else if (response?.responsesFile) {
+            const jsonlRaw = await geminiApiDownloadJSONL(response.responsesFile);
+            parsed = parseJsonlResponses(jsonlRaw, requestItems);
+          } else if (Array.isArray(response?.responses)) {
+            parsed = parseInlinedResponsesPayload({ inlinedResponses: response.responses }, requestItems);
+          } else if (remote?.response?.inlinedResponses) {
+            parsed = parseInlinedResponsesPayload(remote.response.inlinedResponses, requestItems);
+          } else if (remote?.inlinedResponses) {
+            parsed = parseInlinedResponsesPayload(remote.inlinedResponses, requestItems);
+          }
+
+          const requestResults = Array.isArray(parsed.requestResults) ? parsed.requestResults : [];
+          const successCount = requestResults.filter((item) => item.status === 'success').length;
+          const failureCount = requestResults.length - successCount;
+
+          job.output = {
+            imageCount: parsed.images.length,
+            mimeTypes: Array.from(new Set(parsed.images.map((img) => img.mimeType || 'image/png'))),
+            textCount: parsed.textParts.length,
+            errors: parsed.errors,
+            responsesFile: response?.responsesFile || null,
+            requestResults,
+            summary: {
+              total: requestResults.length,
+              success: successCount,
+              failed: failureCount,
+            },
+          };
+
+          if (requestResults.length === 0 || successCount === 0) {
+            job.status = 'failed';
+            job.error = parsed.errors[0] || 'Batch completed but returned no successful request result';
+          } else {
+            job.error = null;
+          }
+        } else {
+          const errorMessage = remote?.error?.message || `Batch finished with state ${remoteState}`;
+          job.error = errorMessage;
+        }
+      }
+
+      await writeBatchJob(projectId, job);
+    }
+
+    res.json({
+      ok: true,
+      job: sanitizeBatchJobForClient(job, { includeImages: true }),
+    });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.post('/api/batch/image-jobs/cancel', async (req, res) => {
+  try {
+    const projectId = sanitizeSegment(req.body?.projectId);
+    const jobId = sanitizeSegment(req.body?.jobId);
+    if (!projectId || !jobId) throw new Error('projectId and jobId are required');
+
+    const { job } = await readBatchJob(projectId, jobId);
+    const status = String(job.status || '');
+    const terminal = ['succeeded', 'failed', 'cancelled', 'expired'].includes(status);
+    if (!terminal && job.remote?.name) {
+      try {
+        await geminiApiRequest({
+          method: 'POST',
+          pathname: `/v1beta/${job.remote.name}:cancel`,
+          body: {},
+        });
+      } catch (error) {
+        // If remote cancel fails, still persist local cancellation request for UI.
+      }
+    }
+
+    job.status = 'cancelled';
+    job.updatedAt = nowTs();
+    job.finishedAt = nowTs();
+    job.error = job.error || 'Cancelled by user';
+    job.remote = {
+      ...(job.remote || {}),
+      state: job.remote?.state || 'JOB_STATE_CANCELLED',
+      lastPollAt: nowTs(),
+    };
+    await writeBatchJob(projectId, job);
+
+    res.json({
+      ok: true,
+      job: sanitizeBatchJobForClient(job, { includeImages: false }),
+    });
   } catch (error) {
     res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
   }

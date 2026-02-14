@@ -35,6 +35,13 @@ import {
   setCurrentDiskSnapshot,
   type DiskSnapshotItem,
 } from '../../services/adminPublishApi';
+import {
+  useBulkGenerationStore,
+  type BulkRunMode,
+  type BulkSelectionMode,
+  type BulkTarget,
+} from '../../stores/bulkGenerationStore';
+import { BulkGenerateDialog } from './BulkGenerateDialog';
 
 type WorkspaceMode = 'studio' | 'assets';
 
@@ -63,6 +70,21 @@ export const AdminLayout: React.FC = () => {
   const [modelSettings, setModelSettings] = useState<ProjectModelSettings | null>(null);
   const [metrics, setMetrics] = useState<ProjectMetricsSummary | null>(null);
   const [metricsLoading, setMetricsLoading] = useState(false);
+  const [bulkDialogTarget, setBulkDialogTarget] = useState<BulkTarget | null>(null);
+  const bulkProjectId = useBulkGenerationStore((s) => s.projectId);
+  const bulkPhase = useBulkGenerationStore((s) => s.phase);
+  const bulkRunning = useBulkGenerationStore((s) => s.running);
+  const bulkQueued = useBulkGenerationStore((s) => s.queued);
+  const bulkSkipped = useBulkGenerationStore((s) => s.skipped);
+  const bulkCompleted = useBulkGenerationStore((s) => s.completed);
+  const bulkFailed = useBulkGenerationStore((s) => s.failed);
+  const bulkCurrentAssetId = useBulkGenerationStore((s) => s.currentAssetId);
+  const bulkCurrentItemPhase = useBulkGenerationStore((s) => s.currentItemPhase);
+  const bulkMessage = useBulkGenerationStore((s) => s.message);
+  const bulkLastOptions = useBulkGenerationStore((s) => s.lastOptions);
+  const bulkStart = useBulkGenerationStore((s) => s.start);
+  const bulkCancel = useBulkGenerationStore((s) => s.cancel);
+  const bulkReset = useBulkGenerationStore((s) => s.reset);
 
   const currentProjectTitle = useMemo(() => {
     if (!selectedProjectId) return '';
@@ -293,6 +315,41 @@ export const AdminLayout: React.FC = () => {
     }
   };
 
+  const bulkForSelectedProject = Boolean(selectedProjectId && bulkProjectId === selectedProjectId);
+  const bulkBlockedByOtherProject = Boolean(bulkRunning && bulkProjectId && bulkProjectId !== selectedProjectId);
+  const bulkProcessed = bulkCompleted + bulkFailed;
+  const bulkProgress = bulkQueued > 0 ? Math.min(100, Math.round((bulkProcessed / bulkQueued) * 100)) : 0;
+  const bulkPhaseLabelMap: Record<string, string> = {
+    idle: '空闲',
+    planning: '扫描中',
+    running: '执行中',
+    completed: '已完成',
+    cancelled: '已取消',
+    error: '异常',
+  };
+  const bulkPhaseLabel = bulkPhaseLabelMap[bulkPhase] || bulkPhase;
+  const bulkStatusClass =
+    bulkPhase === 'error'
+      ? 'error'
+      : bulkPhase === 'cancelled'
+        ? 'cancelled'
+        : bulkPhase === 'completed'
+          ? 'done'
+          : 'running';
+
+  const handleRunBulkGeneration = (
+    options: { target: BulkTarget; selection: BulkSelectionMode; mode: BulkRunMode }
+  ) => {
+    if (!selectedProjectId) return;
+    const content = projectData[selectedProjectId];
+    if (!content) return;
+    void bulkStart(selectedProjectId, content, options);
+  };
+
+  const openBulkDialog = (target: BulkTarget) => {
+    setBulkDialogTarget(target);
+  };
+
   return (
     <div className="admin-layout">
       {/* Top bar */}
@@ -368,6 +425,30 @@ export const AdminLayout: React.FC = () => {
             >
               发布
             </button>
+            <button
+              className="admin-btn"
+              onClick={() => openBulkDialog('cards')}
+              disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
+              title={workspace !== 'assets'
+                ? '请切换到 Assets 工作区'
+                : bulkBlockedByOtherProject
+                  ? `正在处理项目 ${bulkProjectId}`
+                  : '批量生成卡牌素材'}
+            >
+              批量生成卡牌
+            </button>
+            <button
+              className="admin-btn"
+              onClick={() => openBulkDialog('endings')}
+              disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
+              title={workspace !== 'assets'
+                ? '请切换到 Assets 工作区'
+                : bulkBlockedByOtherProject
+                  ? `正在处理项目 ${bulkProjectId}`
+                  : '批量生成结局素材'}
+            >
+              批量生成结局
+            </button>
           </div>
         </div>
         <div className="admin-topbar-meta">
@@ -400,6 +481,43 @@ export const AdminLayout: React.FC = () => {
             {metricsLoading && <span className="admin-badge">加载中</span>}
           </div>
         </div>
+        {bulkForSelectedProject && bulkPhase !== 'idle' && (
+          <div className={`admin-bulk-progress ${bulkStatusClass}`}>
+            <div className="admin-bulk-progress-head">
+              <span className="admin-badge blue">
+                批量故事素材
+              </span>
+              <span>
+                状态：{bulkPhaseLabel}
+              </span>
+              <span>
+                进度：{bulkProcessed}/{bulkQueued}
+              </span>
+              <span>
+                成功 {bulkCompleted} / 失败 {bulkFailed} / 跳过 {bulkSkipped}
+              </span>
+              {bulkLastOptions && (
+                <span>
+                  策略：{bulkLastOptions.target === 'cards' ? '卡牌' : '结局'} / {bulkLastOptions.selection === 'all' ? '全部重生成' : '仅未激活'} / {bulkLastOptions.mode === 'batch' ? 'Batch' : '在线'}
+                </span>
+              )}
+              {bulkCurrentAssetId && (
+                <span>
+                  当前：{bulkCurrentAssetId}{bulkCurrentItemPhase ? ` (${bulkCurrentItemPhase})` : ''}
+                </span>
+              )}
+              {bulkRunning ? (
+                <button className="admin-btn" onClick={bulkCancel}>取消</button>
+              ) : (
+                <button className="admin-btn" onClick={bulkReset}>清空记录</button>
+              )}
+            </div>
+            <div className="admin-bulk-progress-track">
+              <div className="admin-bulk-progress-fill" style={{ width: `${bulkProgress}%` }} />
+            </div>
+            <div className="admin-bulk-progress-msg">{bulkMessage}</div>
+          </div>
+        )}
       </div>
 
       {workspace === 'studio' ? (
@@ -440,6 +558,15 @@ export const AdminLayout: React.FC = () => {
         onSetDiskCurrent={handleSetDiskCurrent}
         onRollbackCanonical={handleRollbackCanonical}
         onRefreshDiskSnapshots={refreshDiskSnapshots}
+      />
+      <BulkGenerateDialog
+        open={bulkDialogTarget !== null}
+        target={bulkDialogTarget}
+        onClose={() => setBulkDialogTarget(null)}
+        onConfirm={(options) => {
+          setBulkDialogTarget(null);
+          handleRunBulkGeneration(options);
+        }}
       />
       <ModelSettingsPanel
         open={settingsOpen}
