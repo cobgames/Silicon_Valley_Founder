@@ -3,6 +3,8 @@ import type { AssetItem } from '../../types';
 import { getAssetId, getAssetLabel, getAssetCategory } from '../../types';
 import { useGenerationStore } from '../../stores/generationStore';
 import { useAdminStore } from '../../stores/adminStore';
+import { getAssetMap } from '@/core/assetMap';
+import type { AssetMapSlot } from '@/core/assetMap';
 
 interface Props {
   item: AssetItem;
@@ -25,22 +27,31 @@ function endingTypeBadgeClass(type: string): string {
   }
 }
 
-/**
- * Check if an asset has any generation data in the in-memory store.
- * Only shows status for items that have been loaded (visited) during this session.
- */
 function useSlotStatus(projectId: string | null, assetId: string, assetType: string): 'none' | 'prompt' | 'image' {
   const slots = useGenerationStore((s) => s.slots);
   if (!projectId) return 'none';
 
-  // Check the primary slot for each asset type
-  const primarySlot = assetType === 'role' ? 'avatar' : 'image';
-  const key = `${projectId}:${assetId}:${primarySlot}`;
-  const slot = slots[key];
+  const trackedSlots: AssetMapSlot[] = assetType === 'role'
+    ? ['avatar', 'portrait', 'background']
+    : ['image'];
 
-  if (!slot) return 'none';
-  if (slot.imageVersions.length > 0) return 'image';
-  if (slot.promptVersions.length > 0) return 'prompt';
+  // 优先使用 AssetMap：进入项目时就能直接识别哪些资源已激活（Use/Finalize/Local）。
+  const hasActivatedMap = trackedSlots.some((slot) => Boolean(getAssetMap(projectId, assetId, slot)));
+  if (hasActivatedMap) return 'image';
+
+  // 回退到本地生成历史（仅用于提示“有生成记录但未激活”）。
+  const hasImageHistory = trackedSlots.some((slot) => {
+    const key = `${projectId}:${assetId}:${slot}`;
+    return (slots[key]?.imageVersions.length ?? 0) > 0;
+  });
+  if (hasImageHistory) return 'image';
+
+  const hasPromptHistory = trackedSlots.some((slot) => {
+    const key = `${projectId}:${assetId}:${slot}`;
+    return (slots[key]?.promptVersions.length ?? 0) > 0;
+  });
+  if (hasPromptHistory) return 'prompt';
+
   return 'none';
 }
 
@@ -61,7 +72,7 @@ export const AssetListItem: React.FC<Props> = ({ item, isActive, onClick }) => {
               width: 6, height: 6, borderRadius: '50%', flexShrink: 0,
               background: status === 'image' ? '#34d399' : '#fbbf24',
             }}
-            title={status === 'image' ? 'Has generated images' : 'Has enhanced prompt'}
+            title={status === 'image' ? '已激活/已生成图片' : '已有增强提示词'}
           />
         )}
         <span className="admin-list-item-id">{id}</span>
@@ -78,6 +89,9 @@ export const AssetListItem: React.FC<Props> = ({ item, isActive, onClick }) => {
         )}
         {item.type === 'role' && (
           <span className="admin-badge blue">{item.data.icon} {item.data.price === 0 ? 'Free' : `${item.data.price}c`}</span>
+        )}
+        {item.type === 'stat' && (
+          <span className="admin-badge yellow">{item.data.icon || '🧩'} {item.data.key}</span>
         )}
       </div>
     </div>

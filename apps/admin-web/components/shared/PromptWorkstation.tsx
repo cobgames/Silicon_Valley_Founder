@@ -28,9 +28,10 @@ interface Props {
   originalPrompt: string;
   gameStyle: string;
   themeId: string;
-  assetType?: 'role' | 'card' | 'ending';
+  assetType?: 'role' | 'card' | 'ending' | 'stat';
   assetCategory?: string;
   endingType?: string;
+  statKey?: StatKey;
   assetTitle?: string;
   assetNarrative?: string;
   leftChoiceText?: string;
@@ -59,6 +60,7 @@ export const PromptWorkstation: React.FC<Props> = ({
   assetType,
   assetCategory,
   endingType,
+  statKey,
   assetTitle,
   assetNarrative,
   leftChoiceText,
@@ -194,6 +196,7 @@ export const PromptWorkstation: React.FC<Props> = ({
         assetType,
         assetCategory,
         endingType,
+        statKey,
         assetTitle,
         assetNarrative,
         leftChoiceText,
@@ -212,6 +215,7 @@ export const PromptWorkstation: React.FC<Props> = ({
     assetType,
     assetCategory,
     endingType,
+    statKey,
     assetTitle,
     assetNarrative,
     leftChoiceText,

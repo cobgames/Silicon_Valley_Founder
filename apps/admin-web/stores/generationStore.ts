@@ -56,9 +56,10 @@ function makeKey(projectId: string, assetId: string, slot: PromptSlot): SlotKey 
 }
 
 export interface PromptGenerationContext {
-  assetType?: 'role' | 'card' | 'ending';
+  assetType?: 'role' | 'card' | 'ending' | 'stat';
   assetCategory?: string;
   endingType?: string;
+  statKey?: StatKey;
   assetTitle?: string;
   assetNarrative?: string;
   leftChoiceText?: string;
@@ -162,6 +163,7 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
         assetType: context?.assetType,
         assetCategory: context?.assetCategory,
         endingType: context?.endingType,
+        statKey: context?.statKey,
         assetTitle: context?.assetTitle,
         assetNarrative: context?.assetNarrative,
         leftChoiceText: context?.leftChoiceText,

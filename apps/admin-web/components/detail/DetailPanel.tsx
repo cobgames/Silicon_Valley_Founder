@@ -3,6 +3,7 @@ import { useAdminStore, selectCurrentAsset } from '../../stores/adminStore';
 import { RoleDetailView } from './RoleDetailView';
 import { CardDetailView } from './CardDetailView';
 import { EndingDetailView } from './EndingDetailView';
+import { StatDetailView } from './StatDetailView';
 
 export const DetailPanel: React.FC = () => {
   const asset = useAdminStore(selectCurrentAsset);
@@ -49,6 +50,16 @@ export const DetailPanel: React.FC = () => {
       return (
         <EndingDetailView
           ending={asset.data}
+          ruleset={ruleset}
+          projectId={selectedProjectId}
+          gameStyle={gameStyle}
+          themeId={defaultThemeId}
+        />
+      );
+    case 'stat':
+      return (
+        <StatDetailView
+          stat={asset.data}
           ruleset={ruleset}
           projectId={selectedProjectId}
           gameStyle={gameStyle}

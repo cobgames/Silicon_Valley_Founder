@@ -1,11 +1,11 @@
-import type { Card, Role, Ending } from '@/domain/engine/gameTypes';
+import type { Card, Role, Ending, StatKey } from '@/domain/engine/gameTypes';
 import type { RulesetManifest } from '@/domain/creator/packTypes';
 
 // ============================================================================
 // Navigation
 // ============================================================================
 
-export type AssetCategory = 'roles' | 'cards' | 'endings';
+export type AssetCategory = 'roles' | 'cards' | 'endings' | 'stats';
 
 export interface ProjectInfo {
   id: string;
@@ -15,6 +15,15 @@ export interface ProjectInfo {
   endingCount: number;
 }
 
+export interface StatAsset {
+  id: string;
+  key: StatKey;
+  label: string;
+  icon: string;
+  description: string;
+  originalPrompt: string;
+}
+
 // ============================================================================
 // Unified asset wrapper
 // ============================================================================
@@ -22,7 +31,8 @@ export interface ProjectInfo {
 export type AssetItem =
   | { type: 'role'; data: Role }
   | { type: 'card'; data: Card }
-  | { type: 'ending'; data: Ending };
+  | { type: 'ending'; data: Ending }
+  | { type: 'stat'; data: StatAsset };
 
 export function getAssetId(item: AssetItem): string {
   return item.data.id;
@@ -36,6 +46,8 @@ export function getAssetLabel(item: AssetItem): string {
       return item.data.text.slice(0, 60);
     case 'ending':
       return item.data.title;
+    case 'stat':
+      return item.data.label;
   }
 }
 
@@ -47,6 +59,8 @@ export function getAssetCategory(item: AssetItem): string {
       return item.data.category;
     case 'ending':
       return item.data.type;
+    case 'stat':
+      return item.data.key;
   }
 }
 

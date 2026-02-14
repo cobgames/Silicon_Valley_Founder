@@ -26,7 +26,7 @@ export function parseHash(hash: string): AdminRoute {
 
   const parts = cleaned.split('/');
   const projectId = parts[0] || null;
-  const category = (['roles', 'cards', 'endings'].includes(parts[1])
+  const category = (['roles', 'cards', 'endings', 'stats'].includes(parts[1])
     ? parts[1]
     : 'cards') as AssetCategory;
   const assetId = parts[2] || null;

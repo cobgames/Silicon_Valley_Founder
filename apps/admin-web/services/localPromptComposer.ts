@@ -24,9 +24,10 @@ interface RoleColorAnchor {
 }
 
 interface AssetImageContext {
-  assetType?: 'role' | 'card' | 'ending';
+  assetType?: 'role' | 'card' | 'ending' | 'stat';
   assetCategory?: string;
   endingType?: string;
+  statKey?: StatKey;
   assetTitle?: string;
   assetNarrative?: string;
   leftChoiceText?: string;
@@ -168,6 +169,20 @@ function buildImageNarrativeAnchor(slot: PromptSlot, context: AssetImageContext)
   const statContextLine = context.statContextSummary
     ? `four-axis stat mapping: ${clipText(context.statContextSummary, 320)}.`
     : '';
+  if (context.assetType === 'stat') {
+    const statKey = clipText(context.statKey || context.assetCategory || '', 40);
+    const label = clipText(context.assetTitle || '', 80);
+    return [
+      'asset type: gameplay stat icon.',
+      statKey ? `stat key: ${statKey}.` : '',
+      label ? `stat label context: ${label}.` : '',
+      statContextLine,
+      'composition guidance: single centered icon, bold silhouette, readable at 24-36px, transparent background.',
+      'output guidance: icon-only visual, no scene, no characters, no text.',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
   if (context.assetType === 'card') {
     const categoryAnchor = getCardCategorySocialAnchor(context.assetCategory || '');
     const narrative = clipText(context.assetNarrative || '');
@@ -208,6 +223,19 @@ function buildImageNarrativeAnchor(slot: PromptSlot, context: AssetImageContext)
 
 function buildImageContextNegative(slot: PromptSlot, context: AssetImageContext): string[] {
   if (slot !== 'image') return [];
+  if (context.assetType === 'stat') {
+    return [
+      'background scene',
+      'office interior',
+      'human figure',
+      'full-body shot',
+      'text label',
+      'letters',
+      'number',
+      'ui button',
+      'photo realism',
+    ];
+  }
   if (context.assetType === 'card') {
     return [
       'empty still-life only',
@@ -267,9 +295,10 @@ export interface LocalPromptComposeInput {
   originalPrompt: string;
   gameStyle: string;
   themeId: string;
-  assetType?: 'role' | 'card' | 'ending';
+  assetType?: 'role' | 'card' | 'ending' | 'stat';
   assetCategory?: string;
   endingType?: string;
+  statKey?: StatKey;
   assetTitle?: string;
   assetNarrative?: string;
   leftChoiceText?: string;
@@ -296,11 +325,16 @@ export function composePromptLocally(input: LocalPromptComposeInput): PromptGene
   const projectSlotConstraint = preset?.slotConstraints?.[input.slot]
     ? `${preset.slotConstraints[input.slot]}.`
     : '';
+  const isStatIconAsset = input.assetType === 'stat' && input.slot === 'image';
+  const slotConstraint = isStatIconAsset
+    ? 'strict icon mode: single icon only, transparent background, no text, no decorative border frame, no environment scene.'
+    : projectSlotConstraint;
   const roleColorAnchor = getAvatarRoleBgColorAnchor(input.projectId, input.assetId, input.slot);
   const imageNarrativeAnchor = buildImageNarrativeAnchor(input.slot, {
     assetType: input.assetType,
     assetCategory: input.assetCategory,
     endingType: input.endingType,
+    statKey: input.statKey,
     assetTitle: input.assetTitle,
     assetNarrative: input.assetNarrative,
     leftChoiceText: input.leftChoiceText,
@@ -319,7 +353,7 @@ export function composePromptLocally(input: LocalPromptComposeInput): PromptGene
     `composition: ${slotProfile.composition}.`,
     `style focus: ${slotProfile.styleFocus}.`,
     slotProfile.extraConstraint ? `${slotProfile.extraConstraint}.` : '',
-    projectSlotConstraint,
+    slotConstraint,
     statAxisAnchor,
     roleColorAnchor,
     imageNarrativeAnchor,

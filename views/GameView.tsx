@@ -84,6 +84,14 @@ export const GameView: React.FC<GameViewProps> = ({
           style={{ backgroundImage: `url(${mappedBackground})` }}
         />
       )}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundColor: 'rgba(242,247,252,0.08)',
+          backdropFilter: 'blur(3px) saturate(0.88)',
+          WebkitBackdropFilter: 'blur(3px) saturate(0.88)',
+        }}
+      />
       <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(16,24,38,0.14) 100%)' }} />
       <div className="absolute inset-x-0 bottom-0 h-[35%] pointer-events-none" style={{ background: 'linear-gradient(to top, rgba(13,24,42,0.18), rgba(13,24,42,0.02) 72%, rgba(13,24,42,0))' }} />
       <VFXLayer stats={gameState.stats} prevStats={prevStats} triggerShake={triggerShake} ruleset={ruleset} />
@@ -132,7 +140,7 @@ export const GameView: React.FC<GameViewProps> = ({
 
       {/* Header */}
       <div className="flex-none relative z-30 pt-4">
-        <StatBar stats={gameState.stats} projectedEffect={projectedEffect} ruleset={ruleset} />
+        <StatBar stats={gameState.stats} projectedEffect={projectedEffect} ruleset={ruleset} projectId={projectId} />
       </div>
 
       {/* Main Card Area */}

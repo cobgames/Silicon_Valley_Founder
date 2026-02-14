@@ -3,6 +3,7 @@ import type { AssetCategory, AssetItem, ProjectInfo } from '../types';
 import type { PgcSeriesContent } from '@/core/pgcContent';
 import { getAvailableSeriesIds, getPgcSeriesContent } from '@/core/pgcContent';
 import { hydrateRuntimeStudioProjects } from '../services/studioProject';
+import { buildStatAssets } from '../services/statAssetCatalog';
 
 interface AdminState {
   // Data
@@ -153,6 +154,9 @@ function buildAssets(
     case 'endings':
       items = bundle.endings.map((e) => ({ type: 'ending' as const, data: e }));
       break;
+    case 'stats':
+      items = buildStatAssets(bundle.ruleset).map((s) => ({ type: 'stat' as const, data: s }));
+      break;
   }
 
   if (searchQuery.trim()) {
@@ -163,6 +167,11 @@ function buildAssets(
       if (item.type === 'role') return item.data.name.toLowerCase().includes(q);
       if (item.type === 'card') return item.data.text.toLowerCase().includes(q) || item.data.category.toLowerCase().includes(q);
       if (item.type === 'ending') return item.data.title.toLowerCase().includes(q) || item.data.type.toLowerCase().includes(q);
+      if (item.type === 'stat') {
+        return item.data.label.toLowerCase().includes(q)
+          || item.data.key.toLowerCase().includes(q)
+          || item.data.description.toLowerCase().includes(q);
+      }
       return false;
     });
   }

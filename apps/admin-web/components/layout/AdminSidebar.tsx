@@ -6,6 +6,7 @@ const CATEGORIES: { key: AssetCategory; label: string; icon: string }[] = [
   { key: 'roles', label: '角色', icon: '👤' },
   { key: 'cards', label: '卡牌', icon: '🃏' },
   { key: 'endings', label: '结局', icon: '🏁' },
+  { key: 'stats', label: '四维图标', icon: '🧩' },
 ];
 
 export const AdminSidebar: React.FC = () => {
@@ -44,6 +45,7 @@ export const AdminSidebar: React.FC = () => {
             if (cat.key === 'roles') count = bundle.roles?.length ?? 0;
             else if (cat.key === 'cards') count = bundle.cards.length;
             else if (cat.key === 'endings') count = bundle.endings.length;
+            else if (cat.key === 'stats') count = bundle.ruleset.stats?.length ?? 4;
 
             return (
               <div

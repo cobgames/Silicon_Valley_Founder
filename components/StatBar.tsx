@@ -2,11 +2,14 @@
 import React, { useEffect, useState } from 'react';
 import { Stats, Effect } from '../types';
 import type { RulesetManifest } from '../domain/creator/packTypes';
+import { getAssetMapImageSrc } from '../core/assetMap';
+import { getStatAssetId } from '../core/statAssets';
 
 interface StatBarProps {
   stats: Stats;
   projectedEffect?: Effect | null;
   ruleset?: RulesetManifest;
+  projectId?: string;
 }
 
 const DEFAULT_STAT_CONFIG = {
@@ -38,10 +41,11 @@ const pickLocaleLabel = (rawLabel: string, preferChinese: boolean) => {
 const StatItem: React.FC<{ 
   statKey: keyof Stats; 
   icon: string;
+  iconImageSrc?: string | null;
   label: string;
   value: number; 
   effect?: number; 
-}> = ({ statKey, icon, label, value, effect }) => {
+}> = ({ statKey, icon, iconImageSrc, label, value, effect }) => {
   const hasEffect = effect !== undefined && effect !== 0;
   const [bouncing, setBouncing] = useState(false);
   const accent = STAT_ACCENTS[statKey];
@@ -71,14 +75,23 @@ const StatItem: React.FC<{
 
       {/* Icon */}
       <div
-        className={`flex h-12 w-12 items-center justify-center rounded-full text-[28px] drop-shadow-sm select-none z-0 mt-1 mb-1 transition-transform duration-200 ${iconShake}`}
+        className={`flex h-14 w-14 items-center justify-center rounded-full overflow-hidden text-[30px] drop-shadow-sm select-none z-0 mt-1 mb-1 transition-transform duration-200 ${iconShake}`}
         style={{
           backgroundColor: accent.glow,
-          border: '1px solid rgba(255,255,255,0.78)',
+          border: '1px solid rgba(255,255,255,0.82)',
           transform: bouncing ? 'scale(1.08)' : 'scale(1)',
         }}
       >
-        {icon}
+        {iconImageSrc ? (
+          <img
+            src={iconImageSrc}
+            alt={label}
+            className="w-full h-full object-cover"
+            draggable={false}
+          />
+        ) : (
+          icon
+        )}
       </div>
       
       {/* Progress Bar - Fixed Width & Centered */}
@@ -95,7 +108,7 @@ const StatItem: React.FC<{
   );
 };
 
-export const StatBar: React.FC<StatBarProps> = ({ stats, projectedEffect, ruleset }) => {
+export const StatBar: React.FC<StatBarProps> = ({ stats, projectedEffect, ruleset, projectId }) => {
   const preferChinese = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('zh');
   const display = ruleset?.stat_display;
   const config = {
@@ -110,14 +123,20 @@ export const StatBar: React.FC<StatBarProps> = ({ stats, projectedEffect, rulese
     team: pickLocaleLabel(config.team.label, preferChinese),
     hype: pickLocaleLabel(config.hype.label, preferChinese)
   };
+  const mappedIcons = {
+    money: projectId ? getAssetMapImageSrc(projectId, getStatAssetId('money'), 'image') : null,
+    sanity: projectId ? getAssetMapImageSrc(projectId, getStatAssetId('sanity'), 'image') : null,
+    team: projectId ? getAssetMapImageSrc(projectId, getStatAssetId('team'), 'image') : null,
+    hype: projectId ? getAssetMapImageSrc(projectId, getStatAssetId('hype'), 'image') : null,
+  };
 
   return (
     <div className="w-full pt-5 px-4 pb-2 z-20">
       <div className="flex justify-between items-start max-w-[360px] mx-auto px-3 py-3 bg-[rgba(246,249,253,0.8)] border border-white/75 rounded-[26px] shadow-[0_14px_30px_rgba(15,23,42,0.2)] backdrop-blur-sm transition-all duration-300">
-        <StatItem statKey="money" icon={config.money.icon} label={labels.money} value={stats.money} effect={projectedEffect?.money} />
-        <StatItem statKey="sanity" icon={config.sanity.icon} label={labels.sanity} value={stats.sanity} effect={projectedEffect?.sanity} />
-        <StatItem statKey="team" icon={config.team.icon} label={labels.team} value={stats.team} effect={projectedEffect?.team} />
-        <StatItem statKey="hype" icon={config.hype.icon} label={labels.hype} value={stats.hype} effect={projectedEffect?.hype} />
+        <StatItem statKey="money" icon={config.money.icon} iconImageSrc={mappedIcons.money} label={labels.money} value={stats.money} effect={projectedEffect?.money} />
+        <StatItem statKey="sanity" icon={config.sanity.icon} iconImageSrc={mappedIcons.sanity} label={labels.sanity} value={stats.sanity} effect={projectedEffect?.sanity} />
+        <StatItem statKey="team" icon={config.team.icon} iconImageSrc={mappedIcons.team} label={labels.team} value={stats.team} effect={projectedEffect?.team} />
+        <StatItem statKey="hype" icon={config.hype.icon} iconImageSrc={mappedIcons.hype} label={labels.hype} value={stats.hype} effect={projectedEffect?.hype} />
       </div>
     </div>
   );
