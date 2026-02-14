@@ -54,24 +54,24 @@
         "mid_manager",
         "mortgage"
       ],
-      "avatar_prompt": "same character identity: middle-aged professional man, short black hair, slightly tired eyes, average build, navy blazer and light shirt. head-and-shoulders portrait, warm soft office light, muted low-saturation palette, realistic illustration",
-      "portrait_prompt": "same character identity: middle-aged professional man, short black hair, slightly tired eyes, average build, navy blazer and light shirt. full-body standing, holding a cardboard box with office items, warm indoor light, muted palette, realistic illustration, high detail",
-      "background_prompt": "empty modern corporate office at dusk, cubicles and a few boxes, rain streaks on window, muted blue-gray palette, cinematic soft light, no people",
+      "avatar_prompt": "same character identity: middle-aged professional man, short black hair, slightly tired eyes, average build, navy blazer and light shirt. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. bust portrait only, isolated subject, solid warm gray orange flat background (#D8B08A), no gradient, no texture, no environment, no extra props.",
+      "portrait_prompt": "same character identity: middle-aged professional man, short black hair, slightly tired eyes, average build, navy blazer and light shirt. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. full-body pose in a chaotic office moment, holding a laptop and a cardboard box, anxious but resilient expression.",
+      "background_prompt": "character-free modern office background at sunset, satirical 2D cartoon style, thick clean outlines, warm peach-beige light with muted blue-gray desks, floating paperwork and subtle chaos props, layered depth, no people.",
       "prompt_versions": {
         "avatar_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:55b497050242d0ac"
+          "version": 4,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:efbeba4464136324"
         },
         "portrait_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:a9baef01daa940d2"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:91f1104e783eae17"
         },
         "background_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:98d9f42903a04166"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:a119de7fea25289c"
         }
       }
     },
@@ -91,24 +91,24 @@
         "returning_home",
         "family_pressure"
       ],
-      "avatar_prompt": "same character identity: middle-aged adult, short neat hair, gentle eyes, simple linen shirt and light jacket, calm demeanor. head-and-shoulders portrait, soft daylight, muted palette, realistic illustration",
-      "portrait_prompt": "same character identity: middle-aged adult, short neat hair, gentle eyes, simple linen shirt and light jacket, calm demeanor. full-body standing, carrying a travel bag, soft daylight, muted palette, realistic illustration",
-      "background_prompt": "quiet small-town street, low-rise houses and small shops, warm afternoon sun, nostalgic mood, no people",
+      "avatar_prompt": "same character identity: middle-aged adult, short neat hair, gentle eyes, simple linen shirt and light jacket, calm demeanor. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. bust portrait only, isolated subject, solid light beige yellow flat background (#E9D9A8), no gradient, no texture, no environment.",
+      "portrait_prompt": "same character identity: middle-aged adult, short neat hair, gentle eyes, simple linen shirt and light jacket, calm demeanor. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. full-body pose carrying a travel bag, one foot stepping forward, hopeful reset mood.",
+      "background_prompt": "character-free small-town transit street background, satirical 2D cartoon style, warm peach-beige sky, muted storefronts, road signs and luggage props, layered depth, no people.",
       "prompt_versions": {
         "avatar_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:53c2b7da473973c1"
+          "version": 4,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:c83723808d75318a"
         },
         "portrait_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:9f776b76b95a9c69"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:0bfa656e1f75a3fc"
         },
         "background_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:9833fcbfff8aba93"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:f67967b0d0d33b9e"
         }
       }
     },
@@ -129,24 +129,24 @@
         "resume_gap",
         "support_system"
       ],
-      "avatar_prompt": "same character identity: middle-aged woman, warm eyes, shoulder-length dark hair, soft cardigan, caring expression. head-and-shoulders portrait, warm indoor light, muted palette, realistic illustration",
-      "portrait_prompt": "same character identity: middle-aged woman, warm eyes, shoulder-length dark hair, soft cardigan, caring expression. full-body standing, holding a notebook, warm indoor light, muted palette, realistic illustration",
-      "background_prompt": "modest home interior, warm lamp glow, tidy living room with family photos blurred, no people",
+      "avatar_prompt": "same character identity: middle-aged woman, warm eyes, shoulder-length dark hair, soft cardigan, caring expression. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. bust portrait only, isolated subject, solid soft rose beige flat background (#DDB8AF), no gradient, no texture, no environment.",
+      "portrait_prompt": "same character identity: middle-aged woman, warm eyes, shoulder-length dark hair, soft cardigan, caring expression. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. full-body pose with notebook and medicine bag, determined caregiver posture.",
+      "background_prompt": "character-free cozy home-office background, satirical 2D cartoon style, warm lamp glow, family-photo props and organized shelves, gentle clutter storytelling, no people.",
       "prompt_versions": {
         "avatar_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:1bbc49a9d7b10a04"
+          "version": 4,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:ca67b9cd453fc0c9"
         },
         "portrait_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:bf2fed4bd1d99a43"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:d326298bdb8dc82a"
         },
         "background_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:0249412371d366e9"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:b658ad4344c827bf"
         }
       }
     },
@@ -166,24 +166,24 @@
         "skill_gap",
         "long_game"
       ],
-      "avatar_prompt": "same character identity: late-40s engineer, short hair, practical look, work jacket, focused eyes. head-and-shoulders portrait, workshop lighting, muted colors, realistic illustration",
-      "portrait_prompt": "same character identity: late-40s engineer, short hair, practical look, work jacket, focused eyes. full-body standing, holding a soldering iron, workshop vibe, muted colors, realistic illustration",
-      "background_prompt": "old electronics workshop with tools, oscilloscopes, and blueprints, soft industrial light, no people",
+      "avatar_prompt": "same character identity: late-40s engineer, short practical hair, focused eyes, work jacket. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. bust portrait only, isolated subject, solid muted steel blue flat background (#AEBCC9), no gradient, no texture, no environment.",
+      "portrait_prompt": "same character identity: late-40s engineer, short practical hair, focused eyes, work jacket. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. full-body pose holding tools and prototype parts, concentrated mid-action stance.",
+      "background_prompt": "character-free workshop background, satirical 2D cartoon style, warm overhead lights, benches, oscilloscopes and component boxes, technical clutter with readable depth, no people.",
       "prompt_versions": {
         "avatar_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:e671318000f876a3"
+          "version": 4,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:e2c4984cf8de8ef7"
         },
         "portrait_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:f19d63b27e1eef0a"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:2dfc5592338acaa2"
         },
         "background_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:77c3eddd1c953cdd"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:22f904ca42c77a5e"
         }
       }
     },
@@ -203,24 +203,24 @@
         "side_hustle",
         "networking"
       ],
-      "avatar_prompt": "same character identity: middle-aged freelancer, short hair, slim build, casual smart outfit, relaxed smile. head-and-shoulders portrait, soft warm light, muted palette, realistic illustration",
-      "portrait_prompt": "same character identity: middle-aged freelancer, short hair, slim build, casual smart outfit, relaxed smile. full-body standing, laptop bag and coffee cup, soft warm light, muted palette, realistic illustration",
-      "background_prompt": "small coworking corner with plants, wooden desk, window light, calm atmosphere, no people",
+      "avatar_prompt": "same character identity: middle-aged freelancer, short hair, slim build, casual smart outfit, relaxed smile. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. bust portrait only, isolated subject, solid warm sage flat background (#B8C2A0), no gradient, no texture, no environment.",
+      "portrait_prompt": "same character identity: middle-aged freelancer, short hair, slim build, casual smart outfit, relaxed smile. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. full-body pose with laptop bag and coffee cup, agile and upbeat posture.",
+      "background_prompt": "character-free freelance workspace background, satirical 2D cartoon style, warm peach-beige atmosphere, plants, sticky notes, monitor and desk accessories, no people.",
       "prompt_versions": {
         "avatar_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:e4fc46003892976d"
+          "version": 4,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:37a0b6ee0ada20ce"
         },
         "portrait_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:76503990960e2b63"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:99cd858ab532ee7d"
         },
         "background_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:b0444d5a6fcc35c7"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:e86ef5058560d40a"
         }
       }
     },
@@ -240,24 +240,24 @@
         "stable_path",
         "good_reputation"
       ],
-      "avatar_prompt": "same character identity: steady public-sector professional, neat short hair, calm expression, tidy business casual. head-and-shoulders portrait, neutral office light, realistic illustration",
-      "portrait_prompt": "same character identity: steady public-sector professional, neat short hair, calm expression, tidy business casual. full-body standing, holding a clipboard, neutral office light, realistic illustration",
-      "background_prompt": "government office corridor, clean tiles, bulletin board, cool neutral light, no people",
+      "avatar_prompt": "same character identity: steady public-sector professional, neat short hair, calm expression, tidy business casual. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. bust portrait only, isolated subject, solid cool parchment gray flat background (#C8C4B8), no gradient, no texture, no environment.",
+      "portrait_prompt": "same character identity: steady public-sector professional, neat short hair, calm expression, tidy business casual. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. full-body pose with clipboard and document folder, disciplined posture.",
+      "background_prompt": "character-free institutional office corridor background, satirical 2D cartoon style, warm peach-beige lighting, bulletin boards and document props, clean but tense atmosphere, no people.",
       "prompt_versions": {
         "avatar_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:068571868e5840b4"
+          "version": 4,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:2f41c6b36f60df10"
         },
         "portrait_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:cc13d6fe51304dba"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:e7b904858fcd09a0"
         },
         "background_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:a42a1294bdb215cd"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:c16e4e831ceb7e3b"
         }
       }
     },
@@ -278,24 +278,24 @@
         "debt",
         "good_reputation"
       ],
-      "avatar_prompt": "same character identity: former startup founder in late 30s, light stubble, tired but determined eyes, rolled sleeves. head-and-shoulders portrait, dusk light, muted palette, realistic illustration",
-      "portrait_prompt": "same character identity: former startup founder in late 30s, light stubble, tired but determined eyes, rolled sleeves. full-body standing, holding a notebook, dusk light, muted palette, realistic illustration",
-      "background_prompt": "late-night startup office, scattered pitch decks, glowing city lights through window, moody dusk, no people",
+      "avatar_prompt": "same character identity: former startup founder in late 30s, light stubble, tired but determined eyes, rolled sleeves. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. bust portrait only, isolated subject, solid dusk amber brown flat background (#C79B7A), no gradient, no texture, no environment.",
+      "portrait_prompt": "same character identity: former startup founder in late 30s, light stubble, tired but determined eyes, rolled sleeves. satirical 2D editorial cartoon style, thick clean outlines, soft flat shading, warm peach-beige palette. full-body pose with pitch deck and coffee cup, stubborn comeback stance.",
+      "background_prompt": "character-free late-night startup office background, satirical 2D cartoon style, warm peach-beige key light, monitors, whiteboard scribbles, pizza boxes and cash-flow charts, no people.",
       "prompt_versions": {
         "avatar_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:5050254e30131e81"
+          "version": 4,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:7984e66896659599"
         },
         "portrait_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:4337fac7454a89f3"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:9faca087addb2be3"
         },
         "background_prompt": {
-          "version": 1,
-          "last_updated": "2026-02-06",
-          "hash": "sha256:366d230bc5307efc"
+          "version": 2,
+          "last_updated": "2026-02-14",
+          "hash": "sha256:25f88d9a618bfd72"
         }
       }
     }

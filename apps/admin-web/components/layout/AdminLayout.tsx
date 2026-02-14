@@ -28,7 +28,13 @@ import {
   importStudioProjectPackageJSON,
 } from '../../services/studioPackage';
 import { listProjectAssetMaps, replaceProjectAssetMaps } from '@/core/assetMap';
-import { publishSnapshotToDisk } from '../../services/adminPublishApi';
+import {
+  publishSnapshotToDisk,
+  listDiskSnapshots,
+  rollbackToCanonical,
+  setCurrentDiskSnapshot,
+  type DiskSnapshotItem,
+} from '../../services/adminPublishApi';
 
 type WorkspaceMode = 'studio' | 'assets';
 
@@ -52,6 +58,8 @@ export const AdminLayout: React.FC = () => {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [snapshots, setSnapshots] = useState<PublishSnapshot[]>([]);
+  const [diskSnapshots, setDiskSnapshots] = useState<DiskSnapshotItem[]>([]);
+  const [currentDiskSnapshotId, setCurrentDiskSnapshotId] = useState<string | null>(null);
   const [modelSettings, setModelSettings] = useState<ProjectModelSettings | null>(null);
   const [metrics, setMetrics] = useState<ProjectMetricsSummary | null>(null);
   const [metricsLoading, setMetricsLoading] = useState(false);
@@ -66,6 +74,15 @@ export const AdminLayout: React.FC = () => {
     try {
       setModelSettings(getProjectModelSettings(projectId));
       setSnapshots(listPublishSnapshots(projectId));
+      try {
+        const disk = await listDiskSnapshots(projectId);
+        setDiskSnapshots(disk.snapshots);
+        setCurrentDiskSnapshotId(disk.currentSnapshotId);
+      } catch (error) {
+        console.warn('[AdminLayout] Failed to load disk snapshots:', error);
+        setDiskSnapshots([]);
+        setCurrentDiskSnapshotId(null);
+      }
       const summary = await getProjectMetricsSummary(projectId);
       setMetrics(summary);
     } catch (error) {
@@ -84,9 +101,17 @@ export const AdminLayout: React.FC = () => {
     } else {
       setModelSettings(null);
       setSnapshots([]);
+      setDiskSnapshots([]);
+      setCurrentDiskSnapshotId(null);
       setMetrics(null);
     }
   }, [selectedProjectId]);
+
+  useEffect(() => {
+    if (historyOpen && selectedProjectId) {
+      refreshDiskSnapshots();
+    }
+  }, [historyOpen, selectedProjectId]);
 
   const handleRunGate = async () => {
     if (!selectedProjectId || !projectData[selectedProjectId]) {
@@ -136,6 +161,42 @@ export const AdminLayout: React.FC = () => {
     window.alert(`导入完成：新增 ${result.imported}，跳过 ${result.skipped}`);
   };
 
+  const refreshDiskSnapshots = async () => {
+    if (!selectedProjectId) return;
+    try {
+      const disk = await listDiskSnapshots(selectedProjectId);
+      setDiskSnapshots(disk.snapshots);
+      setCurrentDiskSnapshotId(disk.currentSnapshotId);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      window.alert(`读取磁盘快照失败：${message}`);
+    }
+  };
+
+  const handleSetDiskCurrent = async (snapshotId: string) => {
+    if (!selectedProjectId) return;
+    try {
+      await setCurrentDiskSnapshot(selectedProjectId, snapshotId);
+      await refreshDiskSnapshots();
+      window.alert(`已切换运行快照：${snapshotId}`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      window.alert(`切换运行快照失败：${message}`);
+    }
+  };
+
+  const handleRollbackCanonical = async () => {
+    if (!selectedProjectId) return;
+    try {
+      await rollbackToCanonical(selectedProjectId);
+      await refreshDiskSnapshots();
+      window.alert(`已回退到 Canonical：${selectedProjectId}`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      window.alert(`回退 Canonical 失败：${message}`);
+    }
+  };
+
   const handlePublish = () => {
     if (!selectedProjectId || gateReport?.projectId !== selectedProjectId || !gateReport.pass) {
       setGateOpen(true);
@@ -155,6 +216,7 @@ export const AdminLayout: React.FC = () => {
     });
     setSnapshots(listPublishSnapshots(selectedProjectId));
     publishSnapshotToDisk({
+      snapshotId: snapshot.id,
       projectId: selectedProjectId,
       projectTitle: currentProjectTitle || selectedProjectId,
       gateReport,
@@ -164,6 +226,7 @@ export const AdminLayout: React.FC = () => {
       syncCanonicalSources: true,
     })
       .then((result) => {
+        refreshDiskSnapshots();
         window.alert(
           `项目已发布。\n快照: ${snapshot.id}\n磁盘快照: ${result.snapshotId}\nmanifest: ${result.manifestPath}\ncanonical: ${result.canonicalRoot}`
         );
@@ -368,10 +431,15 @@ export const AdminLayout: React.FC = () => {
         open={historyOpen}
         projectTitle={currentProjectTitle}
         snapshots={snapshots}
+        currentDiskSnapshotId={currentDiskSnapshotId}
+        diskSnapshots={diskSnapshots}
         onClose={() => setHistoryOpen(false)}
         onRollback={handleRollback}
         onExport={handleExportSnapshots}
         onImport={handleImportSnapshots}
+        onSetDiskCurrent={handleSetDiskCurrent}
+        onRollbackCanonical={handleRollbackCanonical}
+        onRefreshDiskSnapshots={refreshDiskSnapshots}
       />
       <ModelSettingsPanel
         open={settingsOpen}

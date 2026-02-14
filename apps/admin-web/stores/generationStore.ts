@@ -54,6 +54,16 @@ function makeKey(projectId: string, assetId: string, slot: PromptSlot): SlotKey 
   return `${projectId}:${assetId}:${slot}`;
 }
 
+export interface PromptGenerationContext {
+  assetType?: 'role' | 'card' | 'ending';
+  assetCategory?: string;
+  endingType?: string;
+  assetTitle?: string;
+  assetNarrative?: string;
+  leftChoiceText?: string;
+  rightChoiceText?: string;
+}
+
 interface GenerationState {
   slots: Record<SlotKey, SlotState>;
 
@@ -67,7 +77,8 @@ interface GenerationState {
     slot: PromptSlot,
     originalPrompt: string,
     gameStyle: string,
-    themeId: string
+    themeId: string,
+    context?: PromptGenerationContext
   ) => Promise<void>;
 
   // Update enhanced prompt text (manual edit)
@@ -126,7 +137,7 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
     }));
   },
 
-  generatePrompt: async (projectId, assetId, slot, originalPrompt, gameStyle, themeId) => {
+  generatePrompt: async (projectId, assetId, slot, originalPrompt, gameStyle, themeId, context) => {
     const key = makeKey(projectId, assetId, slot);
     const startedAt = Date.now();
 
@@ -145,6 +156,13 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
         originalPrompt,
         gameStyle,
         themeId,
+        assetType: context?.assetType,
+        assetCategory: context?.assetCategory,
+        endingType: context?.endingType,
+        assetTitle: context?.assetTitle,
+        assetNarrative: context?.assetNarrative,
+        leftChoiceText: context?.leftChoiceText,
+        rightChoiceText: context?.rightChoiceText,
       });
 
       const nextVersion = (await storage.getLatestPromptVersion(projectId, assetId, slot)) + 1;
@@ -270,6 +288,13 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
       );
 
       const nextIdx = await storage.getNextImageIndex(projectId, assetId, slot, pv.version);
+      let firstGeneratedMeta: {
+        imageBase64: string;
+        mimeType: string;
+        generatedPath?: string;
+        generatedAbsolutePath?: string;
+      } | null = null;
+      const persistErrors: string[] = [];
 
       for (let i = 0; i < response.images.length; i++) {
         const img = response.images[i];
@@ -292,6 +317,8 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
             originalAbsolutePath = saved.absolutePath;
           }
         } catch (saveError) {
+          const message = saveError instanceof Error ? saveError.message : String(saveError);
+          persistErrors.push(`v${pv.version}.${nextIdx + i}: ${message}`);
           console.warn('[generationStore] save original failed:', saveError);
         }
 
@@ -308,20 +335,28 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
           originalAbsolutePath,
         };
         await storage.saveImageVersion(projectId, assetId, slot, iv);
+        if (i === 0) {
+          firstGeneratedMeta = {
+            imageBase64,
+            mimeType,
+            generatedPath: originalPath,
+            generatedAbsolutePath: originalAbsolutePath,
+          };
+        }
       }
 
       // 默认将本次生成的第一张图绑定为当前生效素材，确保项目可直接使用 AI 产物。
-      const firstImage = response.images[0];
-      if (firstImage?.base64) {
-        const firstMimeType = inferImageMimeFromBase64(firstImage.base64);
+      if (firstGeneratedMeta?.imageBase64) {
         setGeneratedAssetMap({
           projectId,
           assetId,
           slot,
           promptVersion: pv.version,
           imageIndex: nextIdx,
-          imageBase64: firstImage.base64,
-          mimeType: firstMimeType,
+          imageBase64: firstGeneratedMeta.imageBase64,
+          generatedPath: firstGeneratedMeta.generatedPath,
+          generatedAbsolutePath: firstGeneratedMeta.generatedAbsolutePath,
+          mimeType: firstGeneratedMeta.mimeType,
         });
       }
 
@@ -336,6 +371,9 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
             ...(s.slots[key] ?? emptySlot),
             imageVersions,
             imageStatus: 'done',
+            error: persistErrors.length > 0
+              ? `图片生成成功，但原图写盘失败 ${persistErrors.length} 张：${persistErrors[0]}`
+              : null,
           },
         },
       }));

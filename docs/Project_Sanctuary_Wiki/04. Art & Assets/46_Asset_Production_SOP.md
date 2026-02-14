@@ -2,7 +2,7 @@
 
 **文档类型：** 角色视觉资产生产 SOP  
 **适用范围：** `midlife-reboot` / `sv-founder` / `warring-realms`  
-**版本：** v0.1
+**版本：** v0.2
 
 ---
 
@@ -25,8 +25,9 @@
   - `background_prompt`
 
 ### 2.2 输出
-- 立绘：`Assets/roles/<projectId>/portraits/<roleId>.png`
-- 背景：`Assets/roles/<projectId>/backgrounds/<roleId>.png`
+- Avatar Final：`Assets/projects/<projectId>/roles/<roleId>/avatar_final.png`
+- Portrait Final：`Assets/projects/<projectId>/roles/<roleId>/portrait_final.png`
+- Background Final：`Assets/projects/<projectId>/roles/<roleId>/background_final.webp`
 - 台账：`tools/image_gen/manifests/asset-manifest.json`
 - 审计报告：`tools/image_gen/manifests/asset-audit.json`
 
@@ -35,16 +36,22 @@
 ## 3. 规格标准
 
 ### 3.1 尺寸标准
-- 立绘（Portrait）：`900x1200`（3:4）
+- 头像（Avatar）：`768x1024`（3:4）
+- 立绘（Portrait）：`1080x1440`（3:4）
 - 背景（Background）：`1080x1920`（9:16）
+- 卡牌图（Image）：`1024x1024`（1:1）
 
 ### 3.2 提示词标准
-- `avatar_prompt` 与 `portrait_prompt` 推荐包含身份一致性锚点（如 `same character identity`）。
-- `background_prompt` 推荐包含无人约束（如 `no people`）。
+- `avatar_prompt` 必须包含身份一致性锚点（`same character identity`）。
+- `avatar_prompt` 必须包含纯色底板约束（`solid flat background color`）。
+- `portrait_prompt` 必须与 avatar 共用同一身份锚点。
+- `background_prompt` 必须包含无人约束（`no people` / `character-free`）。
+- `midlife-reboot` 要求每个角色固定不同纯色底板（用于 UI 识别）。
 
 ### 3.3 命名标准
-- 标准命名：`<roleId>.png`
-- 兼容命名：`role_<roleId>.png`（建议迁移到标准命名）
+- 原图：`<slot>_v<promptVersion>_<imageIndex>.<ext>`
+- Final：`<slot>_final.<ext>`
+- `<slot>` 仅允许：`avatar`、`portrait`、`background`、`image`
 
 ---
 
@@ -59,13 +66,14 @@
 ### Step 2: 批量生成候选图
 1) 使用 Web Studio 或 CLI 产图。  
 2) 为每个角色至少产出：
+- Avatar 候选 >= 3 张
 - 立绘候选 >= 3 张
 - 背景候选 >= 3 张
 
 ### Step 3: 人工筛选与落盘
 1) 按风格一致性与可读性筛选候选图。  
-2) 落盘到 `Assets/roles/<projectId>/portraits|backgrounds`。  
-3) 使用标准命名覆盖旧版本。  
+2) Final 产物落盘到 `Assets/projects/<projectId>/...`。  
+3) 原图缓存保留在 `Assets/generated/<projectId>/...`。  
 
 ### Step 4: 自动化台账与审计
 1) 生成台账：
@@ -82,9 +90,10 @@
 ## 5. 交付门槛（Definition of Done）
 
 - 每个角色都有 `avatar_prompt/portrait_prompt/background_prompt`。  
-- 每个角色都存在立绘与背景资源。  
-- 尺寸符合规范（至少长宽比正确，目标为精确尺寸一致）。  
+- 每个角色都存在 Avatar / Portrait / Background 资源。  
+- 尺寸符合规范（必须精确匹配目标尺寸）。  
 - `asset-manifest` 与 `asset-audit` 已更新并可追溯。  
+- 菜单页视觉回归通过（背景清晰、主次按钮样式一致、3:4 角色卡可读）。  
 
 ---
 

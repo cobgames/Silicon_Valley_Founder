@@ -1,25 +1,29 @@
-
-import React, { useState } from 'react';
+import React, { useRef } from 'react';
 import { MetaData, Role, GameMode } from '../types';
 import { View } from '../hooks/useGameEngine';
 import { playSfx } from '../services/audioManager';
 import type { ResolvedStageTheme } from '../domain/theme';
-import { ThemeDebugPanel, type ThemeDebugState } from '../components/ThemeDebugPanel';
 import type { RulesetManifest } from '../domain/creator/packTypes';
 import { getAssetMapImageSrc } from '../core/assetMap';
 
-// Color mapping for all 10 roles
-const ROLE_COLORS: Record<string, string> = {
-  role_default: '#9CA3AF',
-  role_rich_kid: '#FBBF24',
-  role_influencer: '#F472B6',
-  role_programmer: '#60A5FA',
-  role_scammer: '#A78BFA',
-  role_musk_fan: '#34D399',
-  role_boomer: '#92400E',
-  role_lizard: '#65A30D',
-  role_time_traveler: '#06B6D4',
-  role_cat: '#F97316',
+const ROLE_SURFACE_COLORS: Record<string, string> = {
+  role_default: '#D9D6D0',
+  role_rich_kid: '#EED6A2',
+  role_influencer: '#E4BED0',
+  role_programmer: '#BFCFE1',
+  role_scammer: '#CFC2E8',
+  role_musk_fan: '#C0D7C9',
+  role_boomer: '#C8A98D',
+  role_lizard: '#C8D3A6',
+  role_time_traveler: '#C2D9DD',
+  role_cat: '#E6C1A6',
+  role_mid_manager: '#D8B08A',
+  role_returning_home: '#E9D9A8',
+  role_caregiver: '#DDB8AF',
+  role_legacy_engineer: '#AEBCC9',
+  role_freelancer: '#B8C2A0',
+  role_system_transfer: '#C8C4B8',
+  role_former_founder: '#C79B7A',
 };
 
 interface MenuViewProps {
@@ -31,14 +35,15 @@ interface MenuViewProps {
   onChangeView: (view: View) => void;
   onExit?: () => void;
   theme?: ResolvedStageTheme;
-  debugTheme?: ThemeDebugState;
   ruleset?: RulesetManifest;
   projectId?: string;
 }
 
-export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSelectRole, onPrepareGame, onChangeView, onExit, theme, debugTheme, ruleset, projectId }) => {
+export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSelectRole, onPrepareGame, onChangeView, onExit, theme, ruleset, projectId }) => {
+  const swipeStartXRef = useRef<number | null>(null);
+  const swipeDeltaXRef = useRef(0);
   const isUnlocked = role.price === 0 || meta.unlockedRoles.includes(role.id);
-  const bgColor = ROLE_COLORS[role.id] || '#ffffff';
+  const roleSurfaceColor = ROLE_SURFACE_COLORS[role.id] || '#DAD7D2';
   const canStart = isUnlocked || meta.coins >= role.price;
   const mappedAvatar = projectId ? getAssetMapImageSrc(projectId, role.id, 'avatar') : null;
   const mappedBackground = projectId ? getAssetMapImageSrc(projectId, role.id, 'background') : null;
@@ -58,117 +63,202 @@ export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSel
     hype: sd?.hype?.icon ?? '🚀'
   };
 
+  const handleSwipeStart = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    swipeStartXRef.current = event.clientX;
+    swipeDeltaXRef.current = 0;
+  };
+
+  const handleSwipeMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (swipeStartXRef.current === null) return;
+    swipeDeltaXRef.current = event.clientX - swipeStartXRef.current;
+  };
+
+  const handleSwipeEnd = (event?: React.PointerEvent<HTMLDivElement>) => {
+    if (event) {
+      try {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      } catch {
+        // no-op
+      }
+    }
+    if (swipeStartXRef.current === null) return;
+    const threshold = 48;
+    if (swipeDeltaXRef.current > threshold) {
+      onSelectRole('prev');
+    } else if (swipeDeltaXRef.current < -threshold) {
+      onSelectRole('next');
+    }
+    swipeStartXRef.current = null;
+    swipeDeltaXRef.current = 0;
+  };
+
   return (
-      <div
-        className="flex flex-col h-full overflow-hidden relative transition-colors duration-500"
-        style={{ backgroundColor: t.bg, color: t.text }}
-      >
-        {mappedBackground && (
+    <div
+      className="relative flex h-full flex-col overflow-hidden transition-colors duration-500"
+      style={{ backgroundColor: t.bg, color: t.text }}
+    >
+      {mappedBackground && (
+        <div
+          className="absolute inset-0 bg-cover bg-center pointer-events-none"
+          style={{ backgroundImage: `url(${mappedBackground})` }}
+        />
+      )}
+      <div className="absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-[rgba(224,235,244,0.88)] via-[rgba(224,235,244,0.5)] to-transparent pointer-events-none" />
+      <header className="relative z-30 px-4 pt-4">
+        <div className="flex items-center justify-between">
+          <button
+            onClick={() => {
+              playSfx('POP');
+              if (onExit) onExit(); else window.location.reload();
+            }}
+            className="h-12 w-12 rounded-full border flex items-center justify-center text-3xl leading-none hover:brightness-105 active:scale-95 transition-all shadow-[0_8px_24px_rgba(15,23,42,0.16)]"
+            style={{ borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(245,240,232,0.88)', color: '#4A433D' }}
+            aria-label="Exit"
+          >
+            <span className="mb-1">×</span>
+          </button>
+          <div className="h-12 w-12" />
+        </div>
+
+        <div className="pt-2 text-center">
+          <h1
+            className="leading-none font-black uppercase tracking-[0.18em] text-[#403A35]"
+            style={{ fontSize: 'clamp(2rem, 8.8vw, 2.75rem)' }}
+          >
+            Choose Founder
+          </h1>
+        </div>
+      </header>
+
+      <main className="relative z-20 flex flex-1 min-h-0 flex-col justify-start gap-3 overflow-y-auto px-4 pb-4 pt-4 no-scrollbar">
+        <div className="mt-1 flex min-h-[252px] items-center justify-center">
           <div
-            className="absolute inset-0 opacity-30 bg-cover bg-center pointer-events-none"
-            style={{ backgroundImage: `url(${mappedBackground})` }}
-          />
-        )}
-        <ThemeDebugPanel theme={t} debugTheme={debugTheme} position="top-right" />
-        <button 
-          onClick={() => { 
-            playSfx('POP'); 
-            if (onExit) onExit(); else window.location.reload(); 
-          }}
-          className="absolute top-4 left-4 z-50 w-10 h-10 rounded-full border-2 flex items-center justify-center font-bold hover:brightness-110 active:scale-95 transition-all"
-          style={{ borderColor: t.accent, color: t.text, backgroundColor: t.ui }}
-        >
-          ✕
-        </button>
-
-        <div className="pt-12 pb-4 text-center z-10">
-            <h1 className="text-3xl font-black uppercase tracking-widest font-mono">CHOOSE FOUNDER</h1>
+            className="relative w-[74%] max-w-[310px] aspect-[3/4]"
+            onPointerDown={handleSwipeStart}
+            onPointerMove={handleSwipeMove}
+            onPointerUp={handleSwipeEnd}
+            onPointerCancel={handleSwipeEnd}
+            onPointerLeave={handleSwipeEnd}
+            style={{ touchAction: 'pan-y' }}
+          >
             <div
-              className="mt-2 inline-block px-4 py-1 rounded-full font-bold font-mono text-sm border-2"
-              style={{ backgroundColor: t.accent, color: t.bg, borderColor: t.accent }}
+              className="h-full w-full rounded-[38px] border p-[8px] backdrop-blur-[2px]"
+              style={{
+                borderColor: '#A7988A',
+                backgroundColor: 'rgba(239, 234, 226, 0.94)',
+                boxShadow: '0 20px 48px rgba(15,23,42,0.28)',
+              }}
             >
-                 CAPITAL: ${meta.coins}
-            </div>
-        </div>
-
-        <div className="flex-1 relative flex items-center justify-center w-full perspective-1000 min-h-[250px]">
-            <div className="relative w-[70%] max-w-[280px] aspect-square z-10 transition-all duration-300">
-                <div 
-                    className="w-full h-full rounded-3xl border-[6px] shadow-2xl flex items-center justify-center relative overflow-hidden"
-                    style={{ backgroundColor: bgColor, borderColor: t.accent }}
+              <div
+                className="h-full w-full rounded-[30px] p-[3px]"
+                style={{ backgroundColor: 'rgba(255,255,255,0.74)' }}
+              >
+                <div
+                  className="relative h-full w-full overflow-hidden rounded-[27px] border-[2px]"
+                  style={{ borderColor: '#9F9182', backgroundColor: roleSurfaceColor }}
                 >
-                     <img 
-                        src={avatarSrc}
-                        alt={role.name}
-                        className="w-3/4 h-3/4 object-contain drop-shadow-lg transform translate-y-2" 
-                    />
-                    {!isUnlocked && (
-                        <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white">
-                            <span className="text-6xl mb-2">🔒</span>
-                            <span className="font-bold text-2xl">${role.price}</span>
-                        </div>
-                    )}
+                  <img
+                    src={avatarSrc}
+                    alt={role.name}
+                    className="h-full w-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-0 flex flex-col items-center justify-center text-white transition-opacity duration-200"
+                    style={{
+                      backgroundColor: 'rgba(15,23,42,0.56)',
+                      opacity: isUnlocked ? 0 : 1,
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    <span className="text-5xl mb-2">🔒</span>
+                    <span className="font-black text-2xl">${role.price}</span>
+                  </div>
                 </div>
-                
-                <button
-                  onClick={() => onSelectRole('prev')}
-                  className="absolute left-[-20px] top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl shadow-lg z-20 hover:scale-110 active:scale-90 transition-transform border-2 border-black"
-                  style={{ backgroundColor: t.accent, color: t.bg }}
-                >
-                  &lt;
-                </button>
-                <button
-                  onClick={() => onSelectRole('next')}
-                  className="absolute right-[-20px] top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl shadow-lg z-20 hover:scale-110 active:scale-90 transition-transform border-2 border-black"
-                  style={{ backgroundColor: t.accent, color: t.bg }}
-                >
-                  &gt;
-                </button>
+              </div>
+              {/*
+                Keep frame border deterministic (same color/thickness) across roles.
+                Role differentiation should come from the portrait background, not the frame itself.
+              */}
             </div>
+
+          </div>
         </div>
 
-        <div className="text-center mb-2 z-10 px-4">
-            <h2 className="text-3xl font-black uppercase tracking-wide mb-1">{role.name}</h2>
-            <p className="text-[10px] opacity-70 italic mb-2 line-clamp-2 px-6">{role.description}</p>
-            <div className="flex justify-center gap-2 mb-2">
-                 <span className="text-[10px] font-bold border px-1" style={{ borderColor: t.accent }}>{statIcon.money} {role.start_stats.money}</span>
-                 <span className="text-[10px] font-bold border px-1" style={{ borderColor: t.accent }}>{statIcon.sanity} {role.start_stats.sanity}</span>
-                 <span className="text-[10px] font-bold border px-1" style={{ borderColor: t.accent }}>{statIcon.team} {role.start_stats.team}</span>
-                 <span className="text-[10px] font-bold border px-1" style={{ borderColor: t.accent }}>{statIcon.hype} {role.start_stats.hype}</span>
-            </div>
-        </div>
-
-        <div className="px-6 pb-6 z-10 space-y-3">
-            <button 
-                onClick={() => onPrepareGame('NORMAL')}
-                disabled={!canStart}
-                className={`w-full py-4 rounded-xl text-xl font-black uppercase tracking-[0.2em] shadow-lg transition-transform active:scale-95 border-b-4 border-r-4 border-black flex items-center justify-center gap-2 ${canStart ? 'hover:translate-y-[-2px]' : 'cursor-not-allowed opacity-60'}`}
-                style={
-                  canStart
-                    ? { backgroundColor: t.accent, color: t.bg }
-                    : { backgroundColor: '#9CA3AF', color: '#E5E7EB' }
-                }
+        <section
+          className="rounded-[30px] border px-4 pt-4 pb-3 shadow-[0_20px_48px_rgba(15,23,42,0.22)] backdrop-blur-md min-h-[340px]"
+          style={{ borderColor: 'rgba(255,255,255,0.66)', backgroundColor: 'rgba(214,228,240,0.68)' }}
+        >
+          <div className="text-center">
+            <div className="text-[12px] uppercase tracking-[0.3em] font-bold text-[#4F6178]">Life Theater</div>
+            <h2
+              className="mt-1 leading-none font-black text-[#1F2842] line-clamp-1 min-h-[3.25rem] flex items-center justify-center"
+              style={{ fontSize: 'clamp(2rem, 9.5vw, 3.25rem)' }}
             >
-                {isUnlocked ? "STARTUP" : `UNLOCK ($${role.price})`}
+              {role.name}
+            </h2>
+            <p className="mt-2 text-[17px] font-medium text-[#425166] line-clamp-2 min-h-[3.4rem]">
+              {role.description}
+            </p>
+            <p className="mt-1 text-[12px] font-semibold text-[#657486] tracking-[0.12em] min-h-[1rem]">
+              角色 {roleIndex + 1}
+            </p>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-2 text-[12px] font-bold text-[#2F3545]">
+            <div className="rounded-xl border px-2.5 py-1.5 flex items-center justify-between bg-white/60" style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
+              <span>{statIcon.money} 现金</span>
+              <span>{role.start_stats.money}</span>
+            </div>
+            <div className="rounded-xl border px-2.5 py-1.5 flex items-center justify-between bg-white/60" style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
+              <span>{statIcon.sanity} 稳定</span>
+              <span>{role.start_stats.sanity}</span>
+            </div>
+            <div className="rounded-xl border px-2.5 py-1.5 flex items-center justify-between bg-white/60" style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
+              <span>{statIcon.team} 支持</span>
+              <span>{role.start_stats.team}</span>
+            </div>
+            <div className="rounded-xl border px-2.5 py-1.5 flex items-center justify-between bg-white/60" style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
+              <span>{statIcon.hype} 能见</span>
+              <span>{role.start_stats.hype}</span>
+            </div>
+          </div>
+
+          <div className="mt-3 space-y-2.5">
+            <button
+              onClick={() => onPrepareGame('NORMAL')}
+              disabled={!canStart}
+              className={`w-full h-[68px] rounded-full text-[22px] font-black tracking-[0.18em] transition-all active:scale-[0.985] ${canStart ? 'hover:brightness-105' : 'cursor-not-allowed opacity-60'}`}
+              style={
+                canStart
+                  ? { backgroundColor: '#111E39', color: '#F3F7FF', boxShadow: '0 10px 24px rgba(17, 30, 57, 0.34)' }
+                  : { backgroundColor: '#A0A7B4', color: '#E8EDF5' }
+              }
+            >
+              {isUnlocked ? 'STARTUP' : `UNLOCK $${role.price}`}
             </button>
             <div className="flex gap-2">
-                <button
-                  onClick={() => onPrepareGame('DAILY')}
-                  disabled={!isUnlocked}
-                  className={`flex-1 py-3 rounded-xl font-bold uppercase tracking-wider text-sm shadow-md border-b-4 border-r-4 border-black active:scale-95 ${isUnlocked ? 'hover:brightness-110' : 'cursor-not-allowed opacity-60'}`}
-                  style={{ backgroundColor: t.ui, color: t.text }}
-                >
-                  📅 Daily
-                </button>
-                <button
-                  onClick={() => onChangeView(View.GRAVEYARD)}
-                  className="flex-none w-14 border-2 rounded-xl flex items-center justify-center hover:brightness-110 active:scale-95 transition-all"
-                  style={{ backgroundColor: t.ui, borderColor: t.accent, color: t.text }}
-                >
-                  🏆
-                </button>
+              <button
+                onClick={() => onPrepareGame('DAILY')}
+                disabled={!isUnlocked}
+                className={`flex-1 rounded-2xl py-3.5 text-[18px] font-extrabold tracking-[0.08em] border transition-all active:scale-95 ${isUnlocked ? 'hover:brightness-105' : 'cursor-not-allowed opacity-60'}`}
+                style={{ borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(247,251,255,0.9)', color: '#2E3C53' }}
+              >
+                📅 DAILY
+              </button>
+              <button
+                onClick={() => onChangeView(View.GRAVEYARD)}
+                className="h-[56px] w-[56px] rounded-2xl border text-2xl leading-none flex items-center justify-center transition-all hover:brightness-105 active:scale-95"
+                style={{ borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(247,251,255,0.9)', color: '#2E3C53' }}
+                aria-label="Graveyard"
+              >
+                🏆
+              </button>
             </div>
-        </div>
-      </div>
+          </div>
+        </section>
+      </main>
+    </div>
   );
 };

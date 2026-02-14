@@ -23,12 +23,18 @@
   - `/content/pgc/<projectId>/themes/*.json`
   - `/content/pgc/<projectId>/economy/shop.json`
   - `/content/pgc/<projectId>/economy/relics.json`
+- Runtime 启动时会尝试读取：
+  - `/content/projects/<projectId>/snapshot.current.json`
+  - 并加载对应 `manifest.json` 的 `content + assetMaps` 作为运行时覆盖源。
+- Runtime 支持显式快照切换（调试/灰度）：
+  - `?snapshotId=<snapshotId>`
+  - 或按项目：`?snapshot_<projectId>=<snapshotId>`
 
 ## 发布流程
 1. Studio/Assets 完成内容与素材生成。
 2. 通过发布门禁。
 3. 点击发布：同时保存本地快照（回滚）+ 调用 `admin-api` 写盘快照。
-4. 运行时构建只读取 canonical 源（`content/pgc/...`）与 `Assets/projects/...`。
+4. 运行时优先读取快照指针；若不存在快照则回退 canonical 源（`content/pgc/...`）。
 
 ## 约束
 - API Key 仅在 Admin 侧使用，不进入 Runtime 发布包。
@@ -36,6 +42,6 @@
 - 若 `admin-api` 不可用，允许本地快照成功但提示“写盘发布失败”。
 
 ## 下一步（v2）
-- Runtime 启动时优先读取 `snapshot.current.json` 并支持 `snapshotId` 切换。
 - 增加“快照回滚到 canonical 源”一键操作。
 - 产物校验：素材哈希与 manifest 对齐检查。
+- 增加 `snapshotId` 显式切换与 A/B 发布能力。

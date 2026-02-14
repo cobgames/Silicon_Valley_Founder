@@ -10,6 +10,8 @@ export interface AssetMapEntry {
   promptVersion?: number;
   imageIndex?: number;
   imageBase64?: string;
+  generatedPath?: string;
+  generatedAbsolutePath?: string;
   mimeType?: string;
   finalPath?: string;
   finalAbsolutePath?: string;
@@ -24,8 +26,10 @@ export interface AssetMapEntry {
 }
 
 type AssetMapStore = Record<string, AssetMapEntry>;
+type SnapshotAssetMapStore = Record<string, AssetMapEntry>;
 
 const ASSET_MAP_STORAGE_KEY = 'admin_asset_map_v1';
+const snapshotAssetMapStore: SnapshotAssetMapStore = {};
 
 function canUseLocalStorage(): boolean {
   return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
@@ -33,6 +37,35 @@ function canUseLocalStorage(): boolean {
 
 function mapKey(projectId: string, assetId: string, slot: AssetMapSlot): string {
   return `${projectId}:${assetId}:${slot}`;
+}
+
+function sanitizeEntryForPersist(entry: AssetMapEntry): AssetMapEntry {
+  const next: AssetMapEntry = { ...entry };
+  // Prefer persisted file paths over base64 blobs to avoid localStorage quota overrun.
+  if (next.generatedPath || next.generatedAbsolutePath) delete next.imageBase64;
+  if (next.finalPath || next.finalAbsolutePath) delete next.finalBase64;
+  if (next.localPath) delete next.localBase64;
+  return next;
+}
+
+function stripAllBase64(store: AssetMapStore): AssetMapStore {
+  const next: AssetMapStore = {};
+  Object.entries(store).forEach(([key, value]) => {
+    const entry: AssetMapEntry = { ...value };
+    delete entry.imageBase64;
+    delete entry.finalBase64;
+    delete entry.localBase64;
+    next[key] = entry;
+  });
+  return next;
+}
+
+function sanitizeStoreForPersist(store: AssetMapStore): AssetMapStore {
+  const next: AssetMapStore = {};
+  Object.entries(store).forEach(([key, value]) => {
+    next[key] = sanitizeEntryForPersist(value);
+  });
+  return next;
 }
 
 function loadStore(): AssetMapStore {
@@ -48,18 +81,33 @@ function loadStore(): AssetMapStore {
   }
 }
 
-function saveStore(store: AssetMapStore): void {
-  if (!canUseLocalStorage()) return;
+function saveStore(store: AssetMapStore): boolean {
+  if (!canUseLocalStorage()) return true;
+  const sanitized = sanitizeStoreForPersist(store);
   try {
-    window.localStorage.setItem(ASSET_MAP_STORAGE_KEY, JSON.stringify(store));
+    window.localStorage.setItem(ASSET_MAP_STORAGE_KEY, JSON.stringify(sanitized));
+    return true;
   } catch (error) {
-    console.warn('[AssetMap] Failed to save map store:', error);
+    console.warn('[AssetMap] Failed to save map store, retry without base64 blobs:', error);
+  }
+  try {
+    const stripped = stripAllBase64(sanitized);
+    window.localStorage.setItem(ASSET_MAP_STORAGE_KEY, JSON.stringify(stripped));
+    return true;
+  } catch (error) {
+    console.warn('[AssetMap] Failed to save map store after fallback:', error);
+    return false;
   }
 }
 
 export function getAssetMap(projectId: string, assetId: string, slot: AssetMapSlot): AssetMapEntry | null {
-  const store = loadStore();
-  return store[mapKey(projectId, assetId, slot)] ?? null;
+  const key = mapKey(projectId, assetId, slot);
+  const localStore = loadStore();
+  const localEntry = localStore[key];
+  const snapshotEntry = snapshotAssetMapStore[key];
+  if (!localEntry) return snapshotEntry ?? null;
+  if (!snapshotEntry) return localEntry;
+  return snapshotEntry.updatedAt > localEntry.updatedAt ? snapshotEntry : localEntry;
 }
 
 export function listProjectAssetMaps(projectId: string): AssetMapEntry[] {
@@ -75,8 +123,11 @@ export function setGeneratedAssetMap(input: {
   promptVersion: number;
   imageIndex: number;
   imageBase64: string;
+  generatedPath?: string;
+  generatedAbsolutePath?: string;
   mimeType?: string;
 }): AssetMapEntry {
+  const key = mapKey(input.projectId, input.assetId, input.slot);
   const store = loadStore();
   const entry: AssetMapEntry = {
     projectId: input.projectId,
@@ -86,10 +137,13 @@ export function setGeneratedAssetMap(input: {
     promptVersion: input.promptVersion,
     imageIndex: input.imageIndex,
     imageBase64: input.imageBase64,
+    generatedPath: input.generatedPath,
+    generatedAbsolutePath: input.generatedAbsolutePath,
     mimeType: input.mimeType || 'image/png',
     updatedAt: Date.now(),
   };
-  store[mapKey(input.projectId, input.assetId, input.slot)] = entry;
+  store[key] = entry;
+  snapshotAssetMapStore[key] = entry;
   saveStore(store);
   return entry;
 }
@@ -112,6 +166,7 @@ export function setFinalAssetMap(input: {
   if (!validation.valid) {
     throw new Error(validation.reason || 'Invalid final asset path');
   }
+  const key = mapKey(input.projectId, input.assetId, input.slot);
   const store = loadStore();
   const entry: AssetMapEntry = {
     projectId: input.projectId,
@@ -130,7 +185,8 @@ export function setFinalAssetMap(input: {
     finalizedAt: Date.now(),
     updatedAt: Date.now(),
   };
-  store[mapKey(input.projectId, input.assetId, input.slot)] = entry;
+  store[key] = entry;
+  snapshotAssetMapStore[key] = entry;
   saveStore(store);
   return entry;
 }
@@ -147,6 +203,7 @@ export function setLocalAssetMap(input: {
   if (!validation.valid) {
     throw new Error(validation.reason || 'Invalid local asset path');
   }
+  const key = mapKey(input.projectId, input.assetId, input.slot);
   const store = loadStore();
   const entry: AssetMapEntry = {
     projectId: input.projectId,
@@ -158,14 +215,17 @@ export function setLocalAssetMap(input: {
     mimeType: input.mimeType || 'image/png',
     updatedAt: Date.now(),
   };
-  store[mapKey(input.projectId, input.assetId, input.slot)] = entry;
+  store[key] = entry;
+  snapshotAssetMapStore[key] = entry;
   saveStore(store);
   return entry;
 }
 
 export function clearAssetMap(projectId: string, assetId: string, slot: AssetMapSlot): void {
+  const key = mapKey(projectId, assetId, slot);
   const store = loadStore();
-  delete store[mapKey(projectId, assetId, slot)];
+  delete store[key];
+  delete snapshotAssetMapStore[key];
   saveStore(store);
 }
 
@@ -191,10 +251,14 @@ export function getAssetMapImageSrc(
   if (entry.source === 'generated' && entry.imageBase64) {
     return `data:${entry.mimeType || 'image/png'};base64,${entry.imageBase64}`;
   }
+  if (entry.source === 'generated') {
+    return entry.generatedPath || null;
+  }
   return null;
 }
 
-const LOCAL_PATH_REGEX = /^\/Assets\/[A-Za-z0-9/_-]+\.(png|jpg|jpeg|webp|svg)$/i;
+// Allow dots in filenames (e.g. v1.1) while still restricting to /Assets and image extensions.
+const LOCAL_PATH_REGEX = /^\/Assets\/[A-Za-z0-9/_.-]+\.(png|jpg|jpeg|webp|svg)$/i;
 
 export function validateAssetLocalPath(path: string): { valid: boolean; reason?: string } {
   const normalized = String(path || '').trim();
@@ -249,4 +313,19 @@ export function replaceProjectAssetMaps(projectId: string, entries: AssetMapEntr
     next[mapKey(projectId, merged.assetId, merged.slot)] = merged;
   }
   saveStore(next);
+}
+
+export function replaceSnapshotAssetMaps(projectId: string, entries: AssetMapEntry[]): void {
+  Object.keys(snapshotAssetMapStore).forEach((key) => {
+    if (key.startsWith(`${projectId}:`)) {
+      delete snapshotAssetMapStore[key];
+    }
+  });
+  entries.forEach((entry) => {
+    if (entry.projectId !== projectId) return;
+    snapshotAssetMapStore[mapKey(projectId, entry.assetId, entry.slot)] = {
+      ...entry,
+      projectId,
+    };
+  });
 }

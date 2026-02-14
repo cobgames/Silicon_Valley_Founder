@@ -24,9 +24,7 @@ export interface GameEngineContent {
   relics: Relic[];
   ruleset: RulesetManifest;
   themes: Record<string, ThemePack>;
-  themeIds: string[];
   defaultThemeId: string;
-  storageKey: string;
 }
 
 export const useGameEngine = (content: GameEngineContent) => {
@@ -42,14 +40,6 @@ export const useGameEngine = (content: GameEngineContent) => {
   const [prevStats, setPrevStats] = useState<Stats | null>(null);
   const [triggerShake, setTriggerShake] = useState(false);
   const [projectedEffect, setProjectedEffect] = useState<any>(null);
-
-  const [debugThemeId, setDebugThemeId] = useState<string>(() => {
-    try {
-      return localStorage.getItem(content.storageKey) || content.defaultThemeId;
-    } catch {
-      return content.defaultThemeId;
-    }
-  });
 
   const selectedRole = content.roles[selectedRoleIndex] ?? content.roles[0];
 
@@ -219,21 +209,8 @@ export const useGameEngine = (content: GameEngineContent) => {
     theme: (() => {
         const turns = gameState?.turnCount ?? 0;
         const stage = turns > 50 ? 'empire' : (turns > 20 ? 'hub' : 'garage');
-        return resolveStageTheme(content.themes[debugThemeId] ?? null, stage);
+        return resolveStageTheme(content.themes[content.defaultThemeId] ?? null, stage);
     })(),
-    debugTheme: {
-      themeId: debugThemeId,
-      themeIds: content.themeIds,
-      storageKeyLabel: content.storageKey,
-      setThemeId: (id: string) => {
-        setDebugThemeId(id);
-        try {
-          localStorage.setItem(content.storageKey, id);
-        } catch {
-          // ignore
-        }
-      }
-    },
     selectRole: (dir: 'next' | 'prev') => {
         playSfx('POP');
         setSelectedRoleIndex(p =>

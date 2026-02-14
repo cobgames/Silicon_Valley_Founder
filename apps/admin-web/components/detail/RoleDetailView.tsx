@@ -70,6 +70,9 @@ export const RoleDetailView: React.FC<Props> = ({ role, ruleset, projectId, game
         originalPrompt={role.avatar_prompt}
         gameStyle={gameStyle}
         themeId={themeId}
+        assetType="role"
+        assetTitle={role.name}
+        assetNarrative={role.description}
         label="Avatar"
       />
 
@@ -82,6 +85,9 @@ export const RoleDetailView: React.FC<Props> = ({ role, ruleset, projectId, game
           originalPrompt={role.portrait_prompt}
           gameStyle={gameStyle}
           themeId={themeId}
+          assetType="role"
+          assetTitle={role.name}
+          assetNarrative={role.description}
           label="Portrait"
         />
       )}
@@ -95,6 +101,9 @@ export const RoleDetailView: React.FC<Props> = ({ role, ruleset, projectId, game
           originalPrompt={role.background_prompt}
           gameStyle={gameStyle}
           themeId={themeId}
+          assetType="role"
+          assetTitle={role.name}
+          assetNarrative={role.description}
           label="Background"
         />
       )}

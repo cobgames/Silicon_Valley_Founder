@@ -80,6 +80,7 @@ export interface PublishSnapshotAPIResponse {
 }
 
 export async function publishSnapshotToDisk(input: {
+  snapshotId?: string;
   projectId: string;
   projectTitle: string;
   gateReport: PublishGateReport;
@@ -93,4 +94,36 @@ export async function publishSnapshotToDisk(input: {
 
 export function getAdminApiInfo(): { baseUrl: string } {
   return { baseUrl: getAdminApiBase() };
+}
+
+export interface DiskSnapshotItem {
+  snapshotId: string;
+  createdAt: number;
+  manifestPath: string;
+}
+
+export interface DiskSnapshotListResponse {
+  ok: true;
+  projectId: string;
+  currentSnapshotId: string | null;
+  pointerPath: string;
+  snapshots: DiskSnapshotItem[];
+}
+
+export async function listDiskSnapshots(projectId: string): Promise<DiskSnapshotListResponse> {
+  const url = `${getAdminApiBase()}/api/snapshots/list?projectId=${encodeURIComponent(projectId)}`;
+  const response = await fetch(url, { method: 'GET' });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || data?.ok === false) {
+    throw new Error(data?.error || `Request failed: ${response.status}`);
+  }
+  return data as DiskSnapshotListResponse;
+}
+
+export async function setCurrentDiskSnapshot(projectId: string, snapshotId: string): Promise<void> {
+  await postJSON('/api/snapshots/set-current', { projectId, snapshotId });
+}
+
+export async function rollbackToCanonical(projectId: string): Promise<void> {
+  await postJSON('/api/snapshots/rollback-canonical', { projectId });
 }

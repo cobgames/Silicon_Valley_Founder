@@ -82,6 +82,10 @@ export const EndingDetailView: React.FC<Props> = ({ ending, projectId, gameStyle
         originalPrompt={ending.image_prompt}
         gameStyle={gameStyle}
         themeId={themeId}
+        assetType="ending"
+        endingType={ending.type}
+        assetTitle={ending.title}
+        assetNarrative={ending.text}
         label="Image"
       />
     </div>

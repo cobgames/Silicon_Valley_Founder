@@ -165,6 +165,37 @@ async function syncContentToCanonicalPaths(projectId, content) {
   await writeJson(path.join(economyDir, 'relics.json'), Array.isArray(content.relics) ? content.relics : []);
 }
 
+function sanitizeAssetMapsForManifest(assetMaps) {
+  if (!Array.isArray(assetMaps)) return [];
+  return assetMaps.map((entry) => {
+    if (!entry || typeof entry !== 'object') return null;
+    const safe = { ...entry };
+    const originalGeneratedBase64 = safe.imageBase64;
+    const originalFinalBase64 = safe.finalBase64;
+    const originalLocalBase64 = safe.localBase64;
+    delete safe.imageBase64;
+    delete safe.finalBase64;
+    delete safe.localBase64;
+
+    if (typeof safe.finalAbsolutePath === 'string' && safe.finalAbsolutePath.startsWith(REPO_ROOT)) {
+      safe.finalPath = toRepoRelativeWebPath(safe.finalAbsolutePath);
+    }
+    if (typeof safe.generatedAbsolutePath === 'string' && safe.generatedAbsolutePath.startsWith(REPO_ROOT)) {
+      safe.generatedPath = toRepoRelativeWebPath(safe.generatedAbsolutePath);
+    }
+    if (safe.source === 'generated' && !safe.generatedPath && typeof originalGeneratedBase64 === 'string') {
+      safe.imageBase64 = originalGeneratedBase64;
+    }
+    if (safe.source === 'final' && !safe.finalPath && typeof originalFinalBase64 === 'string') {
+      safe.finalBase64 = originalFinalBase64;
+    }
+    if (safe.source === 'local' && !safe.localPath && typeof originalLocalBase64 === 'string') {
+      safe.localBase64 = originalLocalBase64;
+    }
+    return safe;
+  }).filter(Boolean);
+}
+
 app.get('/healthz', (_req, res) => {
   res.json({
     ok: true,
@@ -241,12 +272,13 @@ app.post('/api/snapshots/publish', async (req, res) => {
     const modelSettings = req.body?.modelSettings;
     const assetMaps = Array.isArray(req.body?.assetMaps) ? req.body.assetMaps : [];
     const syncCanonicalSources = req.body?.syncCanonicalSources !== false;
+    const requestedSnapshotId = sanitizeSegment(req.body?.snapshotId);
 
     if (!projectId) throw new Error('projectId is required');
     if (!content || typeof content !== 'object') throw new Error('content is required');
     if (!gateReport || typeof gateReport !== 'object') throw new Error('gateReport is required');
 
-    const snapshotId = `pub_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const snapshotId = requestedSnapshotId || `pub_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const snapshotDir = ensurePathInsideRoot(
       SNAPSHOT_ROOT,
       path.join(SNAPSHOT_ROOT, projectId, 'snapshots', snapshotId)
@@ -261,7 +293,7 @@ app.post('/api/snapshots/publish', async (req, res) => {
       gateReport: deepClone(gateReport),
       modelSettings: modelSettings ? deepClone(modelSettings) : null,
       content: deepClone(content),
-      assetMaps: deepClone(assetMaps),
+      assetMaps: sanitizeAssetMapsForManifest(assetMaps),
       source: {
         canonical: `/content/pgc/${projectId}`,
       },
@@ -294,6 +326,120 @@ app.post('/api/snapshots/publish', async (req, res) => {
       pointerPath: toRepoRelativeWebPath(pointerPath),
       canonicalSynced: syncCanonicalSources,
       canonicalRoot: `/content/pgc/${projectId}`,
+    });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.get('/api/snapshots/list', async (req, res) => {
+  try {
+    const projectId = sanitizeSegment(req.query?.projectId);
+    if (!projectId) throw new Error('projectId is required');
+    const projectRoot = ensurePathInsideRoot(SNAPSHOT_ROOT, path.join(SNAPSHOT_ROOT, projectId));
+    const snapshotsRoot = path.join(projectRoot, 'snapshots');
+    const pointerPath = path.join(projectRoot, 'snapshot.current.json');
+
+    let currentSnapshotId = null;
+    try {
+      const pointerRaw = await fs.readFile(pointerPath, 'utf8');
+      const pointer = JSON.parse(pointerRaw);
+      currentSnapshotId = typeof pointer?.snapshotId === 'string' ? pointer.snapshotId : null;
+    } catch {
+      currentSnapshotId = null;
+    }
+
+    let snapshotDirs = [];
+    try {
+      const entries = await fs.readdir(snapshotsRoot, { withFileTypes: true });
+      snapshotDirs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+    } catch {
+      snapshotDirs = [];
+    }
+
+    const snapshots = [];
+    for (const snapshotId of snapshotDirs) {
+      const manifestPath = path.join(snapshotsRoot, snapshotId, 'manifest.json');
+      try {
+        const raw = await fs.readFile(manifestPath, 'utf8');
+        const manifest = JSON.parse(raw);
+        snapshots.push({
+          snapshotId,
+          createdAt: Number(manifest?.createdAt) || 0,
+          manifestPath: toRepoRelativeWebPath(manifestPath),
+        });
+      } catch {
+        snapshots.push({
+          snapshotId,
+          createdAt: 0,
+          manifestPath: toRepoRelativeWebPath(manifestPath),
+        });
+      }
+    }
+
+    snapshots.sort((a, b) => b.createdAt - a.createdAt);
+    res.json({
+      ok: true,
+      projectId,
+      currentSnapshotId,
+      pointerPath: toRepoRelativeWebPath(pointerPath),
+      snapshots,
+    });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.post('/api/snapshots/set-current', async (req, res) => {
+  try {
+    const projectId = sanitizeSegment(req.body?.projectId);
+    const snapshotId = sanitizeSegment(req.body?.snapshotId);
+    if (!projectId || !snapshotId) throw new Error('projectId and snapshotId are required');
+
+    const manifestPath = ensurePathInsideRoot(
+      SNAPSHOT_ROOT,
+      path.join(SNAPSHOT_ROOT, projectId, 'snapshots', snapshotId, 'manifest.json')
+    );
+    await fs.access(manifestPath);
+
+    const pointerPath = ensurePathInsideRoot(
+      SNAPSHOT_ROOT,
+      path.join(SNAPSHOT_ROOT, projectId, 'snapshot.current.json')
+    );
+    const pointer = {
+      schemaVersion: '1.0',
+      projectId,
+      snapshotId,
+      updatedAt: Date.now(),
+      manifestPath: `/content/projects/${projectId}/snapshots/${snapshotId}/manifest.json`,
+    };
+    await writeJson(pointerPath, pointer);
+
+    res.json({
+      ok: true,
+      projectId,
+      snapshotId,
+      pointerPath: toRepoRelativeWebPath(pointerPath),
+    });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.post('/api/snapshots/rollback-canonical', async (req, res) => {
+  try {
+    const projectId = sanitizeSegment(req.body?.projectId);
+    if (!projectId) throw new Error('projectId is required');
+    const pointerPath = ensurePathInsideRoot(
+      SNAPSHOT_ROOT,
+      path.join(SNAPSHOT_ROOT, projectId, 'snapshot.current.json')
+    );
+    await fs.rm(pointerPath, { force: true });
+    res.json({
+      ok: true,
+      projectId,
+      canonicalActive: true,
+      pointerPath: toRepoRelativeWebPath(pointerPath),
     });
   } catch (error) {
     res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });

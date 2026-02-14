@@ -29,6 +29,8 @@
 - 门禁阻断：门禁不通过时“发布”按钮不可用
 - 发布快照：发布时自动保存快照，可在“发布历史”执行回滚
 - 磁盘发布：发布时调用 `admin-api` 生成磁盘快照与 `snapshot.current.json` 指针
+- 运行快照切换：发布历史面板支持“设为运行快照 / 回退到 Canonical”
+- Runtime 快照覆盖：运行时会优先读取 `snapshot.current.json`，并支持 URL 显式指定 `snapshotId`
 - 快照导入导出：支持 JSON 导出与跨机器导入回滚
 - 运营指标：顶栏显示失败率、平均时延、P95 时延、总成本、成功率
 - 模型关键设置：项目级 Provider/Model/Temperature/MaxTokens + 图像关键参数

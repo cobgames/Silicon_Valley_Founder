@@ -173,6 +173,12 @@ export const CardDetailView: React.FC<Props> = ({ card, ruleset, projectId, game
         originalPrompt={card.image_prompt}
         gameStyle={gameStyle}
         themeId={themeId}
+        assetType="card"
+        assetCategory={card.category}
+        assetTitle={card.id}
+        assetNarrative={card.text}
+        leftChoiceText={card.left.text}
+        rightChoiceText={card.right.text}
         label="Image"
       />
     </div>

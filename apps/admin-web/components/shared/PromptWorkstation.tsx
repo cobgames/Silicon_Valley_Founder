@@ -15,6 +15,7 @@ import {
   getSlotFinalizeSpec,
 } from '../../services/assetFinalizer';
 import {
+  getAdminApiInfo,
   revealPathInFinder,
   saveGeneratedFinalToDisk,
 } from '../../services/adminPublishApi';
@@ -26,8 +27,24 @@ interface Props {
   originalPrompt: string;
   gameStyle: string;
   themeId: string;
+  assetType?: 'role' | 'card' | 'ending';
+  assetCategory?: string;
+  endingType?: string;
+  assetTitle?: string;
+  assetNarrative?: string;
+  leftChoiceText?: string;
+  rightChoiceText?: string;
   label?: string;
 }
+
+const EMPTY_SLOT_STATE = {
+  promptVersions: [],
+  activePromptVersion: 0,
+  imageVersions: [],
+  promptStatus: 'idle' as const,
+  imageStatus: 'idle' as const,
+  error: null as string | null,
+};
 
 export const PromptWorkstation: React.FC<Props> = ({
   projectId,
@@ -36,16 +53,22 @@ export const PromptWorkstation: React.FC<Props> = ({
   originalPrompt,
   gameStyle,
   themeId,
+  assetType,
+  assetCategory,
+  endingType,
+  assetTitle,
+  assetNarrative,
+  leftChoiceText,
+  rightChoiceText,
   label,
 }) => {
-  const getSlot = useGenerationStore((s) => s.getSlot);
+  const slotKey = `${projectId}:${assetId}:${promptSlot}`;
+  const slot = useGenerationStore((s) => s.slots[slotKey] ?? EMPTY_SLOT_STATE);
   const loadSlot = useGenerationStore((s) => s.loadSlot);
   const generatePrompt = useGenerationStore((s) => s.generatePrompt);
   const updateEnhancedPrompt = useGenerationStore((s) => s.updateEnhancedPrompt);
   const generateImage = useGenerationStore((s) => s.generateImage);
   const setActivePromptVersion = useGenerationStore((s) => s.setActivePromptVersion);
-
-  const slot = getSlot(projectId, assetId, promptSlot);
 
   const [editText, setEditText] = useState('');
   const [isEditing, setIsEditing] = useState(false);
@@ -57,6 +80,10 @@ export const PromptWorkstation: React.FC<Props> = ({
   const [imageGenerationElapsedSec, setImageGenerationElapsedSec] = useState(0);
   const [lastImageSuccessAt, setLastImageSuccessAt] = useState<number | null>(null);
   const [lastImageErrorAt, setLastImageErrorAt] = useState<number | null>(null);
+  const [promptGenerationStartedAt, setPromptGenerationStartedAt] = useState<number | null>(null);
+  const [promptGenerationElapsedSec, setPromptGenerationElapsedSec] = useState(0);
+  const [lastPromptSuccessAt, setLastPromptSuccessAt] = useState<number | null>(null);
+  const [lastPromptErrorAt, setLastPromptErrorAt] = useState<number | null>(null);
 
   const refreshAssetMap = useCallback(() => {
     setMappedAsset(getAssetMap(projectId, assetId, promptSlot));
@@ -97,12 +124,41 @@ export const PromptWorkstation: React.FC<Props> = ({
   }, [slot.imageStatus]);
 
   useEffect(() => {
+    if (slot.promptStatus === 'generating') {
+      setPromptGenerationStartedAt((prev) => prev ?? Date.now());
+      return;
+    }
+    if (slot.promptStatus === 'done') {
+      setLastPromptSuccessAt(Date.now());
+      setPromptGenerationStartedAt(null);
+      setPromptGenerationElapsedSec(0);
+      return;
+    }
+    if (slot.promptStatus === 'error') {
+      setLastPromptErrorAt(Date.now());
+      setPromptGenerationStartedAt(null);
+      setPromptGenerationElapsedSec(0);
+      return;
+    }
+    setPromptGenerationStartedAt(null);
+    setPromptGenerationElapsedSec(0);
+  }, [slot.promptStatus]);
+
+  useEffect(() => {
     if (!imageGenerationStartedAt) return;
     const timer = window.setInterval(() => {
       setImageGenerationElapsedSec(Math.max(0, Math.floor((Date.now() - imageGenerationStartedAt) / 1000)));
     }, 500);
     return () => window.clearInterval(timer);
   }, [imageGenerationStartedAt]);
+
+  useEffect(() => {
+    if (!promptGenerationStartedAt) return;
+    const timer = window.setInterval(() => {
+      setPromptGenerationElapsedSec(Math.max(0, Math.floor((Date.now() - promptGenerationStartedAt) / 1000)));
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [promptGenerationStartedAt]);
 
   // Load image counts for timeline when versions change
   useEffect(() => {
@@ -122,8 +178,39 @@ export const PromptWorkstation: React.FC<Props> = ({
   }, [activePV?.version, activePV?.enhancedPrompt]);
 
   const handleGeneratePrompt = useCallback(() => {
-    generatePrompt(projectId, assetId, promptSlot, originalPrompt, gameStyle, themeId);
-  }, [projectId, assetId, promptSlot, originalPrompt, gameStyle, themeId, generatePrompt]);
+    generatePrompt(
+      projectId,
+      assetId,
+      promptSlot,
+      originalPrompt,
+      gameStyle,
+      themeId,
+      {
+        assetType,
+        assetCategory,
+        endingType,
+        assetTitle,
+        assetNarrative,
+        leftChoiceText,
+        rightChoiceText,
+      },
+    );
+  }, [
+    projectId,
+    assetId,
+    promptSlot,
+    originalPrompt,
+    gameStyle,
+    themeId,
+    assetType,
+    assetCategory,
+    endingType,
+    assetTitle,
+    assetNarrative,
+    leftChoiceText,
+    rightChoiceText,
+    generatePrompt,
+  ]);
 
   const handleSaveEdit = useCallback(() => {
     if (activePV) {
@@ -145,7 +232,9 @@ export const PromptWorkstation: React.FC<Props> = ({
       promptVersion: image.promptVersion,
       imageIndex: image.imageIndex,
       imageBase64: image.imageBase64,
-      mimeType: 'image/png',
+      generatedPath: image.originalPath,
+      generatedAbsolutePath: image.originalAbsolutePath,
+      mimeType: image.mimeType || 'image/png',
     });
     refreshAssetMap();
   }, [projectId, assetId, promptSlot, refreshAssetMap]);
@@ -164,10 +253,14 @@ export const PromptWorkstation: React.FC<Props> = ({
         imageBase64: image.imageBase64,
         sourceMimeType: image.mimeType || 'image/png',
       });
-      let persistedFinalPath = finalized.outputPath;
-      let persistedFinalAbsolutePath: string | undefined;
+      let persisted: {
+        relativePath: string;
+        absolutePath?: string;
+      } = {
+        relativePath: finalized.outputPath,
+      };
       try {
-        const persisted = await saveGeneratedFinalToDisk({
+        const diskSaved = await saveGeneratedFinalToDisk({
           projectId,
           assetId,
           slot: promptSlot,
@@ -178,10 +271,13 @@ export const PromptWorkstation: React.FC<Props> = ({
           width: finalized.width,
           height: finalized.height,
         });
-        persistedFinalPath = persisted.relativePath;
-        persistedFinalAbsolutePath = persisted.absolutePath;
-      } catch (persistError) {
-        console.warn('[PromptWorkstation] save final failed:', persistError);
+        persisted = {
+          relativePath: diskSaved.relativePath,
+          absolutePath: diskSaved.absolutePath,
+        };
+      } catch (saveError) {
+        const detail = saveError instanceof Error ? saveError.message : String(saveError);
+        setAssetPipelineError(`Finalize 已生效（使用内存映射），但写盘失败：${detail}`);
       }
       setFinalAssetMap({
         projectId,
@@ -189,8 +285,8 @@ export const PromptWorkstation: React.FC<Props> = ({
         slot: promptSlot,
         promptVersion: finalized.promptVersion,
         imageIndex: finalized.imageIndex,
-        finalPath: persistedFinalPath,
-        finalAbsolutePath: persistedFinalAbsolutePath,
+        finalPath: persisted.relativePath,
+        finalAbsolutePath: persisted.absolutePath,
         finalBase64: finalized.outputBase64,
         mimeType: finalized.outputMimeType,
         finalWidth: finalized.width,
@@ -199,7 +295,9 @@ export const PromptWorkstation: React.FC<Props> = ({
       });
       refreshAssetMap();
     } catch (error) {
-      setAssetPipelineError(error instanceof Error ? error.message : 'Finalize 失败。');
+      const detail = error instanceof Error ? error.message : 'Finalize 失败。';
+      const base = getAdminApiInfo().baseUrl;
+      setAssetPipelineError(`${detail}（请确认 admin-api 已启动：${base}）`);
     } finally {
       setFinalizingImageKey(null);
     }
@@ -424,6 +522,23 @@ export const PromptWorkstation: React.FC<Props> = ({
                     'Generate Image'
                   )}
                 </button>
+              </div>
+              <div className="admin-inline-feedback-wrap">
+                {slot.promptStatus === 'generating' && (
+                  <div className="admin-inline-feedback info">
+                    正在生成提示词，已等待 {promptGenerationElapsedSec}s
+                  </div>
+                )}
+                {slot.promptStatus === 'done' && lastPromptSuccessAt && (
+                  <div className="admin-inline-feedback success">
+                    最近一次提示词生成完成：{new Date(lastPromptSuccessAt).toLocaleTimeString()}（当前 v{slot.activePromptVersion}）
+                  </div>
+                )}
+                {slot.promptStatus === 'error' && lastPromptErrorAt && (
+                  <div className="admin-inline-feedback error">
+                    提示词生成失败：{new Date(lastPromptErrorAt).toLocaleTimeString()}
+                  </div>
+                )}
               </div>
               <div className="admin-inline-feedback-wrap">
                 {slot.imageStatus === 'generating' && (

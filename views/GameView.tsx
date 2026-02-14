@@ -6,7 +6,6 @@ import { StatBar } from '../components/StatBar';
 import { GameCard } from '../components/GameCard';
 import { VFXLayer } from '../components/VFXLayer';
 import { playSfx } from '../services/audioManager';
-import { ThemeDebugPanel } from '../components/ThemeDebugPanel';
 import type { RulesetManifest } from '../domain/creator/packTypes';
 import { GameSave } from '../src/components/GameSave';
 import { useUserStore } from '../src/stores/userStore';
@@ -25,11 +24,6 @@ interface GameViewProps {
   // Actions
   onChoice: (dir: 'left' | 'right') => void;
   onQuit: () => void;
-  debugTheme?: {
-    themeId: string;
-    themeIds: string[];
-    setThemeId: (id: string) => void;
-  };
   // 新增：保存/加载功能
   onExportState?: () => any;
   onImportState?: (state: any) => boolean;
@@ -37,12 +31,13 @@ interface GameViewProps {
 }
 
 export const GameView: React.FC<GameViewProps> = ({
-    gameState, role, theme, ruleset, prevStats, triggerShake, projectedEffect, setProjectedEffect, onChoice, onQuit, debugTheme,
+    gameState, role, theme, ruleset, prevStats, triggerShake, projectedEffect, setProjectedEffect, onChoice, onQuit,
     onExportState, onImportState, projectId
 }) => {
   const { user } = useUserStore();
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const mappedAvatar = projectId ? getAssetMapImageSrc(projectId, role.id, 'avatar') : null;
+  const mappedBackground = projectId ? getAssetMapImageSrc(projectId, role.id, 'background') : null;
   const avatarSrc = mappedAvatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${role.avatar_prompt}&backgroundColor=transparent`;
 
   // 处理加载游戏
@@ -76,18 +71,25 @@ export const GameView: React.FC<GameViewProps> = ({
 
   return (
     <div 
-        className="flex flex-col h-full relative transition-all duration-1000 ease-in-out"
+        className="flex flex-col h-full relative transition-all duration-1000 ease-in-out overflow-hidden"
         style={{ 
             backgroundColor: theme.bg, 
             color: theme.text,
             ...theme.style
         }}
     >
+      {mappedBackground && (
+        <div
+          className="absolute inset-0 bg-cover bg-center pointer-events-none"
+          style={{ backgroundImage: `url(${mappedBackground})` }}
+        />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-b from-[rgba(255,255,255,0.18)] via-transparent to-[rgba(224,235,244,0.7)] pointer-events-none" />
       <VFXLayer stats={gameState.stats} prevStats={prevStats} triggerShake={triggerShake} ruleset={ruleset} />
 
       {/* Stage Indicator */}
-      <div className="absolute top-2 left-0 right-0 flex justify-center pointer-events-none z-0">
-          <div className="px-4 py-1 bg-black/10 backdrop-blur-sm rounded-full border border-black/5">
+      <div className="absolute top-2 left-0 right-0 flex justify-center pointer-events-none z-20">
+          <div className="px-4 py-1 rounded-full border backdrop-blur-sm" style={{ backgroundColor: 'rgba(245,240,232,0.58)', borderColor: 'rgba(255,255,255,0.6)' }}>
               <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-50" style={{ color: theme.text }}>
                   {theme.label}
               </span>
@@ -97,8 +99,8 @@ export const GameView: React.FC<GameViewProps> = ({
       {/* Exit Button */}
       <button
         onClick={() => { playSfx('POP'); setShowExitConfirm(true); }}
-        className="absolute top-4 right-4 z-50 w-10 h-10 rounded-full border-2 shadow-lg flex items-center justify-center hover:scale-110 active:scale-90 transition-transform"
-        style={{ backgroundColor: theme.accent, borderColor: theme.ui, color: theme.ui }}
+        className="absolute top-4 right-4 z-50 w-12 h-12 rounded-full border shadow-[0_8px_24px_rgba(15,23,42,0.16)] flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+        style={{ borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(245,240,232,0.88)', color: '#4A433D' }}
       >
         <span className="font-bold text-lg leading-none mb-0.5">✕</span>
       </button>
@@ -114,17 +116,14 @@ export const GameView: React.FC<GameViewProps> = ({
         </div>
       )}
 
-      {/* Theme Debug Button (sv-founder testing) */}
-      <ThemeDebugPanel theme={theme} debugTheme={debugTheme} position="top-left" />
-
       {/* Exit Modal */}
       {showExitConfirm && (
         <div className="absolute inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-6">
-          <div className="p-6 rounded-2xl border-4 shadow-2xl w-full max-w-xs text-center" style={{ backgroundColor: theme.ui, borderColor: theme.accent, color: theme.text }}>
+          <div className="p-6 rounded-3xl border w-full max-w-xs text-center backdrop-blur-md shadow-[0_24px_54px_rgba(15,23,42,0.35)]" style={{ backgroundColor: 'rgba(229,236,245,0.92)', borderColor: 'rgba(255,255,255,0.72)', color: '#2B3549' }}>
              <h3 className="text-xl font-black uppercase mb-4 tracking-wider">Abandon?</h3>
              <div className="flex flex-col gap-3">
-               <button onClick={() => setShowExitConfirm(false)} className="w-full py-3 font-bold uppercase rounded-xl shadow-md" style={{ backgroundColor: theme.accent, color: theme.bg }}>Resume</button>
-               <button onClick={() => { playSfx('GAME_OVER'); onQuit(); }} className="w-full py-3 border-2 font-bold uppercase rounded-xl" style={{ borderColor: theme.accent, color: theme.text }}>Quit</button>
+               <button onClick={() => setShowExitConfirm(false)} className="w-full py-3 font-bold uppercase rounded-full shadow-md" style={{ backgroundColor: '#111E39', color: '#F3F7FF' }}>Resume</button>
+               <button onClick={() => { playSfx('GAME_OVER'); onQuit(); }} className="w-full py-3 border font-bold uppercase rounded-full" style={{ borderColor: '#7E8CA2', color: '#2B3549', backgroundColor: 'rgba(255,255,255,0.6)' }}>Quit</button>
              </div>
           </div>
         </div>
@@ -136,9 +135,12 @@ export const GameView: React.FC<GameViewProps> = ({
       </div>
 
       {/* Main Card Area */}
-      <div className="flex-1 flex flex-col items-center justify-center px-6 relative z-10 pt-2 pb-4">
-        <div className="mb-4 w-full max-w-xs text-center min-h-[4rem] flex items-center justify-center">
-             <h2 className="text-lg md:text-xl font-serif font-bold leading-snug drop-shadow-sm transition-colors duration-500" style={{ color: theme.text }}>
+      <div className="flex-1 flex flex-col items-center justify-center px-4 relative z-20 pt-2 pb-3">
+        <div className="mb-3 w-full max-w-sm text-center min-h-[4.2rem] flex items-center justify-center">
+             <h2
+                className="rounded-2xl border px-4 py-2 text-lg md:text-xl font-bold leading-snug transition-colors duration-500 backdrop-blur-sm"
+                style={{ color: '#1F2A44', backgroundColor: 'rgba(247,251,255,0.72)', borderColor: 'rgba(255,255,255,0.72)' }}
+             >
                 "{gameState.currentCard?.text || "..."}"
              </h2>
         </div>
@@ -155,33 +157,34 @@ export const GameView: React.FC<GameViewProps> = ({
             )}
         </div>
         
-        <div className="absolute bottom-4 opacity-30 text-[10px] font-black tracking-[0.2em] hidden md:block">
+        <div className="absolute bottom-3 opacity-35 text-[10px] font-black tracking-[0.2em] hidden md:block text-[#435067]">
             USE ARROW KEYS OR DRAG
         </div>
       </div>
 
       {/* Footer */}
-      <div className="p-4 pb-8 flex justify-between items-center rounded-t-3xl border-t-4 shadow-2xl z-20 transition-colors duration-500"
-         style={{ backgroundColor: theme.accent, borderColor: 'black', color: theme.bg }}
+      <div
+        className="mx-4 mb-4 p-4 flex justify-between items-center rounded-[26px] border shadow-[0_20px_48px_rgba(15,23,42,0.24)] z-20 transition-colors duration-500 backdrop-blur-md"
+        style={{ backgroundColor: 'rgba(214,228,240,0.75)', borderColor: 'rgba(255,255,255,0.7)', color: '#2E3C53' }}
       >
          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-full border-2 border-black flex items-center justify-center overflow-hidden" style={{ backgroundColor: theme.ui }}>
+            <div className="w-11 h-11 rounded-full border flex items-center justify-center overflow-hidden" style={{ backgroundColor: 'rgba(255,255,255,0.78)', borderColor: 'rgba(255,255,255,0.72)' }}>
                  <img 
                     src={avatarSrc}
-                    className="w-8 h-8"
+                    className="w-9 h-9 object-cover"
                  />
             </div>
             <div className="flex flex-col">
-                <span className="text-[10px] font-black uppercase tracking-widest opacity-60">FOUNDER</span>
-                <span className="font-bold text-sm leading-none">{role.name}</span>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-70">FOUNDER</span>
+                <span className="font-black text-base leading-none">{role.name}</span>
             </div>
          </div>
 
          <div className="text-right">
-             <span className="text-[10px] font-black uppercase tracking-widest opacity-60">SURVIVED</span>
+             <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-70">SURVIVED</span>
              <div className="flex items-baseline justify-end">
-                <span className="text-3xl font-mono font-black mr-1" style={{ color: '#FBBF24' }}>{gameState.turnCount}</span>
-                <span className="text-xs font-bold">DAYS</span>
+                <span className="text-3xl font-black mr-1" style={{ color: '#111E39' }}>{gameState.turnCount}</span>
+                <span className="text-xs font-black tracking-[0.08em]">DAYS</span>
              </div>
          </div>
       </div>

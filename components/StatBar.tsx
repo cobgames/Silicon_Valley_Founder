@@ -17,10 +17,10 @@ const DEFAULT_STAT_CONFIG = {
 };
 
 const STAT_ACCENTS: Record<keyof Stats, { bar: string; glow: string }> = {
-  money: { bar: '#16a34a', glow: 'rgba(22, 163, 74, 0.25)' },
-  sanity: { bar: '#0f766e', glow: 'rgba(15, 118, 110, 0.25)' },
-  team: { bar: '#2563eb', glow: 'rgba(37, 99, 235, 0.25)' },
-  hype: { bar: '#f97316', glow: 'rgba(249, 115, 22, 0.25)' }
+  money: { bar: '#2f7a45', glow: 'rgba(47, 122, 69, 0.2)' },
+  sanity: { bar: '#3b6d7e', glow: 'rgba(59, 109, 126, 0.2)' },
+  team: { bar: '#4368b4', glow: 'rgba(67, 104, 180, 0.2)' },
+  hype: { bar: '#c47b44', glow: 'rgba(196, 123, 68, 0.2)' }
 };
 
 const HAS_CJK = /[\u4e00-\u9fff]/;
@@ -71,20 +71,20 @@ const StatItem: React.FC<{
 
       {/* Icon */}
       <div
-        className={`flex h-9 w-9 items-center justify-center rounded-full text-2xl drop-shadow-sm filter select-none z-0 mt-1 mb-1 transition-transform ${bouncing ? 'animate-bounce-icon' : ''} ${iconShake}`}
-        style={{ backgroundColor: accent.glow, border: '1px solid rgba(255,255,255,0.6)' }}
+        className={`flex h-10 w-10 items-center justify-center rounded-full text-2xl drop-shadow-sm filter select-none z-0 mt-1 mb-1 transition-transform ${bouncing ? 'animate-bounce-icon' : ''} ${iconShake}`}
+        style={{ backgroundColor: accent.glow, border: '1px solid rgba(255,255,255,0.7)' }}
       >
         {icon}
       </div>
       
       {/* Progress Bar - Fixed Width & Centered */}
-      <div className={`w-12 h-1.5 bg-black/10 rounded-full overflow-hidden border border-white/60 ${isCritical ? 'border-red-500/40' : ''}`}>
+      <div className={`w-14 h-1.5 bg-black/10 rounded-full overflow-hidden border border-white/60 ${isCritical ? 'border-red-500/40' : ''}`}>
          <div 
             className="h-full transition-all duration-500 ease-out"
             style={{ width: `${widthPct}%`, backgroundColor: barColor }} 
          />
       </div>
-      <div className="mt-1 h-4 text-center text-[10px] font-black tracking-[0.2em] text-slate-600">
+      <div className="mt-1 h-4 text-center text-[10px] font-black tracking-[0.15em] text-slate-600">
         {label}
       </div>
     </div>
@@ -109,7 +109,7 @@ export const StatBar: React.FC<StatBarProps> = ({ stats, projectedEffect, rulese
 
   return (
     <div className="w-full pt-4 px-4 pb-2 z-20">
-      <div className="flex justify-between items-center max-w-[320px] mx-auto px-3 py-3 bg-white/75 border border-white/60 rounded-2xl shadow-[0_20px_40px_rgba(15,23,42,0.18)] backdrop-blur-md transition-all duration-300">
+      <div className="flex justify-between items-center max-w-[340px] mx-auto px-3 py-3 bg-[rgba(247,251,255,0.76)] border border-white/70 rounded-[20px] shadow-[0_16px_36px_rgba(15,23,42,0.16)] backdrop-blur-md transition-all duration-300">
         <StatItem statKey="money" icon={config.money.icon} label={labels.money} value={stats.money} effect={projectedEffect?.money} />
         <StatItem statKey="sanity" icon={config.sanity.icon} label={labels.sanity} value={stats.sanity} effect={projectedEffect?.sanity} />
         <StatItem statKey="team" icon={config.team.icon} label={labels.team} value={stats.team} effect={projectedEffect?.team} />
@@ -118,5 +118,4 @@ export const StatBar: React.FC<StatBarProps> = ({ stats, projectedEffect, rulese
     </div>
   );
 };
-
 

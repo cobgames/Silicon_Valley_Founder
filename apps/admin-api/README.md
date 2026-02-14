@@ -32,6 +32,12 @@ npm run start
   - `/content/pgc/<projectId>/economy/relics.json`
 - `POST /api/fs/reveal`
   - 在 Finder/文件管理器中定位路径。
+- `GET /api/snapshots/list?projectId=<id>`
+  - 返回磁盘快照列表与当前运行快照。
+- `POST /api/snapshots/set-current`
+  - 设置运行时快照指针（`snapshot.current.json`）。
+- `POST /api/snapshots/rollback-canonical`
+  - 一键回退到 canonical（删除快照指针）。
 
 ## 环境变量
 - `ADMIN_API_HOST`（默认 `127.0.0.1`）

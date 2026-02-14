@@ -32,3 +32,18 @@ export const MyNewProject = {
 ## 5. 资源限制
 - 单个项目首屏 Bundle 建议控制在 500KB 以内。
 - 图像建议使用 CDN 或高度压缩的 WebP 格式。
+
+## 6. AI 生图与资产落盘规范（新）
+- 菜单与开局阶段遵循「Life Theater 暖色漫画 + 轻玻璃层」视觉规则，禁止重度暗罩压背景。
+- 资产尺寸标准：
+  - `avatar`: `768x1024`（3:4）
+  - `portrait`: `1080x1440`（3:4）
+  - `background`: `1080x1920`（9:16）
+  - `image`: `1024x1024`（1:1）
+- 存储标准：
+  - 原图缓存：`Assets/generated/<projectId>/<assetId>/`
+  - Final 资源：`Assets/projects/<projectId>/<assetType>/<assetId>/`
+- 提示词标准：
+  - `avatar_prompt` 必须包含身份锚点与纯色背景约束（`same character identity` + `solid flat background color`）。
+  - `background_prompt` 必须包含无人约束（`character-free` / `no people`）。
+  - 同一角色 `avatar/portrait` 必须复用同一身份描述，保证形象一致性。

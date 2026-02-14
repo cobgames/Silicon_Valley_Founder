@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View as GameViewType, useGameEngine } from '../../hooks/useGameEngine';
 import { MenuView } from '../../views/MenuView';
 import { ShopView } from '../../views/ShopView';
@@ -6,7 +6,7 @@ import { GameView } from '../../views/GameView';
 import { EndingView } from '../../views/EndingView';
 import { GraveyardView } from '../../views/GraveyardView';
 import type { ResolvedStageTheme } from '../../domain/theme';
-import { getPgcSeriesContent } from '../../core/pgcContent';
+import { getPgcSeriesContent, hydrateSeriesFromPublishedSnapshot } from '../../core/pgcContent';
 
 interface PgcSeriesEngineProps {
   seriesId: string;
@@ -14,9 +14,36 @@ interface PgcSeriesEngineProps {
 }
 
 export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onExit }) => {
+  const [hydrating, setHydrating] = useState(true);
   const series = getPgcSeriesContent(seriesId);
-  const storageKey = `${seriesId.replace(/-/g, '_')}_theme_debug`;
 
+  const resolveSnapshotOverride = () => {
+    if (typeof window === 'undefined') return null;
+    const params = new URLSearchParams(window.location.search);
+    return (
+      params.get(`snapshot_${seriesId}`) ||
+      params.get('snapshotId') ||
+      null
+    );
+  };
+
+  useEffect(() => {
+    let disposed = false;
+    setHydrating(true);
+    const snapshotId = resolveSnapshotOverride() || undefined;
+    hydrateSeriesFromPublishedSnapshot(seriesId, snapshotId ? { snapshotId } : undefined)
+      .catch((error) => {
+        console.warn(`[PgcSeriesEngine] snapshot hydration failed for ${seriesId}:`, error);
+      })
+      .finally(() => {
+        if (!disposed) {
+          setHydrating(false);
+        }
+      });
+    return () => {
+      disposed = true;
+    };
+  }, [seriesId]);
   const engine = useGameEngine({
     roles: series.bundle.roles ?? [],
     cards: series.bundle.cards,
@@ -24,10 +51,16 @@ export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onEx
     relics: series.relics,
     ruleset: series.bundle.ruleset,
     themes: series.themes,
-    themeIds: series.themeIds,
     defaultThemeId: series.defaultThemeId,
-    storageKey
   });
+
+  if (hydrating) {
+    return (
+      <div className="h-full w-full flex items-center justify-center bg-black text-white">
+        Loading project snapshot...
+      </div>
+    );
+  }
 
   const handleBackToPlatform = () => {
     onExit({ coins: engine.meta.coins });
@@ -48,7 +81,6 @@ export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onEx
           onPrepareGame={engine.prepareGame}
           onChangeView={engine.setView}
           theme={engine.theme as ResolvedStageTheme}
-          debugTheme={engine.debugTheme}
           ruleset={series.bundle.ruleset}
           projectId={seriesId}
           onExit={handleBackToPlatform}
@@ -66,7 +98,6 @@ export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onEx
           onLaunch={engine.launchGame}
           onChangeView={engine.setView}
           theme={engine.theme as ResolvedStageTheme}
-          debugTheme={engine.debugTheme}
           ruleset={series.bundle.ruleset}
         />
       );
@@ -83,7 +114,6 @@ export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onEx
           setProjectedEffect={engine.setProjectedEffect}
           onChoice={engine.handleChoice}
           onQuit={handleBackToPlatform}
-          debugTheme={engine.debugTheme}
           onExportState={engine.exportGameState}
           onImportState={engine.importGameState}
           projectId={seriesId}

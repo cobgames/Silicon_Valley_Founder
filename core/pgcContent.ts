@@ -4,6 +4,7 @@ import type { ThemePack } from '../domain/theme';
 import { parseThemePack } from '../domain/theme';
 import type { Relic, ShopItem } from '../types';
 import { parseRelics, parseShopItems } from '../domain/creator/economySchema';
+import { replaceSnapshotAssetMaps, type AssetMapEntry } from './assetMap';
 
 export interface PgcSeriesContent {
   seriesId: string;
@@ -78,6 +79,156 @@ for (const [file, mod] of Object.entries(relicModules)) {
 
 const runtimeSeriesContent: Record<string, PgcSeriesContent> = {};
 
+interface SnapshotCurrentPointer {
+  projectId?: string;
+  snapshotId?: string;
+  manifestPath?: string;
+}
+
+interface SnapshotManifestPayload {
+  schemaVersion?: string;
+  snapshotId?: string;
+  projectId?: string;
+  content?: unknown;
+  assetMaps?: AssetMapEntry[];
+}
+
+function buildStaticSeriesContent(seriesId: string): PgcSeriesContent {
+  const bundle = staticBundles[seriesId];
+  if (!bundle) {
+    throw new Error(`Unknown PGC series: ${seriesId}`);
+  }
+
+  const themes = staticThemesBySeries[seriesId] ?? {};
+  const defaultThemeId = bundle.ruleset.default_theme_id ?? Object.keys(themes)[0] ?? 'clay_default';
+  const themeIds = bundle.ruleset.available_theme_ids ?? Object.keys(themes);
+  const shopItems = staticShopBySeries[seriesId] ?? [];
+  const relics = staticRelicsBySeries[seriesId] ?? [];
+
+  return {
+    seriesId,
+    bundle,
+    themes,
+    themeIds,
+    defaultThemeId,
+    shopItems,
+    relics,
+  };
+}
+
+function normalizeSnapshotSeriesContent(seriesId: string, raw: unknown): PgcSeriesContent | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const payload = raw as Partial<PgcSeriesContent>;
+  if (!payload.bundle) return null;
+
+  try {
+    const bundle = parseRulesetBundle(payload.bundle);
+    const themesInput = payload.themes && typeof payload.themes === 'object'
+      ? payload.themes
+      : {};
+    const themes: Record<string, ThemePack> = {};
+    Object.entries(themesInput).forEach(([themeId, value]) => {
+      try {
+        themes[themeId] = parseThemePack(value);
+      } catch (error) {
+        console.warn(`[pgcContent] Skip invalid snapshot theme ${themeId}:`, error);
+      }
+    });
+
+    const fallbackThemeIds = Object.keys(themes);
+    const themeIds = Array.isArray(payload.themeIds) && payload.themeIds.length > 0
+      ? payload.themeIds
+      : (bundle.ruleset.available_theme_ids ?? fallbackThemeIds);
+    const defaultThemeId = payload.defaultThemeId
+      || bundle.ruleset.default_theme_id
+      || themeIds[0]
+      || 'clay_default';
+
+    const shopItems = parseShopItems(Array.isArray(payload.shopItems) ? payload.shopItems : []);
+    const relics = parseRelics(Array.isArray(payload.relics) ? payload.relics : []);
+
+    return {
+      seriesId,
+      bundle,
+      themes,
+      themeIds,
+      defaultThemeId,
+      shopItems,
+      relics,
+    };
+  } catch (error) {
+    console.warn(`[pgcContent] Failed to parse snapshot content for ${seriesId}:`, error);
+    return null;
+  }
+}
+
+function resolveSnapshotManifestPath(
+  seriesId: string,
+  pointer: SnapshotCurrentPointer,
+  preferredSnapshotId?: string
+): string | null {
+  if (typeof preferredSnapshotId === 'string' && preferredSnapshotId.trim()) {
+    return `/content/projects/${seriesId}/snapshots/${preferredSnapshotId.trim()}/manifest.json`;
+  }
+  if (typeof pointer.manifestPath === 'string' && pointer.manifestPath.trim()) {
+    return pointer.manifestPath.trim();
+  }
+  if (typeof pointer.snapshotId === 'string' && pointer.snapshotId.trim()) {
+    return `/content/projects/${seriesId}/snapshots/${pointer.snapshotId.trim()}/manifest.json`;
+  }
+  return null;
+}
+
+async function tryLoadJSON(url: string): Promise<unknown | null> {
+  try {
+    const response = await fetch(url, { cache: 'no-store' });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function hydrateSeriesFromPublishedSnapshot(
+  seriesId: string,
+  options?: { snapshotId?: string }
+): Promise<boolean> {
+  if (typeof window === 'undefined' || typeof fetch === 'undefined') return false;
+  const pointerUrl = `/content/projects/${seriesId}/snapshot.current.json`;
+  const pointerRaw = await tryLoadJSON(pointerUrl);
+  if (!pointerRaw || typeof pointerRaw !== 'object') {
+    if (!options?.snapshotId) return false;
+  }
+
+  const manifestPath = resolveSnapshotManifestPath(
+    seriesId,
+    (pointerRaw || {}) as SnapshotCurrentPointer,
+    options?.snapshotId
+  );
+  if (!manifestPath) return false;
+
+  const manifestRaw = await tryLoadJSON(manifestPath);
+  if (!manifestRaw || typeof manifestRaw !== 'object') return false;
+
+  const manifest = manifestRaw as SnapshotManifestPayload;
+  const normalized = normalizeSnapshotSeriesContent(seriesId, manifest.content);
+  if (!normalized) return false;
+
+  registerRuntimeSeriesContent(seriesId, normalized);
+  replaceSnapshotAssetMaps(
+    seriesId,
+    Array.isArray(manifest.assetMaps) ? manifest.assetMaps : []
+  );
+  return true;
+}
+
+export async function preloadPublishedSnapshots(seriesIds?: string[]): Promise<void> {
+  const ids = Array.isArray(seriesIds) && seriesIds.length > 0
+    ? seriesIds
+    : getAvailableSeriesIds();
+  await Promise.all(ids.map((seriesId) => hydrateSeriesFromPublishedSnapshot(seriesId)));
+}
+
 export function registerRuntimeSeriesContent(seriesId: string, content: PgcSeriesContent): void {
   runtimeSeriesContent[seriesId] = clone({
     ...content,
@@ -105,24 +256,5 @@ export const getPgcSeriesContent = (seriesId: string): PgcSeriesContent => {
     return clone(runtime);
   }
 
-  const bundle = staticBundles[seriesId];
-  if (!bundle) {
-    throw new Error(`Unknown PGC series: ${seriesId}`);
-  }
-
-  const themes = staticThemesBySeries[seriesId] ?? {};
-  const defaultThemeId = bundle.ruleset.default_theme_id ?? Object.keys(themes)[0] ?? 'clay_default';
-  const themeIds = bundle.ruleset.available_theme_ids ?? Object.keys(themes);
-  const shopItems = staticShopBySeries[seriesId] ?? [];
-  const relics = staticRelicsBySeries[seriesId] ?? [];
-
-  return {
-    seriesId,
-    bundle,
-    themes,
-    themeIds,
-    defaultThemeId,
-    shopItems,
-    relics
-  };
+  return buildStaticSeriesContent(seriesId);
 };
