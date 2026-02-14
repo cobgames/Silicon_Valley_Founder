@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { PromptVersion, ImageVersion, GenerationStatus, PromptSlot } from '../types';
+import type { StatKey } from '@/domain/engine/gameTypes';
 import * as storage from '../services/adminStorage';
 import * as aiService from '../services/adminAIService';
 import { getProjectModelSettings } from '../services/modelSettings';
@@ -62,6 +63,8 @@ export interface PromptGenerationContext {
   assetNarrative?: string;
   leftChoiceText?: string;
   rightChoiceText?: string;
+  statLabels?: Partial<Record<StatKey, string>>;
+  statContextSummary?: string;
 }
 
 interface GenerationState {
@@ -163,6 +166,8 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
         assetNarrative: context?.assetNarrative,
         leftChoiceText: context?.leftChoiceText,
         rightChoiceText: context?.rightChoiceText,
+        statLabels: context?.statLabels,
+        statContextSummary: context?.statContextSummary,
       });
 
       const nextVersion = (await storage.getLatestPromptVersion(projectId, assetId, slot)) + 1;

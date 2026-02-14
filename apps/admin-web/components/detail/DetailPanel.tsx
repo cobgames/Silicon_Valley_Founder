@@ -49,6 +49,7 @@ export const DetailPanel: React.FC = () => {
       return (
         <EndingDetailView
           ending={asset.data}
+          ruleset={ruleset}
           projectId={selectedProjectId}
           gameStyle={gameStyle}
           themeId={defaultThemeId}

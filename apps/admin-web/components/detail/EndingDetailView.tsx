@@ -1,9 +1,15 @@
 import React from 'react';
 import type { Ending } from '@/domain/engine/gameTypes';
+import type { RulesetManifest } from '@/domain/creator/packTypes';
 import { PromptWorkstation } from '../shared/PromptWorkstation';
+import {
+  buildEndingStatContextSummary,
+  getPromptStatLabels,
+} from '../../services/statPromptContext';
 
 interface Props {
   ending: Ending;
+  ruleset?: RulesetManifest;
   projectId: string;
   gameStyle: string;
   themeId: string;
@@ -21,7 +27,10 @@ function endingTypeColor(type: string): string {
   }
 }
 
-export const EndingDetailView: React.FC<Props> = ({ ending, projectId, gameStyle, themeId }) => {
+export const EndingDetailView: React.FC<Props> = ({ ending, ruleset, projectId, gameStyle, themeId }) => {
+  const statLabels = getPromptStatLabels(ruleset);
+  const statContextSummary = buildEndingStatContextSummary(ending, statLabels);
+
   return (
     <div className="admin-detail-panel">
       <div className="admin-detail-header">
@@ -86,6 +95,8 @@ export const EndingDetailView: React.FC<Props> = ({ ending, projectId, gameStyle
         endingType={ending.type}
         assetTitle={ending.title}
         assetNarrative={ending.text}
+        statLabels={statLabels}
+        statContextSummary={statContextSummary}
         label="Image"
       />
     </div>

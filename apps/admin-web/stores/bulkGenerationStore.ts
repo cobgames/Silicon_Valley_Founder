@@ -15,6 +15,11 @@ import {
 } from '../services/adminPublishApi';
 import { getProjectModelSettings } from '../services/modelSettings';
 import type { ImageVersion } from '../types';
+import {
+  buildCardStatContextSummary,
+  buildEndingStatContextSummary,
+  getPromptStatLabels,
+} from '../services/statPromptContext';
 
 type StoryAssetType = 'card' | 'ending';
 export type BulkTarget = 'cards' | 'endings';
@@ -43,6 +48,8 @@ type BulkTask = {
     assetNarrative?: string;
     leftChoiceText?: string;
     rightChoiceText?: string;
+    statLabels?: Record<'money' | 'sanity' | 'team' | 'hype', string>;
+    statContextSummary?: string;
   };
 };
 
@@ -212,6 +219,7 @@ async function buildStoryTasks(
 ): Promise<{ tasks: BulkTask[]; skipped: number }> {
   const tasks: BulkTask[] = [];
   let skipped = 0;
+  const statLabels = getPromptStatLabels(content.bundle.ruleset);
 
   const shouldSkipBySelection = (assetId: string): boolean => {
     if (options.selection === 'all') return false;
@@ -237,6 +245,8 @@ async function buildStoryTasks(
           assetNarrative: card.text,
           leftChoiceText: card.left?.text,
           rightChoiceText: card.right?.text,
+          statLabels,
+          statContextSummary: buildCardStatContextSummary(card, statLabels),
         },
       });
     }
@@ -259,6 +269,8 @@ async function buildStoryTasks(
           endingType: ending.type,
           assetTitle: ending.title,
           assetNarrative: ending.text,
+          statLabels,
+          statContextSummary: buildEndingStatContextSummary(ending, statLabels),
         },
       });
     }

@@ -4,6 +4,7 @@ import { ImageGallery } from './ImageGallery';
 import { VersionTimeline } from './VersionTimeline';
 import { getImageCountsByPromptVersion } from '../../services/adminStorage';
 import type { PromptSlot, ImageVersion } from '../../types';
+import type { StatKey } from '@/domain/engine/gameTypes';
 import {
   clearAssetMap,
   getAssetMap,
@@ -34,6 +35,8 @@ interface Props {
   assetNarrative?: string;
   leftChoiceText?: string;
   rightChoiceText?: string;
+  statLabels?: Partial<Record<StatKey, string>>;
+  statContextSummary?: string;
   label?: string;
 }
 
@@ -60,6 +63,8 @@ export const PromptWorkstation: React.FC<Props> = ({
   assetNarrative,
   leftChoiceText,
   rightChoiceText,
+  statLabels,
+  statContextSummary,
   label,
 }) => {
   const slotKey = `${projectId}:${assetId}:${promptSlot}`;
@@ -193,6 +198,8 @@ export const PromptWorkstation: React.FC<Props> = ({
         assetNarrative,
         leftChoiceText,
         rightChoiceText,
+        statLabels,
+        statContextSummary,
       },
     );
   }, [
@@ -209,6 +216,8 @@ export const PromptWorkstation: React.FC<Props> = ({
     assetNarrative,
     leftChoiceText,
     rightChoiceText,
+    statLabels,
+    statContextSummary,
     generatePrompt,
   ]);
 

@@ -1,5 +1,6 @@
 import type { PromptGenerationOutput } from '@/services/ai/storage/types';
 import type { PromptSlot } from '../types';
+import type { StatKey } from '@/domain/engine/gameTypes';
 
 export const LOCAL_PROMPT_COMPOSER_MODEL = 'local-prompt-composer-v1';
 
@@ -30,6 +31,8 @@ interface AssetImageContext {
   assetNarrative?: string;
   leftChoiceText?: string;
   rightChoiceText?: string;
+  statLabels?: Partial<Record<StatKey, string>>;
+  statContextSummary?: string;
 }
 
 const SLOT_PROFILES: Record<PromptSlot, SlotProfile> = {
@@ -162,6 +165,9 @@ function getEndingTypeAnchor(endingType: string): string {
 
 function buildImageNarrativeAnchor(slot: PromptSlot, context: AssetImageContext): string {
   if (slot !== 'image') return '';
+  const statContextLine = context.statContextSummary
+    ? `four-axis stat mapping: ${clipText(context.statContextSummary, 320)}.`
+    : '';
   if (context.assetType === 'card') {
     const categoryAnchor = getCardCategorySocialAnchor(context.assetCategory || '');
     const narrative = clipText(context.assetNarrative || '');
@@ -174,6 +180,7 @@ function buildImageNarrativeAnchor(slot: PromptSlot, context: AssetImageContext)
       leftChoice || rightChoice
         ? `choice tension: left "${leftChoice || 'N/A'}" vs right "${rightChoice || 'N/A'}".`
         : '',
+      statContextLine,
       'composition guidance: depict one decisive moment with one clear protagonist and 2-3 symbolic props; include subtle meme-like metaphor from real social life; avoid empty still-life.',
     ]
       .filter(Boolean)
@@ -189,6 +196,7 @@ function buildImageNarrativeAnchor(slot: PromptSlot, context: AssetImageContext)
       `ending tone anchor: ${endingTone}.`,
       title ? `ending title context: ${title}.` : '',
       narrative ? `ending message: ${narrative}.` : '',
+      statContextLine,
       'composition guidance: iconic closure scene, strong silhouette, symbolic environment, low clutter, emotional readability first.',
     ]
       .filter(Boolean)
@@ -217,6 +225,15 @@ function buildImageContextNegative(slot: PromptSlot, context: AssetImageContext)
     ];
   }
   return [];
+}
+
+function buildStatAxisAnchor(context: AssetImageContext): string {
+  const labels = context.statLabels || {};
+  const money = normalizeText(labels.money || 'cashflow');
+  const sanity = normalizeText(labels.sanity || 'stability');
+  const team = normalizeText(labels.team || 'support');
+  const hype = normalizeText(labels.hype || 'visibility');
+  return `core gameplay axes: ${money}, ${sanity}, ${team}, ${hype}; visual storytelling should imply pressure or relief on these four axes.`;
 }
 
 function buildNegativePrompt(slot: PromptSlot, preset?: ProjectStylePreset | null): string {
@@ -257,6 +274,8 @@ export interface LocalPromptComposeInput {
   assetNarrative?: string;
   leftChoiceText?: string;
   rightChoiceText?: string;
+  statLabels?: Partial<Record<StatKey, string>>;
+  statContextSummary?: string;
 }
 
 export function composePromptLocally(input: LocalPromptComposeInput): PromptGenerationOutput {
@@ -286,6 +305,11 @@ export function composePromptLocally(input: LocalPromptComposeInput): PromptGene
     assetNarrative: input.assetNarrative,
     leftChoiceText: input.leftChoiceText,
     rightChoiceText: input.rightChoiceText,
+    statLabels: input.statLabels,
+    statContextSummary: input.statContextSummary,
+  });
+  const statAxisAnchor = buildStatAxisAnchor({
+    statLabels: input.statLabels,
   });
 
   const enhancedPrompt = [
@@ -296,6 +320,7 @@ export function composePromptLocally(input: LocalPromptComposeInput): PromptGene
     `style focus: ${slotProfile.styleFocus}.`,
     slotProfile.extraConstraint ? `${slotProfile.extraConstraint}.` : '',
     projectSlotConstraint,
+    statAxisAnchor,
     roleColorAnchor,
     imageNarrativeAnchor,
     qualityAnchor,

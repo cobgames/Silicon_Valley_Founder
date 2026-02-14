@@ -2,6 +2,10 @@ import React from 'react';
 import type { Card, StatKey } from '@/domain/engine/gameTypes';
 import type { RulesetManifest } from '@/domain/creator/packTypes';
 import { PromptWorkstation } from '../shared/PromptWorkstation';
+import {
+  buildCardStatContextSummary,
+  getPromptStatLabels,
+} from '../../services/statPromptContext';
 
 interface Props {
   card: Card;
@@ -51,6 +55,9 @@ function ConditionDisplay({ condition }: { condition: Record<string, any> }) {
 }
 
 export const CardDetailView: React.FC<Props> = ({ card, ruleset, projectId, gameStyle, themeId }) => {
+  const statLabels = getPromptStatLabels(ruleset);
+  const statContextSummary = buildCardStatContextSummary(card, statLabels);
+
   return (
     <div className="admin-detail-panel">
       <div className="admin-detail-header">
@@ -179,6 +186,8 @@ export const CardDetailView: React.FC<Props> = ({ card, ruleset, projectId, game
         assetNarrative={card.text}
         leftChoiceText={card.left.text}
         rightChoiceText={card.right.text}
+        statLabels={statLabels}
+        statContextSummary={statContextSummary}
         label="Image"
       />
     </div>

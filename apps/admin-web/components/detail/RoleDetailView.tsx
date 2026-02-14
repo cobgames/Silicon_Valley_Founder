@@ -2,6 +2,10 @@ import React from 'react';
 import type { Role, StatKey } from '@/domain/engine/gameTypes';
 import type { RulesetManifest } from '@/domain/creator/packTypes';
 import { PromptWorkstation } from '../shared/PromptWorkstation';
+import {
+  buildRoleStatContextSummary,
+  getPromptStatLabels,
+} from '../../services/statPromptContext';
 
 interface Props {
   role: Role;
@@ -13,6 +17,8 @@ interface Props {
 
 export const RoleDetailView: React.FC<Props> = ({ role, ruleset, projectId, gameStyle, themeId }) => {
   const statDisplay = ruleset?.stat_display ?? {};
+  const statLabels = getPromptStatLabels(ruleset);
+  const statContextSummary = buildRoleStatContextSummary(role, statLabels);
 
   return (
     <div className="admin-detail-panel">
@@ -73,6 +79,8 @@ export const RoleDetailView: React.FC<Props> = ({ role, ruleset, projectId, game
         assetType="role"
         assetTitle={role.name}
         assetNarrative={role.description}
+        statLabels={statLabels}
+        statContextSummary={statContextSummary}
         label="Avatar"
       />
 
@@ -88,6 +96,8 @@ export const RoleDetailView: React.FC<Props> = ({ role, ruleset, projectId, game
           assetType="role"
           assetTitle={role.name}
           assetNarrative={role.description}
+          statLabels={statLabels}
+          statContextSummary={statContextSummary}
           label="Portrait"
         />
       )}
@@ -104,6 +114,8 @@ export const RoleDetailView: React.FC<Props> = ({ role, ruleset, projectId, game
           assetType="role"
           assetTitle={role.name}
           assetNarrative={role.description}
+          statLabels={statLabels}
+          statContextSummary={statContextSummary}
           label="Background"
         />
       )}

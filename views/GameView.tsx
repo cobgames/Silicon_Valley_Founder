@@ -84,12 +84,13 @@ export const GameView: React.FC<GameViewProps> = ({
           style={{ backgroundImage: `url(${mappedBackground})` }}
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-b from-[rgba(255,255,255,0.18)] via-transparent to-[rgba(224,235,244,0.7)] pointer-events-none" />
+      <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(16,24,38,0.14) 100%)' }} />
+      <div className="absolute inset-x-0 bottom-0 h-[35%] pointer-events-none" style={{ background: 'linear-gradient(to top, rgba(13,24,42,0.18), rgba(13,24,42,0.02) 72%, rgba(13,24,42,0))' }} />
       <VFXLayer stats={gameState.stats} prevStats={prevStats} triggerShake={triggerShake} ruleset={ruleset} />
 
       {/* Stage Indicator */}
       <div className="absolute top-2 left-0 right-0 flex justify-center pointer-events-none z-20">
-          <div className="px-4 py-1 rounded-full border backdrop-blur-sm" style={{ backgroundColor: 'rgba(245,240,232,0.58)', borderColor: 'rgba(255,255,255,0.6)' }}>
+          <div className="px-4 py-1 rounded-full border backdrop-blur-sm shadow-[0_8px_18px_rgba(0,0,0,0.12)]" style={{ backgroundColor: 'rgba(250,244,236,0.55)', borderColor: 'rgba(255,255,255,0.65)' }}>
               <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-50" style={{ color: theme.text }}>
                   {theme.label}
               </span>
@@ -100,7 +101,7 @@ export const GameView: React.FC<GameViewProps> = ({
       <button
         onClick={() => { playSfx('POP'); setShowExitConfirm(true); }}
         className="absolute top-4 right-4 z-50 w-12 h-12 rounded-full border shadow-[0_8px_24px_rgba(15,23,42,0.16)] flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
-        style={{ borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(245,240,232,0.88)', color: '#4A433D' }}
+        style={{ borderColor: 'rgba(255,255,255,0.75)', backgroundColor: 'rgba(245,240,232,0.9)', color: '#4A433D' }}
       >
         <span className="font-bold text-lg leading-none mb-0.5">✕</span>
       </button>
@@ -135,11 +136,11 @@ export const GameView: React.FC<GameViewProps> = ({
       </div>
 
       {/* Main Card Area */}
-      <div className="flex-1 flex flex-col items-center justify-center px-4 relative z-20 pt-2 pb-3">
+      <div className="flex-1 flex flex-col items-center justify-center px-4 relative z-20 pt-1 pb-2">
         <div className="mb-3 w-full max-w-sm text-center min-h-[4.2rem] flex items-center justify-center">
              <h2
-                className="rounded-2xl border px-4 py-2 text-lg md:text-xl font-bold leading-snug transition-colors duration-500 backdrop-blur-sm"
-                style={{ color: '#1F2A44', backgroundColor: 'rgba(247,251,255,0.72)', borderColor: 'rgba(255,255,255,0.72)' }}
+                className="rounded-3xl border px-5 py-2 text-lg md:text-xl font-bold leading-snug transition-colors duration-500 backdrop-blur-sm shadow-[0_10px_24px_rgba(15,23,42,0.14)]"
+                style={{ color: '#1F2A44', backgroundColor: 'rgba(248,251,255,0.84)', borderColor: 'rgba(255,255,255,0.82)' }}
              >
                 "{gameState.currentCard?.text || "..."}"
              </h2>
@@ -157,18 +158,18 @@ export const GameView: React.FC<GameViewProps> = ({
             )}
         </div>
         
-        <div className="absolute bottom-3 opacity-35 text-[10px] font-black tracking-[0.2em] hidden md:block text-[#435067]">
+        <div className="absolute bottom-2 opacity-45 text-[10px] font-black tracking-[0.15em] hidden md:block text-[#2E3D57]">
             USE ARROW KEYS OR DRAG
         </div>
       </div>
 
       {/* Footer */}
       <div
-        className="mx-4 mb-4 p-4 flex justify-between items-center rounded-[26px] border shadow-[0_20px_48px_rgba(15,23,42,0.24)] z-20 transition-colors duration-500 backdrop-blur-md"
-        style={{ backgroundColor: 'rgba(214,228,240,0.75)', borderColor: 'rgba(255,255,255,0.7)', color: '#2E3C53' }}
+        className="mx-4 mb-4 p-4 flex justify-between items-center rounded-[26px] border shadow-[0_14px_30px_rgba(15,23,42,0.22)] z-20 transition-colors duration-500 backdrop-blur-sm"
+        style={{ backgroundColor: 'rgba(228,236,246,0.82)', borderColor: 'rgba(255,255,255,0.78)', color: '#2E3C53' }}
       >
          <div className="flex items-center space-x-3">
-            <div className="w-11 h-11 rounded-full border flex items-center justify-center overflow-hidden" style={{ backgroundColor: 'rgba(255,255,255,0.78)', borderColor: 'rgba(255,255,255,0.72)' }}>
+            <div className="w-11 h-11 rounded-full border flex items-center justify-center overflow-hidden shadow-[0_6px_12px_rgba(15,23,42,0.14)]" style={{ backgroundColor: 'rgba(255,255,255,0.82)', borderColor: 'rgba(255,255,255,0.72)' }}>
                  <img 
                     src={avatarSrc}
                     className="w-9 h-9 object-cover"

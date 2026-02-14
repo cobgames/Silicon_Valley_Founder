@@ -1,5 +1,5 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Card, Choice } from '../types';
 import { playSfx } from '../services/audioManager';
 import { getAssetMapImageSrc } from '../core/assetMap';
@@ -75,39 +75,27 @@ export const GameCard: React.FC<GameCardProps> = ({ card, projectId, onSwipe, on
   const opacityLeft = Math.min(Math.max(dragX / (-threshold), 0), 1);
   const opacityRight = Math.min(Math.max(dragX / threshold, 0), 1);
 
-  // Use distinct colors for card categories to make them feel like "suits" or different character types
-  const getCardColor = (category: string) => {
-    if (category.includes("MUSK")) return "#EF4444"; // Red
-    if (category.includes("AI")) return "#10B981"; // Green
-    if (category.includes("FRAUD")) return "#8B5CF6"; // Purple
-    // Generic hashing for others
-    let hash = 0;
-    for (let i = 0; i < category.length; i++) hash = category.charCodeAt(i) + ((hash << 5) - hash);
-    const c = (hash & 0x00FFFFFF).toString(16).toUpperCase();
-    return '#' + '00000'.substring(0, 6 - c.length) + c;
-  };
-  const bgColor = getCardColor(card.category);
   const avatarSeed = card.image_prompt.replace(/\s/g, '');
   const mappedCardImage = projectId ? getAssetMapImageSrc(projectId, card.id, 'image') : null;
   const cardImageSrc = mappedCardImage || `https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed}&backgroundColor=transparent`;
 
   // URGENT STYLING
   const isUrgent = card.is_urgent;
-  const borderClass = isUrgent ? 'border-red-600' : 'border-[#2C241B]';
-  const shadowClass = isUrgent ? 'shadow-[0_0_30px_rgba(239,68,68,0.6)]' : 'shadow-2xl';
+  const borderClass = isUrgent ? 'border-[#C53C2D]' : 'border-[rgba(255,255,255,0.82)]';
+  const shadowClass = isUrgent ? 'shadow-[0_18px_40px_rgba(197,60,45,0.36)]' : 'shadow-[0_20px_46px_rgba(15,23,42,0.35)]';
 
   return (
-    <div className="relative w-full max-w-[320px] aspect-[4/5] mx-auto mt-2 touch-none select-none z-10 perspective-1000">
-      
-      {/* Background Shadow Card (The 'Stack' effect) */}
-      <div className="absolute inset-0 bg-[#2C241B] rounded-3xl transform translate-y-3 translate-x-2 z-0 opacity-20"></div>
-
-      {/* Main Active Card */}
+    <div
+      className="relative w-full max-w-[352px] aspect-[3/4] mx-auto mt-1 mb-1 touch-none select-none z-10"
+      style={{ perspective: 1000 }}
+    >
+      <div className="absolute inset-0 rounded-[32px] bg-black/30 translate-y-2 z-0" />
       <div 
-        className={`absolute inset-0 bg-white rounded-3xl border-[6px] ${borderClass} ${shadowClass} z-10 overflow-hidden cursor-grab active:cursor-grabbing`}
+        className={`absolute inset-0 rounded-[32px] border-[4px] ${borderClass} ${shadowClass} z-10 overflow-hidden cursor-grab active:cursor-grabbing`}
         style={{ 
           transform: `translateX(${dragX}px) rotate(${rotation}deg)`,
           transition: isDragging ? 'none' : 'transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)',
+          backgroundColor: '#E8D9C7',
         }}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
@@ -117,65 +105,53 @@ export const GameCard: React.FC<GameCardProps> = ({ card, projectId, onSwipe, on
         onMouseUp={handleEnd}
         onMouseLeave={handleEnd}
       >
-        {/* Urgent Stripes Overlay */}
         {isUrgent && (
-           <div className="absolute top-0 left-0 w-full h-4 urgent-stripes z-50 border-b-2 border-black opacity-80"></div>
-        )}
-        {isUrgent && (
-           <div className="absolute bottom-0 left-0 w-full h-4 urgent-stripes z-50 border-t-2 border-black opacity-80"></div>
+          <div className="absolute top-3 right-3 z-30 rounded-full border border-[#FAD2CF] bg-[rgba(197,60,45,0.92)] px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-[0_6px_18px_rgba(0,0,0,0.28)]">
+            Crisis
+          </div>
         )}
 
-        {/* Flat Color Background Header (Like a sky or wall) */}
-        <div 
-            className="w-full h-full flex flex-col items-center relative"
-            style={{ backgroundColor: bgColor }} 
+        <img
+          src={cardImageSrc}
+          alt={card.text}
+          className="absolute inset-0 w-full h-full object-cover"
+          draggable={false}
+        />
+
+        <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/45 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/62 via-black/24 to-transparent pointer-events-none" />
+
+        <div className="absolute top-3 left-3 z-20">
+          <span className="inline-flex rounded-full border border-white/80 bg-black/40 px-3 py-1 text-[11px] font-black tracking-[0.12em] uppercase text-white backdrop-blur-sm">
+            {card.category.replace('STORY_', '').replace('GENERIC', 'EVENT')}
+          </span>
+        </div>
+
+        <div className="absolute bottom-4 left-4 right-4 z-20">
+          <p
+            className="text-[15px] leading-snug font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.72)]"
+            style={{ maxHeight: '2.7em', overflow: 'hidden' }}
+          >
+            {card.text}
+          </p>
+        </div>
+
+        <div
+          className="absolute inset-0 flex items-center justify-center pointer-events-none z-30"
+          style={{ opacity: opacityRight }}
         >
-            {/* Urgent Stamp */}
-            {isUrgent && (
-                <div className="absolute top-8 right-4 transform rotate-12 z-20 border-4 border-red-700 text-red-700 px-2 py-1 font-black text-xl tracking-widest opacity-80 mix-blend-multiply rounded-lg pointer-events-none">
-                    CRISIS
-                </div>
-            )}
+          <div className="max-w-[84%] rounded-2xl border border-white/80 bg-[rgba(18,84,56,0.92)] px-4 py-3 text-white shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+            <h3 className="text-sm font-black leading-snug text-center">{card.right.text}</h3>
+          </div>
+        </div>
 
-            {/* Image Container - Center cropped */}
-            <div className="flex-1 w-full flex items-center justify-center p-4">
-                 <img 
-                    src={cardImageSrc}
-                    alt="Character"
-                    className="w-full h-full object-contain drop-shadow-lg filter contrast-125"
-                    draggable={false}
-                />
-            </div>
-
-            {/* Bottom Name Tag Area (Optional, for card source/name look) */}
-            <div className={`w-full h-16 ${isUrgent ? 'bg-red-800' : 'bg-[#2C241B]'} absolute bottom-0 flex items-center justify-center`}>
-                 <span className="text-[#C8B88A] font-black uppercase tracking-widest text-lg">
-                    {card.category.replace('GENERIC', 'EVENT').replace('STORY_', '')}
-                 </span>
-            </div>
-
-            {/* OVERLAYS - Typography needs to be super bold and clear */}
-            <div 
-                className="absolute inset-0 flex items-center justify-center pointer-events-none z-30"
-                style={{ opacity: opacityRight }}
-            >
-                 <div className="bg-[#2C241B] text-white px-6 py-4 rounded-xl transform -rotate-6 border-4 border-white shadow-xl">
-                    <h3 className="text-2xl font-black uppercase tracking-wider text-center">
-                        {card.right.text}
-                    </h3>
-                 </div>
-            </div>
-
-            <div 
-                className="absolute inset-0 flex items-center justify-center pointer-events-none z-30"
-                style={{ opacity: opacityLeft }}
-            >
-                <div className="bg-[#2C241B] text-white px-6 py-4 rounded-xl transform rotate-6 border-4 border-white shadow-xl">
-                    <h3 className="text-2xl font-black uppercase tracking-wider text-center">
-                        {card.left.text}
-                    </h3>
-                </div>
-            </div>
+        <div
+          className="absolute inset-0 flex items-center justify-center pointer-events-none z-30"
+          style={{ opacity: opacityLeft }}
+        >
+          <div className="max-w-[84%] rounded-2xl border border-white/80 bg-[rgba(153,53,45,0.92)] px-4 py-3 text-white shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
+            <h3 className="text-sm font-black leading-snug text-center">{card.left.text}</h3>
+          </div>
         </div>
       </div>
     </div>
