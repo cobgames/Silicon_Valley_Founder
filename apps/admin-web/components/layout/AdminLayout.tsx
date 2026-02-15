@@ -42,8 +42,22 @@ import {
   type BulkTarget,
 } from '../../stores/bulkGenerationStore';
 import { BulkGenerateDialog } from './BulkGenerateDialog';
+import { LOCAL_PROMPT_COMPOSER_MODEL } from '../../services/localPromptComposer';
 
 type WorkspaceMode = 'studio' | 'assets';
+
+const QUICK_TEXT_MODELS = [
+  { value: LOCAL_PROMPT_COMPOSER_MODEL, label: 'local-prompt-composer-v1' },
+  { value: 'gemini-2.5-flash', label: 'gemini-2.5-flash' },
+  { value: 'gemini-3-flash', label: 'gemini-3-flash' },
+  { value: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite' },
+] as const;
+
+const QUICK_IMAGE_MODELS = [
+  { value: 'gemini-3-pro-image-preview', label: 'gemini-3-pro-image-preview' },
+  { value: 'gemini-2.5-flash-image', label: 'gemini-2.5-flash-image' },
+  { value: 'imagen-4.0-generate-001', label: 'imagen-4.0-generate-001' },
+] as const;
 
 function isProjectModelSettings(value: unknown): value is ProjectModelSettings {
   if (!value || typeof value !== 'object') return false;
@@ -304,6 +318,32 @@ export const AdminLayout: React.FC = () => {
     setModelSettings(settings);
   };
 
+  const handleQuickTextModelChange = (model: string) => {
+    if (!selectedProjectId || !modelSettings) return;
+    const saved = saveProjectModelSettings(selectedProjectId, {
+      ...modelSettings,
+      text: {
+        ...modelSettings.text,
+        provider: model === LOCAL_PROMPT_COMPOSER_MODEL ? modelSettings.text.provider : 'gemini',
+        model,
+      },
+    });
+    setModelSettings(saved);
+  };
+
+  const handleQuickImageModelChange = (model: string) => {
+    if (!selectedProjectId || !modelSettings) return;
+    const saved = saveProjectModelSettings(selectedProjectId, {
+      ...modelSettings,
+      image: {
+        ...modelSettings.image,
+        provider: 'gemini',
+        model,
+      },
+    });
+    setModelSettings(saved);
+  };
+
   const handleStudioProjectRegistered = (studioProjectId: string) => {
     try {
       const content = getPgcSeriesContent(studioProjectId);
@@ -336,6 +376,19 @@ export const AdminLayout: React.FC = () => {
         : bulkPhase === 'completed'
           ? 'done'
           : 'running';
+
+  const bulkTargetLabel = (target: BulkTarget): string => {
+    switch (target) {
+      case 'roles':
+        return '角色';
+      case 'cards':
+        return '卡牌';
+      case 'endings':
+        return '结局';
+      case 'stats':
+        return '四维图标';
+    }
+  };
 
   const handleRunBulkGeneration = (
     options: { target: BulkTarget; selection: BulkSelectionMode; mode: BulkRunMode }
@@ -427,6 +480,18 @@ export const AdminLayout: React.FC = () => {
             </button>
             <button
               className="admin-btn"
+              onClick={() => openBulkDialog('roles')}
+              disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
+              title={workspace !== 'assets'
+                ? '请切换到 Assets 工作区'
+                : bulkBlockedByOtherProject
+                  ? `正在处理项目 ${bulkProjectId}`
+                  : '批量生成角色 avatar/background'}
+            >
+              批量生成角色
+            </button>
+            <button
+              className="admin-btn"
               onClick={() => openBulkDialog('cards')}
               disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
               title={workspace !== 'assets'
@@ -449,11 +514,53 @@ export const AdminLayout: React.FC = () => {
             >
               批量生成结局
             </button>
+            <button
+              className="admin-btn"
+              onClick={() => openBulkDialog('stats')}
+              disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
+              title={workspace !== 'assets'
+                ? '请切换到 Assets 工作区'
+                : bulkBlockedByOtherProject
+                  ? `正在处理项目 ${bulkProjectId}`
+                  : '批量生成四维图标'}
+            >
+              批量生成四维图标
+            </button>
           </div>
         </div>
         <div className="admin-topbar-meta">
-          <span className="admin-topbar-model">Text: {textModelLabel}</span>
-          <span className="admin-topbar-model">Image: {imageModelLabel}</span>
+          <label className="admin-inline-model">
+            <span className="admin-topbar-model">Text:</span>
+            <select
+              className="admin-inline-model-select"
+              value={textModelLabel}
+              onChange={(e) => handleQuickTextModelChange(e.target.value)}
+              disabled={!selectedProjectId || !modelSettings}
+            >
+              {QUICK_TEXT_MODELS.map((item) => (
+                <option value={item.value} key={item.value}>{item.label}</option>
+              ))}
+              {!QUICK_TEXT_MODELS.some((item) => item.value === textModelLabel) && (
+                <option value={textModelLabel}>{textModelLabel}</option>
+              )}
+            </select>
+          </label>
+          <label className="admin-inline-model">
+            <span className="admin-topbar-model">Image:</span>
+            <select
+              className="admin-inline-model-select"
+              value={imageModelLabel}
+              onChange={(e) => handleQuickImageModelChange(e.target.value)}
+              disabled={!selectedProjectId || !modelSettings}
+            >
+              {QUICK_IMAGE_MODELS.map((item) => (
+                <option value={item.value} key={item.value}>{item.label}</option>
+              ))}
+              {!QUICK_IMAGE_MODELS.some((item) => item.value === imageModelLabel) && (
+                <option value={imageModelLabel}>{imageModelLabel}</option>
+              )}
+            </select>
+          </label>
           <div className="admin-top-metrics">
             <div className="admin-metric-card">
               <span className="admin-metric-label">失败率</span>
@@ -485,7 +592,7 @@ export const AdminLayout: React.FC = () => {
           <div className={`admin-bulk-progress ${bulkStatusClass}`}>
             <div className="admin-bulk-progress-head">
               <span className="admin-badge blue">
-                批量故事素材
+                批量素材
               </span>
               <span>
                 状态：{bulkPhaseLabel}
@@ -498,7 +605,7 @@ export const AdminLayout: React.FC = () => {
               </span>
               {bulkLastOptions && (
                 <span>
-                  策略：{bulkLastOptions.target === 'cards' ? '卡牌' : '结局'} / {bulkLastOptions.selection === 'all' ? '全部重生成' : '仅未激活'} / {bulkLastOptions.mode === 'batch' ? 'Batch' : '在线'}
+                  策略：{bulkTargetLabel(bulkLastOptions.target)} / {bulkLastOptions.selection === 'all' ? '全部重生成' : '仅未激活'} / {bulkLastOptions.mode === 'batch' ? 'Batch' : '在线'}
                 </span>
               )}
               {bulkCurrentAssetId && (

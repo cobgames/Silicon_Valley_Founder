@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Card, Ending } from '@/domain/engine/gameTypes';
+import type { Card, Ending, Role, StatKey } from '@/domain/engine/gameTypes';
 import type { PgcSeriesContent } from '@/core/pgcContent';
 import { getAssetMap, setGeneratedAssetMap } from '@/core/assetMap';
 import { useGenerationStore } from './generationStore';
@@ -14,15 +14,18 @@ import {
   saveGeneratedOriginalToDisk,
 } from '../services/adminPublishApi';
 import { getProjectModelSettings } from '../services/modelSettings';
-import type { ImageVersion } from '../types';
+import type { ImageVersion, PromptSlot } from '../types';
 import {
   buildCardStatContextSummary,
   buildEndingStatContextSummary,
+  buildRoleStatContextSummary,
   getPromptStatLabels,
 } from '../services/statPromptContext';
+import { resolveProjectGameStyle } from '../services/projectStyleProfile';
+import { buildStatAssets } from '../services/statAssetCatalog';
 
-type StoryAssetType = 'card' | 'ending';
-export type BulkTarget = 'cards' | 'endings';
+type BulkAssetType = 'role' | 'card' | 'ending' | 'stat';
+export type BulkTarget = 'roles' | 'cards' | 'endings' | 'stats';
 export type BulkSelectionMode = 'all' | 'inactive';
 export type BulkRunMode = 'online' | 'batch';
 
@@ -36,14 +39,16 @@ interface BulkStartOptions {
 }
 
 type BulkTask = {
-  assetType: StoryAssetType;
+  assetType: BulkAssetType;
   assetId: string;
+  slot: PromptSlot;
   label: string;
   originalPrompt: string;
   context: {
-    assetType: 'card' | 'ending';
+    assetType: BulkAssetType;
     assetCategory?: string;
     endingType?: string;
+    statKey?: StatKey;
     assetTitle?: string;
     assetNarrative?: string;
     leftChoiceText?: string;
@@ -55,8 +60,9 @@ type BulkTask = {
 
 export interface BulkGenerationLog {
   ts: number;
-  assetType: StoryAssetType;
+  assetType: BulkAssetType;
   assetId: string;
+  slot: PromptSlot;
   phase: BulkItemPhase | 'plan';
   status: 'skipped' | 'success' | 'error';
   message: string;
@@ -101,15 +107,53 @@ function makeEndingFallbackPrompt(ending: Ending): string {
   return `Ending illustration for "${ending.title}" (${ending.type}). Convey final emotional aftermath of the story with strong narrative clarity, no UI text.`;
 }
 
+function makeRoleAvatarFallbackPrompt(role: Role): string {
+  return `Character avatar portrait for "${role.name}". Keep strong identity, clean silhouette, no scene background, no UI text.`;
+}
+
+function makeRoleBackgroundFallbackPrompt(role: Role): string {
+  return `Character-free narrative background for "${role.name}". Keep world tone, readable depth, no people, no UI text.`;
+}
+
 function appendLog(logs: BulkGenerationLog[], next: BulkGenerationLog): BulkGenerationLog[] {
   const merged = [next, ...logs];
   return merged.slice(0, MAX_LOGS);
 }
 
-function hasActiveMappedImage(projectId: string, assetId: string): boolean {
-  const mapped = getAssetMap(projectId, assetId, 'image');
+function hasActiveMappedSlot(projectId: string, assetId: string, slot: PromptSlot): boolean {
+  const mapped = getAssetMap(projectId, assetId, slot);
   if (!mapped) return false;
   return mapped.source === 'generated' || mapped.source === 'final' || mapped.source === 'local';
+}
+
+function targetLabel(target: BulkTarget): string {
+  switch (target) {
+    case 'roles':
+      return '角色(Avatar/Background)';
+    case 'cards':
+      return '卡牌';
+    case 'endings':
+      return '结局';
+    case 'stats':
+      return '四维图标';
+  }
+}
+
+function targetPseudoAssetType(target: BulkTarget): BulkAssetType {
+  switch (target) {
+    case 'roles':
+      return 'role';
+    case 'cards':
+      return 'card';
+    case 'endings':
+      return 'ending';
+    case 'stats':
+      return 'stat';
+  }
+}
+
+function targetPlanSlot(target: BulkTarget): PromptSlot {
+  return target === 'roles' ? 'avatar' : 'image';
 }
 
 function inferImageMimeFromBase64(base64: string): string {
@@ -129,13 +173,15 @@ function sleep(ms: number): Promise<void> {
 async function persistGeneratedImages(input: {
   projectId: string;
   assetId: string;
+  slot: PromptSlot;
   promptVersion: number;
+  imageModel: string;
   images: Array<{ base64: string; mimeType?: string }>;
 }): Promise<{ savedCount: number }> {
-  const { projectId, assetId, promptVersion, images } = input;
+  const { projectId, assetId, slot, promptVersion, imageModel, images } = input;
   if (!images.length) return { savedCount: 0 };
 
-  const nextIdx = await getNextImageIndex(projectId, assetId, 'image', promptVersion);
+  const nextIdx = await getNextImageIndex(projectId, assetId, slot, promptVersion);
   let firstMapped: {
     imageBase64: string;
     mimeType: string;
@@ -156,7 +202,7 @@ async function persistGeneratedImages(input: {
       const saved = await saveGeneratedOriginalToDisk({
         projectId,
         assetId,
-        slot: 'image',
+        slot,
         promptVersion,
         imageIndex,
         base64: imageBase64,
@@ -175,14 +221,14 @@ async function persistGeneratedImages(input: {
       imageIndex,
       imageBase64,
       thumbnailBase64: imageBase64,
-      model: 'gemini-batch',
+      model: imageModel || 'gemini-batch',
       timestamp: Date.now(),
       mimeType,
       originalPath,
       originalAbsolutePath,
     };
 
-    await saveImageVersion(projectId, assetId, 'image', record);
+    await saveImageVersion(projectId, assetId, slot, record);
 
     if (i === 0) {
       firstMapped = {
@@ -199,7 +245,7 @@ async function persistGeneratedImages(input: {
     setGeneratedAssetMap({
       projectId,
       assetId,
-      slot: 'image',
+      slot,
       promptVersion,
       imageIndex: firstMapped.imageIndex,
       imageBase64: firstMapped.imageBase64,
@@ -212,7 +258,7 @@ async function persistGeneratedImages(input: {
   return { savedCount: images.length };
 }
 
-async function buildStoryTasks(
+async function buildBulkTasks(
   projectId: string,
   content: PgcSeriesContent,
   options: BulkStartOptions
@@ -221,21 +267,67 @@ async function buildStoryTasks(
   let skipped = 0;
   const statLabels = getPromptStatLabels(content.bundle.ruleset);
 
-  const shouldSkipBySelection = (assetId: string): boolean => {
+  const shouldSkipBySelection = (assetId: string, slot: PromptSlot): boolean => {
     if (options.selection === 'all') return false;
-    return hasActiveMappedImage(projectId, assetId);
+    return hasActiveMappedSlot(projectId, assetId, slot);
   };
+
+  if (options.target === 'roles') {
+    const roles = content.bundle.roles ?? [];
+    for (const role of roles) {
+      const roleSummary = buildRoleStatContextSummary(role, statLabels);
+      const roleTasks: Array<BulkTask> = [
+        {
+          assetType: 'role',
+          assetId: role.id,
+          slot: 'avatar',
+          label: `${role.name} · avatar`,
+          originalPrompt: trimPrompt(role.avatar_prompt) || makeRoleAvatarFallbackPrompt(role),
+          context: {
+            assetType: 'role',
+            assetTitle: role.name,
+            assetNarrative: role.description,
+            statLabels,
+            statContextSummary: roleSummary,
+          },
+        },
+        {
+          assetType: 'role',
+          assetId: role.id,
+          slot: 'background',
+          label: `${role.name} · background`,
+          originalPrompt: trimPrompt(role.background_prompt) || makeRoleBackgroundFallbackPrompt(role),
+          context: {
+            assetType: 'role',
+            assetTitle: role.name,
+            assetNarrative: role.description,
+            statLabels,
+            statContextSummary: roleSummary,
+          },
+        },
+      ];
+
+      roleTasks.forEach((task) => {
+        if (shouldSkipBySelection(task.assetId, task.slot)) {
+          skipped += 1;
+          return;
+        }
+        tasks.push(task);
+      });
+    }
+  }
 
   if (options.target === 'cards') {
     const cards = content.bundle.cards ?? [];
     for (const card of cards) {
-      if (shouldSkipBySelection(card.id)) {
+      if (shouldSkipBySelection(card.id, 'image')) {
         skipped += 1;
         continue;
       }
       tasks.push({
         assetType: 'card',
         assetId: card.id,
+        slot: 'image',
         label: card.text,
         originalPrompt: trimPrompt(card.image_prompt) || makeCardFallbackPrompt(card),
         context: {
@@ -255,13 +347,14 @@ async function buildStoryTasks(
   if (options.target === 'endings') {
     const endings = content.bundle.endings ?? [];
     for (const ending of endings) {
-      if (shouldSkipBySelection(ending.id)) {
+      if (shouldSkipBySelection(ending.id, 'image')) {
         skipped += 1;
         continue;
       }
       tasks.push({
         assetType: 'ending',
         assetId: ending.id,
+        slot: 'image',
         label: ending.title,
         originalPrompt: trimPrompt(ending.image_prompt) || makeEndingFallbackPrompt(ending),
         context: {
@@ -276,11 +369,37 @@ async function buildStoryTasks(
     }
   }
 
+  if (options.target === 'stats') {
+    const stats = buildStatAssets(content.bundle.ruleset);
+    for (const stat of stats) {
+      if (shouldSkipBySelection(stat.id, 'image')) {
+        skipped += 1;
+        continue;
+      }
+      tasks.push({
+        assetType: 'stat',
+        assetId: stat.id,
+        slot: 'image',
+        label: `${stat.label} (${stat.key})`,
+        originalPrompt: trimPrompt(stat.originalPrompt),
+        context: {
+          assetType: 'stat',
+          statKey: stat.key,
+          assetCategory: stat.key,
+          assetTitle: stat.label,
+          assetNarrative: stat.description,
+          statLabels,
+          statContextSummary: `${stat.label} 图标语义：${stat.description}`,
+        },
+      });
+    }
+  }
+
   return { tasks, skipped };
 }
 
 function formatOptionsLabel(options: BulkStartOptions): string {
-  const target = options.target === 'cards' ? '卡牌' : '结局';
+  const target = targetLabel(options.target);
   const selection = options.selection === 'all' ? '全部重生成' : '仅未激活';
   const mode = options.mode === 'batch' ? 'Batch模式' : '在线模式';
   return `${target} / ${selection} / ${mode}`;
@@ -309,7 +428,7 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
   start: async (projectId, content, options) => {
     if (get().running) return;
 
-    const gameStyle = content.bundle.ruleset?.title || projectId;
+    const gameStyle = resolveProjectGameStyle(projectId, content.bundle.ruleset);
     const themeId = content.defaultThemeId || content.bundle.ruleset?.default_theme_id || 'default';
     const optionsLabel = formatOptionsLabel(options);
 
@@ -335,7 +454,7 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
     });
 
     try {
-      const { tasks, skipped } = await buildStoryTasks(projectId, content, options);
+      const { tasks, skipped } = await buildBulkTasks(projectId, content, options);
       if (tasks.length === 0) {
         set((state) => ({
           ...state,
@@ -348,8 +467,9 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
           finishedAt: Date.now(),
           logs: appendLog(state.logs, {
             ts: Date.now(),
-            assetType: options.target === 'cards' ? 'card' : 'ending',
+            assetType: targetPseudoAssetType(options.target),
             assetId: '-',
+            slot: targetPlanSlot(options.target),
             phase: 'plan',
             status: 'skipped',
             message: `[${optionsLabel}] 扫描完成，0 项待生成，${skipped} 项被跳过。`,
@@ -367,8 +487,9 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
         message: `待生成 ${tasks.length} 项，已跳过 ${skipped} 项。`,
         logs: appendLog(state.logs, {
           ts: Date.now(),
-          assetType: options.target === 'cards' ? 'card' : 'ending',
+          assetType: targetPseudoAssetType(options.target),
           assetId: '-',
+          slot: targetPlanSlot(options.target),
           phase: 'plan',
           status: 'success',
           message: `[${optionsLabel}] 扫描完成：待生成 ${tasks.length} 项，跳过 ${skipped} 项。`,
@@ -411,14 +532,14 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
         await generationState.generatePrompt(
           projectId,
           task.assetId,
-          'image',
+          task.slot,
           task.originalPrompt,
           gameStyle,
           themeId,
           task.context
         );
 
-        const afterPrompt = useGenerationStore.getState().getSlot(projectId, task.assetId, 'image');
+        const afterPrompt = useGenerationStore.getState().getSlot(projectId, task.assetId, task.slot);
         const promptVersion = afterPrompt.activePromptVersion;
         const activePrompt = afterPrompt.promptVersions.find((pv) => pv.version === promptVersion);
 
@@ -430,6 +551,7 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
               ts: Date.now(),
               assetType: task.assetType,
               assetId: task.assetId,
+              slot: task.slot,
               phase: 'prompt',
               status: 'error',
               message: afterPrompt.error || '提示词生成失败',
@@ -461,8 +583,8 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
         }));
 
         if (options.mode === 'online') {
-          await generationState.generateImage(projectId, task.assetId, 'image');
-          const afterImage = useGenerationStore.getState().getSlot(projectId, task.assetId, 'image');
+          await generationState.generateImage(projectId, task.assetId, task.slot);
+          const afterImage = useGenerationStore.getState().getSlot(projectId, task.assetId, task.slot);
           if (afterImage.imageStatus === 'error' || afterImage.imageVersions.length === 0) {
             set((state) => ({
               ...state,
@@ -471,6 +593,7 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
                 ts: Date.now(),
                 assetType: task.assetType,
                 assetId: task.assetId,
+                slot: task.slot,
                 phase: 'image',
                 status: 'error',
                 message: afterImage.error || '图片生成失败',
@@ -486,6 +609,7 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
               ts: Date.now(),
               assetType: task.assetType,
               assetId: task.assetId,
+              slot: task.slot,
               phase: 'image',
               status: 'success',
               message: `在线完成 v${afterImage.activePromptVersion}（${afterImage.imageVersions.length} 张）`,
@@ -505,6 +629,10 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
       if (options.mode === 'batch' && preparedBatchItems.length > 0) {
         try {
           const modelSettings = getProjectModelSettings(projectId);
+          const batchModel = String(modelSettings.image.model || '').trim().toLowerCase();
+          if (!(batchModel === 'gemini-2.5-flash-image' || batchModel === 'gemini-3-pro-image-preview')) {
+            throw new Error('Batch 模式当前仅支持 Gemini 原生生图模型（gemini-2.5-flash-image / gemini-3-pro-image-preview）。请切换在线模式，或改用 Gemini 原生模型。');
+          }
           set((state) => ({
             ...state,
             currentItemPhase: 'image',
@@ -518,7 +646,7 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
             model: modelSettings.image.model,
             requests: preparedBatchItems.map((item) => ({
               assetId: item.task.assetId,
-              slot: 'image',
+              slot: item.task.slot,
               promptVersion: item.promptVersion,
               imageIndex: 1,
               prompt: item.enhancedPrompt,
@@ -565,6 +693,7 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
                   ts: Date.now(),
                   assetType: item.task.assetType,
                   assetId: item.task.assetId,
+                  slot: item.task.slot,
                   phase: 'image',
                   status: 'error',
                   message: latest.error || `Batch ${latest.status}`,
@@ -581,9 +710,11 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
               ? [...latest.output.requestResults]
               : [];
 
-            const takeResultFor = (assetId: string, promptVersion: number) => {
+            const takeResultFor = (assetId: string, slot: PromptSlot, promptVersion: number) => {
               const idx = resultsQueue.findIndex((item) => (
-                item.assetId === assetId && Number(item.promptVersion) === Number(promptVersion)
+                item.assetId === assetId
+                && item.slot === slot
+                && Number(item.promptVersion) === Number(promptVersion)
               ));
               if (idx < 0) return null;
               const [found] = resultsQueue.splice(idx, 1);
@@ -592,7 +723,7 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
 
             for (let i = 0; i < preparedBatchItems.length; i += 1) {
               const prepared = preparedBatchItems[i];
-              const result = takeResultFor(prepared.task.assetId, prepared.promptVersion);
+              const result = takeResultFor(prepared.task.assetId, prepared.task.slot, prepared.promptVersion);
               if (!result || result.status !== 'success' || !Array.isArray(result.images) || result.images.length === 0) {
                 set((state) => ({
                   ...state,
@@ -601,6 +732,7 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
                     ts: Date.now(),
                     assetType: prepared.task.assetType,
                     assetId: prepared.task.assetId,
+                    slot: prepared.task.slot,
                     phase: 'image',
                     status: 'error',
                     message: result?.errors?.[0] || 'Batch 返回为空或失败',
@@ -612,11 +744,13 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
               const persisted = await persistGeneratedImages({
                 projectId,
                 assetId: prepared.task.assetId,
+                slot: prepared.task.slot,
                 promptVersion: prepared.promptVersion,
+                imageModel: modelSettings.image.model,
                 images: result.images,
               });
 
-              await generationState.loadSlot(projectId, prepared.task.assetId, 'image');
+              await generationState.loadSlot(projectId, prepared.task.assetId, prepared.task.slot);
               set((state) => ({
                 ...state,
                 completed: state.completed + 1,
@@ -624,6 +758,7 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
                   ts: Date.now(),
                   assetType: prepared.task.assetType,
                   assetId: prepared.task.assetId,
+                  slot: prepared.task.slot,
                   phase: 'image',
                   status: 'success',
                   message: `Batch 完成 v${prepared.promptVersion}（保存 ${persisted.savedCount} 张）`,
@@ -640,6 +775,7 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
                 ts: Date.now(),
                 assetType: item.task.assetType,
                 assetId: item.task.assetId,
+                slot: item.task.slot,
                 phase: 'image',
                 status: 'error',
                 message,
@@ -677,8 +813,9 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
         message: `批量任务异常：${message}`,
         logs: appendLog(state.logs, {
           ts: Date.now(),
-          assetType: options.target === 'cards' ? 'card' : 'ending',
+          assetType: targetPseudoAssetType(options.target),
           assetId: '-',
+          slot: targetPlanSlot(options.target),
           phase: 'plan',
           status: 'error',
           message,

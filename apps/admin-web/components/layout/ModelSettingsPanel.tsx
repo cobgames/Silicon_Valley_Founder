@@ -10,6 +10,7 @@ import {
   type MediaResolution,
   type ImageSize,
 } from '../../services/modelSettings';
+import { LOCAL_PROMPT_COMPOSER_MODEL } from '../../services/localPromptComposer';
 
 interface Props {
   open: boolean;
@@ -25,6 +26,17 @@ const PERSON_OPTIONS: PersonGeneration[] = ['ALLOW_ALL', 'ALLOW_ADULT', 'DONT_AL
 const THINKING_LEVELS: ThinkingLevel[] = ['low', 'medium', 'high'];
 const MEDIA_RESOLUTIONS: MediaResolution[] = ['media_resolution_low', 'media_resolution_medium', 'media_resolution_high'];
 const IMAGE_SIZES: ImageSize[] = ['1K', '2K'];
+const TEXT_MODEL_PRESETS = [
+  { value: LOCAL_PROMPT_COMPOSER_MODEL, label: 'local-prompt-composer-v1（本地规则）' },
+  { value: 'gemini-2.5-flash', label: 'gemini-2.5-flash' },
+  { value: 'gemini-3-flash', label: 'gemini-3-flash' },
+  { value: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite' },
+] as const;
+const IMAGE_MODEL_PRESETS = [
+  { value: 'gemini-3-pro-image-preview', label: 'gemini-3-pro-image-preview（高质量）' },
+  { value: 'gemini-2.5-flash-image', label: 'gemini-2.5-flash-image（更快/更省）' },
+  { value: 'imagen-4.0-generate-001', label: 'imagen-4.0-generate-001（Imagen 4）' },
+] as const;
 
 export const ModelSettingsPanel: React.FC<Props> = ({
   open,
@@ -46,6 +58,8 @@ export const ModelSettingsPanel: React.FC<Props> = ({
   const isGeminiNativeImageModel =
     currentImageModel === 'gemini-2.5-flash-image'
     || currentImageModel === 'gemini-3-pro-image-preview';
+  const isPresetTextModel = TEXT_MODEL_PRESETS.some((item) => item.value === settings?.text.model);
+  const isPresetImageModel = IMAGE_MODEL_PRESETS.some((item) => item.value === settings?.image.model);
 
   const handleSave = () => {
     if (!projectId || !settings) return;
@@ -92,7 +106,30 @@ export const ModelSettingsPanel: React.FC<Props> = ({
                   </select>
                 </label>
                 <label className="admin-model-field">
-                  <span>Model</span>
+                  <span>Model Preset</span>
+                  <select
+                    value={isPresetTextModel ? settings.text.model : '__custom__'}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      if (next === '__custom__') return;
+                      setSettings({
+                        ...settings,
+                        text: {
+                          ...settings.text,
+                          provider: next === LOCAL_PROMPT_COMPOSER_MODEL ? settings.text.provider : 'gemini',
+                          model: next,
+                        },
+                      });
+                    }}
+                  >
+                    {TEXT_MODEL_PRESETS.map((item) => (
+                      <option value={item.value} key={item.value}>{item.label}</option>
+                    ))}
+                    <option value="__custom__">自定义模型 ID</option>
+                  </select>
+                </label>
+                <label className="admin-model-field">
+                  <span>Model ID</span>
                   <input
                     value={settings.text.model}
                     onChange={(e) => setSettings({
@@ -148,7 +185,26 @@ export const ModelSettingsPanel: React.FC<Props> = ({
                   </select>
                 </label>
                 <label className="admin-model-field">
-                  <span>Model</span>
+                  <span>Model Preset</span>
+                  <select
+                    value={isPresetImageModel ? settings.image.model : '__custom__'}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      if (next === '__custom__') return;
+                      setSettings({
+                        ...settings,
+                        image: { ...settings.image, model: next },
+                      });
+                    }}
+                  >
+                    {IMAGE_MODEL_PRESETS.map((item) => (
+                      <option value={item.value} key={item.value}>{item.label}</option>
+                    ))}
+                    <option value="__custom__">自定义模型 ID</option>
+                  </select>
+                </label>
+                <label className="admin-model-field">
+                  <span>Model ID</span>
                   <input
                     value={settings.image.model}
                     onChange={(e) => setSettings({

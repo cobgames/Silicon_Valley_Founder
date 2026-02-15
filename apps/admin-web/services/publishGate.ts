@@ -316,7 +316,7 @@ export async function runPublishGate(projectId: string, content: PgcSeriesConten
   const checks: SlotCheckInput[] = [];
   const bundle = content.bundle;
   const modelSettings = getProjectModelSettings(projectId);
-  const expectedTextModel = LOCAL_PROMPT_COMPOSER_MODEL;
+  const expectedTextModel = String(modelSettings.text.model || '').trim() || LOCAL_PROMPT_COMPOSER_MODEL;
   const expectedImageModel = modelSettings.image.model;
 
   (bundle.roles || []).forEach((role) => {

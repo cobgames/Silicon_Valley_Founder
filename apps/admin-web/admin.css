@@ -75,6 +75,29 @@
   padding: 0 2px;
 }
 
+.admin-inline-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+  white-space: nowrap;
+}
+
+.admin-inline-model-select {
+  border: 1px solid #1e2030;
+  background: #111320;
+  color: #e2e8f0;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  min-width: 220px;
+}
+
+.admin-inline-model-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .admin-topbar-title {
   font-weight: 700;
   font-size: 16px;

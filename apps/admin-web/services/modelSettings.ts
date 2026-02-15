@@ -1,5 +1,6 @@
 import { getConfig, setProjectConfig } from '@/services/ai/config';
 import type { TextProviderType, ImageProviderType } from '@/services/ai/types';
+import { LOCAL_PROMPT_COMPOSER_MODEL } from './localPromptComposer';
 
 export type SafetyFilterLevel =
   | 'BLOCK_LOW_AND_ABOVE'
@@ -55,7 +56,7 @@ function defaultSettings(): ProjectModelSettings {
   return {
     text: {
       provider: textProvider,
-      model: cfg.text.providers[textProvider]?.model || 'gemini-1.5-flash',
+      model: LOCAL_PROMPT_COMPOSER_MODEL,
       temperature: 0.7,
       maxTokens: 500,
     },
@@ -77,7 +78,7 @@ function normalize(settings: ProjectModelSettings): ProjectModelSettings {
   return {
     text: {
       provider: settings.text.provider,
-      model: settings.text.model || 'gemini-1.5-flash',
+      model: settings.text.model || LOCAL_PROMPT_COMPOSER_MODEL,
       temperature: clamp(Number(settings.text.temperature || 0.7), 0, 2),
       maxTokens: clamp(Number(settings.text.maxTokens || 500), 64, 4096),
     },

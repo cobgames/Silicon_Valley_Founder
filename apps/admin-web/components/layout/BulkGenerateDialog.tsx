@@ -19,8 +19,10 @@ export const BulkGenerateDialog: React.FC<Props> = ({ open, target, onClose, onC
   }, [open, target]);
 
   const title = useMemo(() => {
+    if (target === 'roles') return '批量生成角色（Avatar + Background）';
     if (target === 'cards') return '批量生成卡牌';
     if (target === 'endings') return '批量生成结局';
+    if (target === 'stats') return '批量生成四维图标';
     return '批量生成';
   }, [target]);
 
@@ -50,7 +52,7 @@ export const BulkGenerateDialog: React.FC<Props> = ({ open, target, onClose, onC
                 onChange={() => setSelection('inactive')}
               />
               <span>只生成未激活素材</span>
-              <small>仅处理当前没有 active image 映射的资产。</small>
+              <small>仅处理当前没有 active 映射的槽位（按 slot 判断）。</small>
             </label>
             <label className="admin-radio-row">
               <input

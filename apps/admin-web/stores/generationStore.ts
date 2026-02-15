@@ -112,6 +112,29 @@ interface GenerationState {
   getSlot: (projectId: string, assetId: string, slot: PromptSlot) => SlotState;
 }
 
+function buildPromptContextForTextModel(
+  originalPrompt: string,
+  context?: PromptGenerationContext
+): string {
+  const lines: string[] = [];
+  const prompt = String(originalPrompt || '').trim();
+  if (prompt) lines.push(`Original Prompt: ${prompt}`);
+  if (context?.assetType) lines.push(`Asset Type: ${context.assetType}`);
+  if (context?.assetCategory) lines.push(`Asset Category: ${context.assetCategory}`);
+  if (context?.endingType) lines.push(`Ending Type: ${context.endingType}`);
+  if (context?.statKey) lines.push(`Stat Key: ${context.statKey}`);
+  if (context?.assetTitle) lines.push(`Asset Title: ${context.assetTitle}`);
+  if (context?.assetNarrative) lines.push(`Asset Narrative: ${context.assetNarrative}`);
+  if (context?.leftChoiceText) lines.push(`Left Choice: ${context.leftChoiceText}`);
+  if (context?.rightChoiceText) lines.push(`Right Choice: ${context.rightChoiceText}`);
+  if (context?.statContextSummary) lines.push(`Stat Context: ${context.statContextSummary}`);
+  const statLabels = context?.statLabels ? Object.entries(context.statLabels) : [];
+  if (statLabels.length > 0) {
+    lines.push(`Stat Labels: ${statLabels.map(([k, v]) => `${k}=${v}`).join(', ')}`);
+  }
+  return lines.join('\n');
+}
+
 export const useGenerationStore = create<GenerationState>((set, get) => ({
   slots: {},
 
@@ -144,6 +167,9 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
   generatePrompt: async (projectId, assetId, slot, originalPrompt, gameStyle, themeId, context) => {
     const key = makeKey(projectId, assetId, slot);
     const startedAt = Date.now();
+    const modelSettings = getProjectModelSettings(projectId);
+    const promptModel = String(modelSettings.text.model || '').trim();
+    const useLocalComposer = !promptModel || promptModel === LOCAL_PROMPT_COMPOSER_MODEL;
 
     set((s) => ({
       slots: {
@@ -153,24 +179,40 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
     }));
 
     try {
-      const result = composePromptLocally({
-        projectId,
-        assetId,
-        slot,
-        originalPrompt,
-        gameStyle,
-        themeId,
-        assetType: context?.assetType,
-        assetCategory: context?.assetCategory,
-        endingType: context?.endingType,
-        statKey: context?.statKey,
-        assetTitle: context?.assetTitle,
-        assetNarrative: context?.assetNarrative,
-        leftChoiceText: context?.leftChoiceText,
-        rightChoiceText: context?.rightChoiceText,
-        statLabels: context?.statLabels,
-        statContextSummary: context?.statContextSummary,
-      });
+      const result = useLocalComposer
+        ? composePromptLocally({
+            projectId,
+            assetId,
+            slot,
+            originalPrompt,
+            gameStyle,
+            themeId,
+            assetType: context?.assetType,
+            assetCategory: context?.assetCategory,
+            endingType: context?.endingType,
+            statKey: context?.statKey,
+            assetTitle: context?.assetTitle,
+            assetNarrative: context?.assetNarrative,
+            leftChoiceText: context?.leftChoiceText,
+            rightChoiceText: context?.rightChoiceText,
+            statLabels: context?.statLabels,
+            statContextSummary: context?.statContextSummary,
+          })
+        : await aiService.enhancePrompt(
+            {
+              gameStyle,
+              cardContext: buildPromptContextForTextModel(originalPrompt, context),
+              themeId,
+              styleGuide: context?.statContextSummary,
+            },
+            {
+              projectId,
+              provider: modelSettings.text.provider,
+              model: modelSettings.text.model,
+              temperature: modelSettings.text.temperature,
+              maxTokens: modelSettings.text.maxTokens,
+            }
+          );
 
       const nextVersion = (await storage.getLatestPromptVersion(projectId, assetId, slot)) + 1;
       const pv: PromptVersion = {
@@ -178,7 +220,7 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
         originalPrompt,
         enhancedPrompt: result.enhancedPrompt,
         negativePrompt: result.negativePrompt,
-        model: LOCAL_PROMPT_COMPOSER_MODEL,
+        model: useLocalComposer ? LOCAL_PROMPT_COMPOSER_MODEL : modelSettings.text.model,
         timestamp: Date.now(),
         isEdited: false,
       };
@@ -204,7 +246,7 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
         projectId,
         stage: 'prompt',
         status: 'success',
-        model: LOCAL_PROMPT_COMPOSER_MODEL,
+        model: useLocalComposer ? LOCAL_PROMPT_COMPOSER_MODEL : modelSettings.text.model,
         startedAt,
         endedAt: Date.now(),
         latencyMs: Date.now() - startedAt,
@@ -225,7 +267,7 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
         projectId,
         stage: 'prompt',
         status: 'error',
-        model: LOCAL_PROMPT_COMPOSER_MODEL,
+        model: useLocalComposer ? LOCAL_PROMPT_COMPOSER_MODEL : modelSettings.text.model,
         startedAt,
         endedAt: Date.now(),
         latencyMs: Date.now() - startedAt,
