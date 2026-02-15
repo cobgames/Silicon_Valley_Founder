@@ -2,6 +2,14 @@ import type { Card, Ending, Role, StatKey } from '../engine/gameTypes';
 
 export type CreatorTier = 'tier0' | 'tier1' | 'tier2';
 export type RecommendedLength = 'short' | 'medium';
+export type SharePosterRatio = '9:16' | '4:5' | '1:1';
+export type ShareBrandingLevel = 'light' | 'medium' | 'strong';
+
+export interface ShareProfile {
+  poster_ratio: SharePosterRatio;
+  branding_level: ShareBrandingLevel;
+  style_variant?: string;
+}
 
 export interface StatDisplay {
   icon: string;
@@ -19,6 +27,7 @@ export interface RulesetManifest {
   creator_tier_required?: CreatorTier;
   default_theme_id?: string;
   available_theme_ids?: string[];
+  share_profile?: ShareProfile;
 }
 
 export interface RulesetBundle {

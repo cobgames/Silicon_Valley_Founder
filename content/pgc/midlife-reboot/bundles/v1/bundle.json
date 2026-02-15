@@ -34,7 +34,12 @@
     "available_theme_ids": [
       "midlife_ash",
       "midlife_sage"
-    ]
+    ],
+    "share_profile": {
+      "poster_ratio": "9:16",
+      "branding_level": "light",
+      "style_variant": "midlife_story"
+    }
   },
   "roles": [
     {

@@ -67,6 +67,7 @@ export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onEx
   };
 
   const seriesTitle = series.bundle.ruleset.title ?? seriesId;
+  const shareProfile = series.bundle.ruleset.share_profile;
   const shopItems = series.shopItems.length > 0 ? series.shopItems : [];
   const relics = series.relics.length > 0 ? series.relics : [];
 
@@ -99,6 +100,7 @@ export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onEx
           onChangeView={engine.setView}
           theme={engine.theme as ResolvedStageTheme}
           ruleset={series.bundle.ruleset}
+          projectId={seriesId}
         />
       );
     case GameViewType.GAME:
@@ -127,6 +129,8 @@ export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onEx
           theme={engine.theme as ResolvedStageTheme}
           seriesTitle={seriesTitle}
           projectId={seriesId}
+          metaCoins={engine.meta.coins}
+          shareProfile={shareProfile}
           onChangeView={(v) => (v === GameViewType.MENU ? handleBackToPlatform() : engine.setView(v))}
         />
       ) : null;
@@ -137,6 +141,9 @@ export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onEx
           endings={series.bundle.endings}
           relics={relics}
           theme={engine.theme as ResolvedStageTheme}
+          projectId={seriesId}
+          seriesTitle={seriesTitle}
+          shareProfile={shareProfile}
           onChangeView={engine.setView}
         />
       );

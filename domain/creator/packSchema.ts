@@ -10,6 +10,14 @@ const StatDisplaySchema = z
   })
   .strict();
 
+const ShareProfileSchema = z
+  .object({
+    poster_ratio: z.enum(['9:16', '4:5', '1:1']),
+    branding_level: z.enum(['light', 'medium', 'strong']),
+    style_variant: z.string().min(1).optional(),
+  })
+  .strict();
+
 const ConditionSchema = z
   .object({
     min_money: z.number().int().optional(),
@@ -153,7 +161,8 @@ export const RulesetManifestSchema = z
     recommended_length: z.enum(['short', 'medium']).optional(),
     creator_tier_required: z.enum(['tier0', 'tier1', 'tier2']).optional(),
     default_theme_id: z.string().min(1).optional(),
-    available_theme_ids: z.array(z.string().min(1)).optional()
+    available_theme_ids: z.array(z.string().min(1)).optional(),
+    share_profile: ShareProfileSchema.optional(),
   })
   .strict();
 

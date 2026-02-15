@@ -25,6 +25,18 @@ Assets 的核心职责是把每个项目的素材生产流程标准化，并做�
 - 模型标识：
   - `local-prompt-composer-v1`
 
+### 项目级风格差异化（关键）
+
+- Prompt 编排必须按 `projectId` 应用不同风格预设，不能全项目共用一套默认风格。
+- 当前内置项目预设：
+  - `midlife-reboot`：现实向低饱和讽刺插画
+  - `sv-founder`：高饱和 meme comic（粗黑线、扁平块面、夸张表情）
+  - `warring-realms`：权谋史诗感（墨色+金属色、戏剧光影）
+- Silicon Valley Founder 的卡牌/结局要求：
+  - 单一核心动作 + 单一主角 + 单一符号道具
+  - 强对比、强轮廓、小图可读
+  - 避免写实纹理、避免低对比灰雾、避免复杂背景堆叠
+
 ## 阶段 2：图片生成（Gemini）
 
 - 仅在此阶段调用 Gemini。
@@ -69,4 +81,3 @@ Assets 的核心职责是把每个项目的素材生产流程标准化，并做�
 - `imageIndex`
 - `imageModel`
 - `finalPath`（若已 Finalize）
-

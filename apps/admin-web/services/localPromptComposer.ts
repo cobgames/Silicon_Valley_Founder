@@ -88,6 +88,59 @@ const PROJECT_STYLE_PRESETS: Record<string, ProjectStylePreset> = {
       background: ['person', 'face', 'body', 'crowd', 'character portrait'],
     },
   },
+  'sv-founder': {
+    styleAnchor: [
+      'satirical corporate memphis cartoon illustration',
+      'thick bold black outlines',
+      'flat 2D color blocking',
+      'high-contrast and high-saturation palette',
+      'startup meme energy with playful absurdity',
+      'clear character readability and expressive facial emotion',
+    ].join(', '),
+    qualityAnchor: [
+      'production-ready game illustration',
+      'consistent comic visual language across avatar, portrait, background, card, and ending',
+      'clean shape language',
+      'high readability on mobile',
+    ].join(', '),
+    slotConstraints: {
+      avatar: 'strict bust portrait only; one character; solid vibrant flat background color; no environment, no props, no transparency',
+      portrait: 'full-body exaggerated pose with startup satire energy; one character plus minimal symbolic prop; keep silhouettes clean',
+      background: 'character-free environment background in same comic style; simple geometric depth, prop-driven storytelling, no realistic texture',
+      image: 'card and ending scenes should use the same bold comic language: one core action, one clear protagonist, one symbolic prop, readable from thumbnail',
+    },
+    negativeAdditions: {
+      avatar: ['photorealistic skin', 'complex background scene', 'transparent checkerboard', 'watercolor rendering'],
+      portrait: ['photo realism', 'cinematic film grain', 'muddy muted palette'],
+      background: ['realistic photo texture', 'character portrait', 'crowd of people', 'painterly brush strokes'],
+      image: ['photo realism', 'low-contrast palette', 'complex realistic lighting', 'over-detailed background clutter'],
+    },
+  },
+  'warring-realms': {
+    styleAnchor: [
+      'stylized strategy illustration',
+      'dramatic directional light',
+      'ink-and-bronze palette',
+      'clear political tension storytelling',
+      'historical fantasy mood',
+    ].join(', '),
+    qualityAnchor: [
+      'production-ready narrative illustration',
+      'cohesive art direction across character, scene, and ending',
+      'strong silhouette and hierarchy',
+      'readable at mobile card size',
+    ].join(', '),
+    slotConstraints: {
+      avatar: 'strict bust portrait with symbolic costume; neutral plain background; no scene clutter',
+      background: 'character-free strategic environment with depth and faction props',
+      image: 'focus on one pivotal conflict moment with iconic props and readable emotional contrast',
+    },
+    negativeAdditions: {
+      avatar: ['modern office background', 'photo-real portrait', 'sci-fi neon cyberpunk'],
+      background: ['modern city skyline', 'real-world brand logo'],
+      image: ['cartoon meme face', 'low-stakes casual tone'],
+    },
+  },
 };
 
 const MIDLIFE_ROLE_AVATAR_BG_COLOR: Record<string, RoleColorAnchor> = {
@@ -99,6 +152,17 @@ const MIDLIFE_ROLE_AVATAR_BG_COLOR: Record<string, RoleColorAnchor> = {
   role_system_transfer: { name: 'cool parchment gray', hex: '#C8C4B8' },
   role_former_founder: { name: 'dusk amber brown', hex: '#C79B7A' },
 };
+
+const SV_ROLE_AVATAR_BG_PALETTE: RoleColorAnchor[] = [
+  { name: 'vibrant startup orange', hex: '#FF8A00' },
+  { name: 'electric cyan', hex: '#22C1FF' },
+  { name: 'sunny yellow', hex: '#F8E55B' },
+  { name: 'mint teal', hex: '#38D6C4' },
+  { name: 'neon lime', hex: '#A5E34A' },
+  { name: 'hot coral', hex: '#FF7862' },
+  { name: 'sky blue', hex: '#4FC3FF' },
+  { name: 'rich violet', hex: '#8C6BFF' },
+];
 
 const CARD_CATEGORY_SOCIAL_ANCHORS: Record<string, string> = {
   CORE: 'mid-career disruption, layoffs and compensation negotiation pressure',
@@ -119,6 +183,18 @@ const ENDING_TYPE_VISUAL_ANCHORS: Record<string, string> = {
   NORMAL_END: 'steady continuation, practical compromise, long-game resilience',
   WEIRD_END: 'ironic twist, absurd but believable social coincidence',
   SCIFI_END: 'speculative metaphor layered on real-world pressure',
+};
+
+const PROJECT_STAT_ICON_IMAGE_ANCHORS: Record<string, string> = {
+  'midlife-reboot': 'project stat icon style: grounded low-saturation editorial icon, calm visual rhythm, subtle emotional tone, clear silhouette.',
+  'sv-founder': 'project stat icon style: startup meme comic icon, thick black outline, flat high-saturation blocks, playful exaggerated form, strong contrast.',
+  'warring-realms': 'project stat icon style: strategic emblem icon, ink-bronze palette, symbolic authority, clean contour hierarchy.',
+};
+
+const PROJECT_STAT_ICON_NEGATIVE: Record<string, string[]> = {
+  'midlife-reboot': ['neon oversaturation', 'aggressive comic distortion'],
+  'sv-founder': ['desaturated grey palette', 'thin light outline', 'watercolor style'],
+  'warring-realms': ['modern emoji style', 'cartoon meme face'],
 };
 
 function normalizeText(value: string): string {
@@ -145,9 +221,24 @@ function getProjectStylePreset(projectId: string): ProjectStylePreset | null {
   return PROJECT_STYLE_PRESETS[key] || null;
 }
 
+function stableHash(value: string): number {
+  let hash = 0;
+  const source = String(value || '');
+  for (let i = 0; i < source.length; i += 1) {
+    hash = ((hash << 5) - hash + source.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
 function getAvatarRoleBgColorAnchor(projectId: string, assetId: string, slot: PromptSlot): string {
   if (slot !== 'avatar') return '';
-  if (String(projectId || '').trim().toLowerCase() !== 'midlife-reboot') return '';
+  const normalizedProjectId = String(projectId || '').trim().toLowerCase();
+  if (normalizedProjectId === 'sv-founder') {
+    const index = stableHash(assetId) % SV_ROLE_AVATAR_BG_PALETTE.length;
+    const anchor = SV_ROLE_AVATAR_BG_PALETTE[index];
+    return `avatar background color anchor: ${anchor.name} (${anchor.hex}), solid flat vivid color, no gradient, no texture, no environment.`;
+  }
+  if (normalizedProjectId !== 'midlife-reboot') return '';
   const key = String(assetId || '').trim();
   const anchor = MIDLIFE_ROLE_AVATAR_BG_COLOR[key];
   if (!anchor) return '';
@@ -164,18 +255,21 @@ function getEndingTypeAnchor(endingType: string): string {
   return ENDING_TYPE_VISUAL_ANCHORS[key] || 'realistic emotional closure with social context';
 }
 
-function buildImageNarrativeAnchor(slot: PromptSlot, context: AssetImageContext): string {
+function buildImageNarrativeAnchor(projectId: string, slot: PromptSlot, context: AssetImageContext): string {
   if (slot !== 'image') return '';
+  const normalizedProjectId = String(projectId || '').trim().toLowerCase();
   const statContextLine = context.statContextSummary
     ? `four-axis stat mapping: ${clipText(context.statContextSummary, 320)}.`
     : '';
   if (context.assetType === 'stat') {
     const statKey = clipText(context.statKey || context.assetCategory || '', 40);
     const label = clipText(context.assetTitle || '', 80);
+    const statProjectAnchor = PROJECT_STAT_ICON_IMAGE_ANCHORS[normalizedProjectId] || '';
     return [
       'asset type: gameplay stat icon.',
       statKey ? `stat key: ${statKey}.` : '',
       label ? `stat label context: ${label}.` : '',
+      statProjectAnchor,
       statContextLine,
       'composition guidance: single centered icon, bold silhouette, readable at 24-36px, transparent background.',
       'output guidance: icon-only visual, no scene, no characters, no text.',
@@ -188,9 +282,13 @@ function buildImageNarrativeAnchor(slot: PromptSlot, context: AssetImageContext)
     const narrative = clipText(context.assetNarrative || '');
     const leftChoice = clipText(context.leftChoiceText || '', 80);
     const rightChoice = clipText(context.rightChoiceText || '', 80);
+    const svCardAnchor = normalizedProjectId === 'sv-founder'
+      ? 'silicon valley meme anchor: exaggerated expression, internet-era startup satire, one lead character with one symbolic tech/finance prop, bright flat background blocks.'
+      : '';
     return [
       'asset type: decision event card illustration.',
       `social reality anchor: ${categoryAnchor}.`,
+      svCardAnchor,
       narrative ? `story beat: ${narrative}.` : '',
       leftChoice || rightChoice
         ? `choice tension: left "${leftChoice || 'N/A'}" vs right "${rightChoice || 'N/A'}".`
@@ -206,9 +304,13 @@ function buildImageNarrativeAnchor(slot: PromptSlot, context: AssetImageContext)
     const endingTone = getEndingTypeAnchor(context.endingType || '');
     const title = clipText(context.assetTitle || '', 80);
     const narrative = clipText(context.assetNarrative || '');
+    const svEndingAnchor = normalizedProjectId === 'sv-founder'
+      ? 'ending poster anchor: comedic or catastrophic startup finale, one iconic protagonist action, one symbolic object, bold color block backdrop, meme-sharp emotional readability.'
+      : '';
     return [
       'asset type: ending poster illustration.',
       `ending tone anchor: ${endingTone}.`,
+      svEndingAnchor,
       title ? `ending title context: ${title}.` : '',
       narrative ? `ending message: ${narrative}.` : '',
       statContextLine,
@@ -221,10 +323,11 @@ function buildImageNarrativeAnchor(slot: PromptSlot, context: AssetImageContext)
   return '';
 }
 
-function buildImageContextNegative(slot: PromptSlot, context: AssetImageContext): string[] {
+function buildImageContextNegative(projectId: string, slot: PromptSlot, context: AssetImageContext): string[] {
   if (slot !== 'image') return [];
+  const normalizedProjectId = String(projectId || '').trim().toLowerCase();
   if (context.assetType === 'stat') {
-    return [
+    const base = [
       'background scene',
       'office interior',
       'human figure',
@@ -235,6 +338,8 @@ function buildImageContextNegative(slot: PromptSlot, context: AssetImageContext)
       'ui button',
       'photo realism',
     ];
+    const projectExtra = PROJECT_STAT_ICON_NEGATIVE[normalizedProjectId] || [];
+    return [...base, ...projectExtra];
   }
   if (context.assetType === 'card') {
     return [
@@ -261,7 +366,42 @@ function buildStatAxisAnchor(context: AssetImageContext): string {
   const sanity = normalizeText(labels.sanity || 'stability');
   const team = normalizeText(labels.team || 'support');
   const hype = normalizeText(labels.hype || 'visibility');
-  return `core gameplay axes: ${money}, ${sanity}, ${team}, ${hype}; visual storytelling should imply pressure or relief on these four axes.`;
+  return `core gameplay axes: ${money}, ${sanity}, ${team}, ${hype}; reflect these axes through narrative mood, props, and character behavior only.`;
+}
+
+function buildNoLiteralStatUiAnchor(
+  slot: PromptSlot,
+  assetType: AssetImageContext['assetType'],
+  statLabels?: Partial<Record<StatKey, string>>
+): string {
+  const isStatIconAsset = assetType === 'stat' && slot === 'image';
+  if (isStatIconAsset) return '';
+  const labels = statLabels || {};
+  const money = normalizeText(labels.money || 'cashflow');
+  const sanity = normalizeText(labels.sanity || 'stability');
+  const team = normalizeText(labels.team || 'support');
+  const hype = normalizeText(labels.hype || 'visibility');
+  return `important: do not render literal stat symbols or HUD overlays for ${money}/${sanity}/${team}/${hype}; no floating attribute icons, no progress bars, no +number tags, no icon row on scene image.`;
+}
+
+function buildNonStatOverlayNegative(
+  slot: PromptSlot,
+  assetType: AssetImageContext['assetType']
+): string[] {
+  const isStatIconAsset = assetType === 'stat' && slot === 'image';
+  if (isStatIconAsset) return [];
+  return [
+    'stat icon overlay',
+    'attribute badge',
+    'HUD bars',
+    'status meters',
+    'floating UI icons',
+    'plus minus numbers',
+    'cash icon overlay',
+    'brain icon overlay',
+    'team icon overlay',
+    'rocket icon overlay',
+  ];
 }
 
 function buildNegativePrompt(slot: PromptSlot, preset?: ProjectStylePreset | null): string {
@@ -330,7 +470,7 @@ export function composePromptLocally(input: LocalPromptComposeInput): PromptGene
     ? 'strict icon mode: single icon only, transparent background, no text, no decorative border frame, no environment scene.'
     : projectSlotConstraint;
   const roleColorAnchor = getAvatarRoleBgColorAnchor(input.projectId, input.assetId, input.slot);
-  const imageNarrativeAnchor = buildImageNarrativeAnchor(input.slot, {
+  const imageNarrativeAnchor = buildImageNarrativeAnchor(input.projectId, input.slot, {
     assetType: input.assetType,
     assetCategory: input.assetCategory,
     endingType: input.endingType,
@@ -345,6 +485,11 @@ export function composePromptLocally(input: LocalPromptComposeInput): PromptGene
   const statAxisAnchor = buildStatAxisAnchor({
     statLabels: input.statLabels,
   });
+  const noLiteralStatUiAnchor = buildNoLiteralStatUiAnchor(
+    input.slot,
+    input.assetType,
+    input.statLabels
+  );
 
   const enhancedPrompt = [
     original,
@@ -355,6 +500,7 @@ export function composePromptLocally(input: LocalPromptComposeInput): PromptGene
     slotProfile.extraConstraint ? `${slotProfile.extraConstraint}.` : '',
     slotConstraint,
     statAxisAnchor,
+    noLiteralStatUiAnchor,
     roleColorAnchor,
     imageNarrativeAnchor,
     qualityAnchor,
@@ -364,7 +510,7 @@ export function composePromptLocally(input: LocalPromptComposeInput): PromptGene
     .join(' ');
 
   const negativePromptBase = buildNegativePrompt(input.slot, preset);
-  const negativeContext = buildImageContextNegative(input.slot, {
+  const negativeContext = buildImageContextNegative(input.projectId, input.slot, {
     assetType: input.assetType,
     assetCategory: input.assetCategory,
     endingType: input.endingType,
@@ -373,9 +519,10 @@ export function composePromptLocally(input: LocalPromptComposeInput): PromptGene
     leftChoiceText: input.leftChoiceText,
     rightChoiceText: input.rightChoiceText,
   });
+  const noStatOverlayNegative = buildNonStatOverlayNegative(input.slot, input.assetType);
 
   return {
     enhancedPrompt,
-    negativePrompt: [negativePromptBase, ...negativeContext].filter(Boolean).join(', '),
+    negativePrompt: [negativePromptBase, ...negativeContext, ...noStatOverlayNegative].filter(Boolean).join(', '),
   };
 }

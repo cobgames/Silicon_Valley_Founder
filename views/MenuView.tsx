@@ -5,6 +5,9 @@ import { playSfx } from '../services/audioManager';
 import type { ResolvedStageTheme } from '../domain/theme';
 import type { RulesetManifest } from '../domain/creator/packTypes';
 import { getAssetMapImageSrc } from '../core/assetMap';
+import { getStatAssetId } from '../core/statAssets';
+import { TheaterHeaderBar, TheaterScreenScaffold } from './ui/TheaterScreenScaffold';
+import { useViewportDensity } from './ui/useViewportDensity';
 
 const ROLE_SURFACE_COLORS: Record<string, string> = {
   role_default: '#D9D6D0',
@@ -39,109 +42,128 @@ interface MenuViewProps {
   projectId?: string;
 }
 
-export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSelectRole, onPrepareGame, onChangeView, onExit, theme, ruleset, projectId }) => {
-  const swipeStartXRef = useRef<number | null>(null);
+export const MenuView: React.FC<MenuViewProps> = ({
+  meta,
+  role,
+  roleIndex,
+  onSelectRole,
+  onPrepareGame,
+  onChangeView,
+  onExit,
+  theme,
+  ruleset,
+  projectId,
+}) => {
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const swipeDeltaXRef = useRef(0);
+  const swipeLockRef = useRef<'x' | 'y' | null>(null);
+
+  const { isCompact, isUltraCompact } = useViewportDensity();
   const isUnlocked = role.price === 0 || meta.unlockedRoles.includes(role.id);
   const roleSurfaceColor = ROLE_SURFACE_COLORS[role.id] || '#DAD7D2';
   const canStart = isUnlocked || meta.coins >= role.price;
   const mappedAvatar = projectId ? getAssetMapImageSrc(projectId, role.id, 'avatar') : null;
   const mappedBackground = projectId ? getAssetMapImageSrc(projectId, role.id, 'background') : null;
   const avatarSrc = mappedAvatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${role.avatar_prompt}&backgroundColor=transparent`;
+
   const t: ResolvedStageTheme = theme ?? {
     bg: '#C8B88A',
     text: '#2C241B',
     label: 'GARAGE',
     accent: '#2C241B',
-    ui: '#F3EFE0'
+    ui: '#F3EFE0',
   };
+
   const sd = ruleset?.stat_display;
   const statIcon = {
     money: sd?.money?.icon ?? '💰',
     sanity: sd?.sanity?.icon ?? '🧠',
     team: sd?.team?.icon ?? '👥',
-    hype: sd?.hype?.icon ?? '🚀'
+    hype: sd?.hype?.icon ?? '🚀',
+  };
+  const statImage = {
+    money: projectId ? getAssetMapImageSrc(projectId, getStatAssetId('money'), 'image') : null,
+    sanity: projectId ? getAssetMapImageSrc(projectId, getStatAssetId('sanity'), 'image') : null,
+    team: projectId ? getAssetMapImageSrc(projectId, getStatAssetId('team'), 'image') : null,
+    hype: projectId ? getAssetMapImageSrc(projectId, getStatAssetId('hype'), 'image') : null,
   };
 
   const handleSwipeStart = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    swipeStartXRef.current = event.clientX;
+    swipeStartRef.current = { x: event.clientX, y: event.clientY };
     swipeDeltaXRef.current = 0;
+    swipeLockRef.current = null;
   };
 
   const handleSwipeMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (swipeStartXRef.current === null) return;
-    swipeDeltaXRef.current = event.clientX - swipeStartXRef.current;
+    if (!swipeStartRef.current) return;
+    const dx = event.clientX - swipeStartRef.current.x;
+    const dy = event.clientY - swipeStartRef.current.y;
+
+    if (!swipeLockRef.current && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+      swipeLockRef.current = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+    }
+
+    if (swipeLockRef.current === 'x') {
+      swipeDeltaXRef.current = dx;
+    }
   };
 
-  const handleSwipeEnd = (event?: React.PointerEvent<HTMLDivElement>) => {
-    if (event) {
-      try {
-        event.currentTarget.releasePointerCapture(event.pointerId);
-      } catch {
-        // no-op
-      }
-    }
-    if (swipeStartXRef.current === null) return;
-    const threshold = 48;
-    if (swipeDeltaXRef.current > threshold) {
+  const handleSwipeEnd = () => {
+    if (!swipeStartRef.current) return;
+    const threshold = 56;
+    if (swipeLockRef.current === 'x' && swipeDeltaXRef.current > threshold) {
       onSelectRole('prev');
-    } else if (swipeDeltaXRef.current < -threshold) {
+    } else if (swipeLockRef.current === 'x' && swipeDeltaXRef.current < -threshold) {
       onSelectRole('next');
     }
-    swipeStartXRef.current = null;
+    swipeStartRef.current = null;
     swipeDeltaXRef.current = 0;
+    swipeLockRef.current = null;
   };
 
   return (
-    <div
-      className="relative flex h-full flex-col overflow-hidden transition-colors duration-500"
-      style={{ backgroundColor: t.bg, color: t.text }}
-    >
-      {mappedBackground && (
-        <div
-          className="absolute inset-0 bg-cover bg-center pointer-events-none"
-          style={{ backgroundImage: `url(${mappedBackground})` }}
+    <TheaterScreenScaffold
+      theme={t}
+      backgroundImage={mappedBackground}
+      header={(
+        <TheaterHeaderBar
+          title="Reboot"
+          coins={meta.coins}
+          onBack={() => {
+            playSfx('POP');
+            if (onExit) onExit();
+            else window.location.reload();
+          }}
+          backAriaLabel="Exit"
+          compact={isCompact}
         />
       )}
-      <div className="absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-[rgba(224,235,244,0.88)] via-[rgba(224,235,244,0.5)] to-transparent pointer-events-none" />
-      <header className="relative z-30 px-4 pt-4">
-        <div className="flex items-center justify-between">
-          <button
-            onClick={() => {
-              playSfx('POP');
-              if (onExit) onExit(); else window.location.reload();
-            }}
-            className="h-12 w-12 rounded-full border flex items-center justify-center text-3xl leading-none hover:brightness-105 active:scale-95 transition-all shadow-[0_8px_24px_rgba(15,23,42,0.16)]"
-            style={{ borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(245,240,232,0.88)', color: '#4A433D' }}
-            aria-label="Exit"
-          >
-            <span className="mb-1">×</span>
-          </button>
-          <div className="h-12 w-12" />
-        </div>
-
-        <div className="pt-2 text-center">
+      contentClassName={isUltraCompact ? 'pt-1 pb-2' : 'pt-2 pb-2'}
+    >
+      <div className="flex h-full min-h-0 flex-col" style={{ gap: isUltraCompact ? '0.45rem' : '0.7rem' }}>
+        <section className="pt-0.5 text-center">
           <h1
             className="leading-none font-black uppercase tracking-[0.18em] text-[#403A35]"
-            style={{ fontSize: 'clamp(2rem, 8.8vw, 2.75rem)' }}
+            style={{ fontSize: isUltraCompact ? 'clamp(1.42rem, 6.6vw, 1.92rem)' : 'clamp(1.68rem, 8vw, 2.38rem)' }}
           >
             Choose Founder
           </h1>
-        </div>
-      </header>
+        </section>
 
-      <main className="relative z-20 flex flex-1 min-h-0 flex-col justify-start gap-3 overflow-y-auto px-4 pb-4 pt-4 no-scrollbar">
-        <div className="mt-1 flex min-h-[252px] items-center justify-center">
+        <div className="flex-1 min-h-0 flex items-center justify-center px-1">
           <div
-            className="relative w-[74%] max-w-[310px] aspect-[3/4]"
+            className="relative aspect-[3/4] w-full"
             onPointerDown={handleSwipeStart}
             onPointerMove={handleSwipeMove}
             onPointerUp={handleSwipeEnd}
             onPointerCancel={handleSwipeEnd}
             onPointerLeave={handleSwipeEnd}
-            style={{ touchAction: 'pan-y' }}
+            style={{
+              touchAction: 'pan-y',
+              maxWidth: isUltraCompact ? 'min(54vw, 252px)' : isCompact ? 'min(58vw, 286px)' : 'min(62vw, 332px)',
+              maxHeight: isUltraCompact ? '32svh' : isCompact ? '36svh' : '42svh',
+            }}
           >
             <div
               className="h-full w-full rounded-[38px] border p-[8px] backdrop-blur-[2px]"
@@ -151,19 +173,12 @@ export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSel
                 boxShadow: '0 20px 48px rgba(15,23,42,0.28)',
               }}
             >
-              <div
-                className="h-full w-full rounded-[30px] p-[3px]"
-                style={{ backgroundColor: 'rgba(255,255,255,0.74)' }}
-              >
+              <div className="h-full w-full rounded-[30px] p-[3px]" style={{ backgroundColor: 'rgba(255,255,255,0.74)' }}>
                 <div
                   className="relative h-full w-full overflow-hidden rounded-[27px] border-[2px]"
                   style={{ borderColor: '#9F9182', backgroundColor: roleSurfaceColor }}
                 >
-                  <img
-                    src={avatarSrc}
-                    alt={role.name}
-                    className="h-full w-full object-cover"
-                  />
+                  <img src={avatarSrc} alt={role.name} className="h-full w-full object-cover" />
                   <div
                     className="absolute inset-0 flex flex-col items-center justify-center text-white transition-opacity duration-200"
                     style={{
@@ -172,93 +187,137 @@ export const MenuView: React.FC<MenuViewProps> = ({ meta, role, roleIndex, onSel
                       pointerEvents: 'none',
                     }}
                   >
-                    <span className="text-5xl mb-2">🔒</span>
-                    <span className="font-black text-2xl">${role.price}</span>
+                    <span className={isUltraCompact ? 'text-4xl mb-1.5' : 'text-5xl mb-2'}>🔒</span>
+                    <span className={`font-black ${isUltraCompact ? 'text-xl' : 'text-2xl'}`}>${role.price}</span>
                   </div>
                 </div>
               </div>
-              {/*
-                Keep frame border deterministic (same color/thickness) across roles.
-                Role differentiation should come from the portrait background, not the frame itself.
-              */}
             </div>
-
           </div>
         </div>
 
         <section
-          className="rounded-[30px] border px-4 pt-4 pb-3 shadow-[0_20px_48px_rgba(15,23,42,0.22)] backdrop-blur-md min-h-[340px]"
-          style={{ borderColor: 'rgba(255,255,255,0.66)', backgroundColor: 'rgba(214,228,240,0.68)' }}
+          className="rounded-[30px] border shadow-[0_20px_48px_rgba(15,23,42,0.22)] backdrop-blur-md"
+          style={{
+            borderColor: 'rgba(255,255,255,0.66)',
+            backgroundColor: 'rgba(214,228,240,0.68)',
+            padding: isUltraCompact ? '0.72rem' : isCompact ? '0.88rem' : '1rem',
+          }}
         >
           <div className="text-center">
-            <div className="text-[12px] uppercase tracking-[0.3em] font-bold text-[#4F6178]">Life Theater</div>
+            <div className="uppercase tracking-[0.3em] font-bold text-[#4F6178]" style={{ fontSize: isUltraCompact ? 10 : 12 }}>
+              Life Theater
+            </div>
             <h2
-              className="mt-1 leading-none font-black text-[#1F2842] line-clamp-1 min-h-[3.25rem] flex items-center justify-center"
-              style={{ fontSize: 'clamp(2rem, 9.5vw, 3.25rem)' }}
+              className="mt-1 leading-tight font-black text-[#1F2842] flex items-center justify-center"
+              style={{ fontSize: isUltraCompact ? 'clamp(1.46rem, 6.6vw, 1.9rem)' : 'clamp(1.7rem, 8.1vw, 2.38rem)' }}
             >
               {role.name}
             </h2>
-            <p className="mt-2 text-[17px] font-medium text-[#425166] line-clamp-2 min-h-[3.4rem]">
+            <p className="mt-1.5 font-medium text-[#425166] leading-snug" style={{ fontSize: isUltraCompact ? 13 : isCompact ? 14 : 16 }}>
               {role.description}
             </p>
-            <p className="mt-1 text-[12px] font-semibold text-[#657486] tracking-[0.12em] min-h-[1rem]">
-              角色 {roleIndex + 1}
-            </p>
+            <p className="mt-1 text-[12px] font-semibold text-[#657486] tracking-[0.12em]">角色 {roleIndex + 1}</p>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-2 text-[12px] font-bold text-[#2F3545]">
-            <div className="rounded-xl border px-2.5 py-1.5 flex items-center justify-between bg-white/60" style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
-              <span>{statIcon.money} 现金</span>
+          <div className={`mt-2.5 grid grid-cols-2 gap-2 font-bold text-[#2F3545] ${isUltraCompact ? 'text-[11px]' : 'text-[12px]'}`}>
+            <div className={`rounded-xl border flex items-center justify-between bg-white/60 ${isUltraCompact ? 'px-2 py-1.5' : 'px-2.5 py-1.5'}`} style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
+              <span className="flex items-center gap-1.5">
+                {statImage.money ? <img src={statImage.money} alt="money" className={`${isUltraCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'} rounded-full object-cover`} /> : statIcon.money}
+                现金
+              </span>
               <span>{role.start_stats.money}</span>
             </div>
-            <div className="rounded-xl border px-2.5 py-1.5 flex items-center justify-between bg-white/60" style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
-              <span>{statIcon.sanity} 稳定</span>
+            <div className={`rounded-xl border flex items-center justify-between bg-white/60 ${isUltraCompact ? 'px-2 py-1.5' : 'px-2.5 py-1.5'}`} style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
+              <span className="flex items-center gap-1.5">
+                {statImage.sanity ? <img src={statImage.sanity} alt="sanity" className={`${isUltraCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'} rounded-full object-cover`} /> : statIcon.sanity}
+                稳定
+              </span>
               <span>{role.start_stats.sanity}</span>
             </div>
-            <div className="rounded-xl border px-2.5 py-1.5 flex items-center justify-between bg-white/60" style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
-              <span>{statIcon.team} 支持</span>
+            <div className={`rounded-xl border flex items-center justify-between bg-white/60 ${isUltraCompact ? 'px-2 py-1.5' : 'px-2.5 py-1.5'}`} style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
+              <span className="flex items-center gap-1.5">
+                {statImage.team ? <img src={statImage.team} alt="team" className={`${isUltraCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'} rounded-full object-cover`} /> : statIcon.team}
+                支持
+              </span>
               <span>{role.start_stats.team}</span>
             </div>
-            <div className="rounded-xl border px-2.5 py-1.5 flex items-center justify-between bg-white/60" style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
-              <span>{statIcon.hype} 能见</span>
+            <div className={`rounded-xl border flex items-center justify-between bg-white/60 ${isUltraCompact ? 'px-2 py-1.5' : 'px-2.5 py-1.5'}`} style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
+              <span className="flex items-center gap-1.5">
+                {statImage.hype ? <img src={statImage.hype} alt="hype" className={`${isUltraCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'} rounded-full object-cover`} /> : statIcon.hype}
+                能见
+              </span>
               <span>{role.start_stats.hype}</span>
             </div>
           </div>
 
-          <div className="mt-3 space-y-2.5">
-            <button
-              onClick={() => onPrepareGame('NORMAL')}
-              disabled={!canStart}
-              className={`w-full h-[68px] rounded-full text-[22px] font-black tracking-[0.18em] transition-all active:scale-[0.985] ${canStart ? 'hover:brightness-105' : 'cursor-not-allowed opacity-60'}`}
-              style={
-                canStart
-                  ? { backgroundColor: '#111E39', color: '#F3F7FF', boxShadow: '0 10px 24px rgba(17, 30, 57, 0.34)' }
-                  : { backgroundColor: '#A0A7B4', color: '#E8EDF5' }
-              }
-            >
-              {isUnlocked ? 'STARTUP' : `UNLOCK $${role.price}`}
-            </button>
-            <div className="flex gap-2">
+          <div
+            className="mt-3 rounded-[24px] border backdrop-blur-md shadow-[0_16px_36px_rgba(15,23,42,0.22)]"
+            style={{
+              borderColor: 'rgba(255,255,255,0.66)',
+              backgroundColor: 'rgba(214,228,240,0.72)',
+              padding: isUltraCompact ? '0.5rem' : '0.65rem',
+            }}
+          >
+            <div className={isUltraCompact ? 'space-y-2' : 'space-y-2.5'}>
               <button
-                onClick={() => onPrepareGame('DAILY')}
-                disabled={!isUnlocked}
-                className={`flex-1 rounded-2xl py-3.5 text-[18px] font-extrabold tracking-[0.08em] border transition-all active:scale-95 ${isUnlocked ? 'hover:brightness-105' : 'cursor-not-allowed opacity-60'}`}
-                style={{ borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(247,251,255,0.9)', color: '#2E3C53' }}
+                onClick={() => onPrepareGame('NORMAL')}
+                disabled={!canStart}
+                className={`w-full rounded-full font-black tracking-[0.14em] transition-all active:scale-[0.985] ${canStart ? 'hover:brightness-105' : 'cursor-not-allowed opacity-60'}`}
+                style={
+                  canStart
+                    ? {
+                        backgroundColor: '#111E39',
+                        color: '#F3F7FF',
+                        boxShadow: '0 10px 24px rgba(17, 30, 57, 0.34)',
+                        height: isUltraCompact ? 52 : 60,
+                        fontSize: isUltraCompact ? 17 : 19,
+                      }
+                    : {
+                        backgroundColor: '#A0A7B4',
+                        color: '#E8EDF5',
+                        height: isUltraCompact ? 52 : 60,
+                        fontSize: isUltraCompact ? 17 : 19,
+                      }
+                }
               >
-                📅 DAILY
+                {isUnlocked ? 'SUPPLY DESK' : `UNLOCK $${role.price}`}
               </button>
-              <button
-                onClick={() => onChangeView(View.GRAVEYARD)}
-                className="h-[56px] w-[56px] rounded-2xl border text-2xl leading-none flex items-center justify-center transition-all hover:brightness-105 active:scale-95"
-                style={{ borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(247,251,255,0.9)', color: '#2E3C53' }}
-                aria-label="Graveyard"
-              >
-                🏆
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => onPrepareGame('DAILY')}
+                  disabled={!isUnlocked}
+                  className={`flex-1 rounded-2xl font-extrabold tracking-[0.08em] border transition-all active:scale-95 ${isUnlocked ? 'hover:brightness-105' : 'cursor-not-allowed opacity-60'}`}
+                  style={{
+                    borderColor: 'rgba(255,255,255,0.7)',
+                    backgroundColor: 'rgba(247,251,255,0.9)',
+                    color: '#2E3C53',
+                    fontSize: isUltraCompact ? 15 : 17,
+                    paddingTop: isUltraCompact ? '0.58rem' : '0.72rem',
+                    paddingBottom: isUltraCompact ? '0.58rem' : '0.72rem',
+                  }}
+                >
+                  📅 DAILY
+                </button>
+                <button
+                  onClick={() => onChangeView(View.GRAVEYARD)}
+                  className="rounded-2xl border text-2xl leading-none flex items-center justify-center transition-all hover:brightness-105 active:scale-95"
+                  style={{
+                    borderColor: 'rgba(255,255,255,0.7)',
+                    backgroundColor: 'rgba(247,251,255,0.9)',
+                    color: '#2E3C53',
+                    height: isUltraCompact ? 46 : 52,
+                    width: isUltraCompact ? 46 : 52,
+                  }}
+                  aria-label="Graveyard"
+                >
+                  🏆
+                </button>
+              </div>
             </div>
           </div>
         </section>
-      </main>
-    </div>
+      </div>
+    </TheaterScreenScaffold>
   );
 };

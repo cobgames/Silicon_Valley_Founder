@@ -35,6 +35,11 @@
         "icon": "👑",
         "label": "MANDATE / 正统"
       }
+    },
+    "share_profile": {
+      "poster_ratio": "9:16",
+      "branding_level": "light",
+      "style_variant": "dynasty_chronicle"
     }
   },
   "roles": [

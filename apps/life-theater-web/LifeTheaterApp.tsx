@@ -1,10 +1,10 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Settings, ShoppingCart } from 'lucide-react';
 import './life-theater.css';
 import type { LifeTheaterRoute } from './routes';
 import { lifeTheaterTheme } from './theme';
 import { ProjectContainer } from '../../views/ProjectContainer';
-import { ProjectId } from '../../core/registry';
+import { hasProject, ProjectId } from '../../core/registry';
 import { useUserStore } from '../../src/stores/userStore';
 
 type ThemeCard = {
@@ -73,6 +73,28 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
   const [password, setPassword] = useState('');
 
   const activeCard = useMemo(() => THEME_CARDS[activeIndex], [activeIndex]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const projectId = params.get('project');
+    if (!projectId || !hasProject(projectId)) return;
+    const nextProjectId = projectId as ProjectId;
+    const index = THEME_CARDS.findIndex((card) => card.projectId === nextProjectId);
+    if (index >= 0) setActiveIndex(index);
+    setActiveProjectId(nextProjectId);
+    window.dispatchEvent(
+      new CustomEvent('ending-share-metric', {
+        detail: {
+          event: 'share_deeplink_open',
+          projectId: nextProjectId,
+          endingId: params.get('ending') || null,
+          source: params.get('source') || null,
+          entry: params.get('entry') || null,
+          timestamp: Date.now(),
+        },
+      })
+    );
+  }, []);
 
   const goPrev = () => {
     setActiveIndex((prev) => (prev - 1 + THEME_CARDS.length) % THEME_CARDS.length);

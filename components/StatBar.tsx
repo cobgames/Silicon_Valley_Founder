@@ -10,6 +10,8 @@ interface StatBarProps {
   projectedEffect?: Effect | null;
   ruleset?: RulesetManifest;
   projectId?: string;
+  compact?: boolean;
+  ultraCompact?: boolean;
 }
 
 const DEFAULT_STAT_CONFIG = {
@@ -45,7 +47,9 @@ const StatItem: React.FC<{
   label: string;
   value: number; 
   effect?: number; 
-}> = ({ statKey, icon, iconImageSrc, label, value, effect }) => {
+  compact?: boolean;
+  ultraCompact?: boolean;
+}> = ({ statKey, icon, iconImageSrc, label, value, effect, compact, ultraCompact }) => {
   const hasEffect = effect !== undefined && effect !== 0;
   const [bouncing, setBouncing] = useState(false);
   const accent = STAT_ACCENTS[statKey];
@@ -68,6 +72,12 @@ const StatItem: React.FC<{
 
   const widthPct = Math.min(Math.max(value, 0), 100);
 
+  const iconSize = ultraCompact ? 42 : compact ? 48 : 56;
+  const iconFont = ultraCompact ? 24 : compact ? 26 : 30;
+  const barWidth = ultraCompact ? 52 : compact ? 56 : 62;
+  const barHeight = ultraCompact ? 5 : 6;
+  const labelSize = ultraCompact ? 8 : 9;
+
   return (
     <div className="flex flex-col items-center justify-center flex-1 relative py-1 min-w-0">
       {/* Indicator Dot */}
@@ -75,11 +85,14 @@ const StatItem: React.FC<{
 
       {/* Icon */}
       <div
-        className={`flex h-14 w-14 items-center justify-center rounded-full overflow-hidden text-[30px] drop-shadow-sm select-none z-0 mt-1 mb-1 transition-transform duration-200 ${iconShake}`}
+        className={`flex items-center justify-center rounded-full overflow-hidden drop-shadow-sm select-none z-0 mt-1 mb-1 transition-transform duration-200 ${iconShake}`}
         style={{
           backgroundColor: accent.glow,
           border: '1px solid rgba(255,255,255,0.82)',
           transform: bouncing ? 'scale(1.08)' : 'scale(1)',
+          height: iconSize,
+          width: iconSize,
+          fontSize: iconFont,
         }}
       >
         {iconImageSrc ? (
@@ -95,20 +108,23 @@ const StatItem: React.FC<{
       </div>
       
       {/* Progress Bar - Fixed Width & Centered */}
-      <div className={`w-[62px] h-[6px] bg-black/12 rounded-full overflow-hidden border border-white/70 ${isCritical ? 'border-red-500/50' : ''}`}>
+      <div
+        className={`bg-black/12 rounded-full overflow-hidden border border-white/70 ${isCritical ? 'border-red-500/50' : ''}`}
+        style={{ width: barWidth, height: barHeight }}
+      >
          <div 
             className="h-full transition-all duration-500 ease-out"
             style={{ width: `${widthPct}%`, backgroundColor: barColor }} 
          />
       </div>
-      <div className="mt-1 min-h-[20px] text-center text-[9px] leading-tight font-black tracking-[0.09em] text-slate-700 px-1">
+      <div className="mt-1 min-h-[18px] text-center leading-tight font-black tracking-[0.09em] text-slate-700 px-1" style={{ fontSize: labelSize }}>
         {label}
       </div>
     </div>
   );
 };
 
-export const StatBar: React.FC<StatBarProps> = ({ stats, projectedEffect, ruleset, projectId }) => {
+export const StatBar: React.FC<StatBarProps> = ({ stats, projectedEffect, ruleset, projectId, compact, ultraCompact }) => {
   const preferChinese = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('zh');
   const display = ruleset?.stat_display;
   const config = {
@@ -131,12 +147,21 @@ export const StatBar: React.FC<StatBarProps> = ({ stats, projectedEffect, rulese
   };
 
   return (
-    <div className="w-full pt-5 px-4 pb-2 z-20">
-      <div className="flex justify-between items-start max-w-[360px] mx-auto px-3 py-3 bg-[rgba(246,249,253,0.8)] border border-white/75 rounded-[26px] shadow-[0_14px_30px_rgba(15,23,42,0.2)] backdrop-blur-sm transition-all duration-300">
-        <StatItem statKey="money" icon={config.money.icon} iconImageSrc={mappedIcons.money} label={labels.money} value={stats.money} effect={projectedEffect?.money} />
-        <StatItem statKey="sanity" icon={config.sanity.icon} iconImageSrc={mappedIcons.sanity} label={labels.sanity} value={stats.sanity} effect={projectedEffect?.sanity} />
-        <StatItem statKey="team" icon={config.team.icon} iconImageSrc={mappedIcons.team} label={labels.team} value={stats.team} effect={projectedEffect?.team} />
-        <StatItem statKey="hype" icon={config.hype.icon} iconImageSrc={mappedIcons.hype} label={labels.hype} value={stats.hype} effect={projectedEffect?.hype} />
+    <div className="w-full z-20" style={{ paddingTop: ultraCompact ? 10 : compact ? 12 : 20, paddingLeft: ultraCompact ? 12 : 16, paddingRight: ultraCompact ? 12 : 16, paddingBottom: ultraCompact ? 6 : 8 }}>
+      <div
+        className="flex justify-between items-start mx-auto bg-[rgba(246,249,253,0.8)] border border-white/75 rounded-[26px] shadow-[0_14px_30px_rgba(15,23,42,0.2)] backdrop-blur-sm transition-all duration-300"
+        style={{
+          maxWidth: ultraCompact ? 340 : 360,
+          paddingLeft: ultraCompact ? 8 : 12,
+          paddingRight: ultraCompact ? 8 : 12,
+          paddingTop: ultraCompact ? 8 : 12,
+          paddingBottom: ultraCompact ? 8 : 12,
+        }}
+      >
+        <StatItem statKey="money" icon={config.money.icon} iconImageSrc={mappedIcons.money} label={labels.money} value={stats.money} effect={projectedEffect?.money} compact={compact} ultraCompact={ultraCompact} />
+        <StatItem statKey="sanity" icon={config.sanity.icon} iconImageSrc={mappedIcons.sanity} label={labels.sanity} value={stats.sanity} effect={projectedEffect?.sanity} compact={compact} ultraCompact={ultraCompact} />
+        <StatItem statKey="team" icon={config.team.icon} iconImageSrc={mappedIcons.team} label={labels.team} value={stats.team} effect={projectedEffect?.team} compact={compact} ultraCompact={ultraCompact} />
+        <StatItem statKey="hype" icon={config.hype.icon} iconImageSrc={mappedIcons.hype} label={labels.hype} value={stats.hype} effect={projectedEffect?.hype} compact={compact} ultraCompact={ultraCompact} />
       </div>
     </div>
   );

@@ -9,9 +9,12 @@ interface GameCardProps {
   projectId?: string;
   onSwipe: (direction: 'left' | 'right') => void;
   onHover: (choice: Choice | null) => void;
+  fitContainer?: boolean;
+  compact?: boolean;
+  ultraCompact?: boolean;
 }
 
-export const GameCard: React.FC<GameCardProps> = ({ card, projectId, onSwipe, onHover }) => {
+export const GameCard: React.FC<GameCardProps> = ({ card, projectId, onSwipe, onHover, fitContainer, compact, ultraCompact }) => {
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [exitDirection, setExitDirection] = useState<'left' | 'right' | null>(null);
@@ -83,10 +86,13 @@ export const GameCard: React.FC<GameCardProps> = ({ card, projectId, onSwipe, on
   const isUrgent = card.is_urgent;
   const borderClass = isUrgent ? 'border-[#C53C2D]' : 'border-[rgba(255,255,255,0.82)]';
   const shadowClass = isUrgent ? 'shadow-[0_18px_40px_rgba(197,60,45,0.36)]' : 'shadow-[0_20px_46px_rgba(15,23,42,0.35)]';
+  const categorySize = ultraCompact ? 10 : 11;
+  const bodySize = ultraCompact ? 13 : compact ? 14 : 15;
+  const choiceSize = ultraCompact ? 12 : 14;
 
   return (
     <div
-      className="relative w-full max-w-[352px] aspect-[3/4] mx-auto mt-1 mb-1 touch-none select-none z-10"
+      className={`relative aspect-[3/4] mx-auto mt-1 mb-1 touch-none select-none z-10 ${fitContainer ? 'w-full h-full max-w-none' : 'w-full max-w-[352px]'}`}
       style={{ perspective: 1000 }}
     >
       <div className="absolute inset-0 rounded-[32px] bg-black/30 translate-y-2 z-0" />
@@ -106,7 +112,7 @@ export const GameCard: React.FC<GameCardProps> = ({ card, projectId, onSwipe, on
         onMouseLeave={handleEnd}
       >
         {isUrgent && (
-          <div className="absolute top-3 right-3 z-30 rounded-full border border-[#FAD2CF] bg-[rgba(197,60,45,0.92)] px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-[0_6px_18px_rgba(0,0,0,0.28)]">
+          <div className="absolute top-3 right-3 z-30 rounded-full border border-[#FAD2CF] bg-[rgba(197,60,45,0.92)] px-3 py-1 font-black uppercase tracking-[0.12em] text-white shadow-[0_6px_18px_rgba(0,0,0,0.28)]" style={{ fontSize: categorySize }}>
             Crisis
           </div>
         )}
@@ -122,15 +128,15 @@ export const GameCard: React.FC<GameCardProps> = ({ card, projectId, onSwipe, on
         <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/62 via-black/24 to-transparent pointer-events-none" />
 
         <div className="absolute top-3 left-3 z-20">
-          <span className="inline-flex rounded-full border border-white/80 bg-black/40 px-3 py-1 text-[11px] font-black tracking-[0.12em] uppercase text-white backdrop-blur-sm">
+          <span className="inline-flex rounded-full border border-white/80 bg-black/40 px-3 py-1 font-black tracking-[0.12em] uppercase text-white backdrop-blur-sm" style={{ fontSize: categorySize }}>
             {card.category.replace('STORY_', '').replace('GENERIC', 'EVENT')}
           </span>
         </div>
 
         <div className="absolute bottom-4 left-4 right-4 z-20">
           <p
-            className="text-[15px] leading-snug font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.72)]"
-            style={{ maxHeight: '2.7em', overflow: 'hidden' }}
+            className="leading-snug font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.72)]"
+            style={{ fontSize: bodySize, maxHeight: ultraCompact ? '2.5em' : '2.7em', overflow: 'hidden' }}
           >
             {card.text}
           </p>
@@ -141,7 +147,7 @@ export const GameCard: React.FC<GameCardProps> = ({ card, projectId, onSwipe, on
           style={{ opacity: opacityRight }}
         >
           <div className="max-w-[84%] rounded-2xl border border-white/80 bg-[rgba(18,84,56,0.92)] px-4 py-3 text-white shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
-            <h3 className="text-sm font-black leading-snug text-center">{card.right.text}</h3>
+            <h3 className="font-black leading-snug text-center" style={{ fontSize: choiceSize }}>{card.right.text}</h3>
           </div>
         </div>
 
@@ -150,7 +156,7 @@ export const GameCard: React.FC<GameCardProps> = ({ card, projectId, onSwipe, on
           style={{ opacity: opacityLeft }}
         >
           <div className="max-w-[84%] rounded-2xl border border-white/80 bg-[rgba(153,53,45,0.92)] px-4 py-3 text-white shadow-[0_14px_32px_rgba(0,0,0,0.28)]">
-            <h3 className="text-sm font-black leading-snug text-center">{card.left.text}</h3>
+            <h3 className="font-black leading-snug text-center" style={{ fontSize: choiceSize }}>{card.left.text}</h3>
           </div>
         </div>
       </div>

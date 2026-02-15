@@ -3,7 +3,7 @@
     "pack_id": "sv-founder",
     "version": "1.0.0",
     "title": "Silicon Valley Founder (PGC)",
-    "description": "Branching narrative + ending collection starter ruleset.",
+    "description": "Startup meme satire ruleset with bold comic visuals and exaggerated tech-culture drama.",
     "stats": [
       "money",
       "sanity",
@@ -29,6 +29,19 @@
         "icon": "🚀",
         "label": "HYPE / 热度"
       }
+    },
+    "default_theme_id": "anime_pop",
+    "available_theme_ids": [
+      "anime_pop",
+      "retro_80s",
+      "cyber_neon",
+      "otome_pastel",
+      "clay_default"
+    ],
+    "share_profile": {
+      "poster_ratio": "9:16",
+      "branding_level": "light",
+      "style_variant": "startup_meme"
     }
   },
   "roles": [

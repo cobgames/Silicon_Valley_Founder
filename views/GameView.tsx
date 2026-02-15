@@ -10,6 +10,7 @@ import type { RulesetManifest } from '../domain/creator/packTypes';
 import { GameSave } from '../src/components/GameSave';
 import { useUserStore } from '../src/stores/userStore';
 import { getAssetMapImageSrc } from '../core/assetMap';
+import { useViewportDensity } from './ui/useViewportDensity';
 
 interface GameViewProps {
   gameState: GameState;
@@ -35,6 +36,7 @@ export const GameView: React.FC<GameViewProps> = ({
     onExportState, onImportState, projectId
 }) => {
   const { user } = useUserStore();
+  const { isCompact, isUltraCompact } = useViewportDensity();
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const mappedAvatar = projectId ? getAssetMapImageSrc(projectId, role.id, 'avatar') : null;
   const mappedBackground = projectId ? getAssetMapImageSrc(projectId, role.id, 'background') : null;
@@ -51,6 +53,11 @@ export const GameView: React.FC<GameViewProps> = ({
       }
     }
   };
+
+  const cardFrameHeight = isUltraCompact ? 'min(43svh, 304px)' : isCompact ? 'min(50svh, 420px)' : 'min(56svh, 520px)';
+  const quoteFontSize = isUltraCompact ? 16 : isCompact ? 17 : 20;
+  const footerPanelPadding = isUltraCompact ? '0.58rem 0.74rem' : '0.85rem 0.95rem';
+  const footerAvatarSize = isUltraCompact ? 38 : 44;
 
   // Keyboard Control
   useEffect(() => {
@@ -71,7 +78,7 @@ export const GameView: React.FC<GameViewProps> = ({
 
   return (
     <div 
-        className="flex flex-col h-full relative transition-all duration-1000 ease-in-out overflow-hidden"
+        className="flex flex-col h-full min-h-0 relative transition-all duration-1000 ease-in-out overflow-hidden"
         style={{ 
             backgroundColor: theme.bg, 
             color: theme.text,
@@ -97,8 +104,8 @@ export const GameView: React.FC<GameViewProps> = ({
       <VFXLayer stats={gameState.stats} prevStats={prevStats} triggerShake={triggerShake} ruleset={ruleset} />
 
       {/* Stage Indicator */}
-      <div className="absolute top-2 left-0 right-0 flex justify-center pointer-events-none z-20">
-          <div className="px-4 py-1 rounded-full border backdrop-blur-sm shadow-[0_8px_18px_rgba(0,0,0,0.12)]" style={{ backgroundColor: 'rgba(250,244,236,0.55)', borderColor: 'rgba(255,255,255,0.65)' }}>
+      <div className="absolute left-0 right-0 flex justify-center pointer-events-none z-20" style={{ top: isUltraCompact ? 6 : 10 }}>
+          <div className="rounded-full border backdrop-blur-sm shadow-[0_8px_18px_rgba(0,0,0,0.12)]" style={{ backgroundColor: 'rgba(250,244,236,0.55)', borderColor: 'rgba(255,255,255,0.65)', padding: isUltraCompact ? '0.2rem 0.72rem' : '0.26rem 0.98rem' }}>
               <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-50" style={{ color: theme.text }}>
                   {theme.label}
               </span>
@@ -108,15 +115,23 @@ export const GameView: React.FC<GameViewProps> = ({
       {/* Exit Button */}
       <button
         onClick={() => { playSfx('POP'); setShowExitConfirm(true); }}
-        className="absolute top-4 right-4 z-50 w-12 h-12 rounded-full border shadow-[0_8px_24px_rgba(15,23,42,0.16)] flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
-        style={{ borderColor: 'rgba(255,255,255,0.75)', backgroundColor: 'rgba(245,240,232,0.9)', color: '#4A433D' }}
+        className="absolute z-50 rounded-full border shadow-[0_8px_24px_rgba(15,23,42,0.16)] flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+        style={{
+          borderColor: 'rgba(255,255,255,0.75)',
+          backgroundColor: 'rgba(245,240,232,0.9)',
+          color: '#4A433D',
+          top: isUltraCompact ? 10 : 14,
+          right: isUltraCompact ? 10 : 16,
+          width: isUltraCompact ? 42 : 48,
+          height: isUltraCompact ? 42 : 48,
+        }}
       >
-        <span className="font-bold text-lg leading-none mb-0.5">✕</span>
+        <span className="font-bold leading-none mb-0.5" style={{ fontSize: isUltraCompact ? 22 : 24 }}>✕</span>
       </button>
 
       {/* 保存/加载按钮 */}
       {user && onExportState && onImportState && projectId && (
-        <div className="absolute top-4 left-4 z-50">
+        <div className="absolute z-50" style={{ top: isUltraCompact ? 12 : 16, left: isUltraCompact ? 12 : 16 }}>
           <GameSave
             projectId={projectId}
             gameState={onExportState()}
@@ -139,30 +154,42 @@ export const GameView: React.FC<GameViewProps> = ({
       )}
 
       {/* Header */}
-      <div className="flex-none relative z-30 pt-4">
-        <StatBar stats={gameState.stats} projectedEffect={projectedEffect} ruleset={ruleset} projectId={projectId} />
+      <div className="flex-none relative z-30">
+        <StatBar
+          stats={gameState.stats}
+          projectedEffect={projectedEffect}
+          ruleset={ruleset}
+          projectId={projectId}
+          compact={isCompact}
+          ultraCompact={isUltraCompact}
+        />
       </div>
 
       {/* Main Card Area */}
-      <div className="flex-1 flex flex-col items-center justify-center px-4 relative z-20 pt-1 pb-2">
-        <div className="mb-3 w-full max-w-sm text-center min-h-[4.2rem] flex items-center justify-center">
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-3 relative z-20 pt-0.5 pb-1">
+        <div className="mb-2 w-full max-w-[360px] text-center min-h-[3.5rem] flex items-center justify-center">
              <h2
-                className="rounded-3xl border px-5 py-2 text-lg md:text-xl font-bold leading-snug transition-colors duration-500 backdrop-blur-sm shadow-[0_10px_24px_rgba(15,23,42,0.14)]"
-                style={{ color: '#1F2A44', backgroundColor: 'rgba(248,251,255,0.84)', borderColor: 'rgba(255,255,255,0.82)' }}
+                className="rounded-3xl border font-bold leading-snug transition-colors duration-500 backdrop-blur-sm shadow-[0_10px_24px_rgba(15,23,42,0.14)]"
+                style={{ color: '#1F2A44', backgroundColor: 'rgba(248,251,255,0.84)', borderColor: 'rgba(255,255,255,0.82)', padding: isUltraCompact ? '0.52rem 0.9rem' : '0.6rem 1.25rem', fontSize: quoteFontSize }}
              >
                 "{gameState.currentCard?.text || "..."}"
              </h2>
         </div>
 
-        <div className="w-full flex justify-center items-center">
+        <div className="w-full flex justify-center items-center flex-1 min-h-0">
             {gameState.currentCard && (
-            <GameCard 
-                key={`${gameState.currentCard.id}-${gameState.turnCount}`}
-                card={gameState.currentCard}
-                projectId={projectId}
-                onSwipe={onChoice}
-                onHover={(choice) => setProjectedEffect(choice?.effects)}
-            />
+              <div className="w-full" style={{ maxWidth: 352, height: cardFrameHeight }}>
+                <GameCard 
+                    key={`${gameState.currentCard.id}-${gameState.turnCount}`}
+                    card={gameState.currentCard}
+                    projectId={projectId}
+                    onSwipe={onChoice}
+                    onHover={(choice) => setProjectedEffect(choice?.effects)}
+                    fitContainer
+                    compact={isCompact}
+                    ultraCompact={isUltraCompact}
+                />
+              </div>
             )}
         </div>
         
@@ -173,27 +200,27 @@ export const GameView: React.FC<GameViewProps> = ({
 
       {/* Footer */}
       <div
-        className="mx-4 mb-4 p-4 flex justify-between items-center rounded-[26px] border shadow-[0_14px_30px_rgba(15,23,42,0.22)] z-20 transition-colors duration-500 backdrop-blur-sm"
-        style={{ backgroundColor: 'rgba(228,236,246,0.82)', borderColor: 'rgba(255,255,255,0.78)', color: '#2E3C53' }}
+        className="mx-3 mb-3 flex justify-between items-center rounded-[24px] border shadow-[0_14px_30px_rgba(15,23,42,0.22)] z-20 transition-colors duration-500 backdrop-blur-sm"
+        style={{ backgroundColor: 'rgba(228,236,246,0.82)', borderColor: 'rgba(255,255,255,0.78)', color: '#2E3C53', padding: footerPanelPadding }}
       >
          <div className="flex items-center space-x-3">
-            <div className="w-11 h-11 rounded-full border flex items-center justify-center overflow-hidden shadow-[0_6px_12px_rgba(15,23,42,0.14)]" style={{ backgroundColor: 'rgba(255,255,255,0.82)', borderColor: 'rgba(255,255,255,0.72)' }}>
+            <div className="rounded-full border flex items-center justify-center overflow-hidden shadow-[0_6px_12px_rgba(15,23,42,0.14)]" style={{ backgroundColor: 'rgba(255,255,255,0.82)', borderColor: 'rgba(255,255,255,0.72)', width: footerAvatarSize, height: footerAvatarSize }}>
                  <img 
                     src={avatarSrc}
-                    className="w-9 h-9 object-cover"
+                    className="w-full h-full object-cover"
                  />
             </div>
             <div className="flex flex-col">
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-70">FOUNDER</span>
-                <span className="font-black text-base leading-none">{role.name}</span>
+                <span className="font-black uppercase tracking-[0.2em] opacity-70" style={{ fontSize: isUltraCompact ? 9 : 10 }}>FOUNDER</span>
+                <span className="font-black leading-none" style={{ fontSize: isUltraCompact ? 15 : 16 }}>{role.name}</span>
             </div>
          </div>
 
          <div className="text-right">
-             <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-70">SURVIVED</span>
+             <span className="font-black uppercase tracking-[0.2em] opacity-70" style={{ fontSize: isUltraCompact ? 9 : 10 }}>SURVIVED</span>
              <div className="flex items-baseline justify-end">
-                <span className="text-3xl font-black mr-1" style={{ color: '#111E39' }}>{gameState.turnCount}</span>
-                <span className="text-xs font-black tracking-[0.08em]">DAYS</span>
+                <span className="font-black mr-1" style={{ color: '#111E39', fontSize: isUltraCompact ? 30 : 34 }}>{gameState.turnCount}</span>
+                <span className="font-black tracking-[0.08em]" style={{ fontSize: isUltraCompact ? 10 : 12 }}>DAYS</span>
              </div>
          </div>
       </div>

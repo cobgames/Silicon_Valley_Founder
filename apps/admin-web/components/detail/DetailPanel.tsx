@@ -4,6 +4,10 @@ import { RoleDetailView } from './RoleDetailView';
 import { CardDetailView } from './CardDetailView';
 import { EndingDetailView } from './EndingDetailView';
 import { StatDetailView } from './StatDetailView';
+import {
+  resolveProjectDefaultThemeId,
+  resolveProjectGameStyle,
+} from '../../services/projectStyleProfile';
 
 export const DetailPanel: React.FC = () => {
   const asset = useAdminStore(selectCurrentAsset);
@@ -22,8 +26,11 @@ export const DetailPanel: React.FC = () => {
 
   const content = projectData[selectedProjectId];
   const ruleset = content?.bundle.ruleset;
-  const defaultThemeId = content?.defaultThemeId ?? 'default';
-  const gameStyle = ruleset?.title ?? selectedProjectId;
+  const defaultThemeId = resolveProjectDefaultThemeId(
+    selectedProjectId,
+    content?.defaultThemeId ?? ruleset?.default_theme_id ?? 'default'
+  );
+  const gameStyle = resolveProjectGameStyle(selectedProjectId, ruleset);
 
   switch (asset.type) {
     case 'role':

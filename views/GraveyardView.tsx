@@ -5,11 +5,15 @@ import { View } from '../hooks/useGameEngine';
 import { playSfx } from '../services/audioManager';
 import type { ResolvedStageTheme } from '../domain/theme';
 import { getAssetMapImageSrc } from '../core/assetMap';
+import type { ShareProfile } from '../domain/creator/packTypes';
+import { resolveProjectShareProfile } from '../core/projectShareProfiles';
 import {
   TheaterHeaderBar,
   TheaterScreenScaffold,
   TheaterSegmentTabs,
 } from './ui/TheaterScreenScaffold';
+import { EndingSpotlightView } from './EndingSpotlightView';
+import { useViewportDensity } from './ui/useViewportDensity';
 
 interface GraveyardViewProps {
   meta: MetaData;
@@ -18,10 +22,23 @@ interface GraveyardViewProps {
   onChangeView: (view: View) => void;
   theme?: ResolvedStageTheme;
   projectId?: string;
+  seriesTitle?: string;
+  shareProfile?: ShareProfile;
 }
 
-export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, relics, onChangeView, theme, projectId }) => {
+export const GraveyardView: React.FC<GraveyardViewProps> = ({
+  meta,
+  endings,
+  relics,
+  onChangeView,
+  theme,
+  projectId,
+  seriesTitle,
+  shareProfile,
+}) => {
+    const { isCompact, isUltraCompact } = useViewportDensity();
     const [tab, setTab] = useState<'endings' | 'museum'>('endings');
+    const [spotlightEndingId, setSpotlightEndingId] = useState<string | null>(null);
     const t: ResolvedStageTheme = theme ?? {
       bg: '#C8B88A',
       text: '#2C241B',
@@ -29,6 +46,13 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, rel
       accent: '#2C241B',
       ui: '#F3EFE0'
     };
+    const spotlightEnding = spotlightEndingId
+      ? endings.find((ending) => ending.id === spotlightEndingId) ?? null
+      : null;
+    const spotlightCover = spotlightEnding
+      ? (projectId ? getAssetMapImageSrc(projectId, spotlightEnding.id, 'image') : null) || `https://api.dicebear.com/7.x/identicon/svg?seed=${spotlightEnding.id}`
+      : null;
+    const visual = resolveProjectShareProfile(projectId, shareProfile?.style_variant).palette;
 
     const endingProgress = useMemo(() => {
       const total = endings.length || 1;
@@ -40,6 +64,21 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, rel
       return Math.round((meta.unlockedRelics.length / total) * 100);
     }, [relics.length, meta.unlockedRelics.length]);
 
+    if (spotlightEnding && spotlightCover) {
+      return (
+        <EndingSpotlightView
+          ending={spotlightEnding}
+          projectId={projectId}
+          coverImageUrl={spotlightCover}
+          seriesTitle={seriesTitle || projectId || 'Life Theater'}
+          metaCoins={meta.coins}
+          theme={t}
+          shareProfile={shareProfile}
+          onBack={() => setSpotlightEndingId(null)}
+        />
+      );
+    }
+
     const progressLabel = tab === 'endings'
       ? `Endings ${meta.unlockedEndings.length}/${endings.length}`
       : `Museum ${meta.unlockedRelics.length}/${relics.length}`;
@@ -48,8 +87,6 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, rel
     return (
       <TheaterScreenScaffold
         theme={t}
-        debugScroll
-        debugLabel="ARCHIVES"
         manualTouchScroll
         header={(
           <TheaterHeaderBar
@@ -57,10 +94,11 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, rel
             coins={meta.coins}
             onBack={() => { playSfx('POP'); onChangeView(View.MENU); }}
             backAriaLabel="Back"
+            compact={isCompact}
           />
         )}
         toolbar={(
-          <div className="space-y-2">
+          <div className={isUltraCompact ? 'space-y-1.5' : 'space-y-2'}>
             <TheaterSegmentTabs
               value={tab}
               options={[
@@ -69,8 +107,8 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, rel
               ]}
               onChange={setTab}
             />
-            <div className="rounded-xl border px-3 py-2 backdrop-blur-sm" style={{ borderColor: 'rgba(255,255,255,0.72)', backgroundColor: 'rgba(238,245,251,0.62)' }}>
-              <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-[0.12em] text-[#435673]">
+            <div className="rounded-xl border backdrop-blur-sm" style={{ borderColor: 'rgba(255,255,255,0.72)', backgroundColor: 'rgba(238,245,251,0.62)', padding: isUltraCompact ? '0.46rem 0.62rem' : '0.5rem 0.75rem' }}>
+              <div className="flex items-center justify-between font-black uppercase tracking-[0.12em] text-[#435673]" style={{ fontSize: isUltraCompact ? 10 : 11 }}>
                 <span>{progressLabel}</span>
                 <span>{progressValue}%</span>
               </div>
@@ -83,10 +121,10 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, rel
             </div>
           </div>
         )}
-        contentClassName="pt-4"
+        contentClassName={isUltraCompact ? 'pt-2' : 'pt-3'}
       >
         {tab === 'endings' ? (
-          <div className="grid grid-cols-2 gap-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
+          <div className={`grid grid-cols-2 ${isUltraCompact ? 'gap-2.5' : isCompact ? 'gap-3' : 'gap-4'} pb-[max(1.4rem,env(safe-area-inset-bottom))]`}>
             {endings.map((ending) => {
               const isUnlocked = meta.unlockedEndings.includes(ending.id);
               const mappedEnding = projectId ? getAssetMapImageSrc(projectId, ending.id, 'image') : null;
@@ -94,13 +132,28 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, rel
               return (
                 <article
                   key={ending.id}
-                  className={`aspect-[3/4] rounded-[22px] border-[3px] flex flex-col p-2.5 text-center relative overflow-hidden transition-all ${
+                  className={`aspect-[3/4] rounded-[22px] border-[3px] flex flex-col text-center relative overflow-hidden transition-all ${
                     isUnlocked ? 'scale-100 opacity-100' : 'scale-[0.985] opacity-85'
                   }`}
+                  role={isUnlocked ? 'button' : undefined}
+                  tabIndex={isUnlocked ? 0 : -1}
+                  onClick={isUnlocked ? () => {
+                    playSfx('POP');
+                    setSpotlightEndingId(ending.id);
+                  } : undefined}
+                  onKeyDown={isUnlocked ? (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      playSfx('POP');
+                      setSpotlightEndingId(ending.id);
+                    }
+                  } : undefined}
                   style={{
-                    borderColor: '#7B746C',
-                    backgroundColor: isUnlocked ? 'rgba(246,250,255,0.84)' : 'rgba(229,224,216,0.88)',
+                    borderColor: visual.cardBorder,
+                    backgroundColor: isUnlocked ? visual.cardSurface : 'rgba(229,224,216,0.88)',
                     boxShadow: '0 10px 24px rgba(15,23,42,0.12)',
+                    cursor: isUnlocked ? 'pointer' : 'default',
+                    padding: isUltraCompact ? '0.42rem' : '0.62rem',
                   }}
                 >
                   {isUnlocked ? (
@@ -108,7 +161,7 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, rel
                       <div className="flex-1 overflow-hidden rounded-[14px] border border-white/75">
                         <img src={endingPreview} className="w-full h-full object-cover" alt={ending.title} />
                       </div>
-                      <div className="mt-2 font-black uppercase text-[11px] leading-tight text-[#24304A] line-clamp-2">{ending.title}</div>
+                      <div className="mt-1.5 font-black uppercase leading-tight line-clamp-2" style={{ color: visual.title, fontSize: isUltraCompact ? 10 : 11 }}>{ending.title}</div>
                     </>
                   ) : (
                     <div className="h-full flex flex-col items-center justify-center gap-2">
@@ -121,7 +174,7 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, rel
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
+          <div className={`grid grid-cols-2 ${isUltraCompact ? 'gap-2.5' : isCompact ? 'gap-3' : 'gap-4'} pb-[max(1.4rem,env(safe-area-inset-bottom))]`}>
             {relics.map((relic) => {
               const isUnlocked = meta.unlockedRelics.includes(relic.id);
               return (
@@ -131,19 +184,20 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, rel
                     isUnlocked ? '' : 'opacity-45 grayscale'
                   }`}
                   style={{
-                    borderColor: '#7B746C',
-                    backgroundColor: isUnlocked ? 'rgba(246,250,255,0.84)' : 'rgba(229,224,216,0.88)',
+                    borderColor: visual.cardBorder,
+                    backgroundColor: isUnlocked ? visual.cardSurface : 'rgba(229,224,216,0.88)',
                     boxShadow: '0 10px 24px rgba(15,23,42,0.12)',
+                    padding: isUltraCompact ? '0.56rem' : '0.75rem',
                   }}
                 >
                   <div className="text-4xl leading-none">{relic.icon}</div>
                   {isUnlocked ? (
                     <>
-                      <div className="mt-2 text-[11px] font-black uppercase tracking-[0.12em] text-[#24304A]">{relic.name}</div>
-                      <div className="mt-1 text-[10px] leading-tight text-[#4B5A70] line-clamp-3">{relic.description}</div>
+                      <div className="mt-2 text-[11px] font-black uppercase tracking-[0.12em]" style={{ color: visual.title }}>{relic.name}</div>
+                      <div className="mt-1 text-[10px] leading-tight line-clamp-3" style={{ color: visual.body }}>{relic.description}</div>
                     </>
                   ) : (
-                    <div className="mt-2 text-[11px] font-black uppercase tracking-[0.12em] text-[#4B5A70]">Locked</div>
+                    <div className="mt-2 text-[11px] font-black uppercase tracking-[0.12em]" style={{ color: visual.body }}>Locked</div>
                   )}
                 </article>
               );

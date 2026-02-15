@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ResolvedStageTheme } from '../../domain/theme';
+import { useViewportDensity } from './useViewportDensity';
 
 interface TheaterScreenScaffoldProps {
   theme: ResolvedStageTheme;
@@ -9,16 +10,15 @@ interface TheaterScreenScaffoldProps {
   footer?: React.ReactNode;
   children: React.ReactNode;
   contentClassName?: string;
-  debugScroll?: boolean;
-  debugLabel?: string;
   manualTouchScroll?: boolean;
 }
 
 interface TheaterHeaderBarProps {
-  title: string;
+  title?: string;
   coins: number;
   onBack: () => void;
   backAriaLabel?: string;
+  compact?: boolean;
 }
 
 interface TheaterSegmentOption<T extends string> {
@@ -40,41 +40,15 @@ export const TheaterScreenScaffold: React.FC<TheaterScreenScaffoldProps> = ({
   footer,
   children,
   contentClassName,
-  debugScroll = false,
-  debugLabel = 'SCROLL',
   manualTouchScroll = false,
 }) => {
   const mainRef = React.useRef<HTMLElement | null>(null);
-  const [debugState, setDebugState] = React.useState({
-    scrollTop: 0,
-    clientHeight: 0,
-    scrollHeight: 0,
-    wheelCount: 0,
-    touchMoveCount: 0,
-    pointerDownCount: 0,
-  });
-
-  const refreshDebugState = React.useCallback(() => {
-    const el = mainRef.current;
-    if (!el) return;
-    setDebugState((prev) => ({
-      ...prev,
-      scrollTop: Math.round(el.scrollTop),
-      clientHeight: el.clientHeight,
-      scrollHeight: el.scrollHeight,
-    }));
-  }, []);
-
-  React.useEffect(() => {
-    if (!debugScroll) return;
-    refreshDebugState();
-    const timer = window.setTimeout(refreshDebugState, 0);
-    window.addEventListener('resize', refreshDebugState);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('resize', refreshDebugState);
-    };
-  }, [debugScroll, refreshDebugState, children, toolbar, header, footer]);
+  const { viewportHeight, isCompact, isUltraCompact, isNarrow } = useViewportDensity();
+  const horizontalInset = isNarrow ? 12 : 16;
+  const headerTop = isUltraCompact ? 10 : 16;
+  const blockTopGap = isCompact ? 8 : 12;
+  const footerTopGap = isCompact ? 6 : 8;
+  const footerBottomInset = isUltraCompact ? 10 : 16;
 
   React.useEffect(() => {
     if (!manualTouchScroll) return;
@@ -91,9 +65,6 @@ export const TheaterScreenScaffold: React.FC<TheaterScreenScaffoldProps> = ({
     };
 
     const onTouchMove = (event: TouchEvent) => {
-      if (debugScroll) {
-        setDebugState((prev) => ({ ...prev, touchMoveCount: prev.touchMoveCount + 1 }));
-      }
       if (!drag.active) return;
       const touch = event.touches[0];
       if (!touch) return;
@@ -102,7 +73,6 @@ export const TheaterScreenScaffold: React.FC<TheaterScreenScaffoldProps> = ({
       if (Math.abs(deltaY) > 1) {
         event.preventDefault();
       }
-      refreshDebugState();
     };
 
     const onTouchEnd = () => {
@@ -120,7 +90,7 @@ export const TheaterScreenScaffold: React.FC<TheaterScreenScaffoldProps> = ({
       el.removeEventListener('touchend', onTouchEnd);
       el.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [manualTouchScroll, debugScroll, refreshDebugState]);
+  }, [manualTouchScroll]);
 
   return (
     <section
@@ -128,9 +98,9 @@ export const TheaterScreenScaffold: React.FC<TheaterScreenScaffoldProps> = ({
       style={{
         backgroundColor: theme.bg,
         color: theme.text,
-        height: '100dvh',
-        minHeight: '100dvh',
-        maxHeight: '100dvh',
+        height: `${viewportHeight}px`,
+        minHeight: `${viewportHeight}px`,
+        maxHeight: `${viewportHeight}px`,
       }}
     >
       {backgroundImage ? (
@@ -151,48 +121,37 @@ export const TheaterScreenScaffold: React.FC<TheaterScreenScaffoldProps> = ({
       <div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-[rgba(14,24,40,0.18)] via-[rgba(14,24,40,0.04)] to-transparent pointer-events-none" />
 
       <div className="relative z-20 flex h-full min-h-0 flex-col">
-        {header ? <header className="shrink-0 px-4 pt-4">{header}</header> : null}
-        {toolbar ? <div className="shrink-0 px-4 pt-3">{toolbar}</div> : null}
+        {header ? <header className="shrink-0" style={{ paddingLeft: horizontalInset, paddingRight: horizontalInset, paddingTop: headerTop }}>{header}</header> : null}
+        {toolbar ? <div className="shrink-0" style={{ paddingLeft: horizontalInset, paddingRight: horizontalInset, paddingTop: blockTopGap }}>{toolbar}</div> : null}
 
         <main
           ref={mainRef}
-          className={`relative z-30 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 ${contentClassName || ''}`}
+          className={`relative z-30 flex-1 min-h-0 overflow-y-auto no-scrollbar ${contentClassName || ''}`}
           style={{
+            paddingLeft: horizontalInset,
+            paddingRight: horizontalInset,
             WebkitOverflowScrolling: 'touch',
             touchAction: 'pan-y',
             overscrollBehaviorY: 'contain',
           }}
-          onScroll={debugScroll ? refreshDebugState : undefined}
-          onWheel={debugScroll ? () => setDebugState((prev) => ({ ...prev, wheelCount: prev.wheelCount + 1 })) : undefined}
-          onTouchMove={debugScroll && !manualTouchScroll ? () => setDebugState((prev) => ({ ...prev, touchMoveCount: prev.touchMoveCount + 1 })) : undefined}
-          onPointerDown={debugScroll ? () => setDebugState((prev) => ({ ...prev, pointerDownCount: prev.pointerDownCount + 1 })) : undefined}
         >
           {children}
         </main>
 
         {footer ? (
           <footer
-            className="shrink-0 px-4 pt-2"
-            style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+            className="shrink-0"
+            style={{
+              paddingLeft: horizontalInset,
+              paddingRight: horizontalInset,
+              paddingTop: footerTopGap,
+              paddingBottom: `max(${footerBottomInset}px, env(safe-area-inset-bottom))`,
+            }}
           >
             {footer}
           </footer>
         ) : null}
       </div>
-
-      {debugScroll ? (
-        <div
-          className="absolute left-2 right-2 bottom-2 z-[80] rounded-lg border px-2 py-1 text-[10px] font-black tracking-[0.08em] uppercase"
-          style={{
-            borderColor: 'rgba(255,255,255,0.78)',
-            backgroundColor: 'rgba(17,30,57,0.82)',
-            color: '#E8F0FF',
-            pointerEvents: 'none',
-          }}
-        >
-          {debugLabel} | top {debugState.scrollTop} | h {debugState.clientHeight} | sh {debugState.scrollHeight} | wheel {debugState.wheelCount} | touch {debugState.touchMoveCount} | down {debugState.pointerDownCount}
-        </div>
-      ) : null}
     </section>
   );
 };
@@ -202,31 +161,69 @@ export const TheaterHeaderBar: React.FC<TheaterHeaderBarProps> = ({
   coins,
   onBack,
   backAriaLabel = 'Back',
+  compact,
 }) => {
+  const { isCompact, isUltraCompact } = useViewportDensity();
+  const compactMode = compact ?? isCompact;
+  const backSize = isUltraCompact ? 42 : compactMode ? 44 : 48;
+  const tokenHeight = isUltraCompact ? 42 : compactMode ? 44 : 48;
+  const tokenMinWidth = isUltraCompact ? 96 : compactMode ? 102 : 108;
+  const tokenValueSize = isUltraCompact ? 20 : compactMode ? 22 : 24;
+  const badgePaddingX = isUltraCompact ? 14 : compactMode ? 16 : 20;
+  const badgePaddingY = isUltraCompact ? 5 : compactMode ? 5.5 : 6;
+
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex items-center justify-between gap-2">
       <button
         onClick={onBack}
-        className="h-12 w-12 rounded-full border flex items-center justify-center text-3xl leading-none hover:brightness-105 active:scale-95 transition-all shadow-[0_8px_24px_rgba(15,23,42,0.16)]"
-        style={{ borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(245,240,232,0.88)', color: '#4A433D' }}
+        className="rounded-full border flex items-center justify-center leading-none hover:brightness-105 active:scale-95 transition-all shadow-[0_8px_24px_rgba(15,23,42,0.16)]"
+        style={{
+          borderColor: 'rgba(255,255,255,0.7)',
+          backgroundColor: 'rgba(245,240,232,0.88)',
+          color: '#4A433D',
+          height: backSize,
+          width: backSize,
+        }}
         aria-label={backAriaLabel}
       >
-        <span className="mb-1">‹</span>
+        <span className="mb-1" style={{ fontSize: compactMode ? 30 : 34, lineHeight: 1 }}>
+          ‹
+        </span>
       </button>
 
-      <div
-        className="rounded-full border px-5 py-1.5 text-[11px] font-black tracking-[0.2em] uppercase shadow-[0_6px_18px_rgba(15,23,42,0.14)]"
-        style={{ borderColor: 'rgba(255,255,255,0.65)', backgroundColor: 'rgba(117,101,89,0.9)', color: '#F6F1E8' }}
-      >
-        {title}
-      </div>
+      {title ? (
+        <div
+          className="rounded-full border text-[11px] font-black tracking-[0.2em] uppercase shadow-[0_6px_18px_rgba(15,23,42,0.14)]"
+          style={{
+            borderColor: 'rgba(255,255,255,0.65)',
+            backgroundColor: 'rgba(117,101,89,0.9)',
+            color: '#F6F1E8',
+            paddingLeft: badgePaddingX,
+            paddingRight: badgePaddingX,
+            paddingTop: badgePaddingY,
+            paddingBottom: badgePaddingY,
+          }}
+        >
+          {title}
+        </div>
+      ) : (
+        <div className="flex-1" />
+      )}
 
       <div
-        className="h-12 min-w-[108px] rounded-2xl border px-3 flex flex-col items-start justify-center shadow-[0_8px_24px_rgba(15,23,42,0.16)]"
-        style={{ borderColor: 'rgba(255,255,255,0.72)', backgroundColor: 'rgba(246,250,255,0.88)', color: '#1E2A44' }}
+        className="rounded-2xl border px-3 flex flex-col items-start justify-center shadow-[0_8px_24px_rgba(15,23,42,0.16)]"
+        style={{
+          borderColor: 'rgba(255,255,255,0.72)',
+          backgroundColor: 'rgba(246,250,255,0.88)',
+          color: '#1E2A44',
+          height: tokenHeight,
+          minWidth: tokenMinWidth,
+        }}
       >
         <span className="text-[9px] font-black uppercase tracking-[0.16em] opacity-70">Token</span>
-        <span className="text-[24px] leading-none font-black">${coins}</span>
+        <span className="leading-none font-black" style={{ fontSize: tokenValueSize }}>
+          ${coins}
+        </span>
       </div>
     </div>
   );
