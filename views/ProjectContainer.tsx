@@ -23,7 +23,7 @@ export const ProjectContainer: React.FC<ProjectContainerProps> = ({ projectId, o
   const Entry = project.entryComponent;
 
   return (
-    <div className="project-runtime h-full w-full bg-black relative">
+    <div className="project-runtime relative w-full bg-black" style={{ height: '100dvh', minHeight: '100dvh' }}>
       <Suspense fallback={<div className="h-full w-full flex items-center justify-center bg-[#FDF6E3]">Loading...</div>}>
         <Entry 
           onExit={(finalData: any) => {
