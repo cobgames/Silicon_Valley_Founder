@@ -35,6 +35,7 @@ import {
   setCurrentDiskSnapshot,
   type DiskSnapshotItem,
 } from '../../services/adminPublishApi';
+import { loadMeta, saveMeta } from '@/services/storage';
 import {
   useBulkGenerationStore,
   type BulkRunMode,
@@ -81,6 +82,7 @@ export const AdminLayout: React.FC = () => {
   const [snapshots, setSnapshots] = useState<PublishSnapshot[]>([]);
   const [diskSnapshots, setDiskSnapshots] = useState<DiskSnapshotItem[]>([]);
   const [currentDiskSnapshotId, setCurrentDiskSnapshotId] = useState<string | null>(null);
+  const [coins, setCoins] = useState<number>(() => loadMeta().coins || 0);
   const [modelSettings, setModelSettings] = useState<ProjectModelSettings | null>(null);
   const [metrics, setMetrics] = useState<ProjectMetricsSummary | null>(null);
   const [metricsLoading, setMetricsLoading] = useState(false);
@@ -148,6 +150,20 @@ export const AdminLayout: React.FC = () => {
       refreshDiskSnapshots();
     }
   }, [historyOpen, selectedProjectId]);
+
+  useEffect(() => {
+    const syncCoins = () => setCoins(loadMeta().coins || 0);
+    window.addEventListener('storage', syncCoins);
+    return () => window.removeEventListener('storage', syncCoins);
+  }, []);
+
+  const addCoins = (amount: number) => {
+    if (amount <= 0) return;
+    const meta = loadMeta();
+    const nextCoins = Math.max(0, Number(meta.coins || 0) + amount);
+    saveMeta({ ...meta, coins: nextCoins });
+    setCoins(nextCoins);
+  };
 
   const handleRunGate = async () => {
     if (!selectedProjectId || !projectData[selectedProjectId]) {
@@ -526,6 +542,9 @@ export const AdminLayout: React.FC = () => {
             >
               批量生成四维图标
             </button>
+            <span className="admin-badge yellow">Coins: ${coins}</span>
+            <button className="admin-btn" onClick={() => addCoins(100)}>+100 Coins</button>
+            <button className="admin-btn" onClick={() => addCoins(1000)}>+1000 Coins</button>
           </div>
         </div>
         <div className="admin-topbar-meta">

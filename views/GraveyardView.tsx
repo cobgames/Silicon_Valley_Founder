@@ -4,6 +4,7 @@ import { Ending, MetaData, Relic } from '../types';
 import { View } from '../hooks/useGameEngine';
 import { playSfx } from '../services/audioManager';
 import type { ResolvedStageTheme } from '../domain/theme';
+import { getAssetMapImageSrc } from '../core/assetMap';
 
 interface GraveyardViewProps {
   meta: MetaData;
@@ -11,9 +12,10 @@ interface GraveyardViewProps {
   relics: Relic[];
   onChangeView: (view: View) => void;
   theme?: ResolvedStageTheme;
+  projectId?: string;
 }
 
-export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, relics, onChangeView, theme }) => {
+export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, relics, onChangeView, theme, projectId }) => {
     const [tab, setTab] = useState<'endings' | 'museum'>('endings');
     const t: ResolvedStageTheme = theme ?? {
       bg: '#C8B88A',
@@ -24,41 +26,75 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, rel
     };
 
     return (
-        <div className="flex flex-col h-full transition-colors duration-500" style={{ backgroundColor: t.bg, color: t.text }}>
-            <div className="pt-12 pb-2 px-6 shadow-xl z-20" style={{ backgroundColor: t.accent, color: t.bg }}>
-                <div className="flex justify-between items-end mb-4">
-                    <h2 className="font-black text-3xl uppercase tracking-widest leading-none">Archives</h2>
-                    <button
-                      onClick={() => { playSfx('POP'); onChangeView(View.MENU); }}
-                      className="text-xs font-bold border px-3 py-1 rounded hover:brightness-110 active:scale-95 transition-all"
-                      style={{ borderColor: t.bg, color: t.bg }}
-                    >
-                        BACK
-                    </button>
+        <div className="relative flex min-h-0 flex-col h-full overflow-hidden transition-colors duration-500" style={{ backgroundColor: t.bg, color: t.text }}>
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                backgroundColor: 'rgba(244,248,252,0.1)',
+                backdropFilter: 'blur(2px) saturate(0.9)',
+                WebkitBackdropFilter: 'blur(2px) saturate(0.9)',
+              }}
+            />
+            <div className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-[rgba(14,24,40,0.16)] via-transparent to-transparent pointer-events-none" />
+            <header className="relative z-20 px-4 pt-4">
+              <div className="flex items-center justify-between">
+                <button
+                  onClick={() => { playSfx('POP'); onChangeView(View.MENU); }}
+                  className="h-12 w-12 rounded-full border flex items-center justify-center text-3xl leading-none hover:brightness-105 active:scale-95 transition-all shadow-[0_8px_24px_rgba(15,23,42,0.16)]"
+                  style={{ borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(245,240,232,0.88)', color: '#4A433D' }}
+                  aria-label="Back"
+                >
+                  <span className="mb-1">‹</span>
+                </button>
+                <div className="rounded-full border px-4 py-1.5 text-[11px] font-black tracking-[0.2em] uppercase shadow-[0_6px_18px_rgba(15,23,42,0.14)]" style={{ borderColor: 'rgba(255,255,255,0.65)', backgroundColor: 'rgba(117,101,89,0.9)', color: '#F6F1E8' }}>
+                  Archives
                 </div>
-                <div className="flex space-x-4 font-black uppercase tracking-widest text-sm">
-                    <button
-                      onClick={() => setTab('endings')}
-                      className={`pb-2 border-b-4 ${tab === 'endings' ? '' : 'border-transparent opacity-50'}`}
-                      style={tab === 'endings' ? { borderColor: t.ui, color: t.ui } : undefined}
-                    >
-                        Endings ({meta.unlockedEndings.length})
-                    </button>
-                    <button
-                      onClick={() => setTab('museum')}
-                      className={`pb-2 border-b-4 ${tab === 'museum' ? '' : 'border-transparent opacity-50'}`}
-                      style={tab === 'museum' ? { borderColor: t.ui, color: t.ui } : undefined}
-                    >
-                        Museum ({meta.unlockedRelics.length})
-                    </button>
+                <div
+                  className="h-12 min-w-[108px] rounded-2xl border px-3 flex flex-col items-start justify-center shadow-[0_8px_24px_rgba(15,23,42,0.16)]"
+                  style={{ borderColor: 'rgba(255,255,255,0.72)', backgroundColor: 'rgba(246,250,255,0.88)', color: '#1E2A44' }}
+                >
+                  <span className="text-[9px] font-black uppercase tracking-[0.16em] opacity-70">Token</span>
+                  <span className="text-[24px] leading-none font-black">${meta.coins}</span>
                 </div>
-            </div>
+              </div>
+              <div className="mt-3 rounded-[20px] border p-2.5 backdrop-blur-md shadow-[0_12px_28px_rgba(15,23,42,0.18)]" style={{ borderColor: 'rgba(255,255,255,0.72)', backgroundColor: 'rgba(218,229,241,0.7)' }}>
+                <div className="flex space-x-2.5 font-black uppercase tracking-[0.12em] text-[12px]">
+                  <button
+                    onClick={() => setTab('endings')}
+                    className={`flex-1 rounded-xl py-2 transition-all ${tab === 'endings' ? '' : 'opacity-70'}`}
+                    style={tab === 'endings'
+                      ? { backgroundColor: '#111E39', color: '#F3F7FF' }
+                      : { backgroundColor: 'rgba(247,251,255,0.88)', color: '#2E3C53' }}
+                  >
+                      Endings ({meta.unlockedEndings.length})
+                  </button>
+                  <button
+                    onClick={() => setTab('museum')}
+                    className={`flex-1 rounded-xl py-2 transition-all ${tab === 'museum' ? '' : 'opacity-70'}`}
+                    style={tab === 'museum'
+                      ? { backgroundColor: '#111E39', color: '#F3F7FF' }
+                      : { backgroundColor: 'rgba(247,251,255,0.88)', color: '#2E3C53' }}
+                  >
+                      Museum ({meta.unlockedRelics.length})
+                  </button>
+                </div>
+              </div>
+            </header>
             
-            <div className="flex-1 overflow-y-auto p-4" style={{ backgroundColor: t.bg }}>
+            <div
+              className="relative z-20 flex-1 min-h-0 overflow-y-auto p-4 no-scrollbar"
+              style={{
+                backgroundColor: 'transparent',
+                WebkitOverflowScrolling: 'touch',
+                touchAction: 'pan-y',
+              }}
+            >
                 {tab === 'endings' && (
                      <div className="grid grid-cols-2 gap-4 pb-10">
                         {endings.map(ending => {
                             const isUnlocked = meta.unlockedEndings.includes(ending.id);
+                            const mappedEnding = projectId ? getAssetMapImageSrc(projectId, ending.id, 'image') : null;
+                            const endingPreview = mappedEnding || `https://api.dicebear.com/7.x/identicon/svg?seed=${ending.id}`;
                             return (
                                 <div
                                   key={ending.id}
@@ -68,7 +104,7 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({ meta, endings, rel
                                     {isUnlocked ? (
                                         <>
                                             <div className="flex-1 flex items-center justify-center">
-                                                <img src={`https://api.dicebear.com/7.x/identicon/svg?seed=${ending.id}`} className="w-16 h-16 opacity-80" />
+                                                <img src={endingPreview} className="w-full h-full object-cover rounded-lg" />
                                             </div>
                                             <div className="font-black uppercase text-xs mb-1 leading-tight">{ending.title}</div>
                                             <div className="text-[10px] font-serif italic line-clamp-3 leading-tight opacity-70">{ending.text}</div>
