@@ -1,0 +1,56 @@
+[
+  {
+    "id": "relic_white_hair_lamp",
+    "name": "白发同灯",
+    "description": "达成传奇结局《白发同灯》。",
+    "icon": "🕯️",
+    "condition": {
+      "ending_id": "end_legend_white_hair"
+    }
+  },
+  {
+    "id": "relic_old_letters_box",
+    "name": "旧信木盒",
+    "description": "触发结局《旧信长存》。",
+    "icon": "📮",
+    "condition": {
+      "ending_id": "end_good_letters_forever"
+    }
+  },
+  {
+    "id": "relic_home_light",
+    "name": "小家灯火",
+    "description": "触发结局《小家有光》。",
+    "icon": "🏮",
+    "condition": {
+      "ending_id": "end_good_small_home_light"
+    }
+  },
+  {
+    "id": "relic_second_chance",
+    "name": "重逢车票",
+    "description": "触发结局《归途有你》。",
+    "icon": "🚉",
+    "condition": {
+      "ending_id": "end_good_return_train"
+    }
+  },
+  {
+    "id": "relic_still_friend",
+    "name": "故人茶盏",
+    "description": "触发结局《仍是故人》。",
+    "icon": "🍵",
+    "condition": {
+      "ending_id": "end_normal_still_friends"
+    }
+  },
+  {
+    "id": "relic_full_heart",
+    "name": "满格羁绊",
+    "description": "在任意一局中将羁绊提升到满值。",
+    "icon": "💝",
+    "condition": {
+      "stat_max_reached": "team"
+    }
+  }
+]

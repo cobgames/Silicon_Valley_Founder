@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { SVFounderProject } from '../projects/sv-founder/index';
 import { WarringRealmsProject } from '../projects/warring-realms/index';
 import { MidlifeRebootProject } from '../projects/midlife-reboot/index';
+import { RenjianShuangchengProject } from '../projects/renjian-shuangcheng/index';
 
 export interface ProjectDescriptor {
   id: string;
@@ -18,6 +19,7 @@ const staticProjectRegistry: Record<string, ProjectDescriptor> = {
   'sv-founder': SVFounderProject,
   'warring-realms': WarringRealmsProject,
   'midlife-reboot': MidlifeRebootProject,
+  'renjian-shuangcheng': RenjianShuangchengProject,
 };
 
 /**

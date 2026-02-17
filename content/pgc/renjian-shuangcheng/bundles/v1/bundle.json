@@ -1,0 +1,2502 @@
+{
+  "ruleset": {
+    "pack_id": "renjian-shuangcheng",
+    "version": "0.1.0",
+    "title": "人间双程 / When We Grow Old (PGC)",
+    "description": "唯美爱情主线：从年少相识到白首同行，在现实压力中守住彼此。",
+    "stats": [
+      "money",
+      "sanity",
+      "team",
+      "hype"
+    ],
+    "recommended_length": "medium",
+    "creator_tier_required": "tier0",
+    "stat_display": {
+      "money": {
+        "icon": "🏠",
+        "label": "家底"
+      },
+      "sanity": {
+        "icon": "🌙",
+        "label": "心绪"
+      },
+      "team": {
+        "icon": "🤝",
+        "label": "羁绊"
+      },
+      "hype": {
+        "icon": "✨",
+        "label": "机缘"
+      }
+    },
+    "default_theme_id": "rural_sepia",
+    "available_theme_ids": [
+      "rural_sepia",
+      "county_bluegray",
+      "sunset_gold"
+    ],
+    "share_profile": {
+      "poster_ratio": "9:16",
+      "branding_level": "light",
+      "style_variant": "love_epic"
+    }
+  },
+  "roles": [
+    {
+      "id": "role_love_chronicle",
+      "name": "周川与林禾",
+      "description": "从乡村少年到城市中年，再到白发暮年，你将守护这段跨越半生的爱情。",
+      "price": 0,
+      "icon": "💞",
+      "start_stats": {
+        "money": 46,
+        "sanity": 56,
+        "team": 50,
+        "hype": 28
+      },
+      "start_tags": [
+        "stage_childhood",
+        "era_80s_memory",
+        "mc_zhouchuan",
+        "mc_linhe"
+      ],
+      "avatar_prompt": "same character identity: a Chinese couple in their youth, simple rural clothes, gentle hopeful gaze, warm nostalgic illustration style, bust portrait",
+      "portrait_prompt": "same character identity: Chinese couple across life stages motif, hand in hand, realistic poetic illustration, full body",
+      "background_prompt": "nostalgic rural-to-city timeline collage, warm sepia and soft daylight, no people"
+    }
+  ],
+  "cards": [
+    {
+      "id": "card_child_001_cassette_evening",
+      "category": "CHILDHOOD_MEMORY",
+      "text": "夏天停电的夜里，周川举着小收音机听歌，林禾隔着院墙轻声跟唱，蝉鸣把时光拉得很慢。",
+      "weight": 100,
+      "image_prompt": "1980s rural summer night, cassette radio, adobe courtyard wall, warm moonlight, nostalgic film grain, no people",
+      "left": {
+        "text": "把歌词抄在作业本上送给她",
+        "effects": {
+          "money": -1,
+          "sanity": 4,
+          "team": 6
+        },
+        "add_tag": [
+          "letters_keep"
+        ]
+      },
+      "right": {
+        "text": "把电池省下来留给明天",
+        "effects": {
+          "money": 4,
+          "sanity": 1,
+          "team": -2
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_childhood"
+        ]
+      }
+    },
+    {
+      "id": "card_child_002_river_path",
+      "category": "CHILDHOOD_MEMORY",
+      "text": "放学后的小河道泥泞难走，林禾抱着旧书站在田埂边，天色快黑了。",
+      "weight": 95,
+      "image_prompt": "rural path after rain, riverbank and rice fields, dusk sky, vintage countryside mood, no people",
+      "left": {
+        "text": "绕远路也把她送到村口",
+        "effects": {
+          "sanity": 3,
+          "team": 5,
+          "hype": -1
+        }
+      },
+      "right": {
+        "text": "各走各的先赶回家",
+        "effects": {
+          "sanity": 1,
+          "team": -3,
+          "money": 1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_childhood"
+        ]
+      }
+    },
+    {
+      "id": "card_child_003_leftbehind_lunchbox",
+      "category": "CHILDHOOD_MEMORY",
+      "text": "午休时她的饭盒只有半块红薯，操场边的风把塑料袋吹得作响。",
+      "weight": 100,
+      "image_prompt": "old schoolyard at noon, simple lunchbox with sweet potato, faded concrete, 80s rural china, no people",
+      "left": {
+        "text": "把自己的馒头掰一半给她",
+        "effects": {
+          "money": -2,
+          "sanity": 2,
+          "team": 7
+        },
+        "add_tag": [
+          "promise_kept"
+        ]
+      },
+      "right": {
+        "text": "装作没看见继续吃饭",
+        "effects": {
+          "money": 2,
+          "sanity": -1,
+          "team": -4
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_childhood"
+        ]
+      }
+    },
+    {
+      "id": "card_child_004_market_day",
+      "category": "CHILDHOOD_MEMORY",
+      "text": "逢集那天家里缺人手，母亲在摊位前忙得抬不起头，你还答应了她去看露天电影。",
+      "weight": 92,
+      "image_prompt": "rural market day, old stalls and bicycles, warm dust light, nostalgic 80s china, no people",
+      "left": {
+        "text": "先留下帮家里收摊",
+        "effects": {
+          "money": 5,
+          "sanity": -2,
+          "team": 2
+        }
+      },
+      "right": {
+        "text": "守约去看电影",
+        "effects": {
+          "money": -2,
+          "sanity": 4,
+          "team": 1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_childhood"
+        ]
+      }
+    },
+    {
+      "id": "card_child_005_letter_home",
+      "category": "CHILDHOOD_MEMORY",
+      "text": "林禾的父母在城里打工，学校说可以统一寄信回去，她犹豫着要不要写。",
+      "weight": 98,
+      "image_prompt": "rural classroom with envelopes and fountain pen, warm afternoon sun, nostalgic documentary style, no people",
+      "left": {
+        "text": "陪她把信一字一句写完",
+        "effects": {
+          "sanity": 3,
+          "team": 4,
+          "hype": 1
+        },
+        "add_tag": [
+          "letters_keep"
+        ]
+      },
+      "right": {
+        "text": "劝她别想太多先做题",
+        "effects": {
+          "sanity": -2,
+          "team": -3,
+          "hype": 1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_childhood"
+        ]
+      }
+    },
+    {
+      "id": "card_child_006_rainy_roof",
+      "category": "CHILDHOOD_MEMORY",
+      "text": "连着几天大雨，林禾家屋檐漏水，木盆接雨滴答响到半夜。",
+      "weight": 90,
+      "image_prompt": "old rural tiled roof in rain, leaking water basin indoors, dim warm lamp, no people",
+      "left": {
+        "text": "扛着梯子去帮忙补瓦",
+        "effects": {
+          "money": 3,
+          "sanity": -1,
+          "team": 5
+        }
+      },
+      "right": {
+        "text": "先躲雨等明天再说",
+        "effects": {
+          "sanity": 2,
+          "team": -2,
+          "money": 1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_childhood"
+        ]
+      }
+    },
+    {
+      "id": "card_child_007_schoolyard_chalk",
+      "category": "CHILDHOOD_MEMORY",
+      "text": "黑板擦坏了，你们在墙上用粉笔练字，风一吹，白色粉末落在彼此袖口。",
+      "weight": 94,
+      "image_prompt": "old village school wall with chalk writing, soft sunlight and dust particles, nostalgic mood, no people",
+      "left": {
+        "text": "教她把难字一笔一画写好",
+        "effects": {
+          "sanity": 2,
+          "team": 4,
+          "hype": 3
+        }
+      },
+      "right": {
+        "text": "自己埋头写完就走",
+        "effects": {
+          "sanity": 1,
+          "team": -2,
+          "hype": 2
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_childhood"
+        ]
+      }
+    },
+    {
+      "id": "card_child_008_winter_firepot",
+      "category": "CHILDHOOD_MEMORY",
+      "text": "寒冬里煤球紧张，林禾家炉子快灭了，院子里只剩薄薄一点火星。",
+      "weight": 96,
+      "image_prompt": "winter rural courtyard, nearly extinguished coal stove, cold blue air and warm ember glow, no people",
+      "left": {
+        "text": "分一半煤球给她家",
+        "effects": {
+          "money": -3,
+          "sanity": 2,
+          "team": 6
+        }
+      },
+      "right": {
+        "text": "把煤球都留给自己家",
+        "effects": {
+          "money": 4,
+          "sanity": -1,
+          "team": -3
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_childhood"
+        ]
+      }
+    },
+    {
+      "id": "card_child_009_first_promise",
+      "category": "CHILDHOOD_MEMORY",
+      "text": "村口老槐树下，你们约好要一起考出大山，风把她的发绳吹得轻轻晃动。",
+      "weight": 102,
+      "image_prompt": "old locust tree at village entrance, schoolbags, sunset breeze, poetic nostalgic style, no people",
+      "left": {
+        "text": "认真拉钩，把约定记在心里",
+        "effects": {
+          "sanity": 2,
+          "team": 5,
+          "hype": 4
+        },
+        "add_tag": [
+          "promise_kept"
+        ]
+      },
+      "right": {
+        "text": "笑着应下，却没太当真",
+        "effects": {
+          "money": 3,
+          "team": -2,
+          "hype": -2
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_childhood"
+        ]
+      }
+    },
+    {
+      "id": "card_child_010_transition_school",
+      "category": "CHILDHOOD_MEMORY",
+      "text": "小学毕业那年，县城中学录取通知贴在村口土墙上，两家都在掰着指头算路费和学费。",
+      "weight": 120,
+      "image_prompt": "village wall with middle school admission notice, old bicycles and dust road, transition of youth, no people",
+      "left": {
+        "text": "咬牙也要去县城读书",
+        "effects": {
+          "money": -6,
+          "sanity": 2,
+          "hype": 8
+        },
+        "add_tag": [
+          "stage_school"
+        ],
+        "remove_tag": [
+          "stage_childhood"
+        ]
+      },
+      "right": {
+        "text": "缓一口气再追上节奏",
+        "effects": {
+          "money": 2,
+          "sanity": -2,
+          "team": 1,
+          "hype": 2
+        },
+        "add_tag": [
+          "stage_school"
+        ],
+        "remove_tag": [
+          "stage_childhood"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_childhood"
+        ],
+        "min_turn": 8
+      },
+      "is_urgent": true,
+      "config": {
+        "unique": true
+      }
+    },
+    {
+      "id": "card_school_001_county_bus",
+      "category": "SCHOOL_YEARS",
+      "text": "县城班车天没亮就挤满学生，周川把最后一个座位让给晕车的林禾，自己扶着栏杆站了一路。",
+      "weight": 100,
+      "image_prompt": "crowded county school bus at dawn, worn seats and fogged windows, 90s realism, no people",
+      "left": {
+        "text": "站着也送她到校门",
+        "effects": {
+          "money": -1,
+          "sanity": 2,
+          "team": 6
+        },
+        "add_tag": [
+          "met_once"
+        ]
+      },
+      "right": {
+        "text": "先坐下补觉准备早读",
+        "effects": {
+          "sanity": 4,
+          "team": -3,
+          "hype": 1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_school"
+        ]
+      }
+    },
+    {
+      "id": "card_school_002_evening_selfstudy",
+      "category": "SCHOOL_YEARS",
+      "text": "晚自习后的走廊灯光忽明忽暗，卷子像山一样堆着，林禾还在背英语单词。",
+      "weight": 96,
+      "image_prompt": "county school corridor at night study, fluorescent flicker, stacks of papers, no people",
+      "left": {
+        "text": "陪她一起把单词背完",
+        "effects": {
+          "sanity": -1,
+          "team": 5,
+          "hype": 3
+        },
+        "add_tag": [
+          "letters_keep"
+        ]
+      },
+      "right": {
+        "text": "只管自己刷题冲分",
+        "effects": {
+          "sanity": -1,
+          "team": -2,
+          "hype": 5
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_school"
+        ]
+      }
+    },
+    {
+      "id": "card_school_003_weekend_tutor",
+      "category": "SCHOOL_YEARS",
+      "text": "周末有人请你给小学生补课，课酬不高，但够买一周的早餐。",
+      "weight": 94,
+      "image_prompt": "small county tutoring room, old desk and chalkboard, humble educational atmosphere, no people",
+      "left": {
+        "text": "接下补课先缓学费压力",
+        "effects": {
+          "money": 6,
+          "sanity": -2,
+          "hype": 2
+        }
+      },
+      "right": {
+        "text": "把时间留给自己复习",
+        "effects": {
+          "money": -2,
+          "sanity": 4,
+          "hype": 1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_school"
+        ]
+      }
+    },
+    {
+      "id": "card_school_004_postcard",
+      "category": "SCHOOL_YEARS",
+      "text": "学校统一寄家书，林禾盯着空白明信片发呆，不知道该写想念还是报喜。",
+      "weight": 90,
+      "image_prompt": "postcards on school desk, ink pen and old notebook, emotional nostalgia, no people",
+      "left": {
+        "text": "陪她把信认真写完",
+        "effects": {
+          "sanity": 3,
+          "team": 4
+        },
+        "add_tag": [
+          "letters_keep"
+        ]
+      },
+      "right": {
+        "text": "提醒她先别分心",
+        "effects": {
+          "sanity": -1,
+          "team": -2,
+          "hype": 1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_school"
+        ]
+      }
+    },
+    {
+      "id": "card_school_005_rain_shelter",
+      "category": "SCHOOL_YEARS",
+      "text": "大雨把操场淹成浅湖，你们躲在看台下，磁带机里那首歌反复倒带。",
+      "weight": 92,
+      "image_prompt": "school stadium in heavy rain, puddles and shelter roof, cassette player nostalgia, no people",
+      "left": {
+        "text": "把耳机分她一边",
+        "effects": {
+          "sanity": 4,
+          "team": 4
+        },
+        "add_tag": [
+          "met_once"
+        ]
+      },
+      "right": {
+        "text": "收起磁带赶紧回寝室",
+        "effects": {
+          "sanity": 1,
+          "team": -2,
+          "hype": 2
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_school"
+        ]
+      }
+    },
+    {
+      "id": "card_school_006_scholarship",
+      "category": "SCHOOL_YEARS",
+      "text": "老师说奖学金名额只有一个，拿到就能给家里省下不少负担。",
+      "weight": 101,
+      "image_prompt": "county school notice board with scholarship results, hopeful but tense atmosphere, no people",
+      "left": {
+        "text": "全力冲刺争取奖学金",
+        "effects": {
+          "money": 4,
+          "sanity": -2,
+          "hype": 6
+        }
+      },
+      "right": {
+        "text": "稳住节奏别把自己逼垮",
+        "effects": {
+          "sanity": 5,
+          "hype": 1,
+          "team": 1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_school"
+        ]
+      }
+    },
+    {
+      "id": "card_school_007_rumor",
+      "category": "SCHOOL_YEARS",
+      "text": "班里开始传你们“早恋”的闲话，班主任把你叫到办公室谈话。",
+      "weight": 89,
+      "image_prompt": "old school office with paper files, tense adolescent rumor mood, no people",
+      "left": {
+        "text": "坦诚解释并守住分寸",
+        "effects": {
+          "sanity": 3,
+          "team": 2,
+          "hype": -1
+        },
+        "add_tag": [
+          "promise_kept"
+        ]
+      },
+      "right": {
+        "text": "装作没听见冷处理",
+        "effects": {
+          "sanity": -2,
+          "team": -2,
+          "hype": 1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_school"
+        ]
+      }
+    },
+    {
+      "id": "card_school_008_exam_slip",
+      "category": "SCHOOL_YEARS",
+      "text": "月考成绩起伏很大，林禾把卷子折成四折塞进书包，谁也没先开口。",
+      "weight": 97,
+      "image_prompt": "exam papers on wooden desk, overcast classroom mood, youth pressure story, no people",
+      "left": {
+        "text": "一起复盘错题再出发",
+        "effects": {
+          "sanity": 1,
+          "team": 5,
+          "hype": 3
+        }
+      },
+      "right": {
+        "text": "各自沉默回宿舍",
+        "effects": {
+          "sanity": -2,
+          "team": -3,
+          "hype": 1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_school"
+        ]
+      }
+    },
+    {
+      "id": "card_school_009_graduation_photo",
+      "category": "SCHOOL_YEARS",
+      "text": "毕业照那天风很大，你在照片背面写下“城里见”，她把纸角小心折好。",
+      "weight": 103,
+      "image_prompt": "graduation photo on old desk, handwriting on back side, nostalgic teenage memory, no people",
+      "left": {
+        "text": "把约定写下来交给她",
+        "effects": {
+          "sanity": 2,
+          "team": 6,
+          "hype": 2
+        },
+        "add_tag": [
+          "letters_keep"
+        ]
+      },
+      "right": {
+        "text": "匆匆散场谁也没开口",
+        "effects": {
+          "sanity": -1,
+          "team": -4,
+          "hype": 1
+        },
+        "add_tag": [
+          "missed_window"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_school"
+        ]
+      }
+    },
+    {
+      "id": "card_school_010_transition_city",
+      "category": "SCHOOL_YEARS",
+      "text": "高考录取通知陆续寄到，你们终于要离开县城，去更大的城市找各自的位置。",
+      "weight": 120,
+      "image_prompt": "college admission letters and train tickets, county station departure, youth transition, no people",
+      "left": {
+        "text": "带着约定一起去闯",
+        "effects": {
+          "money": -5,
+          "sanity": 2,
+          "team": 4,
+          "hype": 7
+        },
+        "add_tag": [
+          "stage_city"
+        ],
+        "remove_tag": [
+          "stage_school"
+        ]
+      },
+      "right": {
+        "text": "先各自安顿再联系",
+        "effects": {
+          "money": 1,
+          "sanity": -1,
+          "team": -1,
+          "hype": 5
+        },
+        "add_tag": [
+          "stage_city"
+        ],
+        "remove_tag": [
+          "stage_school"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_school"
+        ],
+        "min_turn": 18
+      },
+      "is_urgent": true,
+      "config": {
+        "unique": true
+      }
+    },
+    {
+      "id": "card_city_001_dorm_bunk",
+      "category": "CITY_ENTRY",
+      "text": "大城市的宿舍狭小嘈杂，周川拖着旧行李箱站在门口，林禾刚好从走廊另一端出现。",
+      "weight": 98,
+      "image_prompt": "crowded city dorm corridor, old suitcase, fluorescent light, first years in big city, no people",
+      "left": {
+        "text": "主动帮她把行李抬上楼",
+        "effects": {
+          "money": -2,
+          "sanity": 2,
+          "team": 5
+        },
+        "add_tag": [
+          "met_once"
+        ]
+      },
+      "right": {
+        "text": "先顾自己整理床位",
+        "effects": {
+          "sanity": 3,
+          "team": -2,
+          "money": 1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_city"
+        ]
+      }
+    },
+    {
+      "id": "card_city_002_parttime_shift",
+      "category": "CITY_ENTRY",
+      "text": "房租涨了，夜里多打一份工能缓口气，但第二天上课会困到睁不开眼。",
+      "weight": 95,
+      "image_prompt": "night shift convenience store vibe, city neon outside, tired youth realism, no people",
+      "left": {
+        "text": "一起打工把房租先扛住",
+        "effects": {
+          "money": 7,
+          "sanity": -3,
+          "team": 3
+        }
+      },
+      "right": {
+        "text": "保留体力先把学业稳住",
+        "effects": {
+          "money": -2,
+          "sanity": 5,
+          "hype": 2
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_city"
+        ]
+      }
+    },
+    {
+      "id": "card_city_003_crossing",
+      "category": "CITY_ENTRY",
+      "text": "林禾跑业务常在城西，你在城东实习，两个小时地铁让见面像一场小型远征。",
+      "weight": 96,
+      "image_prompt": "large city metro map and transfer station, urban distance mood, no people",
+      "left": {
+        "text": "周末跨城去见她",
+        "effects": {
+          "money": -2,
+          "sanity": 1,
+          "team": 4,
+          "hype": 2
+        },
+        "add_tag": [
+          "met_once"
+        ]
+      },
+      "right": {
+        "text": "消息里说声晚安就算见过",
+        "effects": {
+          "sanity": 1,
+          "team": -2,
+          "hype": 1
+        },
+        "add_tag": [
+          "missed_window"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_city"
+        ]
+      }
+    },
+    {
+      "id": "card_city_004_first_salary",
+      "category": "CITY_ENTRY",
+      "text": "第一笔工资到账，你想起当年那半块红薯，也想起还在排队的房租和车票。",
+      "weight": 100,
+      "image_prompt": "first salary message on old phone, city rental room desk, mixed joy and pressure, no people",
+      "left": {
+        "text": "请她吃一碗热汤面",
+        "effects": {
+          "money": -3,
+          "sanity": 2,
+          "team": 6
+        }
+      },
+      "right": {
+        "text": "全部寄回家里缓压力",
+        "effects": {
+          "money": 5,
+          "sanity": -1,
+          "team": -2
+        },
+        "add_tag": [
+          "promise_kept"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_city"
+        ]
+      }
+    },
+    {
+      "id": "card_city_005_rent_contract",
+      "category": "CITY_ENTRY",
+      "text": "房东催着续签合同，合租能省钱但更拥挤，独住更自在却更贵。",
+      "weight": 94,
+      "image_prompt": "city rental contract on desk, key and calculator, practical life choice, no people",
+      "left": {
+        "text": "合租分担成本",
+        "effects": {
+          "money": 4,
+          "sanity": 2,
+          "team": 2
+        }
+      },
+      "right": {
+        "text": "坚持独住保留边界",
+        "effects": {
+          "money": -3,
+          "sanity": 3,
+          "team": -1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_city"
+        ]
+      }
+    },
+    {
+      "id": "card_city_006_overtime_alarm",
+      "category": "CITY_ENTRY",
+      "text": "项目上线前连续加班，消息框里她的“到家了吗”一条接一条。",
+      "weight": 99,
+      "image_prompt": "late night office desk with glowing monitor and unread messages, emotional urban stress, no people",
+      "left": {
+        "text": "再晚也回她一句安心",
+        "effects": {
+          "sanity": -1,
+          "team": 4,
+          "hype": 2
+        }
+      },
+      "right": {
+        "text": "用绩效换沉默",
+        "effects": {
+          "money": 4,
+          "sanity": -2,
+          "team": -4,
+          "hype": 5
+        },
+        "add_tag": [
+          "conflict_hot"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_city"
+        ]
+      }
+    },
+    {
+      "id": "card_city_007_station_reunion",
+      "category": "CITY_ENTRY",
+      "text": "末班车到站前十分钟，你还在站台犹豫，要不要发那条“我在这里”。",
+      "weight": 101,
+      "image_prompt": "city train platform at night, last train atmosphere, cinematic loneliness, no people",
+      "left": {
+        "text": "发消息并等到她出现",
+        "effects": {
+          "money": -2,
+          "sanity": 2,
+          "team": 7
+        },
+        "add_tag": [
+          "met_once"
+        ]
+      },
+      "right": {
+        "text": "临时改签又一次错过",
+        "effects": {
+          "sanity": -1,
+          "team": -5,
+          "hype": 3
+        },
+        "add_tag": [
+          "missed_window"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_city"
+        ]
+      }
+    },
+    {
+      "id": "card_city_008_transition_meet",
+      "category": "CITY_ENTRY",
+      "text": "城市像一张巨网，命运却把你们推到同一条地铁线，车门将开未开。",
+      "weight": 120,
+      "image_prompt": "metro door opening moment, two paths converging metaphor, dramatic soft light, no people",
+      "left": {
+        "text": "主动开口说“好久不见”",
+        "effects": {
+          "sanity": 2,
+          "team": 6,
+          "hype": 1
+        },
+        "add_tag": [
+          "stage_meet",
+          "met_once"
+        ],
+        "remove_tag": [
+          "stage_city"
+        ]
+      },
+      "right": {
+        "text": "擦肩而过把话咽回去",
+        "effects": {
+          "sanity": -2,
+          "team": -3,
+          "hype": 2
+        },
+        "add_tag": [
+          "stage_meet",
+          "missed_window"
+        ],
+        "remove_tag": [
+          "stage_city"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_city"
+        ],
+        "min_turn": 26
+      },
+      "is_urgent": true,
+      "config": {
+        "unique": true
+      }
+    },
+    {
+      "id": "card_meet_001_bus_stop_night",
+      "category": "FIRST_MEET",
+      "text": "夜雨压着路灯，你们在公交站棚下重新站在一处，沉默里全是旧时光。",
+      "weight": 100,
+      "image_prompt": "rainy bus stop at night, warm streetlight and wet pavement, reunion atmosphere, no people",
+      "left": {
+        "text": "把伞递给她并并肩走一段",
+        "effects": {
+          "sanity": 3,
+          "team": 7
+        },
+        "add_tag": [
+          "met_once"
+        ]
+      },
+      "right": {
+        "text": "点头后各自上车离开",
+        "effects": {
+          "sanity": -1,
+          "team": -3,
+          "hype": 1
+        },
+        "add_tag": [
+          "missed_window"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_meet"
+        ]
+      }
+    },
+    {
+      "id": "card_meet_002_old_bookstore",
+      "category": "FIRST_MEET",
+      "text": "旧书店要关门了，老板认出你们当年常借的那本诗集，笑着说“你们又来了”。",
+      "weight": 96,
+      "image_prompt": "old city bookstore closing, dusty poetry books, warm amber light, no people",
+      "left": {
+        "text": "约她周末再来一次",
+        "effects": {
+          "sanity": 1,
+          "team": 6,
+          "hype": 2
+        },
+        "add_tag": [
+          "in_love"
+        ]
+      },
+      "right": {
+        "text": "只聊近况不提心事",
+        "effects": {
+          "sanity": 2,
+          "team": 1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_meet",
+          "met_once"
+        ]
+      }
+    },
+    {
+      "id": "card_meet_003_missed_call",
+      "category": "FIRST_MEET",
+      "text": "她深夜打来电话时你在会议室，屏幕亮了又暗，第二天才想起回拨。",
+      "weight": 94,
+      "image_prompt": "missed call screen in dark meeting room, emotional modern loneliness, no people",
+      "left": {
+        "text": "立刻回拨并认真解释",
+        "effects": {
+          "sanity": 2,
+          "team": 5
+        },
+        "add_tag": [
+          "met_once"
+        ],
+        "remove_tag": [
+          "missed_window"
+        ]
+      },
+      "right": {
+        "text": "告诉自己下次再说",
+        "effects": {
+          "sanity": -2,
+          "team": -4,
+          "hype": 1
+        },
+        "add_tag": [
+          "missed_window"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_meet"
+        ]
+      }
+    },
+    {
+      "id": "card_meet_004_riverside_walk",
+      "category": "FIRST_MEET",
+      "text": "江边晚风很轻，她说“这些年你还好吗”，你忽然不知道该从哪里讲起。",
+      "weight": 101,
+      "image_prompt": "riverside walkway at dusk, soft wind and city skyline, emotional confession mood, no people",
+      "left": {
+        "text": "把这些年都说给她听",
+        "effects": {
+          "sanity": 2,
+          "team": 8,
+          "hype": 2
+        },
+        "add_tag": [
+          "in_love",
+          "promise_kept"
+        ]
+      },
+      "right": {
+        "text": "笑笑把话题岔开",
+        "effects": {
+          "sanity": -1,
+          "team": -2
+        },
+        "add_tag": [
+          "missed_window"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_meet",
+          "met_once"
+        ]
+      }
+    },
+    {
+      "id": "card_meet_005_deadline_conflict",
+      "category": "FIRST_MEET",
+      "text": "你们约好周五见面，临下班却被临时拉进加急项目群。",
+      "weight": 95,
+      "image_prompt": "urgent project chat pop-up, evening office and city window, conflicted choice, no people",
+      "left": {
+        "text": "请半天假去见她",
+        "effects": {
+          "money": -3,
+          "team": 6,
+          "sanity": 1,
+          "hype": -1
+        },
+        "add_tag": [
+          "met_once"
+        ]
+      },
+      "right": {
+        "text": "改到下周并继续赶工",
+        "effects": {
+          "money": 2,
+          "team": -3,
+          "hype": 4
+        },
+        "add_tag": [
+          "missed_window"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_meet"
+        ]
+      }
+    },
+    {
+      "id": "card_meet_006_transition_courtship",
+      "category": "FIRST_MEET",
+      "text": "重逢后的许多个夜晚，你们终于要给这段关系一个名字。",
+      "weight": 120,
+      "image_prompt": "city rooftop night conversation, two destinies deciding relationship, poetic cinematic scene, no people",
+      "left": {
+        "text": "认真开始，不再回避",
+        "effects": {
+          "sanity": 2,
+          "team": 7,
+          "hype": 2
+        },
+        "add_tag": [
+          "stage_courtship",
+          "in_love",
+          "met_once",
+          "path_commit"
+        ],
+        "remove_tag": [
+          "stage_meet",
+          "missed_window",
+          "path_hesitate"
+        ]
+      },
+      "right": {
+        "text": "先观望，把喜欢收好",
+        "effects": {
+          "sanity": -1,
+          "team": -2,
+          "hype": 1
+        },
+        "add_tag": [
+          "stage_courtship",
+          "missed_window",
+          "path_hesitate"
+        ],
+        "remove_tag": [
+          "stage_meet",
+          "path_commit"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_meet"
+        ],
+        "min_turn": 32
+      },
+      "is_urgent": true,
+      "config": {
+        "unique": true
+      }
+    },
+    {
+      "id": "card_court_001_shared_breakfast",
+      "category": "COURTSHIP",
+      "text": "清晨六点的街边豆浆摊，你们轮流排队买早餐，像在练习一生的日常。",
+      "weight": 100,
+      "image_prompt": "early morning street breakfast stall, warm steam and soft dawn, romantic realism, no people",
+      "left": {
+        "text": "坚持为彼此留一份热早餐",
+        "effects": {
+          "money": -2,
+          "sanity": 3,
+          "team": 6
+        },
+        "add_tag": [
+          "in_love"
+        ]
+      },
+      "right": {
+        "text": "各忙各的减少见面",
+        "effects": {
+          "money": 3,
+          "sanity": -1,
+          "team": -3
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_courtship"
+        ]
+      }
+    },
+    {
+      "id": "card_court_002_family_question",
+      "category": "COURTSHIP",
+      "text": "双方父母都在问“你们到底怎么打算”，一句“再等等”忽然变得很重。",
+      "weight": 95,
+      "image_prompt": "family dinner table with empty seats and tea cups, pressure of commitment, no people",
+      "left": {
+        "text": "把计划说清楚再慢慢走",
+        "effects": {
+          "money": -2,
+          "sanity": 1,
+          "team": 5
+        },
+        "add_tag": [
+          "promise_kept"
+        ]
+      },
+      "right": {
+        "text": "先瞒着避免更多压力",
+        "effects": {
+          "sanity": 2,
+          "team": -2
+        },
+        "add_tag": [
+          "conflict_hot"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_courtship"
+        ]
+      }
+    },
+    {
+      "id": "card_court_003_ring_window",
+      "category": "COURTSHIP",
+      "text": "橱窗里那枚素圈不贵，却像一盏小灯，照见你们想要的未来。",
+      "weight": 98,
+      "image_prompt": "simple ring in small jewelry window, warm city evening reflections, gentle romance, no people",
+      "left": {
+        "text": "存钱买下它当承诺",
+        "effects": {
+          "money": -5,
+          "sanity": 2,
+          "team": 6
+        },
+        "add_tag": [
+          "promise_kept"
+        ]
+      },
+      "right": {
+        "text": "把钱先留给现实开销",
+        "effects": {
+          "money": 3,
+          "sanity": 1,
+          "team": -1
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_courtship",
+          "in_love"
+        ]
+      }
+    },
+    {
+      "id": "card_court_004_long_bus",
+      "category": "COURTSHIP",
+      "text": "她跑业务常在外地，你追着班车跨城去见她，车窗里全是路灯倒影。",
+      "weight": 92,
+      "image_prompt": "intercity night bus window lights, long-distance relationship mood, cinematic loneliness, no people",
+      "left": {
+        "text": "再远也去见一面",
+        "effects": {
+          "money": -3,
+          "sanity": 2,
+          "team": 5
+        },
+        "add_tag": [
+          "met_once"
+        ]
+      },
+      "right": {
+        "text": "先用视频凑合一下",
+        "effects": {
+          "hype": 2,
+          "sanity": 1,
+          "team": -2
+        },
+        "add_tag": [
+          "missed_window"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_courtship"
+        ]
+      }
+    },
+    {
+      "id": "card_court_005_argument_rain",
+      "category": "COURTSHIP",
+      "text": "暴雨夜里一句重话把气氛瞬间冻住，雨声盖过了你们的呼吸。",
+      "weight": 97,
+      "image_prompt": "rainy city street after argument, wet umbrella and neon reflection, emotional tension, no people",
+      "left": {
+        "text": "先道歉，再讲道理",
+        "effects": {
+          "sanity": 3,
+          "team": 4
+        },
+        "add_tag": [
+          "reconciled"
+        ],
+        "remove_tag": [
+          "conflict_hot"
+        ]
+      },
+      "right": {
+        "text": "争到底谁也不退",
+        "effects": {
+          "sanity": -3,
+          "team": -5
+        },
+        "add_tag": [
+          "conflict_hot"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_courtship"
+        ]
+      }
+    },
+    {
+      "id": "card_court_006_offer_abroad",
+      "category": "COURTSHIP",
+      "text": "周川拿到外地机会，林禾也有升职窗口，两条上升曲线不再同向。",
+      "weight": 93,
+      "image_prompt": "two job offer letters on table, diverging career paths symbolism, no people",
+      "left": {
+        "text": "把未来城市一起规划",
+        "effects": {
+          "hype": 5,
+          "sanity": 1,
+          "team": 3
+        }
+      },
+      "right": {
+        "text": "让机会先慢一步等彼此",
+        "effects": {
+          "hype": -2,
+          "sanity": 2,
+          "team": 1
+        },
+        "add_tag": [
+          "promise_kept"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_courtship"
+        ]
+      }
+    },
+    {
+      "id": "card_court_007_photo_booth",
+      "category": "COURTSHIP",
+      "text": "商场角落的拍照亭亮着暖灯，你们笑着挤进小小镜框，像提前排练婚照。",
+      "weight": 96,
+      "image_prompt": "retro photo booth with warm lights, romantic youthful vibe, no people",
+      "left": {
+        "text": "把这张合照放进钱包",
+        "effects": {
+          "sanity": 2,
+          "team": 6
+        },
+        "add_tag": [
+          "in_love"
+        ]
+      },
+      "right": {
+        "text": "笑着说改天再认真拍",
+        "effects": {
+          "sanity": 1,
+          "team": -2
+        },
+        "add_tag": [
+          "missed_window"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_courtship"
+        ]
+      }
+    },
+    {
+      "id": "card_court_008_transition_marriage",
+      "category": "COURTSHIP",
+      "text": "在反复确认与反复迟疑之后，你们终于站在“是否走进婚姻”的门口。",
+      "weight": 120,
+      "image_prompt": "civil registry office entrance at sunset, decisive life milestone, no people",
+      "left": {
+        "text": "牵手领证，把承诺落地",
+        "effects": {
+          "money": -6,
+          "sanity": 2,
+          "team": 8
+        },
+        "add_tag": [
+          "stage_marriage",
+          "married",
+          "promise_kept",
+          "in_love",
+          "path_married"
+        ],
+        "remove_tag": [
+          "stage_courtship",
+          "missed_window",
+          "path_drift"
+        ]
+      },
+      "right": {
+        "text": "先分开冷静一段时间",
+        "effects": {
+          "money": 2,
+          "sanity": -3,
+          "team": -5,
+          "hype": 2
+        },
+        "add_tag": [
+          "stage_marriage",
+          "separated",
+          "conflict_hot",
+          "missed_window",
+          "path_drift"
+        ],
+        "remove_tag": [
+          "stage_courtship",
+          "in_love",
+          "path_married"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_courtship"
+        ],
+        "min_turn": 40
+      },
+      "is_urgent": true,
+      "config": {
+        "unique": true
+      }
+    },
+    {
+      "id": "card_marriage_001_new_home",
+      "category": "MARRIAGE_EARLY",
+      "text": "新婚第一年，你们在小出租屋里拧螺丝装柜子，连争吵都带着新鲜。",
+      "weight": 100,
+      "image_prompt": "small rental apartment setup, diy furniture and warm lamp, early marriage realism, no people",
+      "left": {
+        "text": "把小屋认真布置成家",
+        "effects": {
+          "money": -4,
+          "sanity": 2,
+          "team": 6
+        },
+        "add_tag": [
+          "married"
+        ]
+      },
+      "right": {
+        "text": "先凑合住把钱存下来",
+        "effects": {
+          "money": 4,
+          "sanity": 1,
+          "team": -2
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_marriage"
+        ]
+      }
+    },
+    {
+      "id": "card_marriage_002_bride_price",
+      "category": "MARRIAGE_EARLY",
+      "text": "彩礼和礼数成了两家饭桌上的硬话题，谁先退一步都像在输。",
+      "weight": 95,
+      "image_prompt": "family negotiation table with red envelopes and tea, traditional pressure mood, no people",
+      "left": {
+        "text": "两边父母坐下慢慢谈",
+        "effects": {
+          "money": -5,
+          "sanity": 2,
+          "team": 5
+        },
+        "add_tag": [
+          "reconciled"
+        ]
+      },
+      "right": {
+        "text": "硬撑体面一个人扛",
+        "effects": {
+          "money": -2,
+          "sanity": -4,
+          "team": -4
+        },
+        "add_tag": [
+          "conflict_hot"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_marriage"
+        ]
+      }
+    },
+    {
+      "id": "card_marriage_003_overtime_balance",
+      "category": "MARRIAGE_EARLY",
+      "text": "项目上线和家务琐事撞在同一周，冰箱里只剩半盒牛奶和没说完的话。",
+      "weight": 98,
+      "image_prompt": "late night kitchen with work laptop and half-empty fridge, marriage stress realism, no people",
+      "left": {
+        "text": "约定每周至少共进一餐",
+        "effects": {
+          "sanity": 2,
+          "team": 5,
+          "hype": -1
+        },
+        "add_tag": [
+          "promise_kept"
+        ]
+      },
+      "right": {
+        "text": "继续加班把情绪往后放",
+        "effects": {
+          "money": 5,
+          "sanity": -2,
+          "team": -4,
+          "hype": 3
+        },
+        "add_tag": [
+          "conflict_hot"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_marriage"
+        ]
+      }
+    },
+    {
+      "id": "card_marriage_004_holiday_return",
+      "category": "MARRIAGE_EARLY",
+      "text": "春节将近，回谁家过年成了第一道“婚后考试题”。",
+      "weight": 94,
+      "image_prompt": "train tickets and spring festival decorations on table, family holiday decision, no people",
+      "left": {
+        "text": "一起回村把礼数做周全",
+        "effects": {
+          "money": -2,
+          "sanity": 2,
+          "team": 6
+        },
+        "add_tag": [
+          "married"
+        ]
+      },
+      "right": {
+        "text": "各回各家减少摩擦",
+        "effects": {
+          "sanity": 1,
+          "team": -3
+        },
+        "add_tag": [
+          "separated"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_marriage"
+        ]
+      }
+    },
+    {
+      "id": "card_marriage_005_checkup_news",
+      "category": "MARRIAGE_EARLY",
+      "text": "体检报告上出现两道杠，你们对视那一秒，既紧张又柔软。",
+      "weight": 101,
+      "image_prompt": "positive pregnancy test on bathroom shelf, warm soft light, intimate family turning point, no people",
+      "left": {
+        "text": "抱紧彼此迎接新生命",
+        "effects": {
+          "money": -3,
+          "sanity": 2,
+          "team": 7
+        },
+        "add_tag": [
+          "child_born",
+          "married"
+        ]
+      },
+      "right": {
+        "text": "先把计划往后推一推",
+        "effects": {
+          "money": 3,
+          "team": -1,
+          "hype": 2
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_marriage"
+        ]
+      }
+    },
+    {
+      "id": "card_marriage_006_transition_parenting",
+      "category": "MARRIAGE_EARLY",
+      "text": "无论你们是否准备好，生活都把“做父母”这门课摆到了眼前。",
+      "weight": 120,
+      "image_prompt": "newborn crib and family calendar, life entering parenting stage, soft warm tone, no people",
+      "left": {
+        "text": "并肩学习做父母",
+        "effects": {
+          "money": -6,
+          "sanity": 2,
+          "team": 8
+        },
+        "add_tag": [
+          "stage_parenting",
+          "child_born",
+          "married",
+          "promise_kept",
+          "path_family"
+        ],
+        "remove_tag": [
+          "stage_marriage",
+          "separated",
+          "path_pause"
+        ]
+      },
+      "right": {
+        "text": "关系按暂停键先各自冷静",
+        "effects": {
+          "money": 1,
+          "sanity": -4,
+          "team": -5,
+          "hype": 1
+        },
+        "add_tag": [
+          "stage_parenting",
+          "separated",
+          "conflict_hot",
+          "path_pause"
+        ],
+        "remove_tag": [
+          "stage_marriage",
+          "in_love",
+          "path_family"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_marriage"
+        ],
+        "min_turn": 46
+      },
+      "is_urgent": true,
+      "config": {
+        "unique": true
+      }
+    },
+    {
+      "id": "card_parenting_001_midnight_fever",
+      "category": "PARENTING",
+      "text": "孩子半夜发烧到三十九度，急诊室走廊里你们都红着眼，却都不肯先倒下。",
+      "weight": 103,
+      "image_prompt": "hospital corridor at night, pediatric emergency atmosphere, exhausted but tender family mood, no people",
+      "left": {
+        "text": "轮班守夜，不互相指责",
+        "effects": {
+          "money": -2,
+          "sanity": 2,
+          "team": 6
+        },
+        "add_tag": [
+          "reconciled",
+          "child_born"
+        ]
+      },
+      "right": {
+        "text": "把疲惫都推给对方",
+        "effects": {
+          "sanity": -4,
+          "team": -5
+        },
+        "add_tag": [
+          "conflict_hot"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_parenting",
+          "child_born"
+        ]
+      }
+    },
+    {
+      "id": "card_parenting_002_homework_table",
+      "category": "PARENTING",
+      "text": "餐桌堆满作业本和账单，孩子问“你们今晚谁陪我”，空气忽然安静下来。",
+      "weight": 98,
+      "image_prompt": "family dining table with homework and bills, evening domestic realism, no people",
+      "left": {
+        "text": "一起坐下陪他写完",
+        "effects": {
+          "sanity": 2,
+          "team": 5,
+          "hype": 1
+        },
+        "add_tag": [
+          "promise_kept"
+        ]
+      },
+      "right": {
+        "text": "交给补习班解决",
+        "effects": {
+          "money": -4,
+          "sanity": 1,
+          "team": -2,
+          "hype": 2
+        }
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_parenting"
+        ]
+      }
+    },
+    {
+      "id": "card_parenting_003_inlaw_tension",
+      "category": "PARENTING",
+      "text": "老人带娃观念冲突频发，厨房里一句“你别管”让晚饭差点没法继续。",
+      "weight": 94,
+      "image_prompt": "kitchen argument implied by objects, family tension atmosphere, realistic domestic scene, no people",
+      "left": {
+        "text": "先安抚父母再统一口径",
+        "effects": {
+          "sanity": 2,
+          "team": 4
+        },
+        "add_tag": [
+          "reconciled"
+        ],
+        "remove_tag": [
+          "conflict_hot"
+        ]
+      },
+      "right": {
+        "text": "当场顶回去谁也不让",
+        "effects": {
+          "sanity": -3,
+          "team": -5
+        },
+        "add_tag": [
+          "conflict_hot",
+          "separated"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_parenting"
+        ]
+      }
+    },
+    {
+      "id": "card_parenting_004_natal_home",
+      "category": "PARENTING",
+      "text": "争吵后林禾带着孩子回了娘家，夜里车站的广播一遍遍报着末班车。",
+      "weight": 101,
+      "image_prompt": "night train station announcement board, emotional separation after family argument, no people",
+      "left": {
+        "text": "追到车站把她接回家",
+        "effects": {
+          "money": -1,
+          "sanity": 2,
+          "team": 7
+        },
+        "add_tag": [
+          "reconciled"
+        ],
+        "remove_tag": [
+          "separated",
+          "conflict_hot"
+        ]
+      },
+      "right": {
+        "text": "沉默让时间去耗尽耐心",
+        "effects": {
+          "sanity": -3,
+          "team": -6
+        },
+        "add_tag": [
+          "separated",
+          "conflict_hot",
+          "divorced"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_parenting"
+        ]
+      }
+    },
+    {
+      "id": "card_parenting_005_school_choice",
+      "category": "PARENTING",
+      "text": "学位、补课、房子都在同一年压过来，你们只能在理想和现金流之间取舍。",
+      "weight": 96,
+      "image_prompt": "school admission flyers and mortgage papers on desk, parenting pressure, no people",
+      "left": {
+        "text": "按预算选稳妥方案",
+        "effects": {
+          "money": 3,
+          "sanity": 2,
+          "team": 3
+        },
+        "add_tag": [
+          "promise_kept"
+        ]
+      },
+      "right": {
+        "text": "硬上高价方案搏一次",
+        "effects": {
+          "money": -7,
+          "sanity": -2,
+          "team": -2,
+          "hype": 3
+        },
+        "add_tag": [
+          "money_tension"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_parenting"
+        ]
+      }
+    },
+    {
+      "id": "card_parenting_006_transition_midlife",
+      "category": "PARENTING",
+      "text": "孩子渐渐长大，你们也走进中年，旧问题没消失，只是换了新的样子。",
+      "weight": 120,
+      "image_prompt": "family calendar pages turning fast, transition from parenting to midlife, poetic realism, no people",
+      "left": {
+        "text": "把争吵换成分工继续并肩",
+        "effects": {
+          "money": 2,
+          "sanity": 3,
+          "team": 6,
+          "hype": 1
+        },
+        "add_tag": [
+          "stage_midlife",
+          "reconciled",
+          "promise_kept",
+          "path_repair"
+        ],
+        "remove_tag": [
+          "stage_parenting",
+          "conflict_hot",
+          "separated",
+          "path_distance"
+        ]
+      },
+      "right": {
+        "text": "只谈责任不谈爱意",
+        "effects": {
+          "money": 1,
+          "sanity": -3,
+          "team": -4,
+          "hype": 1
+        },
+        "add_tag": [
+          "stage_midlife",
+          "separated",
+          "conflict_hot",
+          "path_distance"
+        ],
+        "remove_tag": [
+          "stage_parenting",
+          "reconciled",
+          "path_repair"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_parenting"
+        ],
+        "min_turn": 52
+      },
+      "is_urgent": true,
+      "config": {
+        "unique": true
+      }
+    },
+    {
+      "id": "card_midlife_001_layoff_notice",
+      "category": "MIDLIFE_REPAIR",
+      "text": "中年失业通知来得很突然，晚饭桌前没人先动筷子，只有电饭煲还在轻响。",
+      "weight": 102,
+      "image_prompt": "layoff letter on dining table, quiet midlife crisis mood, warm dim light, no people",
+      "left": {
+        "text": "先抱住彼此再算账本",
+        "effects": {
+          "money": -4,
+          "sanity": 3,
+          "team": 5
+        },
+        "add_tag": [
+          "reconciled"
+        ]
+      },
+      "right": {
+        "text": "把焦虑全砸向对方",
+        "effects": {
+          "money": -2,
+          "sanity": -4,
+          "team": -5
+        },
+        "add_tag": [
+          "conflict_hot",
+          "separated"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_midlife"
+        ]
+      }
+    },
+    {
+      "id": "card_midlife_002_parent_illness",
+      "category": "MIDLIFE_REPAIR",
+      "text": "双方老人接连住院，病房和公司之间的奔波让你们都快失去节奏。",
+      "weight": 96,
+      "image_prompt": "hospital waiting area and work documents, midlife caregiving burden, no people",
+      "left": {
+        "text": "轮流请假把照护扛起来",
+        "effects": {
+          "money": -3,
+          "sanity": 2,
+          "team": 5
+        },
+        "add_tag": [
+          "promise_kept"
+        ]
+      },
+      "right": {
+        "text": "谁也不愿先停下工作",
+        "effects": {
+          "money": 3,
+          "sanity": -3,
+          "team": -4
+        },
+        "add_tag": [
+          "conflict_hot"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_midlife"
+        ]
+      }
+    },
+    {
+      "id": "card_midlife_003_anniversary_table",
+      "category": "MIDLIFE_REPAIR",
+      "text": "纪念日晚餐被临时会议打断，桌上的汤慢慢凉了，你们都没先说抱歉。",
+      "weight": 97,
+      "image_prompt": "anniversary dinner table left untouched, cooling soup, emotional distance in marriage, no people",
+      "left": {
+        "text": "重做一碗旧时热汤面",
+        "effects": {
+          "sanity": 4,
+          "team": 6
+        },
+        "add_tag": [
+          "reconciled",
+          "promise_kept"
+        ],
+        "remove_tag": [
+          "conflict_hot"
+        ]
+      },
+      "right": {
+        "text": "各自忙完再说结果没说",
+        "effects": {
+          "money": 2,
+          "sanity": -2,
+          "team": -4,
+          "hype": 2
+        },
+        "add_tag": [
+          "separated"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_midlife"
+        ]
+      }
+    },
+    {
+      "id": "card_midlife_004_transition_elderly",
+      "category": "MIDLIFE_REPAIR",
+      "text": "岁月把锋芒磨成温度，你们站在晚年的门口，终于明白陪伴比胜负更重要。",
+      "weight": 120,
+      "image_prompt": "sunset path leading to old neighborhood, symbolic transition to old age love, no people",
+      "left": {
+        "text": "牵着手把晚霞走成日常",
+        "effects": {
+          "money": 1,
+          "sanity": 4,
+          "team": 8
+        },
+        "add_tag": [
+          "stage_elderly",
+          "white_hair_together",
+          "reconciled",
+          "promise_kept",
+          "married",
+          "path_whitehair"
+        ],
+        "remove_tag": [
+          "stage_midlife",
+          "separated",
+          "conflict_hot",
+          "divorced",
+          "path_apart"
+        ]
+      },
+      "right": {
+        "text": "各自在熟悉的小城慢慢老去",
+        "effects": {
+          "money": 2,
+          "sanity": -2,
+          "team": -3,
+          "hype": 1
+        },
+        "add_tag": [
+          "stage_elderly",
+          "separated",
+          "missed_window",
+          "path_apart"
+        ],
+        "remove_tag": [
+          "stage_midlife",
+          "white_hair_together",
+          "path_whitehair"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_midlife"
+        ],
+        "min_turn": 56
+      },
+      "is_urgent": true,
+      "config": {
+        "unique": true
+      }
+    },
+    {
+      "id": "card_elderly_001_old_photos",
+      "category": "ELDERLY_CLOSURE",
+      "text": "旧相册翻到发黄的毕业照时，你们都停了很久，像重新看见少年时的自己。",
+      "weight": 105,
+      "image_prompt": "aged photo album on wooden table, warm sunset dust, elder memory scene, no people",
+      "left": {
+        "text": "把回忆都装进同一本相册",
+        "effects": {
+          "sanity": 4,
+          "team": 6
+        },
+        "add_tag": [
+          "white_hair_together",
+          "promise_kept"
+        ]
+      },
+      "right": {
+        "text": "把照片收回抽屉不再提起",
+        "effects": {
+          "sanity": 1,
+          "team": -3
+        },
+        "add_tag": [
+          "missed_window"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_elderly"
+        ]
+      }
+    },
+    {
+      "id": "card_elderly_002_evening_walk",
+      "category": "ELDERLY_CLOSURE",
+      "text": "傍晚的桥头风依旧温柔，脚步慢了，但你们仍知道彼此会走到哪里。",
+      "weight": 105,
+      "image_prompt": "elderly evening riverside walk path, golden hour calm romance, no people",
+      "left": {
+        "text": "并肩走到天色全暗",
+        "effects": {
+          "sanity": 3,
+          "team": 5
+        },
+        "add_tag": [
+          "white_hair_together",
+          "married",
+          "reconciled"
+        ]
+      },
+      "right": {
+        "text": "各自慢走偶尔问候",
+        "effects": {
+          "sanity": 2,
+          "team": -2
+        },
+        "add_tag": [
+          "separated"
+        ]
+      },
+      "conditions": {
+        "has_tag": [
+          "stage_elderly"
+        ]
+      }
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_legend_white_hair",
+      "title": "白发同灯",
+      "type": "LEGENDARY_END",
+      "text": "从土路到城轨，从少年到暮年，你们把漫长岁月活成了同一本书，翻到最后一页仍并肩而坐。",
+      "image_prompt": "elderly couple symbolism, warm home lamp at night, poetic legendary romance ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_whitehair",
+          "path_repair",
+          "married",
+          "white_hair_together",
+          "promise_kept"
+        ],
+        "min_turn": 60,
+        "min_sanity": 56,
+        "min_team": 62
+      },
+      "source_story": "love_epic"
+    },
+    {
+      "id": "end_good_twilight_lane",
+      "title": "晚巷同归",
+      "type": "GOOD_END",
+      "text": "日子不惊天动地，却在每个黄昏都有人等你回家，平凡因此有了光。",
+      "image_prompt": "old town twilight lane with two shadows walking home, warm gentle mood, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_whitehair",
+          "path_family",
+          "married"
+        ],
+        "min_turn": 60,
+        "min_team": 56
+      }
+    },
+    {
+      "id": "end_good_repaired_vows",
+      "title": "旧约重温",
+      "type": "GOOD_END",
+      "text": "你们也曾吵到天亮，也曾沉默很久，但最后还是学会在伤口旁边种花。",
+      "image_prompt": "wedding vows paper with repaired folds, warm indoor light, reconciliation ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_repair",
+          "reconciled",
+          "married"
+        ],
+        "min_turn": 59,
+        "min_sanity": 50
+      }
+    },
+    {
+      "id": "end_good_shared_parenting",
+      "title": "并肩为亲",
+      "type": "GOOD_END",
+      "text": "孩子长大以后才明白，最好的教育是看见父母在困难里仍彼此托举。",
+      "image_prompt": "family table with grown child drawings and old couple teacups, warm memory ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_family",
+          "child_born",
+          "reconciled"
+        ],
+        "min_turn": 58,
+        "min_team": 53
+      }
+    },
+    {
+      "id": "end_good_letters_forever",
+      "title": "旧信长存",
+      "type": "GOOD_END",
+      "text": "那些泛黄的信纸没有被时代淘汰，反而替你们记住了所有未曾说尽的爱。",
+      "image_prompt": "bundle of old love letters tied with ribbon, nostalgic warm texture, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_commit",
+          "letters_keep",
+          "met_once"
+        ],
+        "min_turn": 58,
+        "min_sanity": 50
+      }
+    },
+    {
+      "id": "end_good_small_home_light",
+      "title": "小家有光",
+      "type": "GOOD_END",
+      "text": "房子不大，收入不算高，但每盏晚灯都亮在彼此最需要的时刻。",
+      "image_prompt": "small apartment window glowing at night, quiet stable love ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_married",
+          "married"
+        ],
+        "min_turn": 58,
+        "min_money": 52
+      }
+    },
+    {
+      "id": "end_good_mutual_growth",
+      "title": "并肩成长",
+      "type": "GOOD_END",
+      "text": "你们没有谁成为谁的附属，而是在不同阶段都把对方推向更好的自己。",
+      "image_prompt": "two parallel tree rings symbolizing growth, warm optimistic tone, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_commit",
+          "in_love"
+        ],
+        "min_turn": 58,
+        "min_hype": 45
+      }
+    },
+    {
+      "id": "end_good_return_train",
+      "title": "归途有你",
+      "type": "GOOD_END",
+      "text": "这些年车票换了无数张，唯一没变的是每次回头都能看见同一个人。",
+      "image_prompt": "train tickets layered over decades, soft sunset platform, enduring love ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_hesitate",
+          "met_once",
+          "reconciled"
+        ],
+        "min_turn": 58,
+        "min_money": 40
+      }
+    },
+    {
+      "id": "end_good_late_flower",
+      "title": "迟开亦香",
+      "type": "GOOD_END",
+      "text": "你们不是一路顺风的人，却在最晚的季节，把彼此照顾成了春天。",
+      "image_prompt": "late blooming flowers beside old bench at dusk, healing romance atmosphere, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_apart",
+          "reconciled"
+        ],
+        "min_turn": 58,
+        "min_hype": 38
+      }
+    },
+    {
+      "id": "end_good_plain_happiness",
+      "title": "素日长安",
+      "type": "GOOD_END",
+      "text": "没有传奇桥段，也没有热搜名字，你们只是把寻常日子过成了心安。",
+      "image_prompt": "simple breakfast table in old age, sunlight through curtains, plain happiness ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_married",
+          "promise_kept"
+        ],
+        "min_turn": 58,
+        "min_sanity": 42,
+        "min_team": 45
+      }
+    },
+    {
+      "id": "end_bad_never_met",
+      "title": "终究错身",
+      "type": "BAD_END",
+      "text": "你们在同一座城里无数次擦肩，却始终没把那句“好久不见”说出口。",
+      "image_prompt": "two opposite subway exits in rain, missed fate and loneliness, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_hesitate",
+          "missed_window"
+        ],
+        "min_turn": 58,
+        "stat": "team",
+        "op": "<=",
+        "val": 35
+      }
+    },
+    {
+      "id": "end_bad_divorce_cold",
+      "title": "离婚冷线",
+      "type": "BAD_END",
+      "text": "争吵磨掉了最后一点耐心，签字那天很安静，像一场终于结束的长雨。",
+      "image_prompt": "divorce papers and two pens far apart on desk, cold emotional ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_drift",
+          "divorced"
+        ],
+        "min_turn": 58,
+        "stat": "team",
+        "op": "<=",
+        "val": 35
+      }
+    },
+    {
+      "id": "end_bad_silent_drift",
+      "title": "沉默漂流",
+      "type": "BAD_END",
+      "text": "你们没有大吵大闹，只是一天比一天更客气，客气到再也回不去。",
+      "image_prompt": "empty dining table with two distant chairs, silent separation atmosphere, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_distance",
+          "separated",
+          "conflict_hot"
+        ],
+        "min_turn": 58,
+        "stat": "sanity",
+        "op": "<=",
+        "val": 38
+      }
+    },
+    {
+      "id": "end_normal_city_companions",
+      "title": "同城同路",
+      "type": "NORMAL_END",
+      "text": "你们在同一座城里继续生活，偶尔并肩，偶尔沉默，关系像缓慢流动的河。",
+      "image_prompt": "city street with two parallel shadows, calm realistic ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_commit",
+          "met_once"
+        ],
+        "min_turn": 58,
+        "stat": "team",
+        "op": ">=",
+        "val": 48
+      }
+    },
+    {
+      "id": "end_normal_far_distance",
+      "title": "远近之间",
+      "type": "NORMAL_END",
+      "text": "你们没有彻底离开彼此，却也不再靠近，保持着一段体面的距离。",
+      "image_prompt": "two windows lit in different apartment blocks, quiet distance ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_apart",
+          "separated"
+        ],
+        "min_turn": 58
+      }
+    },
+    {
+      "id": "end_normal_shared_custody",
+      "title": "共同抚养",
+      "type": "NORMAL_END",
+      "text": "爱换了形状，但责任还在，你们把孩子送向未来，也各自学会了平静。",
+      "image_prompt": "shared school pickup scene symbols, practical co-parenting ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_family",
+          "child_born",
+          "separated"
+        ],
+        "min_turn": 58
+      }
+    },
+    {
+      "id": "end_normal_hometown_peace",
+      "title": "故里安坐",
+      "type": "NORMAL_END",
+      "text": "后来你们都回到小城，日子不快不慢，偶尔在集市上点头寒暄。",
+      "image_prompt": "small town market in calm afternoon, ordinary aging life ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_hesitate",
+          "letters_keep"
+        ],
+        "min_turn": 58,
+        "min_money": 35
+      }
+    },
+    {
+      "id": "end_normal_still_friends",
+      "title": "仍是故人",
+      "type": "NORMAL_END",
+      "text": "没有成为伴侣，也没有成为陌生人，你们把青春留在彼此心里最干净的角落。",
+      "image_prompt": "two teacups facing each other with old letters, bittersweet friendship ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly",
+          "path_drift",
+          "missed_window"
+        ],
+        "min_turn": 58
+      }
+    },
+    {
+      "id": "end_normal_single_stable",
+      "title": "独身稳岸",
+      "type": "NORMAL_END",
+      "text": "你一个人把生活过稳了，偶尔想起那段往事，也只是轻轻一笑。",
+      "image_prompt": "single armchair by window with sunset light, calm solitary life ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly"
+        ],
+        "min_turn": 58,
+        "stat": "team",
+        "op": "<=",
+        "val": 45
+      }
+    },
+    {
+      "id": "end_normal_quiet_years",
+      "title": "静岁如常",
+      "type": "NORMAL_END",
+      "text": "故事没有惊天反转，只剩日复一日的烟火与晨昏，这本身就是人生的答案。",
+      "image_prompt": "quiet old neighborhood morning light, peaceful ordinary years ending, no people",
+      "condition": {
+        "has_tag": [
+          "stage_elderly"
+        ],
+        "min_turn": 58
+      }
+    }
+  ]
+}

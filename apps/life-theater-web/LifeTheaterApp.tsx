@@ -19,6 +19,15 @@ type ThemeCard = {
 
 const THEME_CARDS: ThemeCard[] = [
   {
+    id: 'renjian-shuangcheng',
+    title: 'WHEN WE GROW OLD',
+    subtitle: 'From first rain to silver hair',
+    tagline: 'A lifetime romance told in gentle choices.',
+    blurb: '乡村年少、城市重逢、婚恋磨合，到白首并肩的唯美长线叙事。',
+    background: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
+    projectId: 'renjian-shuangcheng'
+  },
+  {
     id: 'midlife-reboot',
     title: 'MIDLIFE REBOOT',
     subtitle: 'Slow down, then restart',

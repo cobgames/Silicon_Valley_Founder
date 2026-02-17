@@ -3,6 +3,14 @@ import { StoryCardData } from '../types';
 
 export const MOCK_FEATURED: StoryCardData[] = [
   {
+    id: 'renjian-shuangcheng',
+    title: '人间双程 · When We Grow Old',
+    coverImage: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1000&q=80',
+    author: { name: 'Official', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=official' },
+    stats: { heat: 27000, likes: 980 },
+    tags: ['PGC', 'Romance', 'Era']
+  },
+  {
     id: 'sv-founder',
     title: 'Silicon Valley Founder',
     coverImage: 'https://images.unsplash.com/photo-1493723843671-1d655e7d98f0?auto=format&fit=crop&w=1000&q=80',

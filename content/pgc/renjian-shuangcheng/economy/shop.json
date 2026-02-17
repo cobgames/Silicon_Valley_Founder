@@ -1,0 +1,46 @@
+[
+  {
+    "id": "item_old_letter",
+    "name": "旧信笺",
+    "description": "翻出当年的手写信，提醒彼此为什么相爱。",
+    "price": 120,
+    "icon": "✉️",
+    "effect": {
+      "team": 8,
+      "sanity": 6
+    }
+  },
+  {
+    "id": "item_train_ticket",
+    "name": "旧车票",
+    "description": "一张往返车票，换来一次重要重逢。",
+    "price": 140,
+    "icon": "🎫",
+    "effect": {
+      "hype": 7,
+      "team": 5
+    }
+  },
+  {
+    "id": "item_emergency_savings",
+    "name": "应急储蓄",
+    "description": "为突发风雨预留缓冲，让情绪不被现金流击穿。",
+    "price": 180,
+    "icon": "🏦",
+    "effect": {
+      "money": 9,
+      "sanity": 4
+    }
+  },
+  {
+    "id": "item_family_calendar",
+    "name": "家庭日历",
+    "description": "把纪念日和分工写下来，日子开始有秩序。",
+    "price": 130,
+    "icon": "🗓️",
+    "effect": {
+      "team": 6,
+      "money": 4
+    }
+  }
+]

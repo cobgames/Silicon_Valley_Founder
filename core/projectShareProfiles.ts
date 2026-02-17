@@ -95,6 +95,24 @@ const PROJECT_PROFILES: Record<string, ProjectShareProfile> = {
       brandText: '#F2DFC0',
     },
   },
+  'renjian-shuangcheng': {
+    projectId: 'renjian-shuangcheng',
+    brandName: 'When We Grow Old',
+    ctaText: '从年少走到白头',
+    hashtags: ['#人间双程', '#WhenWeGrowOld', '#人生小剧场'],
+    palette: {
+      bgTop: '#E3BE8B',
+      bgBottom: '#6B4D35',
+      cardSurface: 'rgba(252, 246, 236, 0.92)',
+      cardBorder: 'rgba(255, 255, 255, 0.84)',
+      badgeBg: 'rgba(112, 76, 49, 0.9)',
+      badgeText: '#FFF4E5',
+      title: '#2E1F14',
+      body: '#5A3F2B',
+      brandBg: 'rgba(64, 43, 30, 0.92)',
+      brandText: '#FCEEDB',
+    },
+  },
 };
 
 const STYLE_VARIANT_OVERRIDES: Record<string, ShareProfileOverrides> = {
@@ -109,6 +127,11 @@ const STYLE_VARIANT_OVERRIDES: Record<string, ShareProfileOverrides> = {
   dynasty_chronicle: {
     cardSurface: 'rgba(243, 233, 214, 0.92)',
     brandBg: 'rgba(49, 34, 20, 0.94)',
+  },
+  love_epic: {
+    cardSurface: 'rgba(253, 248, 240, 0.93)',
+    badgeBg: 'rgba(130, 86, 52, 0.9)',
+    brandBg: 'rgba(78, 52, 35, 0.94)',
   },
 };
 

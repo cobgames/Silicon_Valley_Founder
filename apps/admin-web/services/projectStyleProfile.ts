@@ -36,6 +36,16 @@ const PROJECT_STYLE_PROFILES: Record<string, ProjectStyleProfile> = {
       'dramatic lighting',
     ].join(' / '),
   },
+  'renjian-shuangcheng': {
+    gameStyle: [
+      'Chinese era-spanning romance illustration',
+      'poetic realism',
+      'warm nostalgic palette',
+      'gentle domestic details',
+      'cinematic emotional framing',
+    ].join(' / '),
+    defaultThemeId: 'rural_sepia',
+  },
 };
 
 export function resolveProjectGameStyle(
