@@ -1,25 +1,32 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Wand2, Briefcase, X, Sparkles, Loader2 } from 'lucide-react';
-import { LoungePost, Sticker, PlacedSticker } from '../types';
+import { Wand2, Briefcase, X, Sparkles, Loader2, Heart } from 'lucide-react';
+import { LoungePost, Sticker, MetaData } from '../types';
 import { loungeService } from '../services/loungeService';
 import { playSfx } from '../services/audioManager';
 import { SafeImage } from '../components/SafeImage';
 import { ALL_STICKERS } from '../data/stickers';
+import { walletToMetaPatch } from '../services/api/endpoints';
 
-export const LoungeView: React.FC = () => {
+interface LoungeViewProps {
+  meta: MetaData;
+  onUpdateMeta: (updates: Partial<MetaData>) => void;
+}
+
+export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) => {
   const [posts, setPosts] = useState<LoungePost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [stickerDrawerOpen, setStickerDrawerOpen] = useState(false);
   const [selectedPost, setSelectedPost] = useState<LoungePost | null>(null);
 
   useEffect(() => {
     const loadData = async () => {
       setIsLoading(true);
-      const data = await loungeService.getPosts();
-      setPosts(data as any);
+      const data = await loungeService.getPosts('latest');
+      setPosts(data);
       setIsLoading(false);
     };
     loadData();
@@ -33,24 +40,45 @@ export const LoungeView: React.FC = () => {
     setTimeout(() => setToast(null), 3000);
   };
 
-  const handleGiftSticker = (sticker: Sticker) => {
-    if (!selectedPost) return;
-    
-    const newSticker: PlacedSticker = {
-      id: Math.random().toString(),
-      emoji: sticker.emoji,
-      x: 30 + Math.random() * 40,
-      y: 30 + Math.random() * 40,
-    };
-
-    setPosts(prev => prev.map(p => 
-      p.id === selectedPost.id ? { ...p, placedStickers: [...p.placedStickers, newSticker] } : p
-    ));
-    
-    playSfx('POP');
-    setStickerDrawerOpen(false);
-    setSelectedPost(null);
+  const handleSendEcho = async (post: LoungePost) => {
+    try {
+      const response = await loungeService.echo(post.id, 'spark');
+      setPosts((prev) => prev.map((p) => (p.id === post.id ? { ...p, ...response.post } : p)));
+      setToast('Echo sent ✨');
+      playSfx('SUCCESS');
+      setTimeout(() => setToast(null), 2000);
+    } catch (error) {
+      setToast('Echo failed');
+      setTimeout(() => setToast(null), 2200);
+    }
   };
+
+  const handleGiftSticker = async (sticker: Sticker) => {
+    if (!selectedPost) return;
+    if ((meta.inventory?.[sticker.id] || 0) <= 0) {
+      setToast('库存不足，先去补给抽取贴纸');
+      setTimeout(() => setToast(null), 2200);
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      const response = await loungeService.giftSticker(selectedPost.id, sticker.id);
+      setPosts((prev) => prev.map((p) => (p.id === selectedPost.id ? { ...p, ...response.post } : p)));
+      onUpdateMeta(walletToMetaPatch(response.senderWallet));
+      playSfx('POP');
+      setToast('Gift sent 🎁');
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : '送礼失败');
+    } finally {
+      setIsSubmitting(false);
+      setStickerDrawerOpen(false);
+      setSelectedPost(null);
+      setTimeout(() => setToast(null), 2200);
+    }
+  };
+
+  const availableStickers = ALL_STICKERS.filter((sticker) => (meta.inventory?.[sticker.id] || 0) > 0);
 
   return (
     <div className="h-full flex flex-col bg-[#FDFCF8] overflow-hidden">
@@ -83,9 +111,12 @@ export const LoungeView: React.FC = () => {
 
                   {/* Overlays */}
                   <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-3">
-                    <button onClick={() => handleStyleSync(post)} className="self-start p-2 bg-white/20 backdrop-blur-md rounded-xl text-white border border-white/40 hover:bg-white/40"><Wand2 size={18} /></button>
-                    <button 
-                      onClick={() => { setSelectedPost(post); setStickerDrawerOpen(true); }} 
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => handleStyleSync(post)} className="self-start p-2 bg-white/20 backdrop-blur-md rounded-xl text-white border border-white/40 hover:bg-white/40"><Wand2 size={18} /></button>
+                      <button onClick={() => handleSendEcho(post)} className="self-start p-2 bg-white/20 backdrop-blur-md rounded-xl text-white border border-white/40 hover:bg-white/40"><Heart size={18} /></button>
+                    </div>
+                    <button
+                      onClick={() => { setSelectedPost(post); setStickerDrawerOpen(true); }}
                       className="self-end p-2 bg-[#A8E6CF] text-black rounded-xl shadow-lg hover:scale-110 active:scale-95 transition-all"
                     >
                       <Briefcase size={20} />
@@ -98,6 +129,7 @@ export const LoungeView: React.FC = () => {
                     <img src={post.userAvatar} className="w-4 h-4 rounded-full" />
                     <span className="text-[9px] font-bold">@{post.userName}</span>
                   </div>
+                  <div className="mt-2 text-[10px] opacity-55">Echoes: {post.echoesCount || 0}</div>
                 </div>
               </motion.div>
             ))}
@@ -117,15 +149,20 @@ export const LoungeView: React.FC = () => {
               <button onClick={() => setStickerDrawerOpen(false)} className="p-2"><X /></button>
             </div>
             <div className="grid grid-cols-4 gap-4">
-              {ALL_STICKERS.map(s => (
+              {availableStickers.map(s => (
                 <button 
-                  key={s.id} onClick={() => handleGiftSticker(s)}
+                  key={s.id}
+                  onClick={() => handleGiftSticker(s)}
+                  disabled={isSubmitting}
                   className="aspect-square bg-[#FDFCF8] rounded-2xl flex items-center justify-center text-3xl border border-black/5 hover:border-[#A8E6CF]"
                 >
                   {s.emoji}
                 </button>
               ))}
             </div>
+            {availableStickers.length === 0 && (
+              <p className="text-xs text-[#4A453F]/50 mt-4">你没有可送的贴纸，先去 Supply 抽取或铸造。</p>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

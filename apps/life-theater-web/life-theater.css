@@ -105,6 +105,51 @@
   box-shadow: 0 12px 24px rgba(15, 23, 42, 0.2);
 }
 
+.life-theater-cta-secondary {
+  width: 100%;
+  border-radius: 16px;
+  padding: 10px 14px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: rgba(248, 250, 252, 0.84);
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.life-theater-launch-strip {
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.78);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: #475569;
+}
+
+.life-theater-launch-title {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #1f2937;
+}
+
+.life-theater-launch-link {
+  margin-top: 2px;
+  align-self: flex-start;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #f8fafc;
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #1f2937;
+}
+
 .life-theater-project {
   height: 100dvh;
   height: 100svh;

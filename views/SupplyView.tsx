@@ -7,6 +7,12 @@ import { GACHA_PACKS, ALL_STICKERS } from '../data/stickers';
 import { playSfx } from '../services/audioManager';
 import { Sprite } from '../components/Sprite';
 import { ENERGY_BAR_DATA } from '../data/energyBarData';
+import {
+  createWebPaymentOrder,
+  drawGachaPack,
+  notifyWebPayment,
+  walletToMetaPatch,
+} from '../services/api/endpoints';
 
 // --- Assets Imports ---
 // FIX: Use absolute path for assets in this environment as imports are not supported for non-JS files without a bundler.
@@ -102,6 +108,33 @@ const pickRarity = (rates: Record<Rarity, number>): Rarity => {
   return 'N';
 };
 
+const DEFAULT_WEB_CHANNEL: 'wechat' | 'alipay' = 'alipay';
+
+function parseUsdToRmb(price: string): number {
+  const numeric = Number(String(price || '').replace(/[^0-9.]/g, ''));
+  if (!Number.isFinite(numeric) || numeric <= 0) return 1;
+  return Math.max(1, Math.round(numeric * 7.2));
+}
+
+function toServerMembershipTier(id: MembershipTier): 'wanderer' | 'resident' | 'architect' {
+  if (id === 'architect') return 'architect';
+  if (id === 'resident') return 'resident';
+  return 'wanderer';
+}
+
+function mapStickerResult(input: { id: string; name: string; emoji: string; rarity: string }): Sticker {
+  const known = ALL_STICKERS.find((item) => item.id === input.id);
+  if (known) return known;
+  const normalizedRarity = RARITY_ORDER.includes(input.rarity as Rarity) ? (input.rarity as Rarity) : 'N';
+  return {
+    id: input.id,
+    packId: 'p-misc',
+    name: input.name || input.id,
+    emoji: input.emoji || '✨',
+    rarity: normalizedRarity,
+  };
+}
+
 // --- Components ---
 
 const InventoryModal: React.FC<{ 
@@ -180,35 +213,39 @@ const InventoryModal: React.FC<{
   );
 };
 
-const GachaReveal: React.FC<{ pack: GachaPack; sparks: number; onClose: () => void; onComplete: (stickers: Sticker[], cost: number) => void }> = ({ pack, sparks, onClose, onComplete }) => {
+const GachaReveal: React.FC<{
+  pack: GachaPack;
+  sparks: number;
+  onClose: () => void;
+  onComplete: (stickers: Sticker[], cost: number) => void;
+  onDraw: (packId: string, count: 1 | 10) => Promise<{ stickers: Sticker[]; cost: number }>;
+}> = ({ pack, sparks, onClose, onComplete, onDraw }) => {
   const [stage, setStage] = useState<'pack' | 'open' | 'show'>('pack');
   const [revealed, setRevealed] = useState<Sticker[]>([]);
-  const [drawCount, setDrawCount] = useState(1);
+  const [drawCount, setDrawCount] = useState<1 | 10>(1);
+  const [isOpening, setIsOpening] = useState(false);
+  const [errorText, setErrorText] = useState<string | null>(null);
 
-  const handleOpen = () => {
-    const cost = pack.price * drawCount;
-    if (cost > sparks) {
-      playSfx('DAMAGE');
-      return;
-    }
+  const handleOpen = async () => {
+    if (isOpening) return;
+    setErrorText(null);
+    setIsOpening(true);
     playSfx('SWIPE_START');
     setStage('open');
-    const results: Sticker[] = [];
-    const count = drawCount;
-    for (let i = 0; i < count; i++) {
-      const rarity = pickRarity(pack.rates);
-      const pool = ALL_STICKERS.filter(s => pack.pool.includes(s.id) && s.rarity === rarity);
-      const fallback = ALL_STICKERS.filter(s => pack.pool.includes(s.id));
-      const pick = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : fallback[Math.floor(Math.random() * fallback.length)];
-      results.push(pick);
+
+    try {
+      const result = await onDraw(pack.id, drawCount);
+      setRevealed(result.stickers);
+      setStage('show');
+      playSfx('SUCCESS');
+      onComplete(result.stickers, result.cost);
+    } catch (error) {
+      setStage('pack');
+      setErrorText(error instanceof Error ? error.message : 'Draw failed');
+      playSfx('DAMAGE');
+    } finally {
+      setIsOpening(false);
     }
-    
-    setTimeout(() => {
-        setRevealed(results);
-        setStage('show');
-        playSfx('SUCCESS');
-        onComplete(results, cost);
-    }, 1000);
   };
 
   return (
@@ -226,13 +263,16 @@ const GachaReveal: React.FC<{ pack: GachaPack; sparks: number; onClose: () => vo
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
                    <div className="text-6xl mb-4 drop-shadow-md">{pack.icon}</div>
                    <h2 className="text-3xl font-black text-[#4A453F] uppercase tracking-tighter leading-none mb-2">{pack.name}</h2>
-                   <div className="px-4 py-1 bg-black/10 rounded-full text-xs font-bold text-[#4A453F]">TAP TO RIP OPEN</div>
+                   <div className="px-4 py-1 bg-black/10 rounded-full text-xs font-bold text-[#4A453F]">
+                     {isOpening ? 'OPENING...' : 'TAP TO RIP OPEN'}
+                   </div>
                 </div>
                 <div className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-2">
                   {[1, 10].map(count => (
                     <button
                       key={count}
-                      onClick={(e) => { e.stopPropagation(); setDrawCount(count); }}
+                      onClick={(e) => { e.stopPropagation(); setDrawCount(count as 1 | 10); }}
+                      disabled={isOpening}
                       className={`px-3 py-1 text-[10px] font-black rounded-full border ${
                         drawCount === count ? 'bg-[#4A453F] text-white border-[#4A453F]' : 'bg-white/80 text-[#4A453F] border-white/60'
                       }`}
@@ -241,6 +281,14 @@ const GachaReveal: React.FC<{ pack: GachaPack; sparks: number; onClose: () => vo
                     </button>
                   ))}
                 </div>
+                <div className="absolute inset-x-0 bottom-1 text-center text-[10px] font-bold text-[#4A453F]/70">
+                  Balance: {sparks} ✨
+                </div>
+                {errorText && (
+                  <div className="absolute inset-x-4 top-3 rounded-md bg-rose-100/90 px-2 py-1 text-[10px] font-bold text-rose-700">
+                    {errorText}
+                  </div>
+                )}
                 <div className="absolute top-0 inset-x-0 h-4 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+PHBhdGggZD0iTTAgMCBMNSAxMCAxMCAwIFoiIGZpbGw9InJnYmEoMCwwLDAsMC4xKSIvPjwvc3ZnPg==')] opacity-50" />
                 <div className="absolute bottom-0 inset-x-0 h-4 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+PHBhdGggZD0iTTAgMTAgTDUgMCAxMCAxMCBaIiBmaWxsPSJyZ2JhKDAsMCwwLDAuMSkiLz48L3N2Zz4=')] opacity-50" />
              </motion.div>
@@ -284,8 +332,18 @@ export const SupplyView: React.FC<{ sparks: number; meta: MetaData; onUpdateMeta
   const [activeCardIndex, setActiveCardIndex] = useState(1);
   const [showInventory, setShowInventory] = useState(false);
   const [openingPack, setOpeningPack] = useState<GachaPack | null>(null);
+  const [pendingMembership, setPendingMembership] = useState<MembershipTier | null>(null);
+  const [pendingProductId, setPendingProductId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeMembership = meta.activeMembership || 'none';
+
+  const setNoticeBriefly = (text: string) => {
+    setNotice(text);
+    window.setTimeout(() => {
+      setNotice((current) => (current === text ? null : current));
+    }, 2600);
+  };
 
   // Scroll Snap Detection
   const handleScroll = () => {
@@ -299,23 +357,68 @@ export const SupplyView: React.FC<{ sparks: number; meta: MetaData; onUpdateMeta
     }
   };
 
-  const handleSubscribe = (id: MembershipTier) => {
-    playSfx('SUCCESS');
-    onUpdateMeta({ activeMembership: id });
+  const handleSubscribe = async (id: MembershipTier, price: string) => {
+    if (pendingMembership) return;
+    if (id === activeMembership) {
+      setNoticeBriefly('当前会员已生效');
+      return;
+    }
+    try {
+      setPendingMembership(id);
+      const amountRmb = parseUsdToRmb(price);
+      const createResp = await createWebPaymentOrder({
+        productType: 'membership',
+        tier: toServerMembershipTier(id),
+        amountRmb,
+        channel: DEFAULT_WEB_CHANNEL,
+      });
+      const paidResp = await notifyWebPayment({ orderId: createResp.order.id, status: 'paid' });
+      onUpdateMeta(walletToMetaPatch(paidResp.wallet));
+      setNoticeBriefly(`${id.toUpperCase()} 已开通`);
+      playSfx('SUCCESS');
+    } catch (error) {
+      setNoticeBriefly(error instanceof Error ? error.message : '订阅失败');
+      playSfx('DAMAGE');
+    } finally {
+      setPendingMembership(null);
+    }
   };
 
-  const handleRefill = (p: Product) => {
-    playSfx('COIN');
-    if (p.sparkValue) onUpdateMeta({ sparks: sparks + p.sparkValue });
+  const handleRefill = async (p: Product) => {
+    if (!p.sparkValue || pendingProductId) return;
+    try {
+      setPendingProductId(p.id);
+      const createResp = await createWebPaymentOrder({
+        productType: 'sparks',
+        productId: `sparks_${p.id}`,
+        amountRmb: parseUsdToRmb(p.price),
+        sparks: p.sparkValue,
+        channel: DEFAULT_WEB_CHANNEL,
+      });
+      const paidResp = await notifyWebPayment({ orderId: createResp.order.id, status: 'paid' });
+      onUpdateMeta(walletToMetaPatch(paidResp.wallet));
+      playSfx('COIN');
+      setNoticeBriefly(`到账 +${p.sparkValue} ✨`);
+    } catch (error) {
+      setNoticeBriefly(error instanceof Error ? error.message : '支付失败');
+      playSfx('DAMAGE');
+    } finally {
+      setPendingProductId(null);
+    }
   };
 
   const handleGachaComplete = (stickers: Sticker[], cost: number) => {
-    const newInv = { ...meta.inventory };
-    stickers.forEach(s => {
-       newInv[s.id] = (newInv[s.id] || 0) + 1;
-    });
-    onUpdateMeta({ inventory: newInv, sparks: sparks - cost });
-    setOpeningPack(null);
+    setNoticeBriefly(`已抽取 ${stickers.length} 张，消耗 ${cost} ✨`);
+  };
+
+  const handleServerDraw = async (packId: string, count: 1 | 10) => {
+    const response = await drawGachaPack({ packId, count });
+    const mapped = response.results.map(mapStickerResult);
+    onUpdateMeta(walletToMetaPatch(response.wallet));
+    return {
+      stickers: mapped,
+      cost: response.cost,
+    };
   };
 
   const handleRecycle = (amount: number, ids: string[]) => {
@@ -392,10 +495,11 @@ export const SupplyView: React.FC<{ sparks: number; meta: MetaData; onUpdateMeta
                           {isActive && !isOwned && (
                              <motion.button 
                                initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-                               onClick={() => handleSubscribe(m.id as MembershipTier)}
+                               onClick={() => handleSubscribe(m.id as MembershipTier, m.price)}
+                               disabled={Boolean(pendingMembership)}
                                className={`absolute bottom-4 right-4 px-4 py-2 rounded-xl text-xs font-black shadow-lg active:scale-95 transition-transform ${m.theme.accent} text-white`}
                              >
-                                SUBSCRIBE
+                                {pendingMembership === m.id ? 'PROCESSING...' : 'SUBSCRIBE'}
                              </motion.button>
                           )}
                           
@@ -421,6 +525,7 @@ export const SupplyView: React.FC<{ sparks: number; meta: MetaData; onUpdateMeta
                  <button 
                    key={p.id}
                    onClick={() => handleRefill(p)}
+                   disabled={pendingProductId === p.id}
                    className="bg-white rounded-2xl border border-[#F1EDE4] shadow-sm p-3 flex flex-col items-center justify-end gap-2 relative overflow-hidden group active:scale-95 transition-transform h-36"
                  >
                     {p.tag && <div className="absolute top-0 inset-x-0 bg-[#A8E6CF] text-[#1A4D2E] text-[8px] font-black text-center py-0.5">{p.tag}</div>}
@@ -440,7 +545,9 @@ export const SupplyView: React.FC<{ sparks: number; meta: MetaData; onUpdateMeta
                     )}
                     
                     <div className="text-center w-full">
-                       <div className="text-[10px] font-black text-[#4A453F] leading-none mb-0.5">{p.sparkValue} ✨</div>
+                       <div className="text-[10px] font-black text-[#4A453F] leading-none mb-0.5">
+                         {pendingProductId === p.id ? 'Paying...' : `${p.sparkValue} ✨`}
+                       </div>
                        <div className="text-[9px] font-bold text-[#4A453F]/40">{p.price}</div>
                     </div>
                  </button>
@@ -458,7 +565,11 @@ export const SupplyView: React.FC<{ sparks: number; meta: MetaData; onUpdateMeta
            <div className="relative pt-4 px-2">
               <div className="grid grid-cols-3 gap-4 relative z-10 items-end pb-2">
                  {GACHA_PACKS.map(pack => (
-                    <div key={pack.id} className="flex flex-col items-center group cursor-pointer" onClick={() => { if(sparks >= pack.price) setOpeningPack(pack); else playSfx('DAMAGE'); }}>
+                    <div
+                      key={pack.id}
+                      className="flex flex-col items-center group cursor-pointer"
+                      onClick={() => { setOpeningPack(pack); }}
+                    >
                        <div 
                          className="w-full aspect-[3/4] rounded-lg shadow-md relative overflow-hidden transition-transform group-hover:-translate-y-2 duration-300"
                          style={{ background: pack.style.bg }}
@@ -490,7 +601,26 @@ export const SupplyView: React.FC<{ sparks: number; meta: MetaData; onUpdateMeta
           </motion.div>
         )}
         {openingPack && (
-           <GachaReveal pack={openingPack} sparks={sparks} onClose={() => setOpeningPack(null)} onComplete={handleGachaComplete} />
+           <GachaReveal
+             pack={openingPack}
+             sparks={sparks}
+             onClose={() => setOpeningPack(null)}
+             onComplete={handleGachaComplete}
+             onDraw={handleServerDraw}
+           />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {notice && (
+          <motion.div
+            initial={{ y: 24, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 24, opacity: 0 }}
+            className="fixed bottom-24 left-1/2 z-[260] -translate-x-1/2 rounded-2xl bg-[#4A453F] px-5 py-2 text-[11px] font-black uppercase tracking-wider text-white shadow-lg"
+          >
+            {notice}
+          </motion.div>
         )}
       </AnimatePresence>
 

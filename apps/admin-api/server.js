@@ -4,6 +4,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
+import { registerAuthRoutes } from './modules/auth.js';
+import { registerWalletRoutes } from './modules/wallet.js';
+import { registerAIRoutes } from './modules/ai.js';
+import { registerSocialRoutes } from './modules/social.js';
+import { registerStickerRoutes } from './modules/stickers.js';
+import { registerPaymentRoutes } from './modules/payment.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -180,6 +186,18 @@ function openInFileManager(absPath) {
 function deepClone(value) {
   return JSON.parse(JSON.stringify(value));
 }
+
+const routeContext = {
+  repoRoot: REPO_ROOT,
+  sanitizeSegment,
+};
+
+registerAuthRoutes(app, routeContext);
+registerWalletRoutes(app, routeContext);
+registerAIRoutes(app, routeContext);
+registerSocialRoutes(app, routeContext);
+registerStickerRoutes(app, routeContext);
+registerPaymentRoutes(app, routeContext);
 
 async function writeJson(absPath, value) {
   await fs.mkdir(path.dirname(absPath), { recursive: true });

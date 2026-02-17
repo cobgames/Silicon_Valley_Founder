@@ -154,6 +154,13 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
     setActiveProjectId(activeCard.projectId);
   };
 
+  const openPlatform = (tab: 'explore' | 'lounge' | 'dream' | 'supply' = 'explore') => {
+    const params = new URLSearchParams(window.location.search);
+    params.set('app', 'platform');
+    params.set('tab', tab);
+    window.location.assign(`${window.location.pathname}?${params.toString()}`);
+  };
+
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     clearError();
@@ -237,6 +244,19 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
           <p className="mt-3 text-xs text-slate-500">{activeCard.blurb}</p>
           <div className="mt-4 flex flex-col gap-3">
             <button className="life-theater-cta" onClick={handleEnterTheme}>进入该主题</button>
+            <button className="life-theater-cta-secondary" onClick={() => openPlatform('dream')}>
+              去创作中心
+            </button>
+            <div className="life-theater-launch-strip">
+              <div className="life-theater-launch-title">首发活动</div>
+              <p>新用户 1 次完整生成 + 2 张预览图免费</p>
+              <button
+                className="life-theater-launch-link"
+                onClick={() => openPlatform('supply')}
+              >
+                补给与会员入口
+              </button>
+            </div>
             <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
               <span>Swipe left/right to browse</span>
               <span>{activeIndex + 1}/{THEME_CARDS.length}</span>
@@ -337,9 +357,26 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
                     Close
                   </button>
                 </div>
-                <p className="text-sm text-slate-600">
-                  Placeholder panel. Content and purchase flow will be added here.
-                </p>
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                    <p className="text-xs font-black uppercase tracking-widest text-slate-500">Launch Benefit</p>
+                    <p className="mt-2 text-sm font-semibold text-slate-700">
+                      新用户可免费完成 1 次完整故事生成，并获得 2 张预览图。
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                    <p className="text-xs font-black uppercase tracking-widest text-slate-500">Payment Entry</p>
+                    <p className="mt-2 text-sm text-slate-700">
+                      H5/PC 支持微信与支付宝；iOS 客户端使用 IAP。
+                    </p>
+                  </div>
+                  <button
+                    className="life-theater-cta"
+                    onClick={() => openPlatform('supply')}
+                  >
+                    进入补给与会员
+                  </button>
+                </div>
               </div>
             ) : (
               // Settings 面板 - 包含用户认证

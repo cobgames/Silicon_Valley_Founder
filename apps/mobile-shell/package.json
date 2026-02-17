@@ -1,0 +1,20 @@
+{
+  "name": "project-sanctuary-mobile-shell",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build:web": "npm run build --prefix ../..",
+    "sync:ios": "npx cap sync ios",
+    "open:ios": "npx cap open ios",
+    "prepare:ios": "npm run build:web && npm run sync:ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "latest",
+    "@capacitor/ios": "latest",
+    "@capgo/capacitor-purchases": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "latest"
+  }
+}

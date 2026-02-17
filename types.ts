@@ -8,6 +8,11 @@ export type MembershipTier = 'none' | 'wanderer' | 'resident' | 'architect';
 export interface MetaData {
   coins: number;
   sparks: number;
+  freeQuota: {
+    storyPack: number;
+    previewImages: number;
+  };
+  walletVersion: number;
   unlockedRoles: string[];
   unlockedEndings: string[];
   unlockedRelics: string[];
@@ -16,8 +21,10 @@ export interface MetaData {
   preferredViewMode: 'grid' | 'stream';
   isMember?: boolean; 
   activeMembership?: MembershipTier;
+  membershipExpiresAt?: number | null;
   // Map of stickerId -> count
   inventory: Record<string, number>;
+  inventoryVersion: number;
   lastDailyGacha?: number;
 }
 
@@ -89,6 +96,11 @@ export interface LoungePost {
     style?: string;
   };
   placedStickers: PlacedSticker[];
+  echoesCount?: number;
+  likesCount?: number;
+  createdAt?: number;
+  updatedAt?: number;
+  visibility?: 'private' | 'public';
 }
 
 export interface Product {

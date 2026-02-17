@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:full": "sh -c 'npm run admin-api:dev & npm run dev'",
     "dev:lan": "vite --host 0.0.0.0 --port 8000",
     "build": "vite build",
     "preview": "vite preview",

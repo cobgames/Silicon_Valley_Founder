@@ -6,9 +6,10 @@ type Tab = 'explore' | 'lounge' | 'dream' | 'supply' | 'space';
 interface NavigationProps {
   activeTab: Tab;
   setActiveTab: (tab: Tab) => void;
+  variant?: 'mobile' | 'desktop';
 }
 
-export const Navigation: React.FC<NavigationProps> = ({ activeTab, setActiveTab }) => {
+export const Navigation: React.FC<NavigationProps> = ({ activeTab, setActiveTab, variant = 'mobile' }) => {
   const tabs: { id: Tab; icon: any; label: string }[] = [
     { id: 'explore', icon: Compass, label: 'Explore' },
     { id: 'lounge', icon: Coffee, label: 'Lounge' },
@@ -16,6 +17,28 @@ export const Navigation: React.FC<NavigationProps> = ({ activeTab, setActiveTab 
     { id: 'supply', icon: ShoppingBag, label: 'Supply' },
     { id: 'space', icon: Hexagon, label: 'Space' },
   ];
+
+  if (variant === 'desktop') {
+    return (
+      <nav className="platform-nav-desktop">
+        <div className="platform-nav-desktop-title">Workspace</div>
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`platform-nav-desktop-item ${isActive ? 'is-active' : ''}`}
+            >
+              <Icon size={18} strokeWidth={isActive ? 2.4 : 1.8} />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    );
+  }
 
   return (
     <nav className="flex-none h-20 nav-blur border-t border-black/5 px-4 flex items-center justify-around z-50 rounded-t-[2.5rem] relative">
