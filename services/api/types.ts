@@ -2,6 +2,17 @@ import type { LocaleCode } from '@/src/i18n/types';
 
 export type MembershipTier = 'none' | 'wanderer' | 'resident' | 'architect';
 
+export type EchoType = 'peaceful' | 'dreamy' | 'warm' | 'blue' | 'healing' | 'awe';
+
+export interface EchoBreakdown {
+  peaceful: number;
+  dreamy: number;
+  warm: number;
+  blue: number;
+  healing: number;
+  awe: number;
+}
+
 export interface WalletState {
   sparks: number;
   membership: MembershipTier;
@@ -92,17 +103,24 @@ export interface CommunityPost {
     style?: string;
     lora?: string;
   };
+  tags: string[];
   placedStickers: Array<{
     id: string;
     emoji: string;
     x: number;
     y: number;
   }>;
-  echoesCount?: number;
-  likesCount?: number;
-  createdAt?: number;
-  updatedAt?: number;
-  visibility?: string;
+  echoesCount: number;
+  echoBreakdown: EchoBreakdown;
+  giftCount: number;
+  likesCount: number;
+  createdAt: number;
+  updatedAt: number;
+  visibility: 'private' | 'public';
+  reviewState: 'pending' | 'approved' | 'rejected';
+  rankScore: number;
+  isFollowedAuthor: boolean;
+  isBlockedAuthor: boolean;
   releaseId?: string | null;
   artifactId?: string | null;
 }
@@ -110,7 +128,11 @@ export interface CommunityPost {
 export interface FeedResponse {
   ok: boolean;
   posts: CommunityPost[];
-  sort: 'latest' | 'hot';
+  tab: 'for_you' | 'following' | 'latest';
+  sort: 'latest' | 'hot' | 'for_you';
+  cursor: string;
+  nextCursor: string | null;
+  viewerContext?: Record<string, unknown>;
 }
 
 export interface PublishArtifactRequest {
@@ -126,9 +148,26 @@ export interface PublishArtifactResponse {
   wallet: WalletState;
 }
 
+export interface PublishEndingRequest {
+  projectId?: string;
+  seriesTitle: string;
+  endingId: string;
+  endingType: string;
+  endingTitle: string;
+  endingText: string;
+  coverImageUrl: string;
+}
+
+export interface PublishEndingResponse {
+  ok: boolean;
+  userId: string;
+  idempotent: boolean;
+  post: CommunityPost;
+}
+
 export interface EchoPostRequest {
   postId: string;
-  echoType: string;
+  echoType: EchoType;
 }
 
 export interface EchoPostResponse {
@@ -136,6 +175,11 @@ export interface EchoPostResponse {
   userId: string;
   post: CommunityPost;
   idempotent: boolean;
+  rateLimit: {
+    postHourRemaining: number;
+    dayRemaining: number;
+    resetAt: number;
+  };
 }
 
 export interface GiftStickerRequest {
@@ -149,6 +193,171 @@ export interface GiftStickerResponse {
   receiverId: string;
   post: CommunityPost;
   senderWallet: WalletState;
+  rateLimit: {
+    postHourRemaining: number;
+    dayRemaining: number;
+    resetAt: number;
+  };
+}
+
+export interface FollowResponse {
+  ok: boolean;
+  followerId: string;
+  targetUserId: string;
+  isFollowing: boolean;
+  idempotent: boolean;
+  counters: {
+    follower: {
+      followers: number;
+      following: number;
+      updatedAt: number;
+    };
+    target: {
+      followers: number;
+      following: number;
+      updatedAt: number;
+    };
+  };
+}
+
+export interface BlockResponse {
+  ok: boolean;
+  blockerId: string;
+  targetUserId: string;
+  isBlocked: boolean;
+  idempotent: boolean;
+}
+
+export interface ReportRequest {
+  postId?: string;
+  targetUserId?: string;
+  reason: string;
+  detail?: string;
+}
+
+export interface ReportResponse {
+  ok: boolean;
+  reporterId: string;
+  report: {
+    id: string;
+    reporterId: string;
+    postId: string | null;
+    targetUserId: string | null;
+    reason: string;
+    detail: string;
+    status: string;
+    createdAt: number;
+    updatedAt: number;
+  };
+  queueId: string;
+}
+
+export interface LoungeCreatorProfile {
+  userId: string;
+  userName: string;
+  userAvatar: string;
+  hiddenMode: boolean;
+  followers: number;
+  following: number;
+  totalPosts: number;
+  totalEchoes: number;
+  totalGifts: number;
+  xp: number;
+  level: string;
+  badges: string[];
+  isFollowing: boolean;
+  isBlocked: boolean;
+}
+
+export interface LoungeProfileResponse {
+  ok: boolean;
+  profile: LoungeCreatorProfile;
+}
+
+export interface LoungeProfilePostsResponse {
+  ok: boolean;
+  posts: CommunityPost[];
+  cursor: string;
+  nextCursor: string | null;
+}
+
+export interface NotificationItem {
+  id: string;
+  userId: string;
+  type: 'echo' | 'gift' | 'follow' | 'rank' | 'review_result' | 'report_result' | 'system';
+  title: string;
+  body: string;
+  payload: Record<string, unknown>;
+  read: boolean;
+  createdAt: number;
+}
+
+export interface NotificationsResponse {
+  ok: boolean;
+  userId: string;
+  unread: number;
+  items: NotificationItem[];
+  cursor: string;
+  nextCursor: string | null;
+}
+
+export interface NotificationReadResponse {
+  ok: boolean;
+  userId: string;
+  unread: number;
+  notificationId?: string;
+  updated?: number;
+}
+
+export interface LeaderboardEntry {
+  id: string;
+  rank: number;
+  score: number;
+  userId: string;
+  userName: string;
+  userAvatar: string;
+  title?: string;
+  imageUrl?: string;
+  postId?: string;
+  echoesCount?: number;
+  giftCount?: number;
+  likesCount?: number;
+  posts?: number;
+  echoes?: number;
+  gifts?: number;
+  likes?: number;
+  createdAt?: number;
+}
+
+export interface LeaderboardResponse {
+  ok: boolean;
+  type: 'works' | 'creators';
+  period: 'day' | 'week';
+  viewerId: string;
+  cursor: string;
+  nextCursor: string | null;
+  generatedAt: number;
+  entries: LeaderboardEntry[];
+}
+
+export interface PushTokenRequest {
+  token: string;
+  platform: 'ios' | 'web';
+  deviceId?: string;
+  locale?: LocaleCode;
+  appVersion?: string;
+}
+
+export interface PushTokenResponse {
+  ok: boolean;
+  userId: string;
+  tokenId?: string;
+  platform?: 'ios' | 'web';
+  removed?: number;
+  quietHours?: {
+    start: string;
+    end: string;
+  };
 }
 
 export interface DrawGachaRequest {

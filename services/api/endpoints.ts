@@ -2,6 +2,7 @@ import type { MetaData } from '../../types';
 import { apiRequest, makeIdempotencyKey } from './client';
 import { getRuntimeLocale } from '@/src/i18n/runtime';
 import type {
+  BlockResponse,
   CreateWebPaymentRequest,
   CreateWebPaymentResponse,
   DrawGachaRequest,
@@ -9,16 +10,28 @@ import type {
   EchoPostRequest,
   EchoPostResponse,
   FeedResponse,
+  FollowResponse,
   GiftStickerRequest,
   GiftStickerResponse,
+  LeaderboardResponse,
+  LoungeProfilePostsResponse,
+  LoungeProfileResponse,
   MintStickerRequest,
   MintStickerResponse,
+  NotificationReadResponse,
+  NotificationsResponse,
   NotifyWebPaymentRequest,
   NotifyWebPaymentResponse,
   PublishArtifactRequest,
   PublishArtifactResponse,
+  PublishEndingRequest,
+  PublishEndingResponse,
+  PushTokenRequest,
+  PushTokenResponse,
   RegenerateAssetRequest,
   RegenerateAssetResponse,
+  ReportRequest,
+  ReportResponse,
   StoriesResponse,
   StoryPackCreateRequest,
   StoryPackCreateResponse,
@@ -73,9 +86,24 @@ export async function regenerateAsset(input: RegenerateAssetRequest): Promise<Re
   });
 }
 
-export async function fetchCommunityFeed(sort: 'latest' | 'hot' = 'latest'): Promise<FeedResponse> {
-  const qs = new URLSearchParams({ sort }).toString();
-  return apiRequest<FeedResponse>(`/api/mobile/feed?${qs}`);
+export async function fetchCommunityFeed(options?: {
+  tab?: 'for_you' | 'following' | 'latest';
+  sort?: 'latest' | 'hot';
+  cursor?: string;
+  limit?: number;
+  viewerContext?: Record<string, unknown>;
+}): Promise<FeedResponse> {
+  const params = new URLSearchParams();
+  if (options?.tab) params.set('tab', options.tab);
+  if (options?.sort) params.set('sort', options.sort);
+  if (options?.cursor) params.set('cursor', options.cursor);
+  if (typeof options?.limit === 'number') params.set('limit', String(options.limit));
+  if (options?.viewerContext) {
+    params.set('viewerContext', JSON.stringify(options.viewerContext));
+  }
+  const qs = params.toString();
+  const path = qs ? `/api/mobile/feed?${qs}` : '/api/mobile/feed';
+  return apiRequest<FeedResponse>(path);
 }
 
 export async function fetchOfficialStories(): Promise<StoriesResponse> {
@@ -87,6 +115,14 @@ export async function publishArtifact(input: PublishArtifactRequest): Promise<Pu
     method: 'POST',
     body: input,
     idempotencyKey: makeIdempotencyKey('publish'),
+  });
+}
+
+export async function publishEndingToLounge(input: PublishEndingRequest): Promise<PublishEndingResponse> {
+  return apiRequest<PublishEndingResponse>('/api/mobile/lounge/publish-ending', {
+    method: 'POST',
+    body: input,
+    idempotencyKey: makeIdempotencyKey('publish_ending'),
   });
 }
 
@@ -102,6 +138,109 @@ export async function giftSticker(input: GiftStickerRequest): Promise<GiftSticke
     method: 'POST',
     body: input,
     idempotencyKey: makeIdempotencyKey('gift'),
+  });
+}
+
+export async function followAuthor(targetUserId: string): Promise<FollowResponse> {
+  return apiRequest<FollowResponse>('/api/mobile/social/follow', {
+    method: 'POST',
+    body: { targetUserId },
+  });
+}
+
+export async function unfollowAuthor(targetUserId: string): Promise<FollowResponse> {
+  return apiRequest<FollowResponse>('/api/mobile/social/unfollow', {
+    method: 'POST',
+    body: { targetUserId },
+  });
+}
+
+export async function blockAuthor(targetUserId: string): Promise<BlockResponse> {
+  return apiRequest<BlockResponse>('/api/mobile/social/block', {
+    method: 'POST',
+    body: { targetUserId },
+  });
+}
+
+export async function unblockAuthor(targetUserId: string): Promise<BlockResponse> {
+  return apiRequest<BlockResponse>('/api/mobile/social/unblock', {
+    method: 'POST',
+    body: { targetUserId },
+  });
+}
+
+export async function reportPost(input: ReportRequest): Promise<ReportResponse> {
+  return apiRequest<ReportResponse>('/api/mobile/social/report', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function fetchCreatorProfile(userId: string): Promise<LoungeProfileResponse> {
+  return apiRequest<LoungeProfileResponse>(`/api/mobile/lounge/profile/${encodeURIComponent(userId)}`);
+}
+
+export async function fetchCreatorPosts(
+  userId: string,
+  options?: { cursor?: string; limit?: number }
+): Promise<LoungeProfilePostsResponse> {
+  const params = new URLSearchParams();
+  if (options?.cursor) params.set('cursor', options.cursor);
+  if (typeof options?.limit === 'number') params.set('limit', String(options.limit));
+  const qs = params.toString();
+  const base = `/api/mobile/lounge/profile/${encodeURIComponent(userId)}/posts`;
+  return apiRequest<LoungeProfilePostsResponse>(qs ? `${base}?${qs}` : base);
+}
+
+export async function fetchNotifications(options?: { cursor?: string; limit?: number }): Promise<NotificationsResponse> {
+  const params = new URLSearchParams();
+  if (options?.cursor) params.set('cursor', options.cursor);
+  if (typeof options?.limit === 'number') params.set('limit', String(options.limit));
+  const qs = params.toString();
+  const path = qs ? `/api/mobile/notifications?${qs}` : '/api/mobile/notifications';
+  return apiRequest<NotificationsResponse>(path);
+}
+
+export async function markNotificationRead(notificationId: string): Promise<NotificationReadResponse> {
+  return apiRequest<NotificationReadResponse>('/api/mobile/notifications/read', {
+    method: 'POST',
+    body: { notificationId },
+  });
+}
+
+export async function markAllNotificationsRead(): Promise<NotificationReadResponse> {
+  return apiRequest<NotificationReadResponse>('/api/mobile/notifications/read-all', {
+    method: 'POST',
+  });
+}
+
+export async function fetchLeaderboard(options?: {
+  type?: 'works' | 'creators';
+  period?: 'day' | 'week';
+  cursor?: string;
+  limit?: number;
+}): Promise<LeaderboardResponse> {
+  const params = new URLSearchParams();
+  if (options?.type) params.set('type', options.type);
+  if (options?.period) params.set('period', options.period);
+  if (options?.cursor) params.set('cursor', options.cursor);
+  if (typeof options?.limit === 'number') params.set('limit', String(options.limit));
+  const qs = params.toString();
+  const path = qs ? `/api/mobile/leaderboard?${qs}` : '/api/mobile/leaderboard';
+  return apiRequest<LeaderboardResponse>(path);
+}
+
+export async function registerPushToken(input: PushTokenRequest): Promise<PushTokenResponse> {
+  return apiRequest<PushTokenResponse>('/api/mobile/push/register', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function unregisterPushToken(input: { token?: string; platform: 'ios' | 'web'; deviceId?: string }): Promise<PushTokenResponse> {
+  return apiRequest<PushTokenResponse>('/api/mobile/push/unregister', {
+    method: 'POST',
+    body: input,
   });
 }
 

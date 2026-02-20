@@ -10,6 +10,10 @@ import { registerAIRoutes } from './modules/ai.js';
 import { registerSocialRoutes } from './modules/social.js';
 import { registerStickerRoutes } from './modules/stickers.js';
 import { registerPaymentRoutes } from './modules/payment.js';
+import { registerNotificationRoutes } from './modules/notifications.js';
+import { registerModerationRoutes } from './modules/moderation.js';
+import { registerLeaderboardRoutes } from './modules/leaderboard.js';
+import { registerPushRoutes } from './modules/push.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -198,6 +202,10 @@ registerAIRoutes(app, routeContext);
 registerSocialRoutes(app, routeContext);
 registerStickerRoutes(app, routeContext);
 registerPaymentRoutes(app, routeContext);
+registerNotificationRoutes(app, routeContext);
+registerLeaderboardRoutes(app, routeContext);
+registerPushRoutes(app, routeContext);
+registerModerationRoutes(app, routeContext);
 
 async function writeJson(absPath, value) {
   await fs.mkdir(path.dirname(absPath), { recursive: true });

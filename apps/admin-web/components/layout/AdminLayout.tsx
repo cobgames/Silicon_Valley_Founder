@@ -46,6 +46,9 @@ import { BulkGenerateDialog } from './BulkGenerateDialog';
 import { LOCAL_PROMPT_COMPOSER_MODEL } from '../../services/localPromptComposer';
 import { useI18n } from '@/src/i18n/useI18n';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ReviewQueuePanel } from '../community/ReviewQueuePanel';
+import { ReportsPanel } from '../community/ReportsPanel';
+import { RecoConfigPanel } from '../community/RecoConfigPanel';
 
 type WorkspaceMode = 'studio' | 'assets';
 
@@ -89,6 +92,9 @@ export const AdminLayout: React.FC = () => {
   const [modelSettings, setModelSettings] = useState<ProjectModelSettings | null>(null);
   const [metrics, setMetrics] = useState<ProjectMetricsSummary | null>(null);
   const [metricsLoading, setMetricsLoading] = useState(false);
+  const [reviewQueueOpen, setReviewQueueOpen] = useState(false);
+  const [reportsOpen, setReportsOpen] = useState(false);
+  const [recoConfigOpen, setRecoConfigOpen] = useState(false);
   const [bulkDialogTarget, setBulkDialogTarget] = useState<BulkTarget | null>(null);
   const bulkProjectId = useBulkGenerationStore((s) => s.projectId);
   const bulkPhase = useBulkGenerationStore((s) => s.phase);
@@ -508,6 +514,15 @@ export const AdminLayout: React.FC = () => {
             <button className="admin-btn" onClick={() => setHistoryOpen(true)} disabled={!selectedProjectId}>
               {t('admin.publishHistory')}
             </button>
+            <button className="admin-btn" onClick={() => setReviewQueueOpen(true)}>
+              {t('admin.community.reviewQueue')}
+            </button>
+            <button className="admin-btn" onClick={() => setReportsOpen(true)}>
+              {t('admin.community.reports')}
+            </button>
+            <button className="admin-btn" onClick={() => setRecoConfigOpen(true)}>
+              {t('admin.community.recoConfig')}
+            </button>
             <button className="admin-btn" onClick={handleRunGate}>
               {t('admin.publishGate')}
             </button>
@@ -726,6 +741,18 @@ export const AdminLayout: React.FC = () => {
         projectId={selectedProjectId}
         onClose={() => setSettingsOpen(false)}
         onSaved={handleSettingsSaved}
+      />
+      <ReviewQueuePanel
+        open={reviewQueueOpen}
+        onClose={() => setReviewQueueOpen(false)}
+      />
+      <ReportsPanel
+        open={reportsOpen}
+        onClose={() => setReportsOpen(false)}
+      />
+      <RecoConfigPanel
+        open={recoConfigOpen}
+        onClose={() => setRecoConfigOpen(false)}
       />
     </div>
   );

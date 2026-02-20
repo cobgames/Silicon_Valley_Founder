@@ -95,12 +95,28 @@ export interface LoungePost {
     lora?: string;
     style?: string;
   };
+  tags?: string[];
   placedStickers: PlacedSticker[];
   echoesCount?: number;
+  echoBreakdown?: {
+    peaceful: number;
+    dreamy: number;
+    warm: number;
+    blue: number;
+    healing: number;
+    awe: number;
+  };
+  giftCount?: number;
   likesCount?: number;
   createdAt?: number;
   updatedAt?: number;
   visibility?: 'private' | 'public';
+  reviewState?: 'pending' | 'approved' | 'rejected';
+  rankScore?: number;
+  isFollowedAuthor?: boolean;
+  isBlockedAuthor?: boolean;
+  releaseId?: string | null;
+  artifactId?: string | null;
 }
 
 export interface Product {

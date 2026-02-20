@@ -14,6 +14,7 @@ import { useUserStore } from '../../src/stores/userStore';
 import { fetchWallet, walletToMetaPatch } from '../../services/api/endpoints';
 import { useI18n } from '../../src/i18n/useI18n';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { registerWebPushIfPossible } from '../../services/push/webPushBridge';
 
 type PlatformTab = 'explore' | 'lounge' | 'dream' | 'supply' | 'space';
 
@@ -71,6 +72,11 @@ export const PlatformRouter: React.FC = () => {
       cancelled = true;
     };
   }, [user?.id, updateMeta]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    registerWebPushIfPossible();
+  }, [user?.id]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

@@ -13,19 +13,28 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [notice, setNotice] = useState<string | null>(null);
   const { signIn, signUp, isLoading, error, clearError } = useUserStore();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     clearError();
+    setNotice(null);
 
     try {
       if (mode === 'signin') {
         await signIn(email, password);
+        onClose();
       } else {
-        await signUp(email, password);
+        const result = await signUp(email, password);
+        if (result.requiresEmailConfirmation) {
+          setNotice(t('auth.verifyEmailNotice'));
+          setMode('signin');
+          setPassword('');
+          return;
+        }
+        onClose();
       }
-      onClose();
     } catch (error) {
       // 错误已经在 store 中处理
       console.error('认证失败:', error);
@@ -50,6 +59,11 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
         {error && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
             {error}
+          </div>
+        )}
+        {notice && (
+          <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-700 text-sm">
+            {notice}
           </div>
         )}
 
@@ -102,7 +116,10 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
             <>
               {t('auth.needAccount')}
               <button
-                onClick={() => setMode('signup')}
+                onClick={() => {
+                  setNotice(null);
+                  setMode('signup');
+                }}
                 className="text-blue-600 hover:underline ml-1"
                 disabled={isLoading}
               >
@@ -113,7 +130,10 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
             <>
               {t('auth.haveAccount')}
               <button
-                onClick={() => setMode('signin')}
+                onClick={() => {
+                  setNotice(null);
+                  setMode('signin');
+                }}
                 className="text-blue-600 hover:underline ml-1"
                 disabled={isLoading}
               >

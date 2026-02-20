@@ -30,6 +30,10 @@ function defaultWallet() {
 function defaultUser(userId) {
   return {
     userId,
+    displayName: `creator_${String(userId).slice(0, 6)}`,
+    avatar: '',
+    hiddenMode: false,
+    strikes: 0,
     createdAt: nowTs(),
     updatedAt: nowTs(),
     wallet: defaultWallet(),
@@ -38,13 +42,58 @@ function defaultUser(userId) {
 
 function defaultDb() {
   return {
-    schemaVersion: '1.0',
+    schemaVersion: '1.1',
     users: {},
     drafts: {},
     posts: {},
     interactions: {
       echoes: {},
       gifts: {},
+      likes: {},
+      counters: {},
+      rate: {},
+    },
+    relations: {
+      follows: {},
+      blocks: {},
+      counters: {},
+      followRate: {},
+    },
+    notifications: {
+      items: {},
+      readState: {},
+    },
+    moderation: {
+      queue: {},
+      actions: {},
+      userRisk: {},
+      recoConfig: {
+        forYouWeights: {
+          echo: 0.35,
+          gift: 0.25,
+          affinity: 0.15,
+          freshness: 0.15,
+          style: 0.1,
+        },
+        familiarityRatio: 0.8,
+        exploreRatio: 0.2,
+        freshnessDecayK: 1.2,
+      },
+    },
+    reports: {
+      items: {},
+      actions: {},
+    },
+    push: {
+      tokens: {},
+    },
+    growth: {
+      userXp: {},
+      badges: {},
+      logs: {},
+    },
+    leaderboard: {
+      snapshots: {},
     },
     payments: {
       orders: {},
@@ -58,6 +107,72 @@ function defaultDb() {
 
 let cache = null;
 let cacheFilePath = '';
+
+function ensureDbShape(db) {
+  if (!db || typeof db !== 'object') return defaultDb();
+  db.schemaVersion = String(db.schemaVersion || '1.1');
+  db.users = db.users && typeof db.users === 'object' ? db.users : {};
+  db.drafts = db.drafts && typeof db.drafts === 'object' ? db.drafts : {};
+  db.posts = db.posts && typeof db.posts === 'object' ? db.posts : {};
+  db.idempotency = db.idempotency && typeof db.idempotency === 'object' ? db.idempotency : {};
+  db.payments = db.payments && typeof db.payments === 'object' ? db.payments : { orders: {} };
+  db.payments.orders = db.payments.orders && typeof db.payments.orders === 'object' ? db.payments.orders : {};
+  db.iap = db.iap && typeof db.iap === 'object' ? db.iap : { orders: {} };
+  db.iap.orders = db.iap.orders && typeof db.iap.orders === 'object' ? db.iap.orders : {};
+
+  db.interactions = db.interactions && typeof db.interactions === 'object'
+    ? db.interactions
+    : { echoes: {}, gifts: {}, likes: {}, counters: {}, rate: {} };
+  db.interactions.echoes = db.interactions.echoes && typeof db.interactions.echoes === 'object' ? db.interactions.echoes : {};
+  db.interactions.gifts = db.interactions.gifts && typeof db.interactions.gifts === 'object' ? db.interactions.gifts : {};
+  db.interactions.likes = db.interactions.likes && typeof db.interactions.likes === 'object' ? db.interactions.likes : {};
+  db.interactions.counters = db.interactions.counters && typeof db.interactions.counters === 'object' ? db.interactions.counters : {};
+  db.interactions.rate = db.interactions.rate && typeof db.interactions.rate === 'object' ? db.interactions.rate : {};
+
+  db.relations = db.relations && typeof db.relations === 'object'
+    ? db.relations
+    : { follows: {}, blocks: {}, counters: {}, followRate: {} };
+  db.relations.follows = db.relations.follows && typeof db.relations.follows === 'object' ? db.relations.follows : {};
+  db.relations.blocks = db.relations.blocks && typeof db.relations.blocks === 'object' ? db.relations.blocks : {};
+  db.relations.counters = db.relations.counters && typeof db.relations.counters === 'object' ? db.relations.counters : {};
+  db.relations.followRate = db.relations.followRate && typeof db.relations.followRate === 'object' ? db.relations.followRate : {};
+
+  db.notifications = db.notifications && typeof db.notifications === 'object'
+    ? db.notifications
+    : { items: {}, readState: {} };
+  db.notifications.items = db.notifications.items && typeof db.notifications.items === 'object' ? db.notifications.items : {};
+  db.notifications.readState = db.notifications.readState && typeof db.notifications.readState === 'object' ? db.notifications.readState : {};
+
+  db.moderation = db.moderation && typeof db.moderation === 'object'
+    ? db.moderation
+    : { queue: {}, actions: {}, userRisk: {}, recoConfig: {} };
+  db.moderation.queue = db.moderation.queue && typeof db.moderation.queue === 'object' ? db.moderation.queue : {};
+  db.moderation.actions = db.moderation.actions && typeof db.moderation.actions === 'object' ? db.moderation.actions : {};
+  db.moderation.userRisk = db.moderation.userRisk && typeof db.moderation.userRisk === 'object' ? db.moderation.userRisk : {};
+  db.moderation.recoConfig = db.moderation.recoConfig && typeof db.moderation.recoConfig === 'object'
+    ? db.moderation.recoConfig
+    : deepClone(defaultDb().moderation.recoConfig);
+  db.moderation.recoConfig.forYouWeights = db.moderation.recoConfig.forYouWeights && typeof db.moderation.recoConfig.forYouWeights === 'object'
+    ? db.moderation.recoConfig.forYouWeights
+    : deepClone(defaultDb().moderation.recoConfig.forYouWeights);
+
+  db.reports = db.reports && typeof db.reports === 'object' ? db.reports : { items: {}, actions: {} };
+  db.reports.items = db.reports.items && typeof db.reports.items === 'object' ? db.reports.items : {};
+  db.reports.actions = db.reports.actions && typeof db.reports.actions === 'object' ? db.reports.actions : {};
+
+  db.push = db.push && typeof db.push === 'object' ? db.push : { tokens: {} };
+  db.push.tokens = db.push.tokens && typeof db.push.tokens === 'object' ? db.push.tokens : {};
+
+  db.growth = db.growth && typeof db.growth === 'object' ? db.growth : { userXp: {}, badges: {}, logs: {} };
+  db.growth.userXp = db.growth.userXp && typeof db.growth.userXp === 'object' ? db.growth.userXp : {};
+  db.growth.badges = db.growth.badges && typeof db.growth.badges === 'object' ? db.growth.badges : {};
+  db.growth.logs = db.growth.logs && typeof db.growth.logs === 'object' ? db.growth.logs : {};
+
+  db.leaderboard = db.leaderboard && typeof db.leaderboard === 'object' ? db.leaderboard : { snapshots: {} };
+  db.leaderboard.snapshots = db.leaderboard.snapshots && typeof db.leaderboard.snapshots === 'object' ? db.leaderboard.snapshots : {};
+
+  return db;
+}
 
 function getStoreFilePath(repoRoot) {
   return path.join(repoRoot, STORE_FILE);
@@ -73,12 +188,12 @@ async function ensureLoaded(repoRoot) {
   try {
     const raw = await fs.readFile(filePath, 'utf8');
     const parsed = JSON.parse(raw);
-    cache = {
+    cache = ensureDbShape({
       ...defaultDb(),
       ...(parsed && typeof parsed === 'object' ? parsed : {}),
-    };
+    });
   } catch {
-    cache = defaultDb();
+    cache = ensureDbShape(defaultDb());
   }
 }
 
@@ -108,6 +223,10 @@ export function ensureUserRecord(db, userId) {
     db.users[id] = defaultUser(id);
   }
   const user = db.users[id];
+  if (!user.displayName) user.displayName = `creator_${id.slice(0, 6)}`;
+  if (typeof user.avatar !== 'string') user.avatar = '';
+  if (typeof user.hiddenMode !== 'boolean') user.hiddenMode = false;
+  if (!Number.isFinite(Number(user.strikes))) user.strikes = 0;
   if (!user.wallet || typeof user.wallet !== 'object') {
     user.wallet = defaultWallet();
   }
