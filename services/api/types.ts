@@ -1,3 +1,5 @@
+import type { LocaleCode } from '@/src/i18n/types';
+
 export type MembershipTier = 'none' | 'wanderer' | 'resident' | 'architect';
 
 export interface WalletState {
@@ -24,6 +26,7 @@ export interface StoryPackCreateRequest {
   title: string;
   intent: string;
   style: string;
+  locale?: LocaleCode;
 }
 
 export interface StoryPackCreateResponse {
@@ -59,6 +62,7 @@ export interface RegenerateAssetRequest {
     | 'ending_image'
     | 'role_image';
   assetId?: string;
+  locale?: LocaleCode;
 }
 
 export interface RegenerateAssetResponse {

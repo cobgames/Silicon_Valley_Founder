@@ -44,6 +44,8 @@ import {
 } from '../../stores/bulkGenerationStore';
 import { BulkGenerateDialog } from './BulkGenerateDialog';
 import { LOCAL_PROMPT_COMPOSER_MODEL } from '../../services/localPromptComposer';
+import { useI18n } from '@/src/i18n/useI18n';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 type WorkspaceMode = 'studio' | 'assets';
 
@@ -67,6 +69,7 @@ function isProjectModelSettings(value: unknown): value is ProjectModelSettings {
 }
 
 export const AdminLayout: React.FC = () => {
+  const { t, formatNumber } = useI18n();
   const selectedProjectId = useAdminStore((s) => s.selectedProjectId);
   const projectData = useAdminStore((s) => s.projectData);
   const projects = useAdminStore((s) => s.projects);
@@ -190,7 +193,7 @@ export const AdminLayout: React.FC = () => {
     }
     setGateReport(snapshot.gateReport);
     setHistoryOpen(false);
-    window.alert(`已回滚到快照 ${snapshot.id}。`);
+    window.alert(t('admin.alert.rollbackSnapshot', { id: snapshot.id }, `Rolled back to snapshot ${snapshot.id}.`));
   };
 
   const handleExportSnapshots = () => {
@@ -210,7 +213,13 @@ export const AdminLayout: React.FC = () => {
     const raw = await file.text();
     const result = importPublishSnapshotsJSON(raw, { projectId: selectedProjectId });
     setSnapshots(listPublishSnapshots(selectedProjectId));
-    window.alert(`导入完成：新增 ${result.imported}，跳过 ${result.skipped}`);
+    window.alert(
+      t(
+        'admin.alert.importSnapshotsResult',
+        { imported: result.imported, skipped: result.skipped },
+        `Import completed: added ${result.imported}, skipped ${result.skipped}.`
+      )
+    );
   };
 
   const refreshDiskSnapshots = async () => {
@@ -221,7 +230,7 @@ export const AdminLayout: React.FC = () => {
       setCurrentDiskSnapshotId(disk.currentSnapshotId);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      window.alert(`读取磁盘快照失败：${message}`);
+      window.alert(t('admin.alert.loadDiskSnapshotsFailed', { message }, `Failed to read disk snapshots: ${message}`));
     }
   };
 
@@ -230,10 +239,10 @@ export const AdminLayout: React.FC = () => {
     try {
       await setCurrentDiskSnapshot(selectedProjectId, snapshotId);
       await refreshDiskSnapshots();
-      window.alert(`已切换运行快照：${snapshotId}`);
+      window.alert(t('admin.alert.setCurrentSnapshotSuccess', { snapshotId }, `Runtime snapshot switched: ${snapshotId}`));
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      window.alert(`切换运行快照失败：${message}`);
+      window.alert(t('admin.alert.setCurrentSnapshotFailed', { message }, `Failed to switch runtime snapshot: ${message}`));
     }
   };
 
@@ -242,10 +251,10 @@ export const AdminLayout: React.FC = () => {
     try {
       await rollbackToCanonical(selectedProjectId);
       await refreshDiskSnapshots();
-      window.alert(`已回退到 Canonical：${selectedProjectId}`);
+      window.alert(t('admin.alert.rollbackCanonicalSuccess', { projectId: selectedProjectId }, `Rolled back to canonical: ${selectedProjectId}`));
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      window.alert(`回退 Canonical 失败：${message}`);
+      window.alert(t('admin.alert.rollbackCanonicalFailed', { message }, `Failed to rollback canonical: ${message}`));
     }
   };
 
@@ -280,12 +289,21 @@ export const AdminLayout: React.FC = () => {
       .then((result) => {
         refreshDiskSnapshots();
         window.alert(
-          `项目已发布。\n快照: ${snapshot.id}\n磁盘快照: ${result.snapshotId}\nmanifest: ${result.manifestPath}\ncanonical: ${result.canonicalRoot}`
+          t(
+            'admin.alert.publishSuccess',
+            {
+              snapshotId: snapshot.id,
+              diskSnapshotId: result.snapshotId,
+              manifestPath: result.manifestPath,
+              canonicalRoot: result.canonicalRoot,
+            },
+            `Published.\nSnapshot: ${snapshot.id}\nDisk Snapshot: ${result.snapshotId}\nmanifest: ${result.manifestPath}\ncanonical: ${result.canonicalRoot}`
+          )
         );
       })
       .catch((error) => {
         const message = error instanceof Error ? error.message : String(error);
-        window.alert(`本地快照已保存（${snapshot.id}），但写盘发布失败：${message}`);
+        window.alert(t('admin.alert.publishDiskFailed', { snapshotId: snapshot.id, message }, `Saved local snapshot (${snapshot.id}), but disk publish failed: ${message}`));
       });
   };
 
@@ -310,9 +328,9 @@ export const AdminLayout: React.FC = () => {
     selectProject(result.projectId);
     setWorkspace('assets');
     if (result.renamed) {
-      window.alert(`项目包导入成功，因重名已重命名为 ${result.projectId}`);
+      window.alert(t('admin.alert.importPackageRenamed', { projectId: result.projectId }, `Imported successfully, renamed to ${result.projectId}.`));
     } else {
-      window.alert(`项目包导入成功：${result.projectId}`);
+      window.alert(t('admin.alert.importPackageSuccess', { projectId: result.projectId }, `Imported successfully: ${result.projectId}.`));
     }
   };
 
@@ -325,10 +343,10 @@ export const AdminLayout: React.FC = () => {
   const successRate = metrics ? `${(metrics.successRate * 100).toFixed(1)}%` : '--';
   const billingStatus = metrics?.billingStatus || 'unconfigured';
   const billingStatusLabel = billingStatus === 'live'
-    ? `账单源: ${metrics?.billingSource || 'api'}`
+    ? t('admin.billing.live', { source: metrics?.billingSource || 'api' }, `Billing source: ${metrics?.billingSource || 'api'}`)
     : billingStatus === 'error'
-      ? `账单异常: ${metrics?.billingErrorMessage || 'unknown'}`
-      : '账单未接入';
+      ? t('admin.billing.error', { message: metrics?.billingErrorMessage || 'unknown' }, `Billing error: ${metrics?.billingErrorMessage || 'unknown'}`)
+      : t('admin.billing.unconfigured', undefined, 'Billing not configured');
 
   const handleSettingsSaved = (settings: ProjectModelSettings) => {
     setModelSettings(settings);
@@ -364,10 +382,16 @@ export const AdminLayout: React.FC = () => {
     try {
       const content = getPgcSeriesContent(studioProjectId);
       upsertProjectContent(studioProjectId, content);
-      window.alert(`已注册项目：${studioProjectId}。可在顶部项目选择器切换并进入 Assets 微调素材。`);
+      window.alert(
+        t(
+          'admin.alert.studioProjectRegistered',
+          { projectId: studioProjectId },
+          `Registered project: ${studioProjectId}. You can select it from the top picker and tune assets in Assets workspace.`
+        )
+      );
     } catch (error) {
       console.error('[AdminLayout] Failed to mount studio runtime project into assets:', error);
-      window.alert(`项目已注册但挂载到 Assets 失败：${studioProjectId}`);
+      window.alert(t('admin.alert.studioProjectMountFailed', { projectId: studioProjectId }, `Project registered but failed to mount into Assets: ${studioProjectId}`));
     }
   };
 
@@ -376,12 +400,12 @@ export const AdminLayout: React.FC = () => {
   const bulkProcessed = bulkCompleted + bulkFailed;
   const bulkProgress = bulkQueued > 0 ? Math.min(100, Math.round((bulkProcessed / bulkQueued) * 100)) : 0;
   const bulkPhaseLabelMap: Record<string, string> = {
-    idle: '空闲',
-    planning: '扫描中',
-    running: '执行中',
-    completed: '已完成',
-    cancelled: '已取消',
-    error: '异常',
+    idle: t('admin.bulk.phase.idle', undefined, 'Idle'),
+    planning: t('admin.bulk.phase.planning', undefined, 'Planning'),
+    running: t('admin.bulk.phase.running', undefined, 'Running'),
+    completed: t('admin.bulk.phase.completed', undefined, 'Completed'),
+    cancelled: t('admin.bulk.phase.cancelled', undefined, 'Cancelled'),
+    error: t('admin.bulk.phase.error', undefined, 'Error'),
   };
   const bulkPhaseLabel = bulkPhaseLabelMap[bulkPhase] || bulkPhase;
   const bulkStatusClass =
@@ -396,13 +420,13 @@ export const AdminLayout: React.FC = () => {
   const bulkTargetLabel = (target: BulkTarget): string => {
     switch (target) {
       case 'roles':
-        return '角色';
+        return t('admin.sidebar.roles');
       case 'cards':
-        return '卡牌';
+        return t('admin.sidebar.cards');
       case 'endings':
-        return '结局';
+        return t('admin.sidebar.endings');
       case 'stats':
-        return '四维图标';
+        return t('admin.sidebar.stats');
     }
   };
 
@@ -424,20 +448,21 @@ export const AdminLayout: React.FC = () => {
       {/* Top bar */}
       <div className="admin-topbar">
         <div className="admin-topbar-main">
-          <span className="admin-topbar-title">Admin Control Tower</span>
+          <span className="admin-topbar-title">{t('admin.title')}</span>
           <div className="admin-topbar-controls">
+            <LanguageSwitcher compact />
             <div className="admin-workspace-switch">
               <button
                 className={`admin-workspace-btn ${workspace === 'studio' ? 'active' : ''}`}
                 onClick={() => setWorkspace('studio')}
               >
-                Studio
+                {t('admin.workspace.studio')}
               </button>
               <button
                 className={`admin-workspace-btn ${workspace === 'assets' ? 'active' : ''}`}
                 onClick={() => setWorkspace('assets')}
               >
-                Assets
+                {t('admin.workspace.assets')}
               </button>
             </div>
             <select
@@ -457,10 +482,10 @@ export const AdminLayout: React.FC = () => {
               </span>
             )}
             <button className="admin-btn" onClick={() => setSettingsOpen(true)} disabled={!selectedProjectId}>
-              模型设置
+              {t('admin.modelSettings')}
             </button>
             <button className="admin-btn" onClick={handleExportProjectPackage} disabled={!selectedProjectId || !projectData[selectedProjectId]}>
-              导出项目包
+              {t('admin.exportPackage')}
             </button>
             <button
               className="admin-btn"
@@ -472,79 +497,81 @@ export const AdminLayout: React.FC = () => {
                   const file = input.files?.[0];
                   if (file) handleImportProjectPackage(file).catch((error) => {
                     const message = error instanceof Error ? error.message : String(error);
-                    window.alert(`导入失败：${message}`);
+                    window.alert(t('admin.alert.importFailed', { message }, `Import failed: ${message}`));
                   });
                 };
                 input.click();
               }}
             >
-              导入项目包
+              {t('admin.importPackage')}
             </button>
             <button className="admin-btn" onClick={() => setHistoryOpen(true)} disabled={!selectedProjectId}>
-              发布历史
+              {t('admin.publishHistory')}
             </button>
             <button className="admin-btn" onClick={handleRunGate}>
-              发布门禁
+              {t('admin.publishGate')}
             </button>
             <button
               className="admin-btn primary"
               onClick={handlePublish}
               disabled={!selectedProjectId || gateReport?.projectId !== selectedProjectId || !gateReport.pass}
-              title={gateReport?.projectId === selectedProjectId && gateReport.pass ? '门禁已通过' : '请先通过门禁检查'}
+              title={gateReport?.projectId === selectedProjectId && gateReport.pass
+                ? t('admin.publish.ready', undefined, 'Gate passed')
+                : t('admin.publish.needGate', undefined, 'Run publish gate first')}
             >
-              发布
+              {t('admin.publish')}
             </button>
             <button
               className="admin-btn"
               onClick={() => openBulkDialog('roles')}
               disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
               title={workspace !== 'assets'
-                ? '请切换到 Assets 工作区'
+                ? t('admin.workspace.switchToAssets', undefined, 'Switch to Assets workspace')
                 : bulkBlockedByOtherProject
-                  ? `正在处理项目 ${bulkProjectId}`
-                  : '批量生成角色 avatar/background'}
+                  ? t('admin.bulk.processingProject', { projectId: bulkProjectId || '' }, `Processing project ${bulkProjectId}`)
+                  : t('admin.bulk.rolesHint', undefined, 'Bulk generate role avatar/background')}
             >
-              批量生成角色
+              {t('admin.bulk.roles')}
             </button>
             <button
               className="admin-btn"
               onClick={() => openBulkDialog('cards')}
               disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
               title={workspace !== 'assets'
-                ? '请切换到 Assets 工作区'
+                ? t('admin.workspace.switchToAssets', undefined, 'Switch to Assets workspace')
                 : bulkBlockedByOtherProject
-                  ? `正在处理项目 ${bulkProjectId}`
-                  : '批量生成卡牌素材'}
+                  ? t('admin.bulk.processingProject', { projectId: bulkProjectId || '' }, `Processing project ${bulkProjectId}`)
+                  : t('admin.bulk.cardsHint', undefined, 'Bulk generate card assets')}
             >
-              批量生成卡牌
+              {t('admin.bulk.cards')}
             </button>
             <button
               className="admin-btn"
               onClick={() => openBulkDialog('endings')}
               disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
               title={workspace !== 'assets'
-                ? '请切换到 Assets 工作区'
+                ? t('admin.workspace.switchToAssets', undefined, 'Switch to Assets workspace')
                 : bulkBlockedByOtherProject
-                  ? `正在处理项目 ${bulkProjectId}`
-                  : '批量生成结局素材'}
+                  ? t('admin.bulk.processingProject', { projectId: bulkProjectId || '' }, `Processing project ${bulkProjectId}`)
+                  : t('admin.bulk.endingsHint', undefined, 'Bulk generate ending assets')}
             >
-              批量生成结局
+              {t('admin.bulk.endings')}
             </button>
             <button
               className="admin-btn"
               onClick={() => openBulkDialog('stats')}
               disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
               title={workspace !== 'assets'
-                ? '请切换到 Assets 工作区'
+                ? t('admin.workspace.switchToAssets', undefined, 'Switch to Assets workspace')
                 : bulkBlockedByOtherProject
-                  ? `正在处理项目 ${bulkProjectId}`
-                  : '批量生成四维图标'}
+                  ? t('admin.bulk.processingProject', { projectId: bulkProjectId || '' }, `Processing project ${bulkProjectId}`)
+                  : t('admin.bulk.statsHint', undefined, 'Bulk generate stat icons')}
             >
-              批量生成四维图标
+              {t('admin.bulk.stats')}
             </button>
-            <span className="admin-badge yellow">Coins: ${coins}</span>
-            <button className="admin-btn" onClick={() => addCoins(100)}>+100 Coins</button>
-            <button className="admin-btn" onClick={() => addCoins(1000)}>+1000 Coins</button>
+            <span className="admin-badge yellow">{t('admin.coins')}: {formatNumber(coins)}</span>
+            <button className="admin-btn" onClick={() => addCoins(100)}>{t('admin.add100')}</button>
+            <button className="admin-btn" onClick={() => addCoins(1000)}>{t('admin.add1000')}</button>
           </div>
         </div>
         <div className="admin-topbar-meta">
@@ -582,60 +609,60 @@ export const AdminLayout: React.FC = () => {
           </label>
           <div className="admin-top-metrics">
             <div className="admin-metric-card">
-              <span className="admin-metric-label">失败率</span>
+              <span className="admin-metric-label">{t('admin.metric.failureRate', undefined, 'Failure Rate')}</span>
               <span className="admin-metric-value">{failureRate}</span>
             </div>
             <div className="admin-metric-card">
-              <span className="admin-metric-label">平均时延</span>
+              <span className="admin-metric-label">{t('admin.metric.avgLatency', undefined, 'Avg Latency')}</span>
               <span className="admin-metric-value">{avgLatency}</span>
             </div>
             <div className="admin-metric-card">
-              <span className="admin-metric-label">P95时延</span>
+              <span className="admin-metric-label">{t('admin.metric.p95Latency', undefined, 'P95 Latency')}</span>
               <span className="admin-metric-value">{p95Latency}</span>
             </div>
             <div className="admin-metric-card">
-              <span className="admin-metric-label">总成本</span>
+              <span className="admin-metric-label">{t('admin.metric.totalCost', undefined, 'Total Cost')}</span>
               <span className="admin-metric-value">{totalCost}</span>
             </div>
             <div className="admin-metric-card">
-              <span className="admin-metric-label">成功率</span>
+              <span className="admin-metric-label">{t('admin.metric.successRate', undefined, 'Success Rate')}</span>
               <span className="admin-metric-value">{successRate}</span>
             </div>
             <span className={`admin-badge ${billingStatus === 'live' ? 'green' : billingStatus === 'error' ? 'red' : 'yellow'}`}>
               {billingStatusLabel}
             </span>
-            {metricsLoading && <span className="admin-badge">加载中</span>}
+            {metricsLoading && <span className="admin-badge">{t('common.loading')}</span>}
           </div>
         </div>
         {bulkForSelectedProject && bulkPhase !== 'idle' && (
           <div className={`admin-bulk-progress ${bulkStatusClass}`}>
             <div className="admin-bulk-progress-head">
               <span className="admin-badge blue">
-                批量素材
+                {t('admin.bulk.materials', undefined, 'Bulk Assets')}
               </span>
               <span>
-                状态：{bulkPhaseLabel}
+                {t('admin.bulk.status', undefined, 'Status')}: {bulkPhaseLabel}
               </span>
               <span>
-                进度：{bulkProcessed}/{bulkQueued}
+                {t('admin.bulk.progress', undefined, 'Progress')}: {bulkProcessed}/{bulkQueued}
               </span>
               <span>
-                成功 {bulkCompleted} / 失败 {bulkFailed} / 跳过 {bulkSkipped}
+                {t('admin.bulk.resultSummary', { success: bulkCompleted, failed: bulkFailed, skipped: bulkSkipped }, `Success ${bulkCompleted} / Failed ${bulkFailed} / Skipped ${bulkSkipped}`)}
               </span>
               {bulkLastOptions && (
                 <span>
-                  策略：{bulkTargetLabel(bulkLastOptions.target)} / {bulkLastOptions.selection === 'all' ? '全部重生成' : '仅未激活'} / {bulkLastOptions.mode === 'batch' ? 'Batch' : '在线'}
+                  {t('admin.bulk.strategy', undefined, 'Strategy')}: {bulkTargetLabel(bulkLastOptions.target)} / {bulkLastOptions.selection === 'all' ? t('admin.bulk.selection.all', undefined, 'All') : t('admin.bulk.selection.inactive', undefined, 'Inactive only')} / {bulkLastOptions.mode === 'batch' ? 'Batch' : t('admin.bulk.mode.online', undefined, 'Online')}
                 </span>
               )}
               {bulkCurrentAssetId && (
                 <span>
-                  当前：{bulkCurrentAssetId}{bulkCurrentItemPhase ? ` (${bulkCurrentItemPhase})` : ''}
+                  {t('admin.bulk.current', undefined, 'Current')}: {bulkCurrentAssetId}{bulkCurrentItemPhase ? ` (${bulkCurrentItemPhase})` : ''}
                 </span>
               )}
               {bulkRunning ? (
-                <button className="admin-btn" onClick={bulkCancel}>取消</button>
+                <button className="admin-btn" onClick={bulkCancel}>{t('common.cancel')}</button>
               ) : (
-                <button className="admin-btn" onClick={bulkReset}>清空记录</button>
+                <button className="admin-btn" onClick={bulkReset}>{t('admin.bulk.clearRecords', undefined, 'Clear Records')}</button>
               )}
             </div>
             <div className="admin-bulk-progress-track">

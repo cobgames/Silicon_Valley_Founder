@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { BulkRunMode, BulkSelectionMode, BulkTarget } from '../../stores/bulkGenerationStore';
+import { useI18n } from '@/src/i18n/useI18n';
 
 interface Props {
   open: boolean;
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export const BulkGenerateDialog: React.FC<Props> = ({ open, target, onClose, onConfirm }) => {
+  const { t } = useI18n();
   const [selection, setSelection] = useState<BulkSelectionMode>('inactive');
   const [mode, setMode] = useState<BulkRunMode>('online');
 
@@ -19,12 +21,12 @@ export const BulkGenerateDialog: React.FC<Props> = ({ open, target, onClose, onC
   }, [open, target]);
 
   const title = useMemo(() => {
-    if (target === 'roles') return '批量生成角色（Avatar + Background）';
-    if (target === 'cards') return '批量生成卡牌';
-    if (target === 'endings') return '批量生成结局';
-    if (target === 'stats') return '批量生成四维图标';
-    return '批量生成';
-  }, [target]);
+    if (target === 'roles') return t('admin.bulkDialog.title.roles');
+    if (target === 'cards') return t('admin.bulkDialog.title.cards');
+    if (target === 'endings') return t('admin.bulkDialog.title.endings');
+    if (target === 'stats') return t('admin.bulkDialog.title.stats');
+    return t('admin.bulkDialog.title.default');
+  }, [target, t]);
 
   if (!open || !target) return null;
 
@@ -34,16 +36,16 @@ export const BulkGenerateDialog: React.FC<Props> = ({ open, target, onClose, onC
         <div className="admin-modal-header">
           <div>
             <h3>{title}</h3>
-            <p>选择处理范围与执行模式。</p>
+            <p>{t('admin.bulkDialog.subtitle')}</p>
           </div>
           <div className="admin-modal-actions">
-            <button className="admin-btn" onClick={onClose}>关闭</button>
+            <button className="admin-btn" onClick={onClose}>{t('common.close')}</button>
           </div>
         </div>
 
         <div className="admin-gate-content" style={{ display: 'grid', gap: 12 }}>
           <div className="admin-model-section">
-            <div className="admin-section-title">处理范围</div>
+            <div className="admin-section-title">{t('admin.bulkDialog.scope')}</div>
             <label className="admin-radio-row">
               <input
                 type="radio"
@@ -51,8 +53,8 @@ export const BulkGenerateDialog: React.FC<Props> = ({ open, target, onClose, onC
                 checked={selection === 'inactive'}
                 onChange={() => setSelection('inactive')}
               />
-              <span>只生成未激活素材</span>
-              <small>仅处理当前没有 active 映射的槽位（按 slot 判断）。</small>
+              <span>{t('admin.bulkDialog.scope.inactive')}</span>
+              <small>{t('admin.bulkDialog.scope.inactiveDesc')}</small>
             </label>
             <label className="admin-radio-row">
               <input
@@ -61,13 +63,13 @@ export const BulkGenerateDialog: React.FC<Props> = ({ open, target, onClose, onC
                 checked={selection === 'all'}
                 onChange={() => setSelection('all')}
               />
-              <span>全部重新生成</span>
-              <small>忽略当前激活状态，统一重跑并覆盖映射。</small>
+              <span>{t('admin.bulkDialog.scope.all')}</span>
+              <small>{t('admin.bulkDialog.scope.allDesc')}</small>
             </label>
           </div>
 
           <div className="admin-model-section">
-            <div className="admin-section-title">执行模式</div>
+            <div className="admin-section-title">{t('admin.bulkDialog.mode')}</div>
             <label className="admin-radio-row">
               <input
                 type="radio"
@@ -75,8 +77,8 @@ export const BulkGenerateDialog: React.FC<Props> = ({ open, target, onClose, onC
                 checked={mode === 'online'}
                 onChange={() => setMode('online')}
               />
-              <span>在线模式（实时）</span>
-              <small>即时执行，实时反馈进度与错误。</small>
+              <span>{t('admin.bulkDialog.mode.online')}</span>
+              <small>{t('admin.bulkDialog.mode.onlineDesc')}</small>
             </label>
             <label className="admin-radio-row">
               <input
@@ -85,18 +87,18 @@ export const BulkGenerateDialog: React.FC<Props> = ({ open, target, onClose, onC
                 checked={mode === 'batch'}
                 onChange={() => setMode('batch')}
               />
-              <span>Batch 模式（异步）</span>
-              <small>通过 admin-api 调用 Gemini Batch API，适合离线降本生产。</small>
+              <span>{t('admin.bulkDialog.mode.batch')}</span>
+              <small>{t('admin.bulkDialog.mode.batchDesc')}</small>
             </label>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <button className="admin-btn" onClick={onClose}>取消</button>
+            <button className="admin-btn" onClick={onClose}>{t('common.cancel')}</button>
             <button
               className="admin-btn primary"
               onClick={() => onConfirm({ target, selection, mode })}
             >
-              开始执行
+              {t('admin.bulkDialog.start')}
             </button>
           </div>
         </div>

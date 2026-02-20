@@ -11,6 +11,7 @@ import { GameSave } from '../src/components/GameSave';
 import { useUserStore } from '../src/stores/userStore';
 import { getAssetMapImageSrc } from '../core/assetMap';
 import { useViewportDensity } from './ui/useViewportDensity';
+import { useI18n } from '../src/i18n/useI18n';
 
 interface GameViewProps {
   gameState: GameState;
@@ -35,6 +36,7 @@ export const GameView: React.FC<GameViewProps> = ({
     gameState, role, theme, ruleset, prevStats, triggerShake, projectedEffect, setProjectedEffect, onChoice, onQuit,
     onExportState, onImportState, projectId
 }) => {
+  const { t } = useI18n();
   const { user } = useUserStore();
   const { isCompact, isUltraCompact } = useViewportDensity();
   const [showExitConfirm, setShowExitConfirm] = useState(false);
@@ -49,7 +51,7 @@ export const GameView: React.FC<GameViewProps> = ({
       if (success) {
         playSfx('START');
       } else {
-        alert('加载游戏失败，请重试');
+        alert(t('game.loadFailed', undefined, 'Failed to load game, please retry'));
       }
     }
   };
@@ -144,10 +146,10 @@ export const GameView: React.FC<GameViewProps> = ({
       {showExitConfirm && (
         <div className="absolute inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-6">
           <div className="p-6 rounded-3xl border w-full max-w-xs text-center backdrop-blur-md shadow-[0_24px_54px_rgba(15,23,42,0.35)]" style={{ backgroundColor: 'rgba(229,236,245,0.92)', borderColor: 'rgba(255,255,255,0.72)', color: '#2B3549' }}>
-             <h3 className="text-xl font-black uppercase mb-4 tracking-wider">Abandon?</h3>
+             <h3 className="text-xl font-black uppercase mb-4 tracking-wider">{t('game.abandon', undefined, 'Abandon?')}</h3>
              <div className="flex flex-col gap-3">
-               <button onClick={() => setShowExitConfirm(false)} className="w-full py-3 font-bold uppercase rounded-full shadow-md" style={{ backgroundColor: '#111E39', color: '#F3F7FF' }}>Resume</button>
-               <button onClick={() => { playSfx('GAME_OVER'); onQuit(); }} className="w-full py-3 border font-bold uppercase rounded-full" style={{ borderColor: '#7E8CA2', color: '#2B3549', backgroundColor: 'rgba(255,255,255,0.6)' }}>Quit</button>
+               <button onClick={() => setShowExitConfirm(false)} className="w-full py-3 font-bold uppercase rounded-full shadow-md" style={{ backgroundColor: '#111E39', color: '#F3F7FF' }}>{t('game.resume', undefined, 'Resume')}</button>
+               <button onClick={() => { playSfx('GAME_OVER'); onQuit(); }} className="w-full py-3 border font-bold uppercase rounded-full" style={{ borderColor: '#7E8CA2', color: '#2B3549', backgroundColor: 'rgba(255,255,255,0.6)' }}>{t('game.quit', undefined, 'Quit')}</button>
              </div>
           </div>
         </div>
@@ -194,7 +196,7 @@ export const GameView: React.FC<GameViewProps> = ({
         </div>
         
         <div className="absolute bottom-2 opacity-45 text-[10px] font-black tracking-[0.15em] hidden md:block text-[#2E3D57]">
-            USE ARROW KEYS OR DRAG
+            {t('game.controlsHint', undefined, 'USE ARROW KEYS OR DRAG')}
         </div>
       </div>
 
@@ -211,16 +213,16 @@ export const GameView: React.FC<GameViewProps> = ({
                  />
             </div>
             <div className="flex flex-col">
-                <span className="font-black uppercase tracking-[0.2em] opacity-70" style={{ fontSize: isUltraCompact ? 9 : 10 }}>FOUNDER</span>
+                <span className="font-black uppercase tracking-[0.2em] opacity-70" style={{ fontSize: isUltraCompact ? 9 : 10 }}>{t('game.founder', undefined, 'FOUNDER')}</span>
                 <span className="font-black leading-none" style={{ fontSize: isUltraCompact ? 15 : 16 }}>{role.name}</span>
             </div>
          </div>
 
          <div className="text-right">
-             <span className="font-black uppercase tracking-[0.2em] opacity-70" style={{ fontSize: isUltraCompact ? 9 : 10 }}>SURVIVED</span>
+             <span className="font-black uppercase tracking-[0.2em] opacity-70" style={{ fontSize: isUltraCompact ? 9 : 10 }}>{t('ending.survived', undefined, 'SURVIVED')}</span>
              <div className="flex items-baseline justify-end">
                 <span className="font-black mr-1" style={{ color: '#111E39', fontSize: isUltraCompact ? 30 : 34 }}>{gameState.turnCount}</span>
-                <span className="font-black tracking-[0.08em]" style={{ fontSize: isUltraCompact ? 10 : 12 }}>DAYS</span>
+                <span className="font-black tracking-[0.08em]" style={{ fontSize: isUltraCompact ? 10 : 12 }}>{t('game.days', undefined, 'DAYS')}</span>
              </div>
          </div>
       </div>

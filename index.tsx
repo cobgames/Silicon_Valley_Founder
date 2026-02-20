@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import PlatformApp from './App';
 import { LifeTheaterRouter } from './apps/life-theater-web/LifeTheaterRouter';
 import { AdminRouter } from './apps/admin-web/AdminRouter';
+import { I18nProvider } from './src/i18n/provider';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error("Could not find root element");
@@ -13,6 +14,8 @@ const appParam = new URLSearchParams(window.location.search).get('app');
 const RootApp = appParam === 'admin' ? AdminRouter : appParam === 'platform' ? PlatformApp : LifeTheaterRouter;
 root.render(
   <React.StrictMode>
-    <RootApp />
+    <I18nProvider>
+      <RootApp />
+    </I18nProvider>
   </React.StrictMode>
 );

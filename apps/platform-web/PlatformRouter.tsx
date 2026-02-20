@@ -12,6 +12,8 @@ import { MetaData } from '../../types';
 import { UserInfo } from '../../src/components/UserInfo';
 import { useUserStore } from '../../src/stores/userStore';
 import { fetchWallet, walletToMetaPatch } from '../../services/api/endpoints';
+import { useI18n } from '../../src/i18n/useI18n';
+import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 
 type PlatformTab = 'explore' | 'lounge' | 'dream' | 'supply' | 'space';
 
@@ -25,6 +27,7 @@ function resolveInitialTab(): PlatformTab {
 }
 
 export const PlatformRouter: React.FC = () => {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<PlatformTab>(() => resolveInitialTab());
   const [activeProjectId, setActiveProjectId] = useState<ProjectId | null>(null);
   const [meta, setMeta] = useState<MetaData>(loadMeta());
@@ -82,10 +85,19 @@ export const PlatformRouter: React.FC = () => {
     <>
       {/* 顶部导航栏 */}
       {!activeProjectId && (
-        <header className="sticky top-0 z-50 bg-white/10 backdrop-blur-lg border-b border-white/20">
-          <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-            <h1 className="text-2xl font-bold text-white">Project Sanctuary</h1>
-            <UserInfo />
+        <header className="platform-topbar">
+          <div className="platform-topbar-inner">
+            <div className="platform-brand">
+              <div className="platform-brand-mark" aria-hidden="true">PS</div>
+              <div className="platform-brand-copy">
+                <h1 className="platform-brand-title">{t('platform.header.title')}</h1>
+                <p className="platform-brand-subtitle">Sanctuary Runtime</p>
+              </div>
+            </div>
+            <div className="platform-header-actions">
+              <LanguageSwitcher showLabel={false} compact />
+              <UserInfo />
+            </div>
           </div>
         </header>
       )}

@@ -8,6 +8,7 @@ import { getAssetMapImageSrc } from '../core/assetMap';
 import { getStatAssetId } from '../core/statAssets';
 import { TheaterHeaderBar, TheaterScreenScaffold } from './ui/TheaterScreenScaffold';
 import { useViewportDensity } from './ui/useViewportDensity';
+import { useI18n } from '../src/i18n/useI18n';
 
 interface ShopViewProps {
   meta: MetaData;
@@ -38,6 +39,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
   ruleset,
   projectId,
 }) => {
+  const { t: i18nT } = useI18n();
   const { isCompact, isUltraCompact } = useViewportDensity();
   const totalCost = selectedPerks.reduce((sum, p) => sum + p.price, 0);
   const roleCost = role.price > 0 && !meta.unlockedRoles.includes(role.id) ? role.price : 0;
@@ -60,13 +62,13 @@ export const ShopView: React.FC<ShopViewProps> = ({
       backgroundImage={mappedBackground}
       header={(
         <TheaterHeaderBar
-          title="Supply Desk"
+          title={i18nT('menu.supplyDesk', undefined, 'Supply Desk')}
           coins={meta.coins}
           onBack={() => {
             playSfx('POP');
             onChangeView(View.MENU);
           }}
-          backAriaLabel="Back"
+          backAriaLabel={i18nT('common.back')}
           compact={isCompact}
         />
       )}
@@ -87,24 +89,24 @@ export const ShopView: React.FC<ShopViewProps> = ({
             </div>
             <div className="min-w-0">
               <div className="uppercase tracking-[0.18em] font-bold text-[#4F6178]" style={{ fontSize: isUltraCompact ? 10 : 11 }}>
-                Role · {role.name}
+                {i18nT('shop.role', undefined, 'Role')} · {role.name}
               </div>
               <div className="font-semibold text-[#6D7E92] leading-snug" style={{ fontSize: isUltraCompact ? 10 : 11 }}>
-                Token is used for perks and unlocks.
+                {i18nT('shop.tokenHint', undefined, 'Token is used for perks and unlocks.')}
               </div>
             </div>
           </div>
 
           <div className="mt-2 flex items-center justify-between rounded-xl border bg-white/55" style={{ borderColor: 'rgba(255,255,255,0.7)', padding: isUltraCompact ? '0.5rem 0.65rem' : '0.56rem 0.75rem' }}>
             <span className="font-semibold text-[#4A5670]" style={{ fontSize: isUltraCompact ? 13 : 15 }}>
-              AVAILABLE TOKEN / {moneyLabel}
+              {i18nT('shop.availableToken', undefined, 'AVAILABLE TOKEN')} / {moneyLabel}
             </span>
             <span className="font-black text-[#1E2A44]" style={{ fontSize: isUltraCompact ? 28 : 32 }}>
               ${remainingCoins}
             </span>
           </div>
           <div className="mt-2 text-center font-semibold text-[#63758C]" style={{ fontSize: isUltraCompact ? 10 : 11 }}>
-            SEED: {activeSeed}
+            {i18nT('shop.seed', undefined, 'SEED')}: {activeSeed}
           </div>
         </div>
 
@@ -189,7 +191,9 @@ export const ShopView: React.FC<ShopViewProps> = ({
               fontSize: isUltraCompact ? 17 : 20,
             }}
           >
-            {selectedPerks.length > 0 ? 'PAY & LAUNCH' : 'SKIP & LAUNCH'}
+            {selectedPerks.length > 0
+              ? i18nT('shop.payLaunch', undefined, 'PAY & LAUNCH')
+              : i18nT('shop.skipLaunch', undefined, 'SKIP & LAUNCH')}
           </button>
         </div>
       </section>

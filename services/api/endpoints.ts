@@ -1,5 +1,6 @@
 import type { MetaData } from '../../types';
 import { apiRequest, makeIdempotencyKey } from './client';
+import { getRuntimeLocale } from '@/src/i18n/runtime';
 import type {
   CreateWebPaymentRequest,
   CreateWebPaymentResponse,
@@ -49,17 +50,25 @@ export async function fetchWallet(): Promise<WalletResponse> {
 }
 
 export async function createStoryPack(input: StoryPackCreateRequest): Promise<StoryPackCreateResponse> {
+  const payload: StoryPackCreateRequest = {
+    ...input,
+    locale: input.locale || getRuntimeLocale(),
+  };
   return apiRequest<StoryPackCreateResponse>('/api/mobile/ai/storypack/create', {
     method: 'POST',
-    body: input,
+    body: payload,
     idempotencyKey: makeIdempotencyKey('storypack'),
   });
 }
 
 export async function regenerateAsset(input: RegenerateAssetRequest): Promise<RegenerateAssetResponse> {
+  const payload: RegenerateAssetRequest = {
+    ...input,
+    locale: input.locale || getRuntimeLocale(),
+  };
   return apiRequest<RegenerateAssetResponse>('/api/mobile/ai/asset/regenerate', {
     method: 'POST',
-    body: input,
+    body: payload,
     idempotencyKey: makeIdempotencyKey('regenerate'),
   });
 }

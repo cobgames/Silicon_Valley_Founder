@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { useUserStore } from '@/src/stores/userStore';
 import { useGameStore } from '@/src/stores/gameStore';
+import { useI18n } from '@/src/i18n/useI18n';
 
 interface GameSaveProps {
   projectId: string;
@@ -14,6 +15,7 @@ interface GameSaveProps {
 }
 
 export function GameSave({ projectId, gameState, onLoad }: GameSaveProps) {
+  const { t } = useI18n();
   const { user } = useUserStore();
   const { games, loadGames, createGame, updateGame, currentGame, setCurrentGame } = useGameStore();
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -24,12 +26,12 @@ export function GameSave({ projectId, gameState, onLoad }: GameSaveProps) {
   // 保存游戏
   const handleSave = async () => {
     if (!user) {
-      alert('请先登录');
+      alert(t('gamesave.loginRequired'));
       return;
     }
 
     if (!saveName.trim()) {
-      alert('请输入存档名称');
+      alert(t('gamesave.nameRequired'));
       return;
     }
 
@@ -41,7 +43,7 @@ export function GameSave({ projectId, gameState, onLoad }: GameSaveProps) {
           name: saveName,
           config: gameState,
         });
-        alert('游戏保存成功！');
+        alert(t('gamesave.saveSuccess'));
       } else {
         // 创建新游戏
         const game = await createGame({
@@ -53,7 +55,7 @@ export function GameSave({ projectId, gameState, onLoad }: GameSaveProps) {
           is_public: false,
         });
         setCurrentGame(game);
-        alert('游戏保存成功！');
+        alert(t('gamesave.saveSuccess'));
       }
       setShowSaveModal(false);
       setSaveName('');
@@ -67,7 +69,7 @@ export function GameSave({ projectId, gameState, onLoad }: GameSaveProps) {
   // 加载游戏列表
   const handleShowLoad = async () => {
     if (!user) {
-      alert('请先登录');
+      alert(t('gamesave.loginRequired'));
       return;
     }
 
@@ -86,7 +88,7 @@ export function GameSave({ projectId, gameState, onLoad }: GameSaveProps) {
       onLoad(game.config);
     }
     setShowLoadModal(false);
-    alert('游戏加载成功！');
+    alert(t('gamesave.loadSuccess'));
   };
 
   // 过滤当前项目的游戏
@@ -100,14 +102,14 @@ export function GameSave({ projectId, gameState, onLoad }: GameSaveProps) {
           disabled={!user}
           className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          💾 保存游戏
+          💾 {t('gamesave.saveGame')}
         </button>
         <button
           onClick={handleShowLoad}
           disabled={!user}
           className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          📂 加载游戏
+          📂 {t('gamesave.loadGame')}
         </button>
       </div>
 
@@ -115,12 +117,12 @@ export function GameSave({ projectId, gameState, onLoad }: GameSaveProps) {
       {showSaveModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
-            <h3 className="text-xl font-bold mb-4">保存游戏</h3>
+            <h3 className="text-xl font-bold mb-4">{t('gamesave.saveTitle')}</h3>
             <input
               type="text"
               value={saveName}
               onChange={(e) => setSaveName(e.target.value)}
-              placeholder="输入存档名称"
+              placeholder={t('gamesave.inputSaveName')}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg mb-4"
               disabled={isSaving}
             />
@@ -130,14 +132,14 @@ export function GameSave({ projectId, gameState, onLoad }: GameSaveProps) {
                 disabled={isSaving}
                 className="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg font-medium disabled:opacity-50"
               >
-                {isSaving ? '保存中...' : '保存'}
+                {isSaving ? `${t('common.processing')}...` : t('common.save')}
               </button>
               <button
                 onClick={() => setShowSaveModal(false)}
                 disabled={isSaving}
                 className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 rounded-lg font-medium"
               >
-                取消
+                {t('common.cancel')}
               </button>
             </div>
           </div>
@@ -148,9 +150,9 @@ export function GameSave({ projectId, gameState, onLoad }: GameSaveProps) {
       {showLoadModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white rounded-2xl p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
-            <h3 className="text-xl font-bold mb-4">加载游戏</h3>
+            <h3 className="text-xl font-bold mb-4">{t('gamesave.loadTitle')}</h3>
             {projectGames.length === 0 ? (
-              <p className="text-gray-500 text-center py-8">暂无存档</p>
+              <p className="text-gray-500 text-center py-8">{t('gamesave.noSaves')}</p>
             ) : (
               <div className="space-y-2">
                 {projectGames.map((game) => (
@@ -171,7 +173,7 @@ export function GameSave({ projectId, gameState, onLoad }: GameSaveProps) {
                       )}
                     </div>
                     <button className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm">
-                      加载
+                      {t('gamesave.loadGame')}
                     </button>
                   </div>
                 ))}
@@ -181,7 +183,7 @@ export function GameSave({ projectId, gameState, onLoad }: GameSaveProps) {
               onClick={() => setShowLoadModal(false)}
               className="w-full mt-4 bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 rounded-lg font-medium"
             >
-              关闭
+              {t('gamesave.close')}
             </button>
           </div>
         </div>

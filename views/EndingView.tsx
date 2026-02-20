@@ -9,6 +9,7 @@ import { resolveProjectShareProfile } from '../core/projectShareProfiles';
 import { EndingShareActions } from './shared/EndingShareActions';
 import { TheaterHeaderBar, TheaterScreenScaffold } from './ui/TheaterScreenScaffold';
 import { useViewportDensity } from './ui/useViewportDensity';
+import { useI18n } from '../src/i18n/useI18n';
 
 interface EndingViewProps {
   gameState: GameState;
@@ -31,6 +32,7 @@ export const EndingView: React.FC<EndingViewProps> = ({
   metaCoins = 0,
   shareProfile,
 }) => {
+  const { t: i18nT } = useI18n();
   const { viewportHeight, isCompact, isUltraCompact } = useViewportDensity();
   if (!gameState.ending) return null;
 
@@ -80,7 +82,7 @@ export const EndingView: React.FC<EndingViewProps> = ({
             fontSize: isUltraCompact ? 18 : 20,
           }}
         >
-          Finish
+          {i18nT('ending.finish', undefined, 'Finish')}
         </button>
         <button
           onClick={() => {
@@ -114,7 +116,7 @@ export const EndingView: React.FC<EndingViewProps> = ({
             playSfx('POP');
             onChangeView(View.MENU);
           }}
-          backAriaLabel="Back to Menu"
+          backAriaLabel={i18nT('common.back')}
           compact={isCompact}
         />
       )}
@@ -163,13 +165,13 @@ export const EndingView: React.FC<EndingViewProps> = ({
 
           <div className="mt-2.5 grid grid-cols-2 gap-2">
             <div className="rounded-xl border bg-white/72 border-white/75 px-2 py-2 text-center">
-              <div className="uppercase tracking-[0.12em] font-black text-[#607089]" style={{ fontSize: isUltraCompact ? 9 : 10 }}>Survived</div>
+              <div className="uppercase tracking-[0.12em] font-black text-[#607089]" style={{ fontSize: isUltraCompact ? 9 : 10 }}>{i18nT('ending.survived', undefined, 'Survived')}</div>
               <div className="leading-none font-black text-[#1D2942]" style={{ fontSize: isUltraCompact ? 28 : 32 }}>
                 {gameState.turnCount}
               </div>
             </div>
             <div className="rounded-xl border bg-white/72 border-white/75 px-2 py-2 text-center">
-              <div className="uppercase tracking-[0.12em] font-black text-[#607089]" style={{ fontSize: isUltraCompact ? 9 : 10 }}>Reward</div>
+              <div className="uppercase tracking-[0.12em] font-black text-[#607089]" style={{ fontSize: isUltraCompact ? 9 : 10 }}>{i18nT('ending.reward', undefined, 'Reward')}</div>
               <div className="leading-none font-black text-[#1D2942]" style={{ fontSize: isUltraCompact ? 28 : 32 }}>
                 +{rewardCoins}
               </div>

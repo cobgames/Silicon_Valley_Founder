@@ -1,5 +1,6 @@
 import React from 'react';
 import type { PublishGateReport } from '../../services/publishGate';
+import { useI18n } from '@/src/i18n/useI18n';
 
 interface Props {
   open: boolean;
@@ -18,6 +19,7 @@ export const PublishGatePanel: React.FC<Props> = ({
   onRefresh,
   projectTitle,
 }) => {
+  const { t } = useI18n();
   if (!open) return null;
 
   return (
@@ -25,26 +27,26 @@ export const PublishGatePanel: React.FC<Props> = ({
       <div className="admin-modal">
         <div className="admin-modal-header">
           <div>
-            <h3>发布门禁检查</h3>
-            <p>{projectTitle || '未选择项目'}</p>
+            <h3>{t('admin.gate.title')}</h3>
+            <p>{projectTitle || t('admin.gate.noProject')}</p>
           </div>
           <div className="admin-modal-actions">
             <button className="admin-btn" onClick={onRefresh} disabled={loading}>
-              {loading ? '检查中...' : '重新检查'}
+              {loading ? t('admin.gate.rechecking') : t('admin.gate.recheck')}
             </button>
-            <button className="admin-btn" onClick={onClose}>关闭</button>
+            <button className="admin-btn" onClick={onClose}>{t('common.close')}</button>
           </div>
         </div>
 
         {!report && !loading && (
           <div className="admin-empty">
-            <span>暂无检查结果</span>
+            <span>{t('admin.gate.noResult')}</span>
           </div>
         )}
 
         {loading && (
           <div className="admin-empty">
-            <span>正在执行门禁检查...</span>
+            <span>{t('admin.gate.running')}</span>
           </div>
         )}
 
@@ -62,7 +64,7 @@ export const PublishGatePanel: React.FC<Props> = ({
 
             {report.issues.length === 0 ? (
               <div className="admin-empty">
-                <span>未发现门禁问题，可进入发布流程。</span>
+                <span>{t('admin.gate.noIssues')}</span>
               </div>
             ) : (
               <div className="admin-gate-issues">

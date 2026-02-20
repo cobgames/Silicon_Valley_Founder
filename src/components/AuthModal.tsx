@@ -4,9 +4,12 @@
  */
 
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useUserStore } from '@/src/stores/userStore';
+import { useI18n } from '@/src/i18n/useI18n';
 
 export function AuthModal({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,12 +32,18 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
     }
   };
 
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+  const modalContent = (
+    <div
+      className="fixed inset-0 z-[320] bg-black/55 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl p-6 sm:p-8 max-w-md w-full mx-auto shadow-2xl max-h-[92vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* 标题 */}
         <h2 className="text-2xl font-bold mb-6 text-center">
-          {mode === 'signin' ? '登录' : '注册'}
+          {mode === 'signin' ? t('auth.signIn') : t('auth.signUp')}
         </h2>
 
         {/* 错误提示 */}
@@ -48,7 +57,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              邮箱
+              {t('auth.email')}
             </label>
             <input
               type="email"
@@ -63,7 +72,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              密码
+              {t('auth.password')}
             </label>
             <input
               type="password"
@@ -83,7 +92,7 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
             disabled={isLoading}
             className="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isLoading ? '处理中...' : mode === 'signin' ? '登录' : '注册'}
+            {isLoading ? t('auth.processing') : mode === 'signin' ? t('auth.signIn') : t('auth.signUp')}
           </button>
         </form>
 
@@ -91,24 +100,24 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
         <div className="mt-4 text-center text-sm text-gray-600">
           {mode === 'signin' ? (
             <>
-              还没有账号？
+              {t('auth.needAccount')}
               <button
                 onClick={() => setMode('signup')}
                 className="text-blue-600 hover:underline ml-1"
                 disabled={isLoading}
               >
-                立即注册
+                {t('auth.signUp')}
               </button>
             </>
           ) : (
             <>
-              已有账号？
+              {t('auth.haveAccount')}
               <button
                 onClick={() => setMode('signin')}
                 className="text-blue-600 hover:underline ml-1"
                 disabled={isLoading}
               >
-                立即登录
+                {t('auth.signIn')}
               </button>
             </>
           )}
@@ -120,9 +129,15 @@ export function AuthModal({ onClose }: { onClose: () => void }) {
           className="mt-4 w-full text-gray-600 hover:text-gray-800 py-2"
           disabled={isLoading}
         >
-          取消
+          {t('auth.cancel')}
         </button>
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') {
+    return modalContent;
+  }
+
+  return createPortal(modalContent, document.body);
 }

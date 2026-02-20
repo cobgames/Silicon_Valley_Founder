@@ -14,6 +14,7 @@ import {
 } from './ui/TheaterScreenScaffold';
 import { EndingSpotlightView } from './EndingSpotlightView';
 import { useViewportDensity } from './ui/useViewportDensity';
+import { useI18n } from '../src/i18n/useI18n';
 
 interface GraveyardViewProps {
   meta: MetaData;
@@ -36,6 +37,7 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({
   seriesTitle,
   shareProfile,
 }) => {
+    const { t: i18nT } = useI18n();
     const { isCompact, isUltraCompact } = useViewportDensity();
     const [tab, setTab] = useState<'endings' | 'museum'>('endings');
     const [spotlightEndingId, setSpotlightEndingId] = useState<string | null>(null);
@@ -70,7 +72,7 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({
           ending={spotlightEnding}
           projectId={projectId}
           coverImageUrl={spotlightCover}
-          seriesTitle={seriesTitle || projectId || 'Life Theater'}
+          seriesTitle={seriesTitle || projectId || i18nT('app.lifeTheater')}
           metaCoins={meta.coins}
           theme={t}
           shareProfile={shareProfile}
@@ -80,8 +82,8 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({
     }
 
     const progressLabel = tab === 'endings'
-      ? `Endings ${meta.unlockedEndings.length}/${endings.length}`
-      : `Museum ${meta.unlockedRelics.length}/${relics.length}`;
+      ? `${i18nT('graveyard.endings', undefined, 'Endings')} ${meta.unlockedEndings.length}/${endings.length}`
+      : `${i18nT('graveyard.museum', undefined, 'Museum')} ${meta.unlockedRelics.length}/${relics.length}`;
     const progressValue = tab === 'endings' ? endingProgress : relicProgress;
 
     return (
@@ -90,10 +92,10 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({
         manualTouchScroll
         header={(
           <TheaterHeaderBar
-            title="Archives"
+            title={i18nT('graveyard.archives', undefined, 'Archives')}
             coins={meta.coins}
             onBack={() => { playSfx('POP'); onChangeView(View.MENU); }}
-            backAriaLabel="Back"
+            backAriaLabel={i18nT('common.back')}
             compact={isCompact}
           />
         )}
@@ -102,8 +104,8 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({
             <TheaterSegmentTabs
               value={tab}
               options={[
-                { value: 'endings', label: `Endings (${meta.unlockedEndings.length})` },
-                { value: 'museum', label: `Museum (${meta.unlockedRelics.length})` },
+                { value: 'endings', label: `${i18nT('graveyard.endings', undefined, 'Endings')} (${meta.unlockedEndings.length})` },
+                { value: 'museum', label: `${i18nT('graveyard.museum', undefined, 'Museum')} (${meta.unlockedRelics.length})` },
               ]}
               onChange={setTab}
             />
@@ -166,7 +168,7 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({
                   ) : (
                     <div className="h-full flex flex-col items-center justify-center gap-2">
                       <span className="text-5xl leading-none opacity-40">?</span>
-                      <span className="text-[11px] font-black uppercase tracking-[0.12em] opacity-60">Locked</span>
+                      <span className="text-[11px] font-black uppercase tracking-[0.12em] opacity-60">{i18nT('graveyard.locked', undefined, 'Locked')}</span>
                     </div>
                   )}
                 </article>
@@ -197,7 +199,7 @@ export const GraveyardView: React.FC<GraveyardViewProps> = ({
                       <div className="mt-1 text-[10px] leading-tight line-clamp-3" style={{ color: visual.body }}>{relic.description}</div>
                     </>
                   ) : (
-                    <div className="mt-2 text-[11px] font-black uppercase tracking-[0.12em]" style={{ color: visual.body }}>Locked</div>
+                    <div className="mt-2 text-[11px] font-black uppercase tracking-[0.12em]" style={{ color: visual.body }}>{i18nT('graveyard.locked', undefined, 'Locked')}</div>
                   )}
                 </article>
               );

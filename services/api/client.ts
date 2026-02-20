@@ -1,3 +1,5 @@
+import { getRuntimeLocale } from '@/src/i18n/runtime';
+
 interface ApiRequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
@@ -45,6 +47,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'x-user-id': resolvePersistedUserId(),
+    'x-lang': getRuntimeLocale(),
     ...options.headers,
   };
 

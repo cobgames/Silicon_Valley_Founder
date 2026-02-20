@@ -4,6 +4,7 @@ import { Stats, Effect } from '../types';
 import type { RulesetManifest } from '../domain/creator/packTypes';
 import { getAssetMapImageSrc } from '../core/assetMap';
 import { getStatAssetId } from '../core/statAssets';
+import { useI18n } from '../src/i18n/useI18n';
 
 interface StatBarProps {
   stats: Stats;
@@ -125,7 +126,8 @@ const StatItem: React.FC<{
 };
 
 export const StatBar: React.FC<StatBarProps> = ({ stats, projectedEffect, ruleset, projectId, compact, ultraCompact }) => {
-  const preferChinese = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('zh');
+  const { locale } = useI18n();
+  const preferChinese = locale === 'zh-CN';
   const display = ruleset?.stat_display;
   const config = {
     money: display?.money ?? DEFAULT_STAT_CONFIG.money,

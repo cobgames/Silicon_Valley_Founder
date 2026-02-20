@@ -5,6 +5,11 @@ import { parseThemePack } from '../domain/theme';
 import type { Relic, ShopItem } from '../types';
 import { parseRelics, parseShopItems } from '../domain/creator/economySchema';
 import { replaceSnapshotAssetMaps, type AssetMapEntry } from './assetMap';
+import type { LocaleCode } from '../src/i18n/types';
+import { normalizeLocale } from '../src/i18n/types';
+import type { LocaleOverrideBundle } from '../domain/creator/localeOverrideTypes';
+import { parseLocaleOverrideBundle } from '../domain/creator/localeOverrideSchema';
+import { applyPgcLocaleOverride } from './pgcLocale';
 
 export interface PgcSeriesContent {
   seriesId: string;
@@ -40,9 +45,20 @@ const relicModules = import.meta.glob('../content/pgc/*/economy/relics.json', { 
   { default: unknown }
 >;
 
+const localeOverrideModules = import.meta.glob('../content/pgc/*/bundles/v1/locales/*.json', { eager: true }) as Record<
+  string,
+  { default: unknown }
+>;
+
 const extractSeriesId = (file: string) => {
   const m = file.match(/\/content\/pgc\/([^/]+)\//);
   return m?.[1] ?? null;
+};
+
+const extractLocaleCode = (file: string): LocaleCode | null => {
+  const m = file.match(/\/locales\/([^/]+)\.json$/);
+  if (!m?.[1]) return null;
+  return normalizeLocale(m[1]);
 };
 
 const staticBundles: Record<string, RulesetBundle> = {};
@@ -75,6 +91,17 @@ for (const [file, mod] of Object.entries(relicModules)) {
   const seriesId = extractSeriesId(file);
   if (!seriesId) continue;
   staticRelicsBySeries[seriesId] = (import.meta as any).env?.DEV ? parseRelics(mod.default) : (mod.default as Relic[]);
+}
+
+const staticLocaleOverridesBySeries: Record<string, Partial<Record<LocaleCode, LocaleOverrideBundle>>> = {};
+for (const [file, mod] of Object.entries(localeOverrideModules)) {
+  const seriesId = extractSeriesId(file);
+  const locale = extractLocaleCode(file);
+  if (!seriesId || !locale) continue;
+  staticLocaleOverridesBySeries[seriesId] ||= {};
+  staticLocaleOverridesBySeries[seriesId][locale] = (import.meta as any).env?.DEV
+    ? parseLocaleOverrideBundle(mod.default)
+    : (mod.default as LocaleOverrideBundle);
 }
 
 const runtimeSeriesContent: Record<string, PgcSeriesContent> = {};
@@ -250,11 +277,33 @@ export const getAvailableSeriesIds = (): string[] => {
   return Array.from(new Set([...staticIds, ...runtimeIds]));
 };
 
-export const getPgcSeriesContent = (seriesId: string): PgcSeriesContent => {
+function resolveSeriesLocaleOverride(seriesId: string, locale?: LocaleCode): LocaleOverrideBundle | null {
+  const normalized = normalizeLocale(locale);
+  if (!normalized || normalized === 'zh-CN') return null;
+  return staticLocaleOverridesBySeries[seriesId]?.[normalized] || null;
+}
+
+export const getPgcSeriesContent = (seriesId: string, locale?: LocaleCode): PgcSeriesContent => {
   const runtime = runtimeSeriesContent[seriesId];
-  if (runtime) {
-    return clone(runtime);
+  const baseContent = runtime ? clone(runtime) : buildStaticSeriesContent(seriesId);
+  const localeOverride = resolveSeriesLocaleOverride(seriesId, locale);
+  if (!localeOverride) {
+    return baseContent;
   }
 
-  return buildStaticSeriesContent(seriesId);
+  const localized = applyPgcLocaleOverride(
+    {
+      bundle: baseContent.bundle,
+      shopItems: baseContent.shopItems,
+      relics: baseContent.relics,
+    },
+    localeOverride
+  );
+
+  return {
+    ...baseContent,
+    bundle: localized.bundle,
+    shopItems: localized.shopItems,
+    relics: localized.relics,
+  };
 };

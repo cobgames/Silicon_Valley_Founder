@@ -6,6 +6,8 @@ import { lifeTheaterTheme } from './theme';
 import { ProjectContainer } from '../../views/ProjectContainer';
 import { hasProject, ProjectId } from '../../core/registry';
 import { useUserStore } from '../../src/stores/userStore';
+import { useI18n } from '../../src/i18n/useI18n';
+import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 
 type ThemeCard = {
   id: string;
@@ -17,44 +19,46 @@ type ThemeCard = {
   projectId: ProjectId;
 };
 
-const THEME_CARDS: ThemeCard[] = [
-  {
-    id: 'renjian-shuangcheng',
-    title: 'WHEN WE GROW OLD',
-    subtitle: 'From first rain to silver hair',
-    tagline: 'A lifetime romance told in gentle choices.',
-    blurb: '乡村年少、城市重逢、婚恋磨合，到白首并肩的唯美长线叙事。',
-    background: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
-    projectId: 'renjian-shuangcheng'
-  },
-  {
-    id: 'midlife-reboot',
-    title: 'MIDLIFE REBOOT',
-    subtitle: 'Slow down, then restart',
-    tagline: 'A second-act reset for grown-ups.',
-    blurb: 'Short, grounded choices. Quiet wins. Real changes.',
-    background: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
-    projectId: 'midlife-reboot'
-  },
-  {
-    id: 'silicon-valley-gold-rush',
-    title: 'SILICON VALLEY GOLD RUSH',
-    subtitle: 'Do not fear the next road',
-    tagline: 'Disrupting sleep, one bug at a time.',
-    blurb: 'Founders, forks, and a long night before launch.',
-    background: '/Assets/life-theater/life-theater-bg-sv-placeholder.png',
-    projectId: 'sv-founder'
-  },
-  {
-    id: 'warring-realms',
-    title: 'WARRING REALMS',
-    subtitle: 'Thrones of whispers',
-    tagline: 'Feudal intrigue, one decree at a time.',
-    blurb: 'Allegiances shift. The crown never sleeps.',
-    background: '/Assets/life-theater/life-theater-bg-warring-placeholder.png',
-    projectId: 'warring-realms'
-  }
-];
+function buildThemeCards(t: (key: string) => string): ThemeCard[] {
+  return [
+    {
+      id: 'renjian-shuangcheng',
+      title: t('life.card.renjian.title'),
+      subtitle: t('life.card.renjian.subtitle'),
+      tagline: t('life.card.renjian.tagline'),
+      blurb: t('life.card.renjian.blurb'),
+      background: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
+      projectId: 'renjian-shuangcheng',
+    },
+    {
+      id: 'midlife-reboot',
+      title: t('life.card.midlife.title'),
+      subtitle: t('life.card.midlife.subtitle'),
+      tagline: t('life.card.midlife.tagline'),
+      blurb: t('life.card.midlife.blurb'),
+      background: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
+      projectId: 'midlife-reboot',
+    },
+    {
+      id: 'silicon-valley-gold-rush',
+      title: t('life.card.sv.title'),
+      subtitle: t('life.card.sv.subtitle'),
+      tagline: t('life.card.sv.tagline'),
+      blurb: t('life.card.sv.blurb'),
+      background: '/Assets/life-theater/life-theater-bg-sv-placeholder.png',
+      projectId: 'sv-founder',
+    },
+    {
+      id: 'warring-realms',
+      title: t('life.card.warring.title'),
+      subtitle: t('life.card.warring.subtitle'),
+      tagline: t('life.card.warring.tagline'),
+      blurb: t('life.card.warring.blurb'),
+      background: '/Assets/life-theater/life-theater-bg-warring-placeholder.png',
+      projectId: 'warring-realms',
+    },
+  ];
+}
 
 const LOGO_SRC = '/Assets/life-theater/life-theater-logo.png';
 const STORY_SRC = '/Assets/life-theater/life-theater-about-story.png';
@@ -69,6 +73,8 @@ interface LifeTheaterAppProps {
 }
 
 export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteChange }) => {
+  const { t } = useI18n();
+  const themeCards = useMemo(() => buildThemeCards(t), [t]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeProjectId, setActiveProjectId] = useState<ProjectId | null>(null);
   const [dragX, setDragX] = useState(0);
@@ -81,14 +87,14 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const activeCard = useMemo(() => THEME_CARDS[activeIndex], [activeIndex]);
+  const activeCard = useMemo(() => themeCards[activeIndex], [activeIndex, themeCards]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const projectId = params.get('project');
     if (!projectId || !hasProject(projectId)) return;
     const nextProjectId = projectId as ProjectId;
-    const index = THEME_CARDS.findIndex((card) => card.projectId === nextProjectId);
+    const index = themeCards.findIndex((card) => card.projectId === nextProjectId);
     if (index >= 0) setActiveIndex(index);
     setActiveProjectId(nextProjectId);
     window.dispatchEvent(
@@ -103,14 +109,14 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
         },
       })
     );
-  }, []);
+  }, [themeCards]);
 
   const goPrev = () => {
-    setActiveIndex((prev) => (prev - 1 + THEME_CARDS.length) % THEME_CARDS.length);
+    setActiveIndex((prev) => (prev - 1 + themeCards.length) % themeCards.length);
   };
 
   const goNext = () => {
-    setActiveIndex((prev) => (prev + 1) % THEME_CARDS.length);
+    setActiveIndex((prev) => (prev + 1) % themeCards.length);
   };
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -209,21 +215,21 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
       <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-transparent to-white/70" />
 
       <header className="life-theater-header relative z-20">
-        <button className="life-theater-logo-button" onClick={() => onRouteChange('about')} aria-label="About Life Theater">
+        <button className="life-theater-logo-button" onClick={() => onRouteChange('about')} aria-label={t('life.header.aboutAria')}>
           <img src={LOGO_SRC} alt="Life Theater" className="life-theater-logo" />
         </button>
         <div className="life-theater-top-actions">
           <button
             className="life-theater-icon-button"
             onClick={() => onRouteChange('store')}
-            aria-label="Store"
+            aria-label={t('life.header.storeAria')}
           >
             <ShoppingCart className="h-5 w-5 text-slate-800" />
           </button>
           <button
             className="life-theater-icon-button"
             onClick={() => onRouteChange('settings')}
-            aria-label="Settings"
+            aria-label={t('life.header.settingsAria')}
           >
             <Settings className="h-5 w-5 text-slate-800" />
           </button>
@@ -234,7 +240,7 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
         <div className="relative z-20 flex flex-col items-center gap-3 px-6 pb-4">
           <div className="life-theater-caption w-full" style={{ transform: `translateX(${cardOffset}px)` }}>
           <div className="text-xs font-bold uppercase tracking-[0.28em] text-slate-600">
-            Life Theater
+            {t('life.hero.title')}
           </div>
           <h2 className="mt-2 text-[28px] font-black tracking-wide text-slate-900">
             {activeCard.title}
@@ -243,28 +249,28 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
           <p className="mt-2 text-sm text-slate-600">{activeCard.tagline}</p>
           <p className="mt-3 text-xs text-slate-500">{activeCard.blurb}</p>
           <div className="mt-4 flex flex-col gap-3">
-            <button className="life-theater-cta" onClick={handleEnterTheme}>进入该主题</button>
+            <button className="life-theater-cta" onClick={handleEnterTheme}>{t('life.hero.enterTheme')}</button>
             <button className="life-theater-cta-secondary" onClick={() => openPlatform('dream')}>
-              去创作中心
+              {t('life.hero.goCreator')}
             </button>
             <div className="life-theater-launch-strip">
-              <div className="life-theater-launch-title">首发活动</div>
-              <p>新用户 1 次完整生成 + 2 张预览图免费</p>
+              <div className="life-theater-launch-title">{t('life.hero.launchTitle')}</div>
+              <p>{t('life.hero.launchDesc')}</p>
               <button
                 className="life-theater-launch-link"
                 onClick={() => openPlatform('supply')}
               >
-                补给与会员入口
+                {t('life.hero.launchCta')}
               </button>
             </div>
             <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-              <span>Swipe left/right to browse</span>
-              <span>{activeIndex + 1}/{THEME_CARDS.length}</span>
+              <span>{t('life.hero.swipeHint')}</span>
+              <span>{t('life.hero.progress', { current: activeIndex + 1, total: themeCards.length })}</span>
             </div>
           </div>
           </div>
           <div className="flex gap-2">
-            {THEME_CARDS.map((card, index) => (
+            {themeCards.map((card, index) => (
               <span
                 key={card.id}
                 className={`life-theater-dot ${index === activeIndex ? 'is-active' : ''}`}
@@ -279,7 +285,7 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
           <button
             className="life-theater-about-close"
             onClick={() => onRouteChange('home')}
-            aria-label="Close"
+            aria-label={t('common.close')}
           >
             ✕
           </button>
@@ -292,40 +298,40 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
             <div className="life-theater-about-section">
               <img src={STORY_SRC} alt="Our story" className="life-theater-about-illustration" />
               <div className="life-theater-about-text">
-                <h2 className="life-theater-about-heading">OUR STORY</h2>
-                <p className="life-theater-about-copy">Born from the collective sigh of adulting.</p>
-                <p className="life-theater-about-copy">We turn life&apos;s chaotic script into playable punchlines.</p>
+                <h2 className="life-theater-about-heading">{t('life.about.storyTitle')}</h2>
+                <p className="life-theater-about-copy">{t('life.about.storyLine1')}</p>
+                <p className="life-theater-about-copy">{t('life.about.storyLine2')}</p>
               </div>
             </div>
 
             <div className="life-theater-about-section">
               <img src={MISSION_SRC} alt="Mission" className="life-theater-about-illustration" />
               <div className="life-theater-about-text">
-                <h2 className="life-theater-about-heading">MISSION</h2>
-                <p className="life-theater-about-copy">To provide therapeutic absurdity.</p>
+                <h2 className="life-theater-about-heading">{t('life.about.missionTitle')}</h2>
+                <p className="life-theater-about-copy">{t('life.about.missionLine1')}</p>
                 <p className="life-theater-about-copy">
-                  Healing your sanity, one <span className="life-theater-about-emphasis">terrible decision</span> at a time.
+                  {t('life.about.missionLine2')}
                 </p>
               </div>
             </div>
 
             <div className="life-theater-about-troupe-block">
-              <h2 className="life-theater-about-heading">THE TROUPE</h2>
+              <h2 className="life-theater-about-heading">{t('life.about.troupeTitle')}</h2>
               <div className="life-theater-about-troupe">
                 <div className="life-theater-about-card">
                   <img src={TROUPE_DIRECTOR_SRC} alt="The Director" className="life-theater-about-avatar" />
-                  <h3>The Director</h3>
-                  <p>Stressed visionary</p>
+                  <h3>{t('life.about.director')}</h3>
+                  <p>{t('life.about.directorDesc')}</p>
                 </div>
                 <div className="life-theater-about-card">
                   <img src={TROUPE_CODER_SRC} alt="The Coder" className="life-theater-about-avatar" />
-                  <h3>The Coder</h3>
-                  <p>Caffeinated developer</p>
+                  <h3>{t('life.about.coder')}</h3>
+                  <p>{t('life.about.coderDesc')}</p>
                 </div>
                 <div className="life-theater-about-card">
                   <img src={TROUPE_ARTIST_SRC} alt="The Artist" className="life-theater-about-avatar" />
-                  <h3>The Artist</h3>
-                  <p>Chaotic creative</p>
+                  <h3>{t('life.about.artist')}</h3>
+                  <p>{t('life.about.artistDesc')}</p>
                 </div>
               </div>
             </div>
@@ -336,7 +342,7 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
                 <span>IG</span>
                 <span>✉</span>
               </div>
-              <p>Version 1.0.2 - Made with slightly less panic.</p>
+              <p>{t('life.about.versionNote')}</p>
             </div>
           </div>
         </section>
@@ -349,32 +355,32 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
               // Store 面板
               <div className="p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-black text-slate-900">Store</h3>
+                  <h3 className="text-lg font-black text-slate-900">{t('life.store.title')}</h3>
                   <button
                     className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white"
                     onClick={() => onRouteChange('home')}
                   >
-                    Close
+                    {t('common.close')}
                   </button>
                 </div>
                 <div className="space-y-4">
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-xs font-black uppercase tracking-widest text-slate-500">Launch Benefit</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-slate-500">{t('life.store.launchBenefitTitle')}</p>
                     <p className="mt-2 text-sm font-semibold text-slate-700">
-                      新用户可免费完成 1 次完整故事生成，并获得 2 张预览图。
+                      {t('life.store.launchBenefitDesc')}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                    <p className="text-xs font-black uppercase tracking-widest text-slate-500">Payment Entry</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-slate-500">{t('life.store.paymentEntryTitle')}</p>
                     <p className="mt-2 text-sm text-slate-700">
-                      H5/PC 支持微信与支付宝；iOS 客户端使用 IAP。
+                      {t('life.store.paymentEntryDesc')}
                     </p>
                   </div>
                   <button
                     className="life-theater-cta"
                     onClick={() => openPlatform('supply')}
                   >
-                    进入补给与会员
+                    {t('life.store.enterSupply')}
                   </button>
                 </div>
               </div>
@@ -382,12 +388,12 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
               // Settings 面板 - 包含用户认证
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-black text-slate-900 uppercase tracking-wider">Settings</h3>
+                  <h3 className="text-lg font-black text-slate-900 uppercase tracking-wider">{t('life.settings.title')}</h3>
                   <button
                     className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
                     onClick={() => onRouteChange('home')}
                   >
-                    Close
+                    {t('common.close')}
                   </button>
                 </div>
 
@@ -412,7 +418,7 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
                           onClick={handleSignOut}
                           className="w-full py-2 px-4 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
                         >
-                          Sign Out
+                          {t('life.settings.signOut')}
                         </button>
                       </div>
                     </div>
@@ -421,10 +427,10 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
                     <div className="space-y-4">
                       <div className="text-center mb-4">
                         <h4 className="text-sm font-bold text-slate-900 mb-1">
-                          {authMode === 'signin' ? 'Welcome Back' : 'Create Account'}
+                          {authMode === 'signin' ? t('life.settings.welcomeBack') : t('life.settings.createAccount')}
                         </h4>
                         <p className="text-xs text-slate-500">
-                          {authMode === 'signin' ? 'Sign in to save your progress' : 'Join to unlock cloud saves'}
+                          {authMode === 'signin' ? t('life.settings.signInHint') : t('life.settings.signUpHint')}
                         </p>
                       </div>
 
@@ -437,7 +443,7 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
                       <form onSubmit={handleAuth} className="space-y-3">
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                            Email
+                            {t('life.settings.email')}
                           </label>
                           <input
                             type="email"
@@ -452,7 +458,7 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
 
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                            Password
+                            {t('life.settings.password')}
                           </label>
                           <input
                             type="password"
@@ -471,7 +477,7 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
                           disabled={isLoading}
                           className="w-full py-3 px-4 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {isLoading ? 'Processing...' : authMode === 'signin' ? 'Sign In' : 'Sign Up'}
+                          {isLoading ? `${t('common.processing')}...` : authMode === 'signin' ? t('life.settings.signIn') : t('life.settings.signUp')}
                         </button>
                       </form>
 
@@ -484,7 +490,7 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
                           disabled={isLoading}
                           className="text-xs text-slate-600 hover:text-slate-900 font-semibold"
                         >
-                          {authMode === 'signin' ? "Don't have an account? Sign Up" : 'Already have an account? Sign In'}
+                          {authMode === 'signin' ? t('life.settings.switchToSignUp') : t('life.settings.switchToSignIn')}
                         </button>
                       </div>
                     </div>
@@ -494,12 +500,15 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
                   <div className="pt-4 border-t border-slate-200">
                     <div className="space-y-2">
                       <button className="w-full text-left px-4 py-2.5 rounded-xl hover:bg-slate-50 transition-colors">
-                        <div className="text-sm font-semibold text-slate-900">Preferences</div>
-                        <div className="text-xs text-slate-500">Customize your experience</div>
+                        <div className="text-sm font-semibold text-slate-900">{t('life.settings.preferencesTitle')}</div>
+                        <div className="text-xs text-slate-500">{t('life.settings.preferencesDesc')}</div>
                       </button>
+                      <div className="px-4 py-2">
+                        <LanguageSwitcher compact />
+                      </div>
                       <button className="w-full text-left px-4 py-2.5 rounded-xl hover:bg-slate-50 transition-colors">
-                        <div className="text-sm font-semibold text-slate-900">About</div>
-                        <div className="text-xs text-slate-500">Version 1.0.2</div>
+                        <div className="text-sm font-semibold text-slate-900">{t('life.settings.aboutTitle')}</div>
+                        <div className="text-xs text-slate-500">{t('common.version')} 1.0.2</div>
                       </button>
                     </div>
                   </div>

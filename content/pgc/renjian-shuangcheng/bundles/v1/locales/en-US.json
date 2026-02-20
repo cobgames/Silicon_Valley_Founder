@@ -1,0 +1,75 @@
+{
+  "ruleset": {
+    "title": "When We Grow Old (PGC)",
+    "description": "A long-form romance from village childhood to growing old together.",
+    "stat_display": {
+      "money": { "icon": "🏠", "label": "Home" },
+      "sanity": { "icon": "🌙", "label": "Mood" },
+      "team": { "icon": "🤝", "label": "Bond" },
+      "hype": { "icon": "✨", "label": "Chance" }
+    }
+  },
+  "roles": [
+    {
+      "id": "role_love_chronicle",
+      "name": "Zhou Chuan & Lin He",
+      "description": "From rural childhood to city midlife and silver years, protect a love that spans decades."
+    }
+  ],
+  "cards": [
+    {
+      "id": "card_child_001_cassette_evening",
+      "text": "During a summer blackout, Zhou Chuan listens to songs on a tiny radio while Lin He hums across the wall. Crickets make time feel slower.",
+      "left": { "text": "Copy the lyrics and gift them" },
+      "right": { "text": "Save the batteries for tomorrow" }
+    },
+    {
+      "id": "card_child_002_river_path",
+      "text": "After school, the riverside path is muddy. Lin He stands by the ridge with old books, and dusk is falling fast.",
+      "left": { "text": "Take the long route and walk her home" },
+      "right": { "text": "Split up and rush home" }
+    },
+    {
+      "id": "card_child_003_leftbehind_lunchbox",
+      "text": "At noon her lunch is half a sweet potato. Plastic bags rattle in the wind beside the field.",
+      "left": { "text": "Share half of your steamed bun" },
+      "right": { "text": "Pretend not to notice" }
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_legend_white_hair",
+      "title": "White Hair, One Lamp",
+      "text": "From dirt roads to subway lines, from youth to old age, you turned a long life into one shared book and sat together at the last page."
+    },
+    {
+      "id": "end_good_twilight_lane",
+      "title": "Twilight Walk Home",
+      "text": "Life is not dramatic, but someone waits for you every dusk. That is where ordinary days begin to glow."
+    }
+  ],
+  "shopItems": [
+    {
+      "id": "item_old_letter",
+      "name": "Old Letter",
+      "description": "A handwritten letter from years ago, reminding you why you fell in love."
+    },
+    {
+      "id": "item_train_ticket",
+      "name": "Train Ticket",
+      "description": "A return ticket that buys one crucial reunion."
+    }
+  ],
+  "relics": [
+    {
+      "id": "relic_white_hair_lamp",
+      "name": "White Hair Lamp",
+      "description": "Unlocked by reaching the legendary ending \"White Hair, One Lamp\"."
+    },
+    {
+      "id": "relic_old_letters_box",
+      "name": "Box of Letters",
+      "description": "Unlocked by reaching the ending \"Letters Forever\"."
+    }
+  ]
+}

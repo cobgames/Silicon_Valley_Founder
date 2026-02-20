@@ -1,5 +1,6 @@
 import React from 'react';
 import type { PublishSnapshot } from '../../services/publishSnapshot';
+import { useI18n } from '@/src/i18n/useI18n';
 
 interface Props {
   open: boolean;
@@ -30,6 +31,7 @@ export const PublishHistoryPanel: React.FC<Props> = ({
   onRollbackCanonical,
   onRefreshDiskSnapshots,
 }) => {
+  const { t, formatDateTime } = useI18n();
   if (!open) return null;
 
   return (
@@ -37,8 +39,8 @@ export const PublishHistoryPanel: React.FC<Props> = ({
       <div className="admin-modal">
         <div className="admin-modal-header">
           <div>
-            <h3>发布历史与回滚</h3>
-            <p>{projectTitle || '未选择项目'}</p>
+            <h3>{t('admin.history.title')}</h3>
+            <p>{projectTitle || t('admin.gate.noProject')}</p>
           </div>
           <div className="admin-modal-actions">
             <button
@@ -54,26 +56,26 @@ export const PublishHistoryPanel: React.FC<Props> = ({
                 input.click();
               }}
             >
-              导入 JSON
+              {t('admin.history.importJson')}
             </button>
-            <button className="admin-btn" onClick={onExport}>导出 JSON</button>
-            <button className="admin-btn" onClick={onRefreshDiskSnapshots}>刷新磁盘快照</button>
-            <button className="admin-btn" onClick={onRollbackCanonical}>回退到 Canonical</button>
-            <button className="admin-btn" onClick={onClose}>关闭</button>
+            <button className="admin-btn" onClick={onExport}>{t('admin.history.exportJson')}</button>
+            <button className="admin-btn" onClick={onRefreshDiskSnapshots}>{t('admin.history.refreshDisk')}</button>
+            <button className="admin-btn" onClick={onRollbackCanonical}>{t('admin.history.rollbackCanonical')}</button>
+            <button className="admin-btn" onClick={onClose}>{t('common.close')}</button>
           </div>
         </div>
 
         <div className="admin-gate-content">
           <div style={{ marginBottom: 10, fontSize: 12, color: '#94a3b8' }}>
-            当前运行快照：
+            {t('admin.history.currentSnapshot')}:
             <span style={{ marginLeft: 6, color: '#e2e8f0' }}>
-              {currentDiskSnapshotId || 'Canonical（未启用快照指针）'}
+              {currentDiskSnapshotId || t('admin.history.canonical')}
             </span>
           </div>
           {Array.isArray(diskSnapshots) && diskSnapshots.length > 0 && (
             <div style={{ marginBottom: 14, border: '1px solid #1e2030', borderRadius: 8, padding: 10 }}>
               <div style={{ fontSize: 12, color: '#cbd5e1', marginBottom: 8 }}>
-                磁盘快照（admin-api）
+                {t('admin.history.runtimeSnapshots')}
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {diskSnapshots.map((item) => (
@@ -81,7 +83,7 @@ export const PublishHistoryPanel: React.FC<Props> = ({
                     key={item.snapshotId}
                     className="admin-btn"
                     onClick={() => onSetDiskCurrent(item.snapshotId)}
-                    title={item.createdAt ? new Date(item.createdAt).toLocaleString() : item.snapshotId}
+                    title={item.createdAt ? formatDateTime(item.createdAt) : item.snapshotId}
                   >
                     {item.snapshotId}
                     {currentDiskSnapshotId === item.snapshotId ? ' (CURRENT)' : ''}
@@ -92,7 +94,7 @@ export const PublishHistoryPanel: React.FC<Props> = ({
           )}
           {snapshots.length === 0 ? (
             <div className="admin-empty">
-              <span>暂无发布快照记录</span>
+              <span>{t('admin.history.noSnapshots')}</span>
             </div>
           ) : (
             <div className="admin-publish-list">
@@ -104,7 +106,7 @@ export const PublishHistoryPanel: React.FC<Props> = ({
                     </span>
                     <span className="admin-badge blue">{snapshot.id}</span>
                     <span className="admin-publish-time">
-                      {new Date(snapshot.createdAt).toLocaleString()}
+                      {formatDateTime(snapshot.createdAt)}
                     </span>
                   </div>
                   <div className="admin-publish-meta">
@@ -116,17 +118,17 @@ export const PublishHistoryPanel: React.FC<Props> = ({
                     <button
                       className="admin-btn"
                       onClick={() => onRollback(snapshot)}
-                      title="回滚到该版本"
+                      title={t('admin.history.rollbackToThis')}
                     >
-                      回滚到此版本
+                      {t('admin.history.rollbackToThis')}
                     </button>
                     <button
                       className="admin-btn"
                       style={{ marginLeft: 6 }}
                       onClick={() => onSetDiskCurrent(snapshot.id)}
-                      title="切换运行时使用该磁盘快照"
+                      title={t('admin.history.setRuntimeSnapshot')}
                     >
-                      设为运行快照
+                      {t('admin.history.setRuntimeSnapshot')}
                     </button>
                     {currentDiskSnapshotId === snapshot.id && (
                       <span className="admin-badge green" style={{ marginLeft: 6 }}>
@@ -135,7 +137,7 @@ export const PublishHistoryPanel: React.FC<Props> = ({
                     )}
                     {Array.isArray(diskSnapshots) && !diskSnapshots.some((item) => item.snapshotId === snapshot.id) && (
                       <span className="admin-badge yellow" style={{ marginLeft: 6 }}>
-                        磁盘未找到
+                        {t('admin.history.diskNotFound')}
                       </span>
                     )}
                   </div>

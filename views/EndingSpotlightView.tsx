@@ -6,6 +6,7 @@ import { resolveProjectShareProfile } from '../core/projectShareProfiles';
 import { EndingShareActions } from './shared/EndingShareActions';
 import { TheaterHeaderBar, TheaterScreenScaffold } from './ui/TheaterScreenScaffold';
 import { useViewportDensity } from './ui/useViewportDensity';
+import { useI18n } from '../src/i18n/useI18n';
 
 interface EndingSpotlightViewProps {
   ending: Ending;
@@ -28,6 +29,7 @@ export const EndingSpotlightView: React.FC<EndingSpotlightViewProps> = ({
   theme,
   shareProfile,
 }) => {
+  const { t: i18nT } = useI18n();
   const { viewportHeight, isCompact, isUltraCompact } = useViewportDensity();
   const t: ResolvedStageTheme = theme ?? {
     bg: '#C8B88A',
@@ -49,10 +51,10 @@ export const EndingSpotlightView: React.FC<EndingSpotlightViewProps> = ({
       theme={t}
       header={(
         <TheaterHeaderBar
-          title="Ending Spotlight"
+          title={i18nT('ending.spotlight', undefined, 'Ending Spotlight')}
           coins={metaCoins}
           onBack={onBack}
-          backAriaLabel="Back to Archives"
+          backAriaLabel={i18nT('common.back')}
           compact={isCompact}
         />
       )}

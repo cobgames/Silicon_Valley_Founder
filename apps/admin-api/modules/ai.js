@@ -8,7 +8,7 @@ import {
   snapshotWallet,
 } from './dataStore.js';
 import { ASSET_REGENERATE_COST, STORYPACK_COST } from './constants.js';
-import { resolveUserId, sendBadRequest } from './routeHelpers.js';
+import { resolveLocale, resolveUserId, sendBadRequest } from './routeHelpers.js';
 
 const PREVIEW_IMAGES = [
   '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
@@ -20,7 +20,62 @@ function clampText(input, fallback) {
   return value || fallback;
 }
 
-function buildStoryPack({ artifactId, title, intent, style }) {
+function localizedCopy(locale) {
+  if (locale === 'en-US') {
+    return {
+      untitledDream: 'Untitled Dream',
+      defaultIntent: 'A bittersweet life story',
+      defaultStyle: 'Cinematic Realism',
+      statLabels: {
+        money: 'Capital',
+        sanity: 'Mood',
+        team: 'Bond',
+        hype: 'Chance',
+      },
+      roleName: 'Dual Protagonist Chronicle',
+      roleSummary: (storyTitle) => `Built around \"${storyTitle}\", focusing on relationship choices and growth tradeoffs.`,
+      chapterTitle: (index) => `Chapter ${index}`,
+      cardText: (storyIntent, storyStyle) => `A critical branching scene around \"${storyIntent}\" in ${storyStyle} style.`,
+      leftChoice: 'Protect the bond',
+      rightChoice: 'Push reality forward',
+      endings: [
+        { id: 'end_white_hair', title: 'Grow Old Together', type: 'LEGENDARY_END' },
+        { id: 'end_plain_happiness', title: 'Plain Happiness', type: 'GOOD_END' },
+        { id: 'end_silent_drift', title: 'Silent Drift', type: 'BAD_END' },
+        { id: 'end_quiet_years', title: 'Quiet Years', type: 'NORMAL_END' },
+      ],
+      regenerateTemplate: (assetType, draftTitle) => `Regenerated ${assetType} for ${draftTitle}`,
+    };
+  }
+
+  return {
+    untitledDream: 'Untitled Dream',
+    defaultIntent: '两个人在时代洪流中相遇与重逢',
+    defaultStyle: '唯美现实主义',
+    statLabels: {
+      money: '家底',
+      sanity: '心绪',
+      team: '羁绊',
+      hype: '机缘',
+    },
+    roleName: '双主角叙事',
+    roleSummary: (storyTitle) => `围绕“${storyTitle}”展开，强调关系选择与成长抉择。`,
+    chapterTitle: (index) => `章节 ${index}`,
+    cardText: (storyIntent, storyStyle) => `围绕“${storyIntent}”展开的关键抉择场景，风格为 ${storyStyle}。`,
+    leftChoice: '守护关系',
+    rightChoice: '推进现实',
+    endings: [
+      { id: 'end_white_hair', title: '白首相守', type: 'LEGENDARY_END' },
+      { id: 'end_plain_happiness', title: '平凡幸福', type: 'GOOD_END' },
+      { id: 'end_silent_drift', title: '沉默走散', type: 'BAD_END' },
+      { id: 'end_quiet_years', title: '静默岁月', type: 'NORMAL_END' },
+    ],
+    regenerateTemplate: (assetType, draftTitle) => `已为《${draftTitle}》精修 ${assetType}`,
+  };
+}
+
+function buildStoryPack({ artifactId, title, intent, style, locale }) {
+  const copy = localizedCopy(locale);
   const baseTags = intent
     .split(/\s+/)
     .filter(Boolean)
@@ -34,31 +89,26 @@ function buildStoryPack({ artifactId, title, intent, style }) {
     intent,
     style,
     stats: [
-      { key: 'money', icon: '🏠', label: '家底' },
-      { key: 'sanity', icon: '🌙', label: '心绪' },
-      { key: 'team', icon: '🤝', label: '羁绊' },
-      { key: 'hype', icon: '✨', label: '机缘' },
+      { key: 'money', icon: '🏠', label: copy.statLabels.money },
+      { key: 'sanity', icon: '🌙', label: copy.statLabels.sanity },
+      { key: 'team', icon: '🤝', label: copy.statLabels.team },
+      { key: 'hype', icon: '✨', label: copy.statLabels.hype },
     ],
     role: {
       id: 'role_story_dual',
-      name: '双主角叙事',
-      summary: `围绕“${title}”展开，强调关系选择与成长抉择。`,
+      name: copy.roleName,
+      summary: copy.roleSummary(title),
       startStats: { money: 50, sanity: 52, team: 55, hype: 30 },
       tags: ['stage_intro', ...baseTags],
     },
     cards: Array.from({ length: 12 }).map((_, idx) => ({
       id: `card_${idx + 1}`,
-      title: `章节 ${idx + 1}`,
-      text: `围绕“${intent}”展开的关键抉择场景，风格为 ${style}。`,
-      left: { text: '守护关系', effects: { team: 6, sanity: 2, money: -2 } },
-      right: { text: '推进现实', effects: { money: 6, hype: 3, team: -2 } },
+      title: copy.chapterTitle(idx + 1),
+      text: copy.cardText(intent, style),
+      left: { text: copy.leftChoice, effects: { team: 6, sanity: 2, money: -2 } },
+      right: { text: copy.rightChoice, effects: { money: 6, hype: 3, team: -2 } },
     })),
-    endings: [
-      { id: 'end_white_hair', title: '白首相守', type: 'LEGENDARY_END' },
-      { id: 'end_plain_happiness', title: '平凡幸福', type: 'GOOD_END' },
-      { id: 'end_silent_drift', title: '沉默走散', type: 'BAD_END' },
-      { id: 'end_quiet_years', title: '静默岁月', type: 'NORMAL_END' },
-    ],
+    endings: copy.endings,
   };
 }
 
@@ -72,10 +122,12 @@ export function registerAIRoutes(app, ctx) {
 
   router.post('/ai/storypack/create', async (req, res) => {
     try {
+      const locale = resolveLocale(req);
+      const copy = localizedCopy(locale);
       const userId = resolveUserId(req, ctx.sanitizeSegment);
-      const title = clampText(req.body?.title, 'Untitled Dream');
-      const intent = clampText(req.body?.intent || req.body?.storyIntent, 'A bittersweet life story');
-      const style = clampText(req.body?.style || req.body?.styleTone, 'Cinematic Realism');
+      const title = clampText(req.body?.title, copy.untitledDream);
+      const intent = clampText(req.body?.intent || req.body?.storyIntent, copy.defaultIntent);
+      const style = clampText(req.body?.style || req.body?.styleTone, copy.defaultStyle);
 
       const payload = await mutateDb(ctx.repoRoot, (db) => {
         const user = ensureUserRecord(db, userId);
@@ -99,7 +151,7 @@ export function registerAIRoutes(app, ctx) {
         db.drafts = db.drafts || {};
         const artifactId = makeId('artifact');
         const seed = Math.floor(Math.random() * 1_000_000);
-        const config = buildStoryPack({ artifactId, title, intent, style });
+        const config = buildStoryPack({ artifactId, title, intent, style, locale });
         const draft = {
           id: artifactId,
           userId,
@@ -135,6 +187,8 @@ export function registerAIRoutes(app, ctx) {
 
   router.post('/ai/asset/regenerate', async (req, res) => {
     try {
+      const locale = resolveLocale(req);
+      const copy = localizedCopy(locale);
       const userId = resolveUserId(req, ctx.sanitizeSegment);
       const artifactId = ctx.sanitizeSegment(req.body?.artifactId);
       const assetType = String(req.body?.assetType || 'card_text').trim().toLowerCase();
@@ -162,7 +216,7 @@ export function registerAIRoutes(app, ctx) {
           assetType,
           assetId,
           regeneratedAt: now(),
-          content: `Regenerated ${assetType} for ${draft.title}`,
+          content: copy.regenerateTemplate(assetType, draft.title),
         };
 
         draft.regeneratedAssets = Array.isArray(draft.regeneratedAssets) ? draft.regeneratedAssets : [];

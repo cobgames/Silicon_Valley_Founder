@@ -10,7 +10,7 @@ import {
   toSortedArray,
 } from './dataStore.js';
 import { STICKERS } from './constants.js';
-import { resolveUserId, sendBadRequest } from './routeHelpers.js';
+import { resolveLocale, resolveUserId, sendBadRequest } from './routeHelpers.js';
 
 const DEFAULT_AVATARS = [
   'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
@@ -23,7 +23,10 @@ const DEFAULT_AVATARS = [
 const OFFICIAL_STORIES = [
   {
     id: 'renjian-shuangcheng',
-    title: '人间双程 / When We Grow Old',
+    title: {
+      'zh-CN': '人间双程',
+      'en-US': 'When We Grow Old',
+    },
     coverImage: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
     author: { name: 'Official Studio', avatar: DEFAULT_AVATARS[0] },
     stats: { heat: 68000, likes: 3200 },
@@ -31,7 +34,10 @@ const OFFICIAL_STORIES = [
   },
   {
     id: 'midlife-reboot',
-    title: 'Midlife Reboot',
+    title: {
+      'zh-CN': '中年再启',
+      'en-US': 'Midlife Reboot',
+    },
     coverImage: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
     author: { name: 'Official Studio', avatar: DEFAULT_AVATARS[1] },
     stats: { heat: 42000, likes: 1200 },
@@ -39,7 +45,10 @@ const OFFICIAL_STORIES = [
   },
   {
     id: 'sv-founder',
-    title: 'Silicon Valley Founder',
+    title: {
+      'zh-CN': '硅谷创业者',
+      'en-US': 'Silicon Valley Founder',
+    },
     coverImage: '/Assets/life-theater/life-theater-bg-sv-placeholder.png',
     author: { name: 'Official Studio', avatar: DEFAULT_AVATARS[2] },
     stats: { heat: 27000, likes: 980 },
@@ -47,13 +56,26 @@ const OFFICIAL_STORIES = [
   },
   {
     id: 'warring-realms',
-    title: 'Warring Realms',
+    title: {
+      'zh-CN': '诸国权谋',
+      'en-US': 'Warring Realms',
+    },
     coverImage: '/Assets/life-theater/life-theater-bg-warring-placeholder.png',
     author: { name: 'Official Studio', avatar: DEFAULT_AVATARS[3] },
     stats: { heat: 25000, likes: 1800 },
     tags: ['PGC', 'Strategy'],
   },
 ];
+
+function mapOfficialStoriesForLocale(locale) {
+  return OFFICIAL_STORIES.map((story) => {
+    const localizedTitle = story.title?.[locale] || story.title?.['zh-CN'] || story.id;
+    return {
+      ...story,
+      title: localizedTitle,
+    };
+  });
+}
 
 function getUserDisplay(userId, body = {}) {
   const provided = String(body.userName || '').trim();
@@ -168,8 +190,9 @@ export function registerSocialRoutes(app, ctx) {
     }
   });
 
-  router.get('/stories', async (_req, res) => {
-    res.json({ ok: true, stories: OFFICIAL_STORIES });
+  router.get('/stories', async (req, res) => {
+    const locale = resolveLocale(req);
+    res.json({ ok: true, stories: mapOfficialStoriesForLocale(locale) });
   });
 
   router.post('/artifact/publish', async (req, res) => {

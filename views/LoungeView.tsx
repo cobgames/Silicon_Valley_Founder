@@ -8,6 +8,7 @@ import { playSfx } from '../services/audioManager';
 import { SafeImage } from '../components/SafeImage';
 import { ALL_STICKERS } from '../data/stickers';
 import { walletToMetaPatch } from '../services/api/endpoints';
+import { useI18n } from '../src/i18n/useI18n';
 
 interface LoungeViewProps {
   meta: MetaData;
@@ -15,6 +16,7 @@ interface LoungeViewProps {
 }
 
 export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) => {
+  const { t } = useI18n();
   const [posts, setPosts] = useState<LoungePost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
   const handleStyleSync = (post: LoungePost) => {
     const { prompt, seed, style } = post.generationData;
     navigator.clipboard.writeText(`Prompt: ${prompt}\nSeed: ${seed}\nStyle: ${style}`);
-    setToast("Style acquired! ✨");
+    setToast(`${t('lounge.toast.styleAcquired')} ✨`);
     playSfx('SUCCESS');
     setTimeout(() => setToast(null), 3000);
   };
@@ -44,11 +46,11 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
     try {
       const response = await loungeService.echo(post.id, 'spark');
       setPosts((prev) => prev.map((p) => (p.id === post.id ? { ...p, ...response.post } : p)));
-      setToast('Echo sent ✨');
+      setToast(`${t('lounge.toast.echoSent')} ✨`);
       playSfx('SUCCESS');
       setTimeout(() => setToast(null), 2000);
     } catch (error) {
-      setToast('Echo failed');
+      setToast(t('lounge.toast.echoFailed'));
       setTimeout(() => setToast(null), 2200);
     }
   };
@@ -56,7 +58,7 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
   const handleGiftSticker = async (sticker: Sticker) => {
     if (!selectedPost) return;
     if ((meta.inventory?.[sticker.id] || 0) <= 0) {
-      setToast('库存不足，先去补给抽取贴纸');
+      setToast(t('lounge.toast.inventoryInsufficient'));
       setTimeout(() => setToast(null), 2200);
       return;
     }
@@ -67,9 +69,9 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
       setPosts((prev) => prev.map((p) => (p.id === selectedPost.id ? { ...p, ...response.post } : p)));
       onUpdateMeta(walletToMetaPatch(response.senderWallet));
       playSfx('POP');
-      setToast('Gift sent 🎁');
+      setToast(`${t('lounge.toast.giftSent')} 🎁`);
     } catch (error) {
-      setToast(error instanceof Error ? error.message : '送礼失败');
+      setToast(error instanceof Error ? error.message : t('lounge.toast.giftFailed'));
     } finally {
       setIsSubmitting(false);
       setStickerDrawerOpen(false);
@@ -83,8 +85,8 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
   return (
     <div className="h-full flex flex-col bg-[#FDFCF8] overflow-hidden">
       <header className="px-6 pt-8 pb-4">
-        <h2 className="text-4xl font-black text-[#4A453F]">The Lounge</h2>
-        <p className="text-sm font-bold opacity-40 italic">Style copying & Gifting sanctuary.</p>
+        <h2 className="text-4xl font-black text-[#4A453F]">{t('lounge.title')}</h2>
+        <p className="text-sm font-bold opacity-40 italic">{t('lounge.subtitle')}</p>
       </header>
 
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-24">
@@ -129,7 +131,7 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
                     <img src={post.userAvatar} className="w-4 h-4 rounded-full" />
                     <span className="text-[9px] font-bold">@{post.userName}</span>
                   </div>
-                  <div className="mt-2 text-[10px] opacity-55">Echoes: {post.echoesCount || 0}</div>
+                  <div className="mt-2 text-[10px] opacity-55">{t('lounge.echoes')}: {post.echoesCount || 0}</div>
                 </div>
               </motion.div>
             ))}
@@ -145,7 +147,7 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
             className="fixed bottom-0 inset-x-0 bg-white rounded-t-[2rem] shadow-2xl z-[200] p-6 pb-12"
           >
             <div className="flex justify-between items-center mb-6">
-              <h3 className="font-black text-[#4A453F]">Select a Sticker to Gift</h3>
+              <h3 className="font-black text-[#4A453F]">{t('lounge.selectSticker')}</h3>
               <button onClick={() => setStickerDrawerOpen(false)} className="p-2"><X /></button>
             </div>
             <div className="grid grid-cols-4 gap-4">
@@ -161,7 +163,7 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
               ))}
             </div>
             {availableStickers.length === 0 && (
-              <p className="text-xs text-[#4A453F]/50 mt-4">你没有可送的贴纸，先去 Supply 抽取或铸造。</p>
+              <p className="text-xs text-[#4A453F]/50 mt-4">{t('lounge.noStickerHint')}</p>
             )}
           </motion.div>
         )}

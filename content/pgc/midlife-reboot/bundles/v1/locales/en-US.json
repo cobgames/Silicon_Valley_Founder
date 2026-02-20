@@ -1,0 +1,75 @@
+{
+  "ruleset": {
+    "title": "Midlife Reboot (PGC)",
+    "description": "A grounded second-act story about work, family, and rebuilding stability.",
+    "stat_display": {
+      "money": { "icon": "💼", "label": "Cashflow" },
+      "sanity": { "icon": "🫧", "label": "Stability" },
+      "team": { "icon": "🧩", "label": "Support" },
+      "hype": { "icon": "📣", "label": "Visibility" }
+    }
+  },
+  "roles": [
+    {
+      "id": "role_mid_manager",
+      "name": "Laid-off Manager",
+      "description": "Stability is broken. Stand again between dignity and reality."
+    }
+  ],
+  "cards": [
+    {
+      "id": "mr_core_001",
+      "text": "Your name is on the layoff list. The email sounds polite, but reality is not.",
+      "left": { "text": "Take severance and secure cashflow" },
+      "right": { "text": "Negotiate for better terms" }
+    },
+    {
+      "id": "mr_core_002",
+      "text": "How do you frame the gap period? Interviewers will only scan for three seconds.",
+      "left": { "text": "Polish it slightly" },
+      "right": { "text": "Explain it honestly" }
+    },
+    {
+      "id": "mr_family_001",
+      "text": "At dinner, the conversation always circles back to your work. Your child is watching.",
+      "left": { "text": "Share your situation and plan" },
+      "right": { "text": "Change the subject" }
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_midlife_flash",
+      "title": "Quiet Spotlight",
+      "text": "No dramatic comeback, but the people who matter truly see you."
+    },
+    {
+      "id": "end_midlife_second_act",
+      "title": "Second Act Begins",
+      "text": "You chose a steady road. It is not an exit, it is your next opening scene."
+    }
+  ],
+  "shopItems": [
+    {
+      "id": "perk_buffer",
+      "name": "Cashflow Buffer",
+      "description": "Stabilize cashflow before making major choices. Cashflow +15"
+    },
+    {
+      "id": "perk_routine",
+      "name": "Routine Guard",
+      "description": "Rhythm keeps anxiety within control. Stability +15"
+    }
+  ],
+  "relics": [
+    {
+      "id": "relic_cashflow_reset",
+      "name": "Cashflow Cushion",
+      "description": "Those days taught you: a buffer beats impulse."
+    },
+    {
+      "id": "relic_stability_badge",
+      "name": "Stability Badge",
+      "description": "You put life back on track."
+    }
+  ]
+}

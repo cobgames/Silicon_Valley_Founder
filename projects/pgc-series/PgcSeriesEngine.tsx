@@ -7,6 +7,7 @@ import { EndingView } from '../../views/EndingView';
 import { GraveyardView } from '../../views/GraveyardView';
 import type { ResolvedStageTheme } from '../../domain/theme';
 import { getPgcSeriesContent, hydrateSeriesFromPublishedSnapshot } from '../../core/pgcContent';
+import { useI18n } from '../../src/i18n/useI18n';
 
 interface PgcSeriesEngineProps {
   seriesId: string;
@@ -14,8 +15,9 @@ interface PgcSeriesEngineProps {
 }
 
 export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onExit }) => {
+  const { locale, t } = useI18n();
   const [hydrating, setHydrating] = useState(true);
-  const series = getPgcSeriesContent(seriesId);
+  const series = getPgcSeriesContent(seriesId, locale);
 
   const resolveSnapshotOverride = () => {
     if (typeof window === 'undefined') return null;
@@ -57,7 +59,7 @@ export const PgcSeriesEngine: React.FC<PgcSeriesEngineProps> = ({ seriesId, onEx
   if (hydrating) {
     return (
       <div className="h-full w-full flex items-center justify-center bg-black text-white">
-        Loading project snapshot...
+        {t('common.loading')}...
       </div>
     );
   }

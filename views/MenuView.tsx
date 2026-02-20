@@ -8,6 +8,7 @@ import { getAssetMapImageSrc } from '../core/assetMap';
 import { getStatAssetId } from '../core/statAssets';
 import { TheaterHeaderBar, TheaterScreenScaffold } from './ui/TheaterScreenScaffold';
 import { useViewportDensity } from './ui/useViewportDensity';
+import { useI18n } from '../src/i18n/useI18n';
 
 const ROLE_SURFACE_COLORS: Record<string, string> = {
   role_default: '#D9D6D0',
@@ -54,6 +55,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
   ruleset,
   projectId,
 }) => {
+  const { t: i18nT } = useI18n();
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const swipeDeltaXRef = useRef(0);
   const swipeLockRef = useRef<'x' | 'y' | null>(null);
@@ -128,14 +130,14 @@ export const MenuView: React.FC<MenuViewProps> = ({
       backgroundImage={mappedBackground}
       header={(
         <TheaterHeaderBar
-          title="Reboot"
+          title={i18nT('menu.title.reboot', undefined, 'Reboot')}
           coins={meta.coins}
           onBack={() => {
             playSfx('POP');
             if (onExit) onExit();
             else window.location.reload();
           }}
-          backAriaLabel="Exit"
+          backAriaLabel={i18nT('common.exit')}
           compact={isCompact}
         />
       )}
@@ -147,7 +149,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
             className="leading-none font-black uppercase tracking-[0.18em] text-[#403A35]"
             style={{ fontSize: isUltraCompact ? 'clamp(1.42rem, 6.6vw, 1.92rem)' : 'clamp(1.68rem, 8vw, 2.38rem)' }}
           >
-            Choose Founder
+            {i18nT('menu.chooseFounder', undefined, 'Choose Founder')}
           </h1>
         </section>
 
@@ -217,35 +219,35 @@ export const MenuView: React.FC<MenuViewProps> = ({
             <p className="mt-1.5 font-medium text-[#425166] leading-snug" style={{ fontSize: isUltraCompact ? 13 : isCompact ? 14 : 16 }}>
               {role.description}
             </p>
-            <p className="mt-1 text-[12px] font-semibold text-[#657486] tracking-[0.12em]">角色 {roleIndex + 1}</p>
+            <p className="mt-1 text-[12px] font-semibold text-[#657486] tracking-[0.12em]">{i18nT('menu.roleIndex', { index: roleIndex + 1 }, `Role ${roleIndex + 1}`)}</p>
           </div>
 
           <div className={`mt-2.5 grid grid-cols-2 gap-2 font-bold text-[#2F3545] ${isUltraCompact ? 'text-[11px]' : 'text-[12px]'}`}>
             <div className={`rounded-xl border flex items-center justify-between bg-white/60 ${isUltraCompact ? 'px-2 py-1.5' : 'px-2.5 py-1.5'}`} style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
               <span className="flex items-center gap-1.5">
                 {statImage.money ? <img src={statImage.money} alt="money" className={`${isUltraCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'} rounded-full object-cover`} /> : statIcon.money}
-                现金
+                {i18nT('menu.stat.money', undefined, 'Cash')}
               </span>
               <span>{role.start_stats.money}</span>
             </div>
             <div className={`rounded-xl border flex items-center justify-between bg-white/60 ${isUltraCompact ? 'px-2 py-1.5' : 'px-2.5 py-1.5'}`} style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
               <span className="flex items-center gap-1.5">
                 {statImage.sanity ? <img src={statImage.sanity} alt="sanity" className={`${isUltraCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'} rounded-full object-cover`} /> : statIcon.sanity}
-                稳定
+                {i18nT('menu.stat.sanity', undefined, 'Stability')}
               </span>
               <span>{role.start_stats.sanity}</span>
             </div>
             <div className={`rounded-xl border flex items-center justify-between bg-white/60 ${isUltraCompact ? 'px-2 py-1.5' : 'px-2.5 py-1.5'}`} style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
               <span className="flex items-center gap-1.5">
                 {statImage.team ? <img src={statImage.team} alt="team" className={`${isUltraCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'} rounded-full object-cover`} /> : statIcon.team}
-                支持
+                {i18nT('menu.stat.team', undefined, 'Support')}
               </span>
               <span>{role.start_stats.team}</span>
             </div>
             <div className={`rounded-xl border flex items-center justify-between bg-white/60 ${isUltraCompact ? 'px-2 py-1.5' : 'px-2.5 py-1.5'}`} style={{ borderColor: 'rgba(255,255,255,0.7)' }}>
               <span className="flex items-center gap-1.5">
                 {statImage.hype ? <img src={statImage.hype} alt="hype" className={`${isUltraCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'} rounded-full object-cover`} /> : statIcon.hype}
-                能见
+                {i18nT('menu.stat.hype', undefined, 'Visibility')}
               </span>
               <span>{role.start_stats.hype}</span>
             </div>
@@ -281,7 +283,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
                       }
                 }
               >
-                {isUnlocked ? 'SUPPLY DESK' : `UNLOCK $${role.price}`}
+                {isUnlocked ? i18nT('menu.supplyDesk', undefined, 'SUPPLY DESK') : i18nT('menu.unlock', { price: role.price }, `UNLOCK $${role.price}`)}
               </button>
               <div className="flex gap-2">
                 <button
@@ -297,7 +299,7 @@ export const MenuView: React.FC<MenuViewProps> = ({
                     paddingBottom: isUltraCompact ? '0.58rem' : '0.72rem',
                   }}
                 >
-                  📅 DAILY
+                  📅 {i18nT('menu.daily', undefined, 'DAILY')}
                 </button>
                 <button
                   onClick={() => onChangeView(View.GRAVEYARD)}

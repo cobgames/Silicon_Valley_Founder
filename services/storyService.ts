@@ -1,8 +1,9 @@
 
 import { StoryCardData } from '../types';
-import { MOCK_STORIES_WITH_PROJECTS } from '../data/stories';
+import { localizeStoryCards, MOCK_STORIES_WITH_PROJECTS } from '../data/stories';
 import { MOCK_FEATURED } from '../data/featured';
 import { fetchOfficialStories } from './api/endpoints';
+import { getRuntimeLocale } from '../src/i18n/runtime';
 
 export interface StoryFilter {
   category?: string;
@@ -19,12 +20,13 @@ export const storyService = {
    * 获取顶部推荐故事
    */
   async getFeaturedStories(): Promise<StoryCardData[]> {
+    const locale = getRuntimeLocale();
     try {
       const response = await fetchOfficialStories();
-      return response.stories.slice(0, 4);
+      return localizeStoryCards(response.stories.slice(0, 4), locale);
     } catch (error) {
       await new Promise(resolve => setTimeout(resolve, 200));
-      return [...MOCK_FEATURED];
+      return localizeStoryCards([...MOCK_FEATURED], locale);
     }
   },
 
@@ -33,11 +35,12 @@ export const storyService = {
    * @param filter 过滤条件
    */
   async getStories(filter?: StoryFilter): Promise<StoryCardData[]> {
-    let results = [...MOCK_STORIES_WITH_PROJECTS];
+    const locale = getRuntimeLocale();
+    let results = localizeStoryCards([...MOCK_STORIES_WITH_PROJECTS], locale);
     try {
       const response = await fetchOfficialStories();
       if (Array.isArray(response.stories) && response.stories.length > 0) {
-        results = [...response.stories];
+        results = localizeStoryCards([...response.stories], locale);
       }
     } catch {
       // Ignore and fallback to local seed data.
@@ -66,6 +69,8 @@ export const storyService = {
    * 根据 ID 获取单个故事详情
    */
   async getStoryById(id: string): Promise<StoryCardData | undefined> {
-    return MOCK_STORIES_WITH_PROJECTS.find(s => s.id === id) || MOCK_FEATURED.find(s => s.id === id);
+    const locale = getRuntimeLocale();
+    const combined = localizeStoryCards([...MOCK_STORIES_WITH_PROJECTS, ...MOCK_FEATURED], locale);
+    return combined.find((story) => story.id === id);
   }
 };

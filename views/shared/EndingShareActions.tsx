@@ -8,6 +8,7 @@ import {
   renderEndingPoster,
   shareEnding,
 } from '../../services/share/endingShareService';
+import { useI18n } from '../../src/i18n/useI18n';
 
 interface EndingShareActionsProps {
   ending: Ending;
@@ -28,6 +29,7 @@ export const EndingShareActions: React.FC<EndingShareActionsProps> = ({
   className,
   compact,
 }) => {
+  const { t } = useI18n();
   const [status, setStatus] = React.useState<string>('');
   const [busyAction, setBusyAction] = React.useState<'share' | 'download' | 'copy' | null>(null);
 
@@ -46,7 +48,7 @@ export const EndingShareActions: React.FC<EndingShareActionsProps> = ({
       await task();
     } catch (error) {
       console.error('[EndingShareActions] action failed:', error);
-      setStatus('操作失败，请重试');
+      setStatus(t('share.actionFailed'));
     } finally {
       setBusyAction(null);
     }
@@ -62,10 +64,10 @@ export const EndingShareActions: React.FC<EndingShareActionsProps> = ({
       payload,
     });
     if (result.mode === 'native') {
-      setStatus('已调用系统分享');
+      setStatus(t('share.status.native'));
       return;
     }
-    setStatus(result.copied ? '已下载海报并复制文案' : '已下载海报');
+    setStatus(result.copied ? t('share.status.downloadedCopied') : t('share.status.downloaded'));
   });
 
   const onDownload = () => withBusy('download', async () => {
@@ -77,12 +79,12 @@ export const EndingShareActions: React.FC<EndingShareActionsProps> = ({
       shareProfile,
     });
     downloadBlob(blob, `${payload.fileName}.png`);
-    setStatus('已下载海报');
+    setStatus(t('share.status.downloaded'));
   });
 
   const onCopy = () => withBusy('copy', async () => {
     await copyEndingShareText(payload);
-    setStatus('文案已复制');
+    setStatus(t('share.status.copied'));
   });
 
   return (
@@ -95,7 +97,7 @@ export const EndingShareActions: React.FC<EndingShareActionsProps> = ({
           className="rounded-xl border font-black tracking-[0.08em] uppercase bg-[#111E39] text-[#F3F7FF] border-white/70 disabled:opacity-60"
           style={{ fontSize: compact ? 11 : 12, padding: compact ? '0.42rem 0.3rem' : '0.5rem' }}
         >
-          {busyAction === 'share' ? '处理中' : '系统分享'}
+          {busyAction === 'share' ? t('share.working') : t('share.systemShare')}
         </button>
         <button
           type="button"
@@ -104,7 +106,7 @@ export const EndingShareActions: React.FC<EndingShareActionsProps> = ({
           className="rounded-xl border font-black tracking-[0.08em] uppercase bg-white/82 text-[#2E3C53] border-white/70 disabled:opacity-60"
           style={{ fontSize: compact ? 11 : 12, padding: compact ? '0.42rem 0.3rem' : '0.5rem' }}
         >
-          {busyAction === 'download' ? '处理中' : '下载海报'}
+          {busyAction === 'download' ? t('share.working') : t('share.downloadPoster')}
         </button>
         <button
           type="button"
@@ -113,7 +115,7 @@ export const EndingShareActions: React.FC<EndingShareActionsProps> = ({
           className="rounded-xl border font-black tracking-[0.08em] uppercase bg-white/82 text-[#2E3C53] border-white/70 disabled:opacity-60"
           style={{ fontSize: compact ? 11 : 12, padding: compact ? '0.42rem 0.3rem' : '0.5rem' }}
         >
-          {busyAction === 'copy' ? '处理中' : '复制文案'}
+          {busyAction === 'copy' ? t('share.working') : t('share.copyText')}
         </button>
       </div>
       <div className="mt-2 min-h-[1.25rem] text-center font-semibold text-[#435673]" style={{ fontSize: compact ? 10 : 11 }}>

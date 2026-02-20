@@ -20,6 +20,7 @@ import {
   revealPathInFinder,
   saveGeneratedFinalToDisk,
 } from '../../services/adminPublishApi';
+import { useI18n } from '@/src/i18n/useI18n';
 
 interface Props {
   projectId: string;
@@ -69,6 +70,7 @@ export const PromptWorkstation: React.FC<Props> = ({
   statContextSummary,
   label,
 }) => {
+  const { t, formatDateTime } = useI18n();
   const slotKey = `${projectId}:${assetId}:${promptSlot}`;
   const slot = useGenerationStore((s) => s.slots[slotKey] ?? EMPTY_SLOT_STATE);
   const loadSlot = useGenerationStore((s) => s.loadSlot);
@@ -379,7 +381,7 @@ export const PromptWorkstation: React.FC<Props> = ({
     try {
       await revealPathInFinder(pathValue);
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : '打开路径失败');
+      window.alert(error instanceof Error ? error.message : t('admin.prompt.revealPathFailed', undefined, 'Failed to open path'));
     }
   }, [mappedAsset]);
 
@@ -389,7 +391,7 @@ export const PromptWorkstation: React.FC<Props> = ({
     try {
       await revealPathInFinder(pathValue);
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : '打开路径失败');
+      window.alert(error instanceof Error ? error.message : t('admin.prompt.revealPathFailed', undefined, 'Failed to open path'));
     }
   }, []);
 
@@ -397,9 +399,9 @@ export const PromptWorkstation: React.FC<Props> = ({
     if (!mappedAsset?.finalPath) return;
     try {
       await navigator.clipboard.writeText(mappedAsset.finalPath);
-      window.alert(`路径已复制：${mappedAsset.finalPath}`);
+      window.alert(t('admin.prompt.pathCopied', { path: mappedAsset.finalPath }, `Path copied: ${mappedAsset.finalPath}`));
     } catch {
-      window.alert(`复制失败，请手动复制：${mappedAsset.finalPath}`);
+      window.alert(t('admin.prompt.copyFailed', { path: mappedAsset.finalPath }, `Copy failed, copy manually: ${mappedAsset.finalPath}`));
     }
   }, [mappedAsset]);
 
@@ -433,7 +435,7 @@ export const PromptWorkstation: React.FC<Props> = ({
     <div className="admin-workstation">
       <div className="admin-workstation-header">
         <span className="admin-workstation-title">
-          {label ?? promptSlot} Prompt
+          {label ?? promptSlot} {t('admin.prompt.prompt', undefined, 'Prompt')}
         </span>
 
         {/* Version selector */}
@@ -454,8 +456,8 @@ export const PromptWorkstation: React.FC<Props> = ({
           >
             {slot.promptVersions.map((pv) => (
               <option key={pv.version} value={pv.version}>
-                v{pv.version} — {new Date(pv.timestamp).toLocaleString()}
-                {pv.isEdited ? ' (edited)' : ''}
+                v{pv.version} — {formatDateTime(pv.timestamp)}
+                {pv.isEdited ? ` (${t('admin.prompt.edited', undefined, 'edited')})` : ''}
               </option>
             ))}
           </select>
@@ -464,7 +466,7 @@ export const PromptWorkstation: React.FC<Props> = ({
 
       {/* Original prompt (read-only) */}
       <div style={{ marginBottom: 10 }}>
-        <div style={{ fontSize: 11, color: '#64748b', marginBottom: 4 }}>Original Prompt</div>
+        <div style={{ fontSize: 11, color: '#64748b', marginBottom: 4 }}>{t('admin.prompt.originalPrompt', undefined, 'Original Prompt')}</div>
         <div className="admin-prompt-box">{originalPrompt}</div>
       </div>
 
@@ -472,10 +474,10 @@ export const PromptWorkstation: React.FC<Props> = ({
       {activePV ? (
         <div style={{ marginBottom: 10 }}>
           <div style={{ fontSize: 11, color: '#64748b', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
-            Enhanced Prompt (v{activePV.version})
-            {activePV.isEdited && <span className="admin-badge yellow">edited</span>}
+            {t('admin.prompt.enhancedPrompt', undefined, 'Enhanced Prompt')} (v{activePV.version})
+            {activePV.isEdited && <span className="admin-badge yellow">{t('admin.prompt.edited', undefined, 'edited')}</span>}
             <span style={{ marginLeft: 'auto', fontSize: 10, color: '#475569' }}>
-              {activePV.model} — {new Date(activePV.timestamp).toLocaleString()}
+              {activePV.model} — {formatDateTime(activePV.timestamp)}
             </span>
           </div>
 
@@ -488,7 +490,7 @@ export const PromptWorkstation: React.FC<Props> = ({
                 rows={4}
               />
               <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-                <button className="admin-btn primary" onClick={handleSaveEdit}>Save</button>
+                <button className="admin-btn primary" onClick={handleSaveEdit}>{t('common.save')}</button>
                 <button
                   className="admin-btn"
                   onClick={() => {
@@ -496,7 +498,7 @@ export const PromptWorkstation: React.FC<Props> = ({
                     setIsEditing(false);
                   }}
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
               </div>
             </div>
@@ -505,23 +507,23 @@ export const PromptWorkstation: React.FC<Props> = ({
               <div className="admin-prompt-box">{activePV.enhancedPrompt}</div>
               {activePV.negativePrompt && (
                 <div style={{ marginTop: 6 }}>
-                  <div style={{ fontSize: 10, color: '#64748b', marginBottom: 2 }}>Negative Prompt</div>
+                  <div style={{ fontSize: 10, color: '#64748b', marginBottom: 2 }}>{t('admin.prompt.negativePrompt', undefined, 'Negative Prompt')}</div>
                   <div className="admin-prompt-box" style={{ maxHeight: 80 }}>
                     {activePV.negativePrompt}
                   </div>
                 </div>
               )}
               <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-                <button className="admin-btn" onClick={() => setIsEditing(true)}>Edit</button>
+                <button className="admin-btn" onClick={() => setIsEditing(true)}>{t('admin.prompt.edit', undefined, 'Edit')}</button>
                 <button
                   className="admin-btn"
                   onClick={handleGeneratePrompt}
                   disabled={slot.promptStatus === 'generating'}
                 >
                   {slot.promptStatus === 'generating' ? (
-                    <><div className="admin-spinner" /> Regenerating...</>
+                    <><div className="admin-spinner" /> {t('admin.prompt.regenerating', undefined, 'Regenerating...')}</>
                   ) : (
-                    'Regenerate Prompt'
+                    t('admin.prompt.regeneratePrompt', undefined, 'Regenerate Prompt')
                   )}
                 </button>
                 <button
@@ -530,43 +532,51 @@ export const PromptWorkstation: React.FC<Props> = ({
                   disabled={slot.imageStatus === 'generating'}
                 >
                   {slot.imageStatus === 'generating' ? (
-                    <><div className="admin-spinner" /> Generating...</>
+                    <><div className="admin-spinner" /> {t('admin.prompt.generating', undefined, 'Generating...')}</>
                   ) : (
-                    'Generate Image'
+                    t('admin.prompt.generateImage', undefined, 'Generate Image')
                   )}
                 </button>
               </div>
               <div className="admin-inline-feedback-wrap">
                 {slot.promptStatus === 'generating' && (
                   <div className="admin-inline-feedback info">
-                    正在生成提示词，已等待 {promptGenerationElapsedSec}s
+                    {t('admin.prompt.generatingPromptWait', { sec: promptGenerationElapsedSec }, `Generating prompt, waited ${promptGenerationElapsedSec}s`)}
                   </div>
                 )}
                 {slot.promptStatus === 'done' && lastPromptSuccessAt && (
                   <div className="admin-inline-feedback success">
-                    最近一次提示词生成完成：{new Date(lastPromptSuccessAt).toLocaleTimeString()}（当前 v{slot.activePromptVersion}）
+                    {t(
+                      'admin.prompt.promptDoneAt',
+                      { time: formatDateTime(lastPromptSuccessAt), version: slot.activePromptVersion },
+                      `Prompt done at ${formatDateTime(lastPromptSuccessAt)} (v${slot.activePromptVersion})`
+                    )}
                   </div>
                 )}
                 {slot.promptStatus === 'error' && lastPromptErrorAt && (
                   <div className="admin-inline-feedback error">
-                    提示词生成失败：{new Date(lastPromptErrorAt).toLocaleTimeString()}
+                    {t('admin.prompt.promptFailedAt', { time: formatDateTime(lastPromptErrorAt) }, `Prompt failed at ${formatDateTime(lastPromptErrorAt)}`)}
                   </div>
                 )}
               </div>
               <div className="admin-inline-feedback-wrap">
                 {slot.imageStatus === 'generating' && (
                   <div className="admin-inline-feedback info">
-                    正在生成图片，已等待 {imageGenerationElapsedSec}s（可继续操作页面）
+                    {t('admin.prompt.generatingImageWait', { sec: imageGenerationElapsedSec }, `Generating image, waited ${imageGenerationElapsedSec}s`)}
                   </div>
                 )}
                 {slot.imageStatus === 'done' && lastImageSuccessAt && (
                   <div className="admin-inline-feedback success">
-                    最近一次生成完成：{new Date(lastImageSuccessAt).toLocaleTimeString()}，当前版本已保存 {slot.imageVersions.length} 张原图（v{slot.activePromptVersion}）
+                    {t(
+                      'admin.prompt.imageDoneAt',
+                      { time: formatDateTime(lastImageSuccessAt), count: slot.imageVersions.length, version: slot.activePromptVersion },
+                      `Image done at ${formatDateTime(lastImageSuccessAt)}. Saved ${slot.imageVersions.length} originals (v${slot.activePromptVersion})`
+                    )}
                   </div>
                 )}
                 {slot.imageStatus === 'error' && lastImageErrorAt && (
                   <div className="admin-inline-feedback error">
-                    生成失败：{new Date(lastImageErrorAt).toLocaleTimeString()}，请检查模型参数或网络代理配置
+                    {t('admin.prompt.imageFailedAt', { time: formatDateTime(lastImageErrorAt) }, `Image failed at ${formatDateTime(lastImageErrorAt)}`)}
                   </div>
                 )}
               </div>
@@ -581,9 +591,9 @@ export const PromptWorkstation: React.FC<Props> = ({
             disabled={slot.promptStatus === 'generating'}
           >
             {slot.promptStatus === 'generating' ? (
-              <><div className="admin-spinner" /> Generating...</>
+              <><div className="admin-spinner" /> {t('admin.prompt.generating', undefined, 'Generating...')}</>
             ) : (
-              'Generate Enhanced Prompt'
+              t('admin.prompt.generateEnhancedPrompt', undefined, 'Generate Enhanced Prompt')
             )}
           </button>
         </div>
@@ -601,7 +611,7 @@ export const PromptWorkstation: React.FC<Props> = ({
         <div style={{ marginTop: 12 }}>
           <div style={{ marginBottom: 8, display: 'flex', justifyContent: 'flex-end' }}>
             <button className="admin-btn" onClick={handleDownloadAllCurrentVersion}>
-              下载当前版本全部原图
+              {t('admin.prompt.downloadAllCurrentVersion', undefined, 'Download all originals of current version')}
             </button>
           </div>
           <ImageGallery
@@ -620,24 +630,28 @@ export const PromptWorkstation: React.FC<Props> = ({
 
       {/* Asset mapping controls */}
       <div style={{ marginTop: 12, borderTop: '1px solid #1e2030', paddingTop: 10 }}>
-        <div style={{ fontSize: 11, color: '#64748b', marginBottom: 6 }}>AI Asset Mapping</div>
+        <div style={{ fontSize: 11, color: '#64748b', marginBottom: 6 }}>{t('admin.prompt.assetMapping', undefined, 'AI Asset Mapping')}</div>
         <div style={{ fontSize: 12, color: '#cbd5e1', marginBottom: 6 }}>
-          当前素材来源：
+          {t('admin.prompt.assetSource', undefined, 'Current asset source')}:
           {mappedAsset
             ? (
               <span style={{ marginLeft: 6 }}>
                 {mappedAsset.source === 'generated'
                   ? `Generated v${mappedAsset.promptVersion}.${mappedAsset.imageIndex}`
                   : mappedAsset.source === 'final'
-                    ? `Final ${mappedAsset.finalWidth || '-'}x${mappedAsset.finalHeight || '-'}（逻辑路径：${mappedAsset.finalPath || '-'}）`
-                    : 'Local（非 AI 生成，发布门禁会阻断）'}
+                    ? `Final ${mappedAsset.finalWidth || '-'}x${mappedAsset.finalHeight || '-'} (${t('admin.prompt.logicPath', undefined, 'logical path')}: ${mappedAsset.finalPath || '-'})`
+                    : t('admin.prompt.localAssetBlocked', undefined, 'Local (non-AI), publish gate may block')}
               </span>
             )
-            : <span style={{ marginLeft: 6, color: '#94a3b8' }}>未映射</span>}
+            : <span style={{ marginLeft: 6, color: '#94a3b8' }}>{t('admin.prompt.unmapped', undefined, 'Unmapped')}</span>}
         </div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
           <span style={{ fontSize: 12, color: '#94a3b8' }}>
-            `Use` 为原图直连，`Finalize` 会按 {getSlotFinalizeSpec(promptSlot).width}x{getSlotFinalizeSpec(promptSlot).height} 输出最终素材。
+            {t(
+              'admin.prompt.useFinalizeHint',
+              { width: getSlotFinalizeSpec(promptSlot).width, height: getSlotFinalizeSpec(promptSlot).height },
+              `\"Use\" links original image directly. \"Finalize\" outputs ${getSlotFinalizeSpec(promptSlot).width}x${getSlotFinalizeSpec(promptSlot).height} final asset.`
+            )}
           </span>
           {(mappedAsset?.source === 'generated' || mappedAsset?.source === 'final') && (
             <button className="admin-btn" onClick={handleOpenMappedPreview}>
@@ -646,22 +660,22 @@ export const PromptWorkstation: React.FC<Props> = ({
           )}
           {mappedAsset?.source === 'generated' && mappedImage && (
             <button className="admin-btn" onClick={handleDownloadMappedOriginal}>
-              下载当前原图
+              {t('admin.prompt.downloadCurrentOriginal', undefined, 'Download current original')}
             </button>
           )}
           {mappedAsset?.source === 'final' && mappedAsset.finalBase64 && (
             <button className="admin-btn" onClick={handleDownloadMappedFinal}>
-              下载 Final
+              {t('admin.prompt.downloadFinal', undefined, 'Download Final')}
             </button>
           )}
           {mappedAsset?.source === 'final' && (mappedAsset.finalAbsolutePath || mappedAsset.finalPath) && (
             <button className="admin-btn" onClick={handleRevealMappedPath}>
-              打开路径
+              {t('admin.prompt.openPath', undefined, 'Open Path')}
             </button>
           )}
           {mappedAsset?.source === 'final' && mappedAsset.finalPath && (
             <button className="admin-btn" onClick={handleCopyMappedPath}>
-              复制 Final 路径
+              {t('admin.prompt.copyFinalPath', undefined, 'Copy Final Path')}
             </button>
           )}
           <button className="admin-btn" onClick={handleClearMap}>
@@ -670,7 +684,7 @@ export const PromptWorkstation: React.FC<Props> = ({
         </div>
         {mappedAsset?.source === 'final' && (
           <div style={{ marginTop: 6, fontSize: 12, color: '#94a3b8' }}>
-            提示：`/Assets/...` 是项目内逻辑路径，浏览器环境不会自动写入磁盘。请点击“下载 Final”落盘到本地。
+            {t('admin.prompt.finalPathHint', undefined, 'Hint: /Assets/... is a logical in-project path. Browser runtime will not auto-write disk files. Use \"Download Final\" to save locally.')}
           </div>
         )}
         {assetPipelineError && (

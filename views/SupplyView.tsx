@@ -13,6 +13,7 @@ import {
   notifyWebPayment,
   walletToMetaPatch,
 } from '../services/api/endpoints';
+import { useI18n } from '../src/i18n/useI18n';
 
 // --- Assets Imports ---
 // FIX: Use absolute path for assets in this environment as imports are not supported for non-JS files without a bundler.
@@ -142,6 +143,7 @@ const InventoryModal: React.FC<{
   onClose: () => void; 
   onRecycle: (amount: number, ids: string[]) => void 
 }> = ({ meta, onClose, onRecycle }) => {
+  const { t } = useI18n();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   
   const inventoryItems = Object.entries(meta.inventory).map(([id, count]) => {
@@ -182,7 +184,7 @@ const InventoryModal: React.FC<{
       <div className="px-6 py-4 border-b border-black/5 flex items-center justify-between bg-white">
         <div className="flex items-center gap-2">
            <div className="p-2 bg-[#A8E6CF] rounded-xl"><Backpack size={20} className="text-[#1A4D2E]" /></div>
-           <h2 className="text-xl font-black text-[#4A453F]">Inventory</h2>
+           <h2 className="text-xl font-black text-[#4A453F]">{t('supply.inventory', undefined, 'Inventory')}</h2>
         </div>
         <button onClick={onClose} className="p-2 bg-black/5 rounded-full"><X size={20} /></button>
       </div>
@@ -199,13 +201,13 @@ const InventoryModal: React.FC<{
 
       <div className="p-4 border-t border-black/5 bg-white safe-bottom">
         <div className="flex gap-3">
-           <button onClick={selectDuplicates} className="flex-1 py-3 bg-[#F1EDE4] text-[#4A453F] font-black text-xs rounded-xl uppercase tracking-wider">Select Duplicates</button>
+           <button onClick={selectDuplicates} className="flex-1 py-3 bg-[#F1EDE4] text-[#4A453F] font-black text-xs rounded-xl uppercase tracking-wider">{t('supply.selectDuplicates', undefined, 'Select Duplicates')}</button>
            <button 
              onClick={handleExecute}
              disabled={recycleValue === 0}
              className="flex-[2] py-3 bg-[#4A453F] disabled:bg-gray-300 text-white font-black text-xs rounded-xl uppercase tracking-wider flex items-center justify-center gap-2"
            >
-             <Recycle size={16} /> Recycle (+{recycleValue} ✨)
+             <Recycle size={16} /> {t('supply.recycle', undefined, 'Recycle')} (+{recycleValue} ✨)
            </button>
         </div>
       </div>
@@ -220,6 +222,7 @@ const GachaReveal: React.FC<{
   onComplete: (stickers: Sticker[], cost: number) => void;
   onDraw: (packId: string, count: 1 | 10) => Promise<{ stickers: Sticker[]; cost: number }>;
 }> = ({ pack, sparks, onClose, onComplete, onDraw }) => {
+  const { t } = useI18n();
   const [stage, setStage] = useState<'pack' | 'open' | 'show'>('pack');
   const [revealed, setRevealed] = useState<Sticker[]>([]);
   const [drawCount, setDrawCount] = useState<1 | 10>(1);
@@ -241,7 +244,7 @@ const GachaReveal: React.FC<{
       onComplete(result.stickers, result.cost);
     } catch (error) {
       setStage('pack');
-      setErrorText(error instanceof Error ? error.message : 'Draw failed');
+      setErrorText(error instanceof Error ? error.message : t('supply.drawFailed', undefined, 'Draw failed'));
       playSfx('DAMAGE');
     } finally {
       setIsOpening(false);
@@ -264,7 +267,7 @@ const GachaReveal: React.FC<{
                    <div className="text-6xl mb-4 drop-shadow-md">{pack.icon}</div>
                    <h2 className="text-3xl font-black text-[#4A453F] uppercase tracking-tighter leading-none mb-2">{pack.name}</h2>
                    <div className="px-4 py-1 bg-black/10 rounded-full text-xs font-bold text-[#4A453F]">
-                     {isOpening ? 'OPENING...' : 'TAP TO RIP OPEN'}
+                     {isOpening ? `${t('common.processing')}...` : t('supply.tapOpen', undefined, 'TAP TO RIP OPEN')}
                    </div>
                 </div>
                 <div className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-2">
@@ -282,7 +285,7 @@ const GachaReveal: React.FC<{
                   ))}
                 </div>
                 <div className="absolute inset-x-0 bottom-1 text-center text-[10px] font-bold text-[#4A453F]/70">
-                  Balance: {sparks} ✨
+                  {t('supply.balance', undefined, 'Balance')}: {sparks} ✨
                 </div>
                 {errorText && (
                   <div className="absolute inset-x-4 top-3 rounded-md bg-rose-100/90 px-2 py-1 text-[10px] font-bold text-rose-700">
@@ -296,7 +299,7 @@ const GachaReveal: React.FC<{
 
           {stage === 'show' && (
              <motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex flex-col items-center gap-6">
-                <div className="text-white text-2xl font-black uppercase tracking-widest animate-bounce">Got It!</div>
+                <div className="text-white text-2xl font-black uppercase tracking-widest animate-bounce">{t('supply.gotIt', undefined, 'Got It!')}</div>
                 <div className={`grid ${revealed.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-4`}>
                    {revealed.map((s, i) => (
                       (() => {
@@ -320,7 +323,7 @@ const GachaReveal: React.FC<{
                       })()
                    ))}
                 </div>
-                <button onClick={onClose} className="bg-white text-black px-8 py-3 rounded-full font-black uppercase tracking-widest hover:scale-105 transition-transform">Collect All</button>
+                <button onClick={onClose} className="bg-white text-black px-8 py-3 rounded-full font-black uppercase tracking-widest hover:scale-105 transition-transform">{t('supply.collectAll', undefined, 'Collect All')}</button>
              </motion.div>
           )}
        </AnimatePresence>
@@ -329,6 +332,7 @@ const GachaReveal: React.FC<{
 };
 
 export const SupplyView: React.FC<{ sparks: number; meta: MetaData; onUpdateMeta: (u: Partial<MetaData>) => void }> = ({ sparks, meta, onUpdateMeta }) => {
+  const { t } = useI18n();
   const [activeCardIndex, setActiveCardIndex] = useState(1);
   const [showInventory, setShowInventory] = useState(false);
   const [openingPack, setOpeningPack] = useState<GachaPack | null>(null);
@@ -360,7 +364,7 @@ export const SupplyView: React.FC<{ sparks: number; meta: MetaData; onUpdateMeta
   const handleSubscribe = async (id: MembershipTier, price: string) => {
     if (pendingMembership) return;
     if (id === activeMembership) {
-      setNoticeBriefly('当前会员已生效');
+      setNoticeBriefly(t('supply.membership.active', undefined, 'Membership already active'));
       return;
     }
     try {
@@ -374,10 +378,10 @@ export const SupplyView: React.FC<{ sparks: number; meta: MetaData; onUpdateMeta
       });
       const paidResp = await notifyWebPayment({ orderId: createResp.order.id, status: 'paid' });
       onUpdateMeta(walletToMetaPatch(paidResp.wallet));
-      setNoticeBriefly(`${id.toUpperCase()} 已开通`);
+      setNoticeBriefly(t('supply.membership.activated', { tier: id.toUpperCase() }, `${id.toUpperCase()} activated`));
       playSfx('SUCCESS');
     } catch (error) {
-      setNoticeBriefly(error instanceof Error ? error.message : '订阅失败');
+      setNoticeBriefly(error instanceof Error ? error.message : t('supply.membership.failed', undefined, 'Subscription failed'));
       playSfx('DAMAGE');
     } finally {
       setPendingMembership(null);
@@ -436,7 +440,7 @@ export const SupplyView: React.FC<{ sparks: number; meta: MetaData; onUpdateMeta
     <div className="h-full bg-[#FDFCF8] flex flex-col relative font-sans overflow-hidden">
       {/* --- Sticky Header --- */}
       <header className="px-6 pt-10 pb-4 flex items-center justify-between sticky top-0 bg-[#FDFCF8]/90 backdrop-blur-md z-30 border-b border-black/5">
-        <h2 className="text-2xl font-black text-[#4A453F] tracking-tight">Supply</h2>
+        <h2 className="text-2xl font-black text-[#4A453F] tracking-tight">{t('nav.supply')}</h2>
         <div className="flex gap-3">
            <button onClick={() => {}} className="bg-white pl-3 pr-1 py-1 rounded-full border border-black/5 shadow-sm flex items-center gap-2 active:scale-95 transition-transform">
               <Zap size={14} className="text-[#FBBF24] fill-[#FBBF24]" />

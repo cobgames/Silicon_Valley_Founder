@@ -1,6 +1,7 @@
 import type { Ending } from '../../domain/engine/gameTypes';
 import type { ShareProfile } from '../../domain/creator/packTypes';
 import { resolveEndingBadgeLabel, resolveProjectShareProfile } from '../../core/projectShareProfiles';
+import { getRuntimeLocale } from '../../src/i18n/runtime';
 
 type PosterRatio = ShareProfile['poster_ratio'];
 
@@ -152,8 +153,11 @@ function buildPosterCacheKey(input: RenderEndingPosterInput): string {
 export function buildEndingSharePayload(input: EndingSharePayloadInput): EndingSharePayload {
   const profile = resolveProjectShareProfile(input.projectId);
   const landingUrl = buildLandingUrl(input.projectId, input.ending.id);
+  const locale = getRuntimeLocale();
   const title = `${input.seriesTitle} · ${input.ending.title}`;
-  const text = `我在「${input.seriesTitle}」解锁了结局「${input.ending.title}」。${input.ending.text} ${landingUrl}`;
+  const text = locale === 'en-US'
+    ? `I unlocked \"${input.ending.title}\" in \"${input.seriesTitle}\". ${input.ending.text} ${landingUrl}`
+    : `我在「${input.seriesTitle}」解锁了结局「${input.ending.title}」。${input.ending.text} ${landingUrl}`;
   return {
     title,
     text,

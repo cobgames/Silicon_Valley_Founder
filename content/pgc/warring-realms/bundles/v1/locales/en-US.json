@@ -1,0 +1,75 @@
+{
+  "ruleset": {
+    "title": "Warring Realms (PGC)",
+    "description": "A feudal strategy drama of decrees, alliances, and contested legitimacy.",
+    "stat_display": {
+      "money": { "icon": "💰", "label": "Treasury" },
+      "sanity": { "icon": "🕯️", "label": "Public" },
+      "team": { "icon": "🚩", "label": "Banners" },
+      "hype": { "icon": "👑", "label": "Mandate" }
+    }
+  },
+  "roles": [
+    {
+      "id": "wr_role_default",
+      "name": "Frontier Noble",
+      "description": "Your domain is small and fragile. Survive in the cracks between greater lords."
+    }
+  ],
+  "cards": [
+    {
+      "id": "wr_role_dev_001",
+      "text": "The palace gate closes, and so do the shadows. Every sentence now has a price tag.",
+      "left": { "text": "Read the board first" },
+      "right": { "text": "Show force first" }
+    },
+    {
+      "id": "wr_role_dev_002",
+      "text": "You look at the throne. It is not a chair, it is a blade waiting for blood.",
+      "left": { "text": "Stay unreadable" },
+      "right": { "text": "Open war now" }
+    },
+    {
+      "id": "wr_role_dev_003",
+      "text": "You enter the capital under a thousand eyes. Some smile. Some wait for your fall.",
+      "left": { "text": "Enter quietly" },
+      "right": { "text": "Make a loud entrance" }
+    }
+  ],
+  "endings": [
+    {
+      "id": "wr_end_unicorn_king",
+      "title": "True Crown",
+      "text": "You forged treasury, public will, allies, and legitimacy into one rope. The throne stops resisting and starts obeying."
+    },
+    {
+      "id": "wr_end_vaporware_scandal",
+      "title": "Forged Decree",
+      "text": "You climbed on rumor and fell by evidence. The loud applause below was for your collapse."
+    }
+  ],
+  "shopItems": [
+    {
+      "id": "perk_bribe",
+      "name": "Bribe Purse",
+      "description": "Money buys silence and sometimes loyalty. At least for a night. Money +15"
+    },
+    {
+      "id": "perk_oath",
+      "name": "Oath Sigil",
+      "description": "Give allies a reason to stand beside you. Team +15"
+    }
+  ],
+  "relics": [
+    {
+      "id": "relic_seal",
+      "name": "Royal Wax Seal",
+      "description": "The weight of an order depends on whose desk it lands on."
+    },
+    {
+      "id": "relic_blood_pact",
+      "name": "Blood Oath Dagger",
+      "description": "Oaths on paper burn. Oaths on skin endure."
+    }
+  ]
+}

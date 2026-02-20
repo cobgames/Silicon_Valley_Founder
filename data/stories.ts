@@ -1,5 +1,6 @@
 
 import { StoryCardData } from '../types';
+import type { LocaleCode } from '../src/i18n/types';
 
 const AUTHORS = [
   { name: 'Momo', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=momo' },
@@ -73,7 +74,7 @@ export const MOCK_STORIES: StoryCardData[] = Array.from({ length: 50 }).map((_, 
 export const MOCK_OFFICIAL_PROJECTS: StoryCardData[] = [
   {
     id: 'renjian-shuangcheng',
-    title: '人间双程 · When We Grow Old',
+    title: '人间双程',
     coverImage: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80',
     author: { name: 'Official', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=official' },
     stats: { heat: 27000, likes: 980 },
@@ -81,7 +82,7 @@ export const MOCK_OFFICIAL_PROJECTS: StoryCardData[] = [
   },
   {
     id: 'sv-founder',
-    title: 'Silicon Valley Founder',
+    title: '硅谷创业者',
     coverImage: 'https://images.unsplash.com/photo-1493723843671-1d655e7d98f0?auto=format&fit=crop&w=800&q=80',
     author: { name: 'Official', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=official' },
     stats: { heat: 42000, likes: 1200 },
@@ -89,7 +90,7 @@ export const MOCK_OFFICIAL_PROJECTS: StoryCardData[] = [
   },
   {
     id: 'warring-realms',
-    title: '诸国权谋 · Warring Realms',
+    title: '诸国权谋',
     coverImage: 'https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=800&q=80',
     author: { name: 'Official', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=official' },
     stats: { heat: 18000, likes: 860 },
@@ -97,7 +98,7 @@ export const MOCK_OFFICIAL_PROJECTS: StoryCardData[] = [
   },
   {
     id: 'midlife-reboot',
-    title: '中年再启 · Midlife Reboot',
+    title: '中年再启',
     coverImage: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80',
     author: { name: 'Official', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=official' },
     stats: { heat: 15000, likes: 640 },
@@ -106,3 +107,37 @@ export const MOCK_OFFICIAL_PROJECTS: StoryCardData[] = [
 ];
 
 export const MOCK_STORIES_WITH_PROJECTS: StoryCardData[] = [...MOCK_OFFICIAL_PROJECTS, ...MOCK_STORIES];
+
+const OFFICIAL_TITLE_MAP: Record<string, Record<LocaleCode, string>> = {
+  'renjian-shuangcheng': {
+    'zh-CN': '人间双程',
+    'en-US': 'When We Grow Old',
+  },
+  'sv-founder': {
+    'zh-CN': '硅谷创业者',
+    'en-US': 'Silicon Valley Founder',
+  },
+  'warring-realms': {
+    'zh-CN': '诸国权谋',
+    'en-US': 'Warring Realms',
+  },
+  'midlife-reboot': {
+    'zh-CN': '中年再启',
+    'en-US': 'Midlife Reboot',
+  },
+};
+
+export function localizeOfficialStoryTitle(storyId: string, locale: LocaleCode): string | null {
+  return OFFICIAL_TITLE_MAP[storyId]?.[locale] || null;
+}
+
+export function localizeStoryCards(cards: StoryCardData[], locale: LocaleCode): StoryCardData[] {
+  return cards.map((card) => {
+    const localizedTitle = localizeOfficialStoryTitle(card.id, locale);
+    if (!localizedTitle) return card;
+    return {
+      ...card,
+      title: localizedTitle,
+    };
+  });
+}

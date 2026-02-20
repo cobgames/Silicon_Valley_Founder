@@ -1,0 +1,75 @@
+{
+  "ruleset": {
+    "title": "Silicon Valley Founder (PGC)",
+    "description": "A satirical startup survival run through hype, chaos, and product debt.",
+    "stat_display": {
+      "money": { "icon": "💰", "label": "Cash" },
+      "sanity": { "icon": "🧠", "label": "Sanity" },
+      "team": { "icon": "👥", "label": "Team" },
+      "hype": { "icon": "🚀", "label": "Hype" }
+    }
+  },
+  "roles": [
+    {
+      "id": "role_default",
+      "name": "Bootstrapped Founder",
+      "description": "In this absurd valley, ordinary is a liability. You start with an old laptop and stubborn fire."
+    }
+  ],
+  "cards": [
+    {
+      "id": "role_dev_001",
+      "text": "The server throws 500 errors. You can fix it in a minute, but your hairline may pay the price.",
+      "left": { "text": "Blame an intern" },
+      "right": { "text": "Fix it yourself" }
+    },
+    {
+      "id": "role_dev_002",
+      "text": "PM asks for \"change app theme by phone case color\". You stare into the void.",
+      "left": { "text": "Smash keyboard" },
+      "right": { "text": "Ship it anyway" }
+    },
+    {
+      "id": "role_dev_003",
+      "text": "Your mechanical keyboard switch is broken. Without the click, your brain refuses to compile.",
+      "left": { "text": "Use membrane keyboard" },
+      "right": { "text": "Order custom HHKB" }
+    }
+  ],
+  "endings": [
+    {
+      "id": "end_unicorn_king",
+      "title": "Unicorn Monarch",
+      "text": "You broke the impossible triangle: limitless money, loyal team, healthy body, and global attention."
+    },
+    {
+      "id": "end_vaporware_scandal",
+      "title": "Vaporware Scandal",
+      "text": "The world thought you were the next giant. Reporters found an \"AI core\" that was only a spreadsheet."
+    }
+  ],
+  "shopItems": [
+    {
+      "id": "perk_coffee",
+      "name": "Espresso Shot",
+      "description": "In a sleepless industry, coffee is legal performance enhancement. Sanity +15"
+    },
+    {
+      "id": "perk_angel",
+      "name": "Angel Check",
+      "description": "Since it's an angel, returns can wait. Money +15"
+    }
+  ],
+  "relics": [
+    {
+      "id": "relic_gold_pot",
+      "name": "First Pot of Gold",
+      "description": "Proof that you were rich once. Maybe briefly."
+    },
+    {
+      "id": "relic_mars_ticket",
+      "name": "Mars Ticket",
+      "description": "One-way only. Hope you like potatoes."
+    }
+  ]
+}

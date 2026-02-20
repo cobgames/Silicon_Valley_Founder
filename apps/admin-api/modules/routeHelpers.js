@@ -9,6 +9,18 @@ export function resolveUserId(req, sanitizeSegment) {
   return safe || 'guest_user';
 }
 
+export function resolveLocale(req) {
+  const headerLang = req.headers['x-lang'];
+  const queryLang = req.query?.lang;
+  const bodyLang = req.body?.locale;
+  const raw = Array.isArray(headerLang)
+    ? headerLang[0]
+    : headerLang || queryLang || bodyLang || 'zh-CN';
+  const value = String(raw || '').trim().toLowerCase();
+  if (value.startsWith('en')) return 'en-US';
+  return 'zh-CN';
+}
+
 export function idempotencyKey(req, sanitizeSegment) {
   const headerKey = req.headers['idempotency-key'];
   const bodyKey = req.body?.idempotencyKey;

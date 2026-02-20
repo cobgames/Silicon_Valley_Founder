@@ -7,6 +7,7 @@ import { playSfx } from '../services/audioManager';
 import { WaveChart } from '../components/space/WaveChart';
 import { InsightsOverlay } from '../components/space/InsightsOverlay';
 import { AnimatePresence } from 'framer-motion';
+import { useI18n } from '../src/i18n/useI18n';
 
 type MetricType = 'reads' | 'likes' | 'subs';
 
@@ -41,6 +42,7 @@ const generateData = (days: number, base: number): any[] => {
 
 // Fixed: Added sparks prop to SpaceView component
 export const SpaceView: React.FC<{ sparks: number }> = ({ sparks }) => {
+  const { t } = useI18n();
   const [activeMetric, setActiveMetric] = useState<MetricType>('reads');
   const [showDetail, setShowDetail] = useState(false);
   
@@ -55,7 +57,7 @@ export const SpaceView: React.FC<{ sparks: number }> = ({ sparks }) => {
     <div className="h-full bg-[#FDFCF8] flex flex-col overflow-hidden">
       <div className="flex-1 overflow-y-auto no-scrollbar px-6 pt-12 pb-24">
         <div className="flex items-center justify-between mb-8">
-           <h2 className="text-3xl font-black text-[#4A453F]">你好，造梦师</h2>
+           <h2 className="text-3xl font-black text-[#4A453F]">{t('space.greeting')}</h2>
            <div className="flex items-center gap-4">
              <div className="bg-white px-3 py-1 rounded-full shadow-sm border border-black/5 text-[#A8E6CF] font-bold text-sm">
                {sparks} ✨
@@ -84,13 +86,13 @@ export const SpaceView: React.FC<{ sparks: number }> = ({ sparks }) => {
 
         {/* 功能按钮 */}
         <div className="flex gap-4 mb-10">
-          <button className="flex-1 bg-[#A8E6CF] py-4 rounded-3xl shadow-sm text-white font-black flex items-center justify-center gap-2"><Plus size={20}/> 新建项目</button>
-          <button className="flex-1 bg-[#F1EDE4] py-4 rounded-3xl shadow-sm text-[#4A453F]/60 font-black flex items-center justify-center gap-2"><Library size={20}/> 资源库</button>
+          <button className="flex-1 bg-[#A8E6CF] py-4 rounded-3xl shadow-sm text-white font-black flex items-center justify-center gap-2"><Plus size={20}/> {t('space.newProject')}</button>
+          <button className="flex-1 bg-[#F1EDE4] py-4 rounded-3xl shadow-sm text-[#4A453F]/60 font-black flex items-center justify-center gap-2"><Library size={20}/> {t('space.library')}</button>
         </div>
 
         {/* 项目列表 */}
         <section>
-          <h3 className="text-lg font-black text-[#4A453F] mb-6 px-2">我的作品</h3>
+          <h3 className="text-lg font-black text-[#4A453F] mb-6 px-2">{t('space.myWorks')}</h3>
           <div className="space-y-6">
             {MOCK_PROJECTS.map(project => (
               <div key={project.id} className="bg-white p-5 rounded-[2rem] shadow-sm border border-black/5 flex items-center gap-5">
@@ -99,11 +101,11 @@ export const SpaceView: React.FC<{ sparks: number }> = ({ sparks }) => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h4 className="text-base font-bold text-[#4A453F] truncate">{project.title}</h4>
-                  <div className="flex items-center gap-1.5 mt-1"><div className="w-1.5 h-1.5 bg-[#A8E6CF] rounded-full"/><span className="text-[9px] font-black text-[#A8E6CF] uppercase">已发布</span></div>
+                  <div className="flex items-center gap-1.5 mt-1"><div className="w-1.5 h-1.5 bg-[#A8E6CF] rounded-full"/><span className="text-[9px] font-black text-[#A8E6CF] uppercase">{t('space.published')}</span></div>
                   <div className="flex gap-4 mt-4">
-                    <ActionButton icon={<Pencil size={12} />} label="编辑" />
-                    <ActionButton icon={<BarChart3 size={12} />} label="统计" onClick={() => setShowDetail(true)} />
-                    <ActionButton icon={<Eye size={12} />} label="质检" />
+                    <ActionButton icon={<Pencil size={12} />} label={t('space.edit')} />
+                    <ActionButton icon={<BarChart3 size={12} />} label={t('space.analytics')} onClick={() => setShowDetail(true)} />
+                    <ActionButton icon={<Eye size={12} />} label={t('space.quality')} />
                   </div>
                 </div>
               </div>

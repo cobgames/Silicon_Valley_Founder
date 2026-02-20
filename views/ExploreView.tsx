@@ -4,6 +4,7 @@ import { StoryCardData, MetaData } from '../types';
 import { storyService } from '../services/storyService';
 import { ExploreGrid } from '../components/ExploreGrid';
 import { ExploreStream } from '../components/ExploreStream';
+import { useI18n } from '../src/i18n/useI18n';
 
 interface ExploreViewProps {
   onPlayProject: (id: string) => void;
@@ -12,6 +13,7 @@ interface ExploreViewProps {
 }
 
 export const ExploreView: React.FC<ExploreViewProps> = ({ onPlayProject, meta, onUpdateMeta }) => {
+  const { locale } = useI18n();
   const [activeFilter, setActiveFilter] = useState("all");
   const [stories, setStories] = useState<StoryCardData[]>([]);
   const [featuredStories, setFeaturedStories] = useState<StoryCardData[]>([]);
@@ -37,7 +39,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({ onPlayProject, meta, o
       }
     };
     loadInitialData();
-  }, [activeFilter]);
+  }, [activeFilter, locale]);
 
   if (viewMode === 'stream') {
     return (
