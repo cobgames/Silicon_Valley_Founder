@@ -1,3 +1,11 @@
+---
+title: "阶段 5: 多提供商支持 - 完成报告"
+status: active
+owner: "ai-team"
+last_updated: "2026-02-21"
+source_of_truth: no
+---
+
 # 阶段 5: 多提供商支持 - 完成报告
 
 > 实现 8 个 AI 提供商，支持多种文案和图片生成模型

@@ -1,3 +1,11 @@
+---
+title: "变更日志"
+status: active
+owner: "ai-team"
+last_updated: "2026-02-21"
+source_of_truth: no
+---
+
 # 变更日志
 
 > 详细的项目变更记录

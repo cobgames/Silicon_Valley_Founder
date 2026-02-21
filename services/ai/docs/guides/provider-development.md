@@ -1,3 +1,11 @@
+---
+title: "提供商开发指南"
+status: active
+owner: "ai-team"
+last_updated: "2026-02-21"
+source_of_truth: no
+---
+
 # 提供商开发指南
 
 > 如何添加新的 AI 提供商

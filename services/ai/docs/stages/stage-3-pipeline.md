@@ -1,3 +1,11 @@
+---
+title: "阶段 3: 两阶段生成管道 - 完成报告"
+status: active
+owner: "ai-team"
+last_updated: "2026-02-21"
+source_of_truth: no
+---
+
 # 阶段 3: 两阶段生成管道 - 完成报告
 
 > 实现提示词生成 → 图片生成 → 后处理的完整管道

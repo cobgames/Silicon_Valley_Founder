@@ -1,3 +1,11 @@
+---
+title: "AI 内容生成服务 - 系统架构文档"
+status: active
+owner: "ai-team"
+last_updated: "2026-02-21"
+source_of_truth: no
+---
+
 # AI 内容生成服务 - 系统架构文档
 
 > 完整的系统架构设计和技术说明

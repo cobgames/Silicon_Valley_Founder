@@ -1,3 +1,11 @@
+---
+title: "AI 内容生成服务 - 快速开始指南"
+status: active
+owner: "ai-team"
+last_updated: "2026-02-21"
+source_of_truth: no
+---
+
 # AI 内容生成服务 - 快速开始指南
 
 > 5 分钟快速上手 AI 内容生成服务

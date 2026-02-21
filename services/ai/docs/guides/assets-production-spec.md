@@ -1,3 +1,11 @@
+---
+title: "Assets 三段式生产规范（Studio / Assets）"
+status: active
+owner: "ai-team"
+last_updated: "2026-02-21"
+source_of_truth: no
+---
+
 # Assets 三段式生产规范（Studio / Assets）
 
 ## 目标

@@ -1,34 +1,29 @@
 # Life Theater Web
 
-## 入口与定位
-- 入口参数：`/?app=life-theater`
-- 定位：人生小剧场（H5 主题体验入口）
+## 文档入口
 
-## 启动方式
+- 仓库文档入口：`docs/README.md`
+- 产品文档：`docs/product/switch-to-life-theater.md`
+- 文档治理规则：`docs/standards/documentation-policy.md`
+
+## 适用范围
+
+- `apps/life-theater-web` 门面与导流入口
+- 活动位、主题卡、设置区与登录引导
+
+## SoT 指向
+
+- 运行行为以代码为准：`apps/life-theater-web/LifeTheaterApp.tsx`
+- 视觉/结构约束以产品与工程 SoT 文档为准
+
+## 启动
+
 ```bash
 npm run dev
 ```
 
-## 访问地址
-- 本地：`http://localhost:3000/?app=life-theater`
+访问：`http://localhost:3000/?app=life-theater`
 
-## 交互说明
-- 左右滑动切换主题卡片
-- 商店与设置按钮已实装占位弹层
-- Hash 路由支持：`#store` / `#settings`
-- Logo 点击打开 About 页面：`#about`
+## 最后更新时间
 
-## 视觉资源（占位）
-- `/Assets/life-theater/life-theater-logo.png`
-- `/Assets/life-theater/life-theater-bg-midlife-placeholder.png`
-- `/Assets/life-theater/life-theater-bg-sv-placeholder.png`
-- `/Assets/life-theater/life-theater-bg-warring-placeholder.png`
-- `/Assets/life-theater/life-theater-hero-placeholder.svg`（当前未启用）
-- `/Assets/life-theater/life-theater-about-story.png`
-- `/Assets/life-theater/life-theater-about-mission.png`
-- `/Assets/life-theater/life-theater-about-director.png`
-- `/Assets/life-theater/life-theater-about-coder.png`
-- `/Assets/life-theater/life-theater-about-artist.png`
-
-## 相关文档
-- `docs/Project_Sanctuary_Wiki/04. Art & Assets/44_Asset_List_Life_Theater_Home.md`
+- 2026-02-21

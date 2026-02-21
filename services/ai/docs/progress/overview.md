@@ -1,3 +1,11 @@
+---
+title: "AI 内容生成服务 - 项目进度总览"
+status: active
+owner: "ai-team"
+last_updated: "2026-02-21"
+source_of_truth: no
+---
+
 # AI 内容生成服务 - 项目进度总览
 
 > 实时追踪项目开发进度和状态

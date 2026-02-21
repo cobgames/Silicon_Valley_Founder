@@ -1,26 +1,21 @@
-# PGC Content (官方内容)
+# PGC 官方内容目录
 
-## 中文 (CN)
-本目录存放由官方（PGC）产出的“可运行内容包”，以 **JSON 数据包** 形式维护，供运行时加载。
+## 文档入口
 
-推荐结构：
-- `content/pgc/<projectId>/ruleset.json`：规则包声明（玩法模式、允许字段、默认 theme）
-- `content/pgc/<projectId>/themes/<themeId>.json`：主题风格包（Design Tokens + 资源引用）
-- `content/pgc/<projectId>/bundles/<bundleId>/bundle.json`：内容包（roles/cards/endings + theme 引用）
+- 仓库文档入口：`docs/README.md`
+- 创作与规范参考：`docs/reference/wiki/06. Creator & Modding/`
+- 文档治理规则：`docs/standards/documentation-policy.md`
 
-发布建议：
-- 版本化：bundle 目录按 `v1/v2/...` 或语义化版本组织。
-- 上线后可“热更新”：将 `bundle.json` 同步到远端存储/CDN，并在客户端按 `bundleId` 拉取与缓存；同时保留 Release 快照用于回放与审计。
+## 适用范围
 
-校验：
-- `npm run validate:pack -- --input "<path-to-bundle.json>"`（schema + health checks）
+- 官方 PGC 系列内容包：ruleset、bundle、themes、economy
+- 内容验证与发布前质量检查
 
-## English (EN)
-This folder contains official PGC “runnable content packs” authored as JSON bundles.
+## SoT 指向
 
-Suggested layout:
-- `ruleset.json`, `themes/*.json`, `bundles/*/bundle.json`
+- 内容真源：`content/pgc/<series-id>/bundles/*/bundle.json` 与主题/经济包
+- 校验真源：`npm run validate:pack -- --input <bundle.json>`
 
-Validation:
-- `npm run validate:pack -- --input "<path>"`
+## 最后更新时间
 
+- 2026-02-21

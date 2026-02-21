@@ -1,3 +1,11 @@
+---
+title: "AI 内容生成服务 - 文档索引"
+status: active
+owner: "ai-team"
+last_updated: "2026-02-21"
+source_of_truth: yes
+---
+
 # AI 内容生成服务 - 文档索引
 
 > 完整的项目文档导航和快速链接

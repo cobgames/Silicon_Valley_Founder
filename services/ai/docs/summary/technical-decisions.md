@@ -1,3 +1,11 @@
+---
+title: "AI 内容生成服务 - 技术决策记录"
+status: active
+owner: "ai-team"
+last_updated: "2026-02-21"
+source_of_truth: no
+---
+
 # AI 内容生成服务 - 技术决策记录
 
 > 关键技术选型和决策的详细说明
