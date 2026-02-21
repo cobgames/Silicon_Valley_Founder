@@ -6,7 +6,26 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { getPlatform } from '@/src/platform';
-import type { AuthConfig, Session, SmsSendResponse, User } from '@/src/platform/types';
+import type {
+  AuthConfig,
+  OneClickChannel,
+  Session,
+  SmsSendResponse,
+  User,
+  WechatAuthChannel,
+  WechatAuthUrlResponse,
+} from '@/src/platform/types';
+
+interface OneClickSignInInput {
+  credentialToken?: string;
+  traceId?: string;
+  channel?: OneClickChannel;
+}
+
+interface WechatSignInInput {
+  channel?: WechatAuthChannel;
+  traceId?: string;
+}
 
 interface UserState {
   // 状态
@@ -21,8 +40,10 @@ interface UserState {
   signUp: (email: string, password: string) => Promise<{ requiresEmailConfirmation: boolean }>;
   signIn: (email: string, password: string) => Promise<void>;
   sendSmsCode: (phone: string) => Promise<SmsSendResponse>;
+  getWechatAuthUrl: (redirectUri?: string, channel?: WechatAuthChannel) => Promise<WechatAuthUrlResponse>;
   signInWithSms: (phone: string, code: string) => Promise<void>;
-  signInWithWechat: (code: string, state?: string) => Promise<void>;
+  signInWithOneClick: (input?: OneClickSignInInput) => Promise<void>;
+  signInWithWechat: (code: string, state?: string, options?: WechatSignInInput) => Promise<void>;
   signInWithApple: (identityToken: string, authorizationCode?: string) => Promise<void>;
   exchangeSupabaseSession: (accessToken: string, refreshToken?: string) => Promise<Session>;
   signOut: () => Promise<void>;
@@ -77,7 +98,12 @@ export const useUserStore = create<UserState>()(
             throw signInError;
           }
         } catch (error: any) {
-          set({ error: error.message, isLoading: false });
+          const raw = String(error?.message || '');
+          const lowered = raw.toLowerCase();
+          const mapped = lowered.includes('email test login is disabled')
+            ? '当前环境未开启邮箱测试登录'
+            : raw;
+          set({ error: mapped, isLoading: false });
           throw error;
         }
       },
@@ -102,6 +128,8 @@ export const useUserStore = create<UserState>()(
             || lowered.includes('confirm your email')
             || lowered.includes('not confirmed')
             ? '邮箱尚未验证，请先到邮箱完成验证后再登录。'
+            : lowered.includes('email test login is disabled')
+              ? '当前环境未开启邮箱测试登录'
             : raw;
           set({ error: mappedMessage, isLoading: false });
           throw error;
@@ -121,6 +149,11 @@ export const useUserStore = create<UserState>()(
         }
       },
 
+      getWechatAuthUrl: async (redirectUri?: string, channel: WechatAuthChannel = 'h5') => {
+        const platform = getPlatform();
+        return platform.auth.getWechatAuthUrl(redirectUri, channel);
+      },
+
       signInWithSms: async (phone: string, code: string) => {
         set({ isLoading: true, error: null });
         try {
@@ -133,11 +166,48 @@ export const useUserStore = create<UserState>()(
         }
       },
 
-      signInWithWechat: async (code: string, state?: string) => {
+      signInWithOneClick: async (input) => {
         set({ isLoading: true, error: null });
         try {
           const platform = getPlatform();
-          const session = await platform.auth.signInWithWechat(code, state);
+          const channel = input?.channel || 'h5';
+          let credentialToken = String(input?.credentialToken || '').trim();
+          let traceId = String(input?.traceId || '').trim();
+
+          if (!credentialToken || !traceId) {
+            const preauth = await platform.auth.getOneClickPreauth(channel);
+            credentialToken = String(preauth?.credentialToken || '').trim();
+            traceId = String(preauth?.traceId || '').trim();
+          }
+
+          if (!credentialToken || !traceId) {
+            throw new Error('一键登录当前不可用，请使用短信登录');
+          }
+
+          const session = await platform.auth.signInWithOneClick({
+            credentialToken,
+            traceId,
+            channel,
+          });
+          set({ user: session.user, session, isLoading: false, error: null });
+        } catch (error: any) {
+          const raw = String(error?.message || '');
+          const lowered = raw.toLowerCase();
+          const mapped = lowered.includes('one-click auth is disabled')
+            ? '一键登录尚未启用，请使用短信登录'
+            : lowered.includes('one-click auth is not available')
+              ? '当前环境不支持一键登录，请使用短信登录'
+              : raw;
+          set({ error: mapped, isLoading: false });
+          throw error;
+        }
+      },
+
+      signInWithWechat: async (code: string, state?: string, options?: WechatSignInInput) => {
+        set({ isLoading: true, error: null });
+        try {
+          const platform = getPlatform();
+          const session = await platform.auth.signInWithWechat(code, state, options);
           set({ user: session.user, session, isLoading: false, error: null });
         } catch (error: any) {
           set({ error: error.message, isLoading: false });

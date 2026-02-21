@@ -5,9 +5,13 @@
 import type {
   AuthConfig,
   IAuth,
+  OneClickChannel,
+  OneClickPreauthResponse,
+  OneClickVerifyRequest,
   Session,
   SmsSendResponse,
   User,
+  WechatAuthChannel,
   WechatAuthUrlResponse,
 } from '../types';
 
@@ -91,12 +95,20 @@ async function requestJson(path: string, options: {
 }
 
 export class CnAuth implements IAuth {
-  async signUp(_email: string, _password: string): Promise<User> {
-    throw new Error('邮箱注册在中国区不可用，请使用手机号或第三方登录。');
+  async signUp(email: string, password: string): Promise<User> {
+    const payload = await requestJson('/api/mobile/auth/email/signup', {
+      method: 'POST',
+      body: { email, password },
+    });
+    return normalizeUser(payload.user);
   }
 
-  async signIn(_email: string, _password: string): Promise<Session> {
-    throw new Error('邮箱登录在中国区不可用，请使用手机号或第三方登录。');
+  async signIn(email: string, password: string): Promise<Session> {
+    const payload = await requestJson('/api/mobile/auth/email/signin', {
+      method: 'POST',
+      body: { email, password },
+    });
+    return normalizeSession(payload.session);
   }
 
   async signOut(): Promise<void> {
@@ -170,18 +182,28 @@ export class CnAuth implements IAuth {
     return normalizeSession(payload.session);
   }
 
-  async getWechatAuthUrl(redirectUri?: string): Promise<WechatAuthUrlResponse> {
+  async getWechatAuthUrl(redirectUri?: string, channel: WechatAuthChannel = 'h5'): Promise<WechatAuthUrlResponse> {
     const params = new URLSearchParams();
     if (redirectUri) params.set('redirectUri', redirectUri);
+    params.set('channel', channel);
     const path = `/api/mobile/auth/wechat/url${params.toString() ? `?${params.toString()}` : ''}`;
     const payload = await requestJson(path);
     return payload.data as WechatAuthUrlResponse;
   }
 
-  async signInWithWechat(code: string, state?: string): Promise<Session> {
+  async signInWithWechat(
+    code: string,
+    state?: string,
+    options?: { channel?: WechatAuthChannel; traceId?: string }
+  ): Promise<Session> {
     const payload = await requestJson('/api/mobile/auth/wechat/callback', {
       method: 'POST',
-      body: { code, state },
+      body: {
+        code,
+        state,
+        channel: options?.channel || 'h5',
+        traceId: options?.traceId,
+      },
     });
     return normalizeSession(payload.session);
   }
@@ -190,6 +212,22 @@ export class CnAuth implements IAuth {
     const payload = await requestJson('/api/mobile/auth/apple/verify', {
       method: 'POST',
       body: { identityToken, authorizationCode },
+    });
+    return normalizeSession(payload.session);
+  }
+
+  async getOneClickPreauth(channel: OneClickChannel): Promise<OneClickPreauthResponse> {
+    const payload = await requestJson('/api/mobile/auth/oneclick/preauth', {
+      method: 'POST',
+      body: { channel },
+    });
+    return payload.data as OneClickPreauthResponse;
+  }
+
+  async signInWithOneClick(input: OneClickVerifyRequest): Promise<Session> {
+    const payload = await requestJson('/api/mobile/auth/oneclick/verify', {
+      method: 'POST',
+      body: input,
     });
     return normalizeSession(payload.session);
   }

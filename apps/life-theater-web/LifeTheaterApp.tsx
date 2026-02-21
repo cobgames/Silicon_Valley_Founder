@@ -91,7 +91,9 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
     signUp,
     signOut,
     sendSmsCode,
+    getWechatAuthUrl,
     signInWithSms,
+    signInWithOneClick,
     signInWithWechat,
     signInWithApple,
     isLoading,
@@ -104,13 +106,16 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
   const [phone, setPhone] = useState('');
   const [smsCode, setSmsCode] = useState('');
   const [smsHint, setSmsHint] = useState<string | null>(null);
+  const [cnAuthTab, setCnAuthTab] = useState<'phone' | 'email'>('phone');
 
   const releaseRegion = useMemo(() => getReleaseRegion(), []);
   const isCnRegion = (authConfig?.region || releaseRegion) === 'cn';
   const isIos = typeof navigator !== 'undefined'
     && /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-  const canUseWechat = isCnRegion && !isIos && Boolean(authConfig?.methods?.wechat ?? true);
+  const canUseWechat = isCnRegion && Boolean(authConfig?.methods?.wechat ?? true);
   const canUseApple = isCnRegion && isIos && Boolean(authConfig?.methods?.apple ?? true);
+  const canUseOneClick = isCnRegion && Boolean(authConfig?.methods?.oneClick);
+  const canUseEmailTest = isCnRegion && Boolean(authConfig?.methods?.emailPassword);
 
   const activeCard = useMemo(() => themeCards[activeIndex], [activeIndex, themeCards]);
 
@@ -141,6 +146,12 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
       // Ignore auth config load failure and use release-region fallback.
     });
   }, [loadAuthConfig]);
+
+  useEffect(() => {
+    if (!canUseEmailTest && cnAuthTab !== 'phone') {
+      setCnAuthTab('phone');
+    }
+  }, [canUseEmailTest, cnAuthTab]);
 
   const goPrev = () => {
     setActiveIndex((prev) => (prev - 1 + themeCards.length) % themeCards.length);
@@ -192,10 +203,14 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
   };
 
   const openPlatform = (tab: 'explore' | 'lounge' | 'dream' | 'supply' = 'explore') => {
-    const params = new URLSearchParams(window.location.search);
-    params.set('app', 'platform');
-    params.set('tab', tab);
-    window.location.assign(`${window.location.pathname}?${params.toString()}`);
+    const current = new URL(window.location.href);
+    const next = new URL('/', current.origin);
+    const lang = current.searchParams.get('lang');
+    if (lang) {
+      next.searchParams.set('lang', lang);
+    }
+    next.searchParams.set('tab', tab);
+    window.location.assign(`${next.pathname}?${next.searchParams.toString()}`);
   };
 
   const handleAuth = async (e: React.FormEvent) => {
@@ -242,12 +257,80 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
     }
   };
 
+  const handleOneClickSignIn = async () => {
+    clearError();
+    setSmsHint(null);
+    try {
+      if (isIos) {
+        const bridge = (window as any)?.SanctuaryOneClickBridge;
+        if (bridge?.signIn) {
+          try {
+            const payload = await bridge.signIn();
+            if (payload?.credentialToken && payload?.traceId) {
+              await signInWithOneClick({
+                credentialToken: payload.credentialToken,
+                traceId: payload.traceId,
+                channel: 'ios',
+              });
+              return;
+            }
+          } catch {
+            // Fall through to server-side preauth/verify flow.
+          }
+        }
+      }
+
+      await signInWithOneClick({ channel: isIos ? 'ios' : 'h5' });
+    } catch {
+      // Error already handled by store.
+    }
+  };
+
   const handleWechatSignIn = async () => {
     clearError();
     setSmsHint(null);
     try {
-      const mockCode = `wx_${Date.now()}`;
-      await signInWithWechat(mockCode, 'web_h5');
+      const ua = String(navigator.userAgent || '').toLowerCase();
+      const isMobile = /android|iphone|ipad|ipod|mobile/.test(ua);
+      const inWechat = /micromessenger/.test(ua);
+      const channel: 'h5' | 'pc' | 'ios' = isIos ? 'ios' : (isMobile || inWechat ? 'h5' : 'pc');
+      const redirectUri = typeof window !== 'undefined'
+        ? `${window.location.origin}${window.location.pathname}`
+        : undefined;
+      const start = await getWechatAuthUrl(redirectUri, channel);
+
+      if (channel === 'ios') {
+        const bridge = (window as any)?.SanctuaryWechatBridge;
+        if (bridge?.signIn) {
+          const payload = await bridge.signIn(start.sdkPayload || {});
+          const code = String(payload?.code || (start.sdkPayload as any)?.mockCode || '').trim();
+          const state = String(payload?.state || start.state || '').trim();
+          if (!code || !state) {
+            throw new Error(t('auth.wechatUnavailable'));
+          }
+          await signInWithWechat(code, state, {
+            channel: 'ios',
+            traceId: String(payload?.traceId || start.traceId || '').trim() || undefined,
+          });
+          return;
+        }
+      }
+
+      const mockCode = String((start.sdkPayload as any)?.mockCode || '').trim();
+      if (mockCode) {
+        await signInWithWechat(mockCode, start.state, {
+          channel,
+          traceId: start.traceId,
+        });
+        return;
+      }
+
+      if (start.url) {
+        window.location.assign(start.url);
+        return;
+      }
+
+      throw new Error(t('auth.wechatUnavailable'));
     } catch {
       // Error already handled by store.
     }
@@ -548,72 +631,182 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
 
                       {isCnRegion ? (
                         <div className="space-y-3">
-                          <form onSubmit={handleSmsSignIn} className="space-y-3">
-                            <div>
-                              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                {t('auth.phone')}
-                              </label>
-                              <input
-                                type="tel"
-                                value={phone}
-                                onChange={(e) => setPhone(e.target.value)}
-                                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
-                                placeholder="+86 13800000000"
-                                required
+                          {canUseEmailTest && (
+                            <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCnAuthTab('phone');
+                                  clearError();
+                                  setSmsHint(null);
+                                }}
                                 disabled={isLoading}
-                              />
+                                className={`rounded-lg px-3 py-2 text-xs font-bold transition-colors ${
+                                  cnAuthTab === 'phone'
+                                    ? 'bg-white text-slate-900 shadow-sm'
+                                    : 'text-slate-500 hover:text-slate-700'
+                                }`}
+                              >
+                                {t('auth.tab.phone')}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCnAuthTab('email');
+                                  clearError();
+                                  setSmsHint(null);
+                                }}
+                                disabled={isLoading}
+                                className={`rounded-lg px-3 py-2 text-xs font-bold transition-colors ${
+                                  cnAuthTab === 'email'
+                                    ? 'bg-white text-slate-900 shadow-sm'
+                                    : 'text-slate-500 hover:text-slate-700'
+                                }`}
+                              >
+                                {t('auth.tab.emailTest')}
+                              </button>
                             </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                {t('auth.smsCode')}
-                              </label>
-                              <div className="flex gap-2">
-                                <input
-                                  type="text"
-                                  value={smsCode}
-                                  onChange={(e) => setSmsCode(e.target.value)}
-                                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
-                                  placeholder="123456"
-                                  required
-                                  disabled={isLoading}
-                                />
+                          )}
+
+                          {cnAuthTab === 'phone' ? (
+                            <div className="space-y-3">
+                              {canUseOneClick && (
                                 <button
                                   type="button"
-                                  onClick={handleSendSmsCode}
-                                  disabled={isLoading || !phone.trim()}
-                                  className="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 disabled:opacity-50"
+                                  onClick={handleOneClickSignIn}
+                                  disabled={isLoading}
+                                  className="w-full rounded-xl border border-emerald-200 bg-emerald-50 py-2.5 px-4 text-sm font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
                                 >
-                                  {t('auth.sendCode')}
+                                  {t('auth.oneClick')}
+                                </button>
+                              )}
+                              {canUseApple && (
+                                <button
+                                  type="button"
+                                  onClick={handleAppleSignIn}
+                                  disabled={isLoading}
+                                  className="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
+                                >
+                                  {t('auth.signInWithApple')}
+                                </button>
+                              )}
+                              {canUseWechat && (
+                                <button
+                                  type="button"
+                                  onClick={handleWechatSignIn}
+                                  disabled={isLoading}
+                                  className="w-full py-2.5 px-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-sm font-semibold hover:bg-emerald-100 disabled:opacity-50"
+                                >
+                                  {t('auth.signInWithWechat')}
+                                </button>
+                              )}
+                              <form onSubmit={handleSmsSignIn} className="space-y-3">
+                                <div>
+                                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    {t('auth.phone')}
+                                  </label>
+                                  <input
+                                    type="tel"
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
+                                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                                    placeholder="+86 13800000000"
+                                    required
+                                    disabled={isLoading}
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    {t('auth.smsCode')}
+                                  </label>
+                                  <div className="flex gap-2">
+                                    <input
+                                      type="text"
+                                      value={smsCode}
+                                      onChange={(e) => setSmsCode(e.target.value)}
+                                      className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                                      placeholder="123456"
+                                      inputMode="numeric"
+                                      autoComplete="one-time-code"
+                                      pattern="\\d{4,8}"
+                                      required
+                                      disabled={isLoading}
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={handleSendSmsCode}
+                                      disabled={isLoading || !phone.trim()}
+                                      className="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 disabled:opacity-50"
+                                    >
+                                      {t('auth.sendCode')}
+                                    </button>
+                                  </div>
+                                </div>
+                                <button
+                                  type="submit"
+                                  disabled={isLoading}
+                                  className="w-full py-3 px-4 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                  {isLoading ? `${t('common.processing')}...` : t('auth.signInWithSms')}
+                                </button>
+                              </form>
+                            </div>
+                          ) : (
+                            <div className="space-y-3">
+                              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
+                                <p className="text-xs text-amber-800">{t('auth.emailTestOnlyHint')}</p>
+                              </div>
+                              <form onSubmit={handleAuth} className="space-y-3">
+                                <div>
+                                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    {t('life.settings.email')}
+                                  </label>
+                                  <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                                    placeholder="your@email.com"
+                                    required
+                                    disabled={isLoading}
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    {t('life.settings.password')}
+                                  </label>
+                                  <input
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                                    placeholder="••••••••"
+                                    required
+                                    disabled={isLoading}
+                                    minLength={8}
+                                  />
+                                </div>
+                                <button
+                                  type="submit"
+                                  disabled={isLoading}
+                                  className="w-full py-3 px-4 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                  {isLoading ? `${t('common.processing')}...` : authMode === 'signin' ? t('life.settings.signIn') : t('life.settings.signUp')}
+                                </button>
+                              </form>
+                              <div className="text-center">
+                                <button
+                                  onClick={() => {
+                                    setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
+                                    clearError();
+                                  }}
+                                  disabled={isLoading}
+                                  className="text-xs text-slate-600 hover:text-slate-900 font-semibold"
+                                >
+                                  {authMode === 'signin' ? t('life.settings.switchToSignUp') : t('life.settings.switchToSignIn')}
                                 </button>
                               </div>
                             </div>
-                            <button
-                              type="submit"
-                              disabled={isLoading}
-                              className="w-full py-3 px-4 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                              {isLoading ? `${t('common.processing')}...` : t('auth.signInWithSms')}
-                            </button>
-                          </form>
-                          {canUseWechat && (
-                            <button
-                              type="button"
-                              onClick={handleWechatSignIn}
-                              disabled={isLoading}
-                              className="w-full py-2.5 px-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-sm font-semibold hover:bg-emerald-100 disabled:opacity-50"
-                            >
-                              {t('auth.signInWithWechat')}
-                            </button>
-                          )}
-                          {canUseApple && (
-                            <button
-                              type="button"
-                              onClick={handleAppleSignIn}
-                              disabled={isLoading}
-                              className="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
-                            >
-                              {t('auth.signInWithApple')}
-                            </button>
                           )}
                         </div>
                       ) : (

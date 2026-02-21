@@ -36,3 +36,29 @@ npm run docs:validate
 npm run build:cn
 npm run build:global
 ```
+
+## CN 认证联调开关
+
+CN 个人开发者 MVP 默认策略：
+
+- 主登录：微信授权
+- 兜底：手机号验证码
+- iOS：保留 Apple 登录（按钮优先级高于微信）
+- 一键登录：代码保留但默认关闭
+
+可通过 `.env.cn.local`（或 `ops/env/cn.local.app.env`）切换：
+
+- `AUTH_CN_WECHAT_ENABLED=true`
+- `AUTH_CN_WECHAT_PROVIDER=mock|real`
+- `AUTH_CN_WECHAT_ALLOW_MOCK=true`
+- `AUTH_CN_SMS_PROVIDER=mock|aliyun`
+- `AUTH_CN_SMS_ALLOW_MOCK=true`
+- `AUTH_CN_EMAIL_TEST_LOGIN=true`（仅开发环境可用）
+- `AUTH_CN_ONE_CLICK_ENABLED=false`（默认关闭）
+
+Mock -> Real 切换步骤：
+
+1. 填写微信与短信供应商凭证（见 `.env.cn.example`）。
+2. 将 `AUTH_CN_WECHAT_PROVIDER` 改为 `real`。
+3. 将 `AUTH_CN_SMS_PROVIDER` 改为 `aliyun`。
+4. 需要严格禁用 Mock 时，把 `AUTH_CN_WECHAT_ALLOW_MOCK` 与 `AUTH_CN_SMS_ALLOW_MOCK` 设为 `false`。

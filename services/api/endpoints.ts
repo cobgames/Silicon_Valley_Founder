@@ -4,14 +4,20 @@ import { getRuntimeLocale } from '@/src/i18n/runtime';
 import type {
   AuthAppleVerifyRequest,
   AuthConfigResponse,
+  AuthEmailSigninRequest,
+  AuthEmailSignupRequest,
   AuthLogoutRequest,
   AuthMeResponse,
+  AuthOneClickPreauthRequest,
+  AuthOneClickPreauthResponse,
+  AuthOneClickVerifyRequest,
   AuthRefreshRequest,
   AuthSessionResponse,
   AuthSmsSendRequest,
   AuthSmsSendResponse,
   AuthSmsVerifyRequest,
   AuthSupabaseExchangeRequest,
+  AuthWechatStartRequest,
   AuthWechatCallbackRequest,
   AuthWechatUrlResponse,
   BlockResponse,
@@ -92,9 +98,38 @@ export async function verifyAuthSmsCode(input: AuthSmsVerifyRequest): Promise<Au
   });
 }
 
-export async function fetchWechatAuthUrl(redirectUri?: string): Promise<AuthWechatUrlResponse> {
+export async function signupWithEmailTest(input: AuthEmailSignupRequest): Promise<AuthSessionResponse> {
+  return apiRequest<AuthSessionResponse>('/api/mobile/auth/email/signup', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function signinWithEmailTest(input: AuthEmailSigninRequest): Promise<AuthSessionResponse> {
+  return apiRequest<AuthSessionResponse>('/api/mobile/auth/email/signin', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function fetchOneClickPreauth(input: AuthOneClickPreauthRequest): Promise<AuthOneClickPreauthResponse> {
+  return apiRequest<AuthOneClickPreauthResponse>('/api/mobile/auth/oneclick/preauth', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function verifyOneClick(input: AuthOneClickVerifyRequest): Promise<AuthSessionResponse> {
+  return apiRequest<AuthSessionResponse>('/api/mobile/auth/oneclick/verify', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function fetchWechatAuthUrl(input: AuthWechatStartRequest = {}): Promise<AuthWechatUrlResponse> {
   const params = new URLSearchParams();
-  if (redirectUri) params.set('redirectUri', redirectUri);
+  if (input.redirectUri) params.set('redirectUri', input.redirectUri);
+  if (input.channel) params.set('channel', input.channel);
   const query = params.toString();
   const path = query ? `/api/mobile/auth/wechat/url?${query}` : '/api/mobile/auth/wechat/url';
   return apiRequest<AuthWechatUrlResponse>(path);

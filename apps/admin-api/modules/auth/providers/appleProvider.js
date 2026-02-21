@@ -1,4 +1,5 @@
 import { makeId, now } from '../../dataStore.js';
+import { resolveOrCreateUser } from './identityLinker.js';
 
 function decodeJwtPayload(token) {
   const raw = String(token || '').trim();
@@ -26,43 +27,37 @@ export async function verifyAppleIdentity({ repository, identityToken, authoriza
   const payload = decodeJwtPayload(token) || {};
   const appleSub = String(payload.sub || authorizationCode || `apple_${Date.now()}`);
   const email = payload.email ? String(payload.email) : null;
-  const userId = `cn_${appleSub}`;
-
   const user = await repository.write((db) => {
     ensureAuthState(db);
-    db.users = db.users && typeof db.users === 'object' ? db.users : {};
-    const existing = db.users[userId] || {};
-    const profile = {
-      ...existing,
-      userId,
-      displayName: existing.displayName || (email ? email.split('@')[0] : `Apple用户${appleSub.slice(-4)}`),
-      phone: existing.phone || null,
-      email: email || existing.email || null,
+    const resolved = resolveOrCreateUser(db, {
       provider: 'apple',
+      providerUserId: appleSub,
       region: 'cn',
-      appleSub,
-      createdAt: existing.createdAt || now(),
-      updatedAt: now(),
-    };
-    db.users[userId] = profile;
+      preferredUserId: `cn_${appleSub}`,
+      email: email || undefined,
+      displayName: email ? email.split('@')[0] : `Apple用户${appleSub.slice(-4)}`,
+      extra: {
+        appleSub,
+      },
+    });
 
     const auditId = makeId('audit');
     db.auth.auditLogs[auditId] = {
       id: auditId,
       action: 'apple_verify',
-      userId,
+      userId: resolved.userId,
       appleSub,
       createdAt: now(),
     };
 
     return {
-      id: userId,
-      email: profile.email || undefined,
-      displayName: profile.displayName,
+      id: resolved.userId,
+      email: resolved.profile.email || undefined,
+      displayName: resolved.profile.displayName,
       provider: 'apple',
       region: 'cn',
-      created_at: new Date(profile.createdAt).toISOString(),
-      updated_at: new Date(profile.updatedAt).toISOString(),
+      created_at: new Date(resolved.profile.createdAt || now()).toISOString(),
+      updated_at: new Date(resolved.profile.updatedAt || now()).toISOString(),
     };
   });
 

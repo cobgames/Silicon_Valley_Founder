@@ -24,6 +24,15 @@
     "SignInWithApple": {
       "clientId": "com.projectsanctuary.app.cn",
       "redirectURI": "https://auth.project-sanctuary.cn/apple/callback"
+    },
+    "Wechat": {
+      "appId": "wx_your_app_id",
+      "universalLink": "https://auth.project-sanctuary.cn/wechat/"
+    },
+    "OneClickAuth": {
+      "provider": "aliyun",
+      "scene": "sanctuary_login",
+      "callbackScheme": "sanctuary"
     }
   }
 }

@@ -9,7 +9,7 @@
 ## 适用范围
 
 - iOS 壳层打包与桥接模块
-- IAP 验签桥接与 Push/Apple 登录桥接
+- IAP 验签桥接与 Push/Apple/WeChat/One-Click 登录桥接
 
 ## SoT 指向
 

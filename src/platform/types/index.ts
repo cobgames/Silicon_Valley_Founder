@@ -23,7 +23,9 @@ export interface User {
 }
 
 export type ReleaseRegion = 'cn' | 'global';
-export type AuthProvider = 'supabase' | 'sms' | 'wechat' | 'apple';
+export type AuthProvider = 'supabase' | 'sms' | 'wechat' | 'apple' | 'email_test' | 'one_click';
+export type OneClickChannel = 'h5' | 'ios';
+export type WechatAuthChannel = 'h5' | 'pc' | 'ios';
 
 export interface Session {
   access_token: string;
@@ -233,17 +235,31 @@ export interface IAuth {
   /**
    * 获取微信登录链接（中国区）
    */
-  getWechatAuthUrl(redirectUri?: string): Promise<WechatAuthUrlResponse>;
+  getWechatAuthUrl(redirectUri?: string, channel?: WechatAuthChannel): Promise<WechatAuthUrlResponse>;
 
   /**
    * 微信回调换取会话（中国区）
    */
-  signInWithWechat(code: string, state?: string): Promise<Session>;
+  signInWithWechat(
+    code: string,
+    state?: string,
+    options?: { channel?: WechatAuthChannel; traceId?: string }
+  ): Promise<Session>;
 
   /**
    * Apple 登录（中国区 iOS）
    */
   signInWithApple(identityToken: string, authorizationCode?: string): Promise<Session>;
+
+  /**
+   * 获取一键登录预授权信息（中国区）
+   */
+  getOneClickPreauth(channel: OneClickChannel): Promise<OneClickPreauthResponse>;
+
+  /**
+   * 一键登录（中国区）
+   */
+  signInWithOneClick(input: OneClickVerifyRequest): Promise<Session>;
 
   /**
    * Supabase 会话换取平台会话（海外区）
@@ -291,11 +307,16 @@ export interface AuthConfig {
     sms: boolean;
     wechat: boolean;
     apple: boolean;
+    oneClick: boolean;
   };
   hints?: {
     smsCountryCode?: string;
+    wechatMode?: 'oauth' | 'qr' | 'adaptive';
     wechatEnabledOnH5?: boolean;
     appleEnabledOnIos?: boolean;
+    emailTestOnly?: boolean;
+    oneClickEnabledOnH5?: boolean;
+    oneClickEnabledOnIos?: boolean;
   };
 }
 
@@ -306,6 +327,23 @@ export interface SmsSendResponse {
 }
 
 export interface WechatAuthUrlResponse {
-  url: string;
+  mode: 'oauth' | 'qr' | 'app';
   state: string;
+  traceId?: string;
+  url?: string;
+  sdkPayload?: Record<string, unknown>;
+}
+
+export interface OneClickPreauthResponse {
+  vendor: 'aliyun' | 'mock';
+  traceId: string;
+  expiresInSec: number;
+  credentialToken?: string;
+  sdkPayload?: Record<string, unknown>;
+}
+
+export interface OneClickVerifyRequest {
+  credentialToken: string;
+  traceId: string;
+  channel: OneClickChannel;
 }

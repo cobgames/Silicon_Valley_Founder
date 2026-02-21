@@ -6,9 +6,13 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import type {
   AuthConfig,
   IAuth,
+  OneClickChannel,
+  OneClickPreauthResponse,
+  OneClickVerifyRequest,
   Session,
   SmsSendResponse,
   User,
+  WechatAuthChannel,
   WechatAuthUrlResponse,
 } from '../types';
 
@@ -143,6 +147,7 @@ export class SupabaseAuth implements IAuth {
         sms: false,
         wechat: false,
         apple: false,
+        oneClick: false,
       },
     };
   }
@@ -155,16 +160,28 @@ export class SupabaseAuth implements IAuth {
     throw new Error('SMS auth is not available in global mode');
   }
 
-  async getWechatAuthUrl(_redirectUri?: string): Promise<WechatAuthUrlResponse> {
+  async getWechatAuthUrl(_redirectUri?: string, _channel?: WechatAuthChannel): Promise<WechatAuthUrlResponse> {
     throw new Error('WeChat auth is not available in global mode');
   }
 
-  async signInWithWechat(_code: string, _state?: string): Promise<Session> {
+  async signInWithWechat(
+    _code: string,
+    _state?: string,
+    _options?: { channel?: WechatAuthChannel; traceId?: string }
+  ): Promise<Session> {
     throw new Error('WeChat auth is not available in global mode');
   }
 
   async signInWithApple(_identityToken: string, _authorizationCode?: string): Promise<Session> {
     throw new Error('Apple auth is not available in global mode');
+  }
+
+  async getOneClickPreauth(_channel: OneClickChannel): Promise<OneClickPreauthResponse> {
+    throw new Error('One-click auth is not available in global mode');
+  }
+
+  async signInWithOneClick(_input: OneClickVerifyRequest): Promise<Session> {
+    throw new Error('One-click auth is not available in global mode');
   }
 
   async exchangeSupabaseSession(accessToken: string, refreshToken?: string): Promise<Session> {

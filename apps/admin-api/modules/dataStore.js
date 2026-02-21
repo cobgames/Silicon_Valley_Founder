@@ -45,6 +45,13 @@ function defaultUser(userId) {
 export function createDefaultDb() {
   return {
     schemaVersion: '1.1',
+    auth: {
+      identities: {},
+      phoneIndex: {},
+      emailAccounts: {},
+      wechatStates: {},
+      auditLogs: {},
+    },
     users: {},
     drafts: {},
     posts: {},
@@ -113,6 +120,12 @@ let cacheFilePath = '';
 function ensureDbShape(db) {
   if (!db || typeof db !== 'object') return createDefaultDb();
   db.schemaVersion = String(db.schemaVersion || '1.1');
+  db.auth = db.auth && typeof db.auth === 'object' ? db.auth : {};
+  db.auth.identities = db.auth.identities && typeof db.auth.identities === 'object' ? db.auth.identities : {};
+  db.auth.phoneIndex = db.auth.phoneIndex && typeof db.auth.phoneIndex === 'object' ? db.auth.phoneIndex : {};
+  db.auth.emailAccounts = db.auth.emailAccounts && typeof db.auth.emailAccounts === 'object' ? db.auth.emailAccounts : {};
+  db.auth.wechatStates = db.auth.wechatStates && typeof db.auth.wechatStates === 'object' ? db.auth.wechatStates : {};
+  db.auth.auditLogs = db.auth.auditLogs && typeof db.auth.auditLogs === 'object' ? db.auth.auditLogs : {};
   db.users = db.users && typeof db.users === 'object' ? db.users : {};
   db.drafts = db.drafts && typeof db.drafts === 'object' ? db.drafts : {};
   db.posts = db.posts && typeof db.posts === 'object' ? db.posts : {};

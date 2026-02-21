@@ -11,9 +11,41 @@ import { sendSmsCode, verifySmsCode } from './providers/smsProvider.js';
 import { createWechatAuthUrl, verifyWechatCallback } from './providers/wechatProvider.js';
 import { verifyAppleIdentity } from './providers/appleProvider.js';
 import { exchangeSupabaseIdentity } from './providers/supabaseProvider.js';
+import { signupWithEmailPassword, signinWithEmailPassword } from './providers/emailPasswordProvider.js';
+import { createOneClickPreauth, verifyOneClickCredential } from './providers/oneClickProvider.js';
 
 const CN_SUFFIX_FALLBACK = ['.cn', '.com.cn', '.cn.local'];
 const ALLOW_X_USER_ID_FALLBACK = String(process.env.AUTH_ALLOW_X_USER_ID_FALLBACK || '').trim() === 'true';
+
+function isProductionEnv() {
+  return String(process.env.NODE_ENV || '').trim().toLowerCase() === 'production';
+}
+
+function isCnEmailTestEnabled() {
+  if (isProductionEnv()) return false;
+  return String(process.env.AUTH_CN_EMAIL_TEST_LOGIN || '').trim().toLowerCase() === 'true';
+}
+
+function isCnOneClickEnabled() {
+  return String(process.env.AUTH_CN_ONE_CLICK_ENABLED || '').trim().toLowerCase() === 'true';
+}
+
+function isCnWechatEnabled() {
+  const raw = String(process.env.AUTH_CN_WECHAT_ENABLED || '').trim().toLowerCase();
+  if (!raw) return true;
+  return raw === 'true';
+}
+
+function resolveClientIp(req) {
+  const xfwd = req.headers['x-forwarded-for'];
+  if (Array.isArray(xfwd) && xfwd.length > 0) {
+    return String(xfwd[0]).split(',')[0].trim();
+  }
+  if (typeof xfwd === 'string' && xfwd) {
+    return xfwd.split(',')[0].trim();
+  }
+  return req.ip || req.socket?.remoteAddress || 'unknown';
+}
 
 function normalizeRegion(input) {
   const value = String(input || '').trim().toLowerCase();
@@ -84,18 +116,26 @@ function normalizeAuthUser(rawUser, fallback = {}) {
 function buildAuthConfig(region, platform) {
   const isCn = region === 'cn';
   const isIos = platform === 'ios';
+  const emailTestEnabled = isCn && isCnEmailTestEnabled();
+  const oneClickEnabled = isCn && isCnOneClickEnabled();
+  const wechatEnabled = isCn && isCnWechatEnabled();
   return {
     region,
     methods: {
-      emailPassword: !isCn,
+      emailPassword: !isCn || emailTestEnabled,
       sms: isCn,
-      wechat: isCn && !isIos,
+      wechat: wechatEnabled,
       apple: isCn && isIos,
+      oneClick: oneClickEnabled,
     },
     hints: {
       smsCountryCode: '+86',
-      wechatEnabledOnH5: isCn,
+      wechatEnabledOnH5: wechatEnabled,
       appleEnabledOnIos: isCn,
+      wechatMode: 'adaptive',
+      emailTestOnly: emailTestEnabled,
+      oneClickEnabledOnH5: oneClickEnabled,
+      oneClickEnabledOnIos: oneClickEnabled,
     },
   };
 }
@@ -104,8 +144,12 @@ function openAuthPath(pathname = '') {
   const value = String(pathname || '');
   return [
     '/auth/config',
+    '/auth/email/signup',
+    '/auth/email/signin',
     '/auth/sms/send',
     '/auth/sms/verify',
+    '/auth/oneclick/preauth',
+    '/auth/oneclick/verify',
     '/auth/wechat/url',
     '/auth/wechat/callback',
     '/auth/apple/verify',
@@ -220,6 +264,57 @@ export function registerAuthRoutes(app, ctx) {
     }
   });
 
+  router.post('/auth/email/signup', async (req, res) => {
+    try {
+      const region = resolveRequestRegion(req);
+      if (region !== 'cn') throw new Error('email signup is only available in cn region');
+      if (!isCnEmailTestEnabled()) throw new Error('email test login is disabled');
+      const user = await signupWithEmailPassword({
+        repository: ctx.repository,
+        cache: ctx.cache,
+        email: req.body?.email,
+        password: req.body?.password,
+        clientIp: resolveClientIp(req),
+      });
+      const payload = await issueSessionTokens({
+        repository: ctx.repository,
+        cache: ctx.cache,
+        userProfile: user,
+        provider: 'email_test',
+        region: 'cn',
+        auditAction: 'email_test_signup',
+      });
+      res.json({ ok: true, user, ...payload });
+    } catch (error) {
+      res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  router.post('/auth/email/signin', async (req, res) => {
+    try {
+      const region = resolveRequestRegion(req);
+      if (region !== 'cn') throw new Error('email signin is only available in cn region');
+      if (!isCnEmailTestEnabled()) throw new Error('email test login is disabled');
+      const user = await signinWithEmailPassword({
+        repository: ctx.repository,
+        cache: ctx.cache,
+        email: req.body?.email,
+        password: req.body?.password,
+      });
+      const payload = await issueSessionTokens({
+        repository: ctx.repository,
+        cache: ctx.cache,
+        userProfile: user,
+        provider: 'email_test',
+        region: 'cn',
+        auditAction: 'email_test_signin',
+      });
+      res.json({ ok: true, user, ...payload });
+    } catch (error) {
+      res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
   router.post('/auth/sms/send', async (req, res) => {
     try {
       const region = resolveRequestRegion(req);
@@ -230,6 +325,47 @@ export function registerAuthRoutes(app, ctx) {
         phone: req.body?.phone,
       });
       res.json({ ok: true, data });
+    } catch (error) {
+      res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  router.post('/auth/oneclick/preauth', async (req, res) => {
+    try {
+      const region = resolveRequestRegion(req);
+      if (region !== 'cn') throw new Error('one-click auth is not available in global region');
+      if (!isCnOneClickEnabled()) throw new Error('one-click auth is disabled');
+      const data = await createOneClickPreauth({
+        cache: ctx.cache,
+        channel: req.body?.channel,
+      });
+      res.json({ ok: true, data });
+    } catch (error) {
+      res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  router.post('/auth/oneclick/verify', async (req, res) => {
+    try {
+      const region = resolveRequestRegion(req);
+      if (region !== 'cn') throw new Error('one-click auth is not available in global region');
+      if (!isCnOneClickEnabled()) throw new Error('one-click auth is disabled');
+      const user = await verifyOneClickCredential({
+        repository: ctx.repository,
+        cache: ctx.cache,
+        credentialToken: req.body?.credentialToken,
+        traceId: req.body?.traceId,
+        channel: req.body?.channel,
+      });
+      const payload = await issueSessionTokens({
+        repository: ctx.repository,
+        cache: ctx.cache,
+        userProfile: user,
+        provider: 'one_click',
+        region: 'cn',
+        auditAction: 'oneclick_signin',
+      });
+      res.json({ ok: true, ...payload });
     } catch (error) {
       res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
     }
@@ -263,9 +399,12 @@ export function registerAuthRoutes(app, ctx) {
     try {
       const region = resolveRequestRegion(req);
       if (region !== 'cn') throw new Error('WeChat auth is not available in global region');
+      if (!isCnWechatEnabled()) throw new Error('WeChat auth is disabled');
       const data = await createWechatAuthUrl({
         repository: ctx.repository,
         redirectUri: req.query?.redirectUri,
+        channel: req.query?.channel,
+        userAgent: req.headers['user-agent'],
       });
       res.json({ ok: true, data });
     } catch (error) {
@@ -277,10 +416,13 @@ export function registerAuthRoutes(app, ctx) {
     try {
       const region = resolveRequestRegion(req);
       if (region !== 'cn') throw new Error('WeChat auth is not available in global region');
+      if (!isCnWechatEnabled()) throw new Error('WeChat auth is disabled');
       const user = await verifyWechatCallback({
         repository: ctx.repository,
         code: req.body?.code,
         state: req.body?.state,
+        channel: req.body?.channel,
+        traceId: req.body?.traceId,
       });
       const payload = await issueSessionTokens({
         repository: ctx.repository,

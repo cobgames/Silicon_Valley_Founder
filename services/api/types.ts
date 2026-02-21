@@ -51,17 +51,58 @@ export interface AuthSmsVerifyRequest {
   code: string;
 }
 
+export interface AuthEmailSignupRequest {
+  email: string;
+  password: string;
+}
+
+export interface AuthEmailSigninRequest {
+  email: string;
+  password: string;
+}
+
 export interface AuthWechatUrlResponse {
   ok: boolean;
   data: {
-    url: string;
+    mode: 'oauth' | 'qr' | 'app';
     state: string;
+    traceId?: string;
+    url?: string;
+    sdkPayload?: Record<string, unknown>;
   };
+}
+
+export interface AuthWechatStartRequest {
+  redirectUri?: string;
+  channel?: 'h5' | 'pc' | 'ios';
+}
+
+export interface AuthOneClickPreauthRequest {
+  channel: 'h5' | 'ios';
+}
+
+export interface AuthOneClickPreauthResponse {
+  ok: boolean;
+  data: {
+    vendor: 'aliyun' | 'mock';
+    traceId: string;
+    expiresInSec: number;
+    credentialToken?: string;
+    sdkPayload?: Record<string, unknown>;
+  };
+}
+
+export interface AuthOneClickVerifyRequest {
+  credentialToken: string;
+  traceId: string;
+  channel: 'h5' | 'ios';
 }
 
 export interface AuthWechatCallbackRequest {
   code: string;
   state: string;
+  channel?: 'h5' | 'pc' | 'ios';
+  traceId?: string;
 }
 
 export interface AuthAppleVerifyRequest {
