@@ -11,18 +11,27 @@
 
 export interface User {
   id: string;
-  email: string;
+  email?: string;
+  phone?: string;
+  displayName?: string;
+  provider?: AuthProvider;
+  region?: ReleaseRegion;
   username?: string;
   avatar_url?: string;
   created_at: string;
   updated_at: string;
 }
 
+export type ReleaseRegion = 'cn' | 'global';
+export type AuthProvider = 'supabase' | 'sms' | 'wechat' | 'apple';
+
 export interface Session {
   access_token: string;
   refresh_token: string;
   user: User;
   expires_at: number;
+  authProvider?: AuthProvider;
+  region?: ReleaseRegion;
 }
 
 export interface CreateUserDto {
@@ -205,6 +214,41 @@ export interface IAuth {
    * 更新密码
    */
   updatePassword(newPassword: string): Promise<void>;
+
+  /**
+   * 获取认证配置
+   */
+  getAuthConfig(): Promise<AuthConfig>;
+
+  /**
+   * 发送短信验证码（中国区）
+   */
+  sendSmsCode(phone: string): Promise<SmsSendResponse>;
+
+  /**
+   * 短信验证码登录（中国区）
+   */
+  signInWithSms(phone: string, code: string): Promise<Session>;
+
+  /**
+   * 获取微信登录链接（中国区）
+   */
+  getWechatAuthUrl(redirectUri?: string): Promise<WechatAuthUrlResponse>;
+
+  /**
+   * 微信回调换取会话（中国区）
+   */
+  signInWithWechat(code: string, state?: string): Promise<Session>;
+
+  /**
+   * Apple 登录（中国区 iOS）
+   */
+  signInWithApple(identityToken: string, authorizationCode?: string): Promise<Session>;
+
+  /**
+   * Supabase 会话换取平台会话（海外区）
+   */
+  exchangeSupabaseSession(accessToken: string, refreshToken?: string): Promise<Session>;
 }
 
 // ============================================================================
@@ -225,6 +269,8 @@ export interface IPlatform {
 export interface PlatformConfig {
   type: 'web' | 'mobile' | 'desktop';
   backend: 'supabase' | 'postgres';
+  region?: ReleaseRegion;
+  authStrategy?: 'supabase' | 'cn';
   supabase?: {
     url: string;
     anonKey: string;
@@ -236,4 +282,30 @@ export interface PlatformConfig {
     user: string;
     password: string;
   };
+}
+
+export interface AuthConfig {
+  region: ReleaseRegion;
+  methods: {
+    emailPassword: boolean;
+    sms: boolean;
+    wechat: boolean;
+    apple: boolean;
+  };
+  hints?: {
+    smsCountryCode?: string;
+    wechatEnabledOnH5?: boolean;
+    appleEnabledOnIos?: boolean;
+  };
+}
+
+export interface SmsSendResponse {
+  sent: boolean;
+  expiresInSec: number;
+  devCode?: string;
+}
+
+export interface WechatAuthUrlResponse {
+  url: string;
+  state: string;
 }

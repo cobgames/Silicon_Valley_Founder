@@ -8,6 +8,7 @@ import { hasProject, ProjectId } from '../../core/registry';
 import { useUserStore } from '../../src/stores/userStore';
 import { useI18n } from '../../src/i18n/useI18n';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { getReleaseRegion } from '../../src/config/releaseRegion';
 
 type ThemeCard = {
   id: string;
@@ -82,10 +83,34 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
   const isDragging = useRef(false);
 
   // 用户状态
-  const { user, signIn, signUp, signOut, isLoading, error, clearError } = useUserStore();
+  const {
+    user,
+    authConfig,
+    loadAuthConfig,
+    signIn,
+    signUp,
+    signOut,
+    sendSmsCode,
+    signInWithSms,
+    signInWithWechat,
+    signInWithApple,
+    isLoading,
+    error,
+    clearError,
+  } = useUserStore();
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
+  const [smsCode, setSmsCode] = useState('');
+  const [smsHint, setSmsHint] = useState<string | null>(null);
+
+  const releaseRegion = useMemo(() => getReleaseRegion(), []);
+  const isCnRegion = (authConfig?.region || releaseRegion) === 'cn';
+  const isIos = typeof navigator !== 'undefined'
+    && /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+  const canUseWechat = isCnRegion && !isIos && Boolean(authConfig?.methods?.wechat ?? true);
+  const canUseApple = isCnRegion && isIos && Boolean(authConfig?.methods?.apple ?? true);
 
   const activeCard = useMemo(() => themeCards[activeIndex], [activeIndex, themeCards]);
 
@@ -110,6 +135,12 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
       })
     );
   }, [themeCards]);
+
+  useEffect(() => {
+    loadAuthConfig().catch(() => {
+      // Ignore auth config load failure and use release-region fallback.
+    });
+  }, [loadAuthConfig]);
 
   const goPrev = () => {
     setActiveIndex((prev) => (prev - 1 + themeCards.length) % themeCards.length);
@@ -170,6 +201,7 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     clearError();
+    setSmsHint(null);
     try {
       if (authMode === 'signin') {
         await signIn(email, password);
@@ -184,9 +216,70 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
     }
   };
 
-  const handleSignOut = async () => {
-    await signOut();
+  const handleSendSmsCode = async () => {
+    clearError();
+    setSmsHint(null);
+    try {
+      const response = await sendSmsCode(phone);
+      const tip = response.devCode
+        ? t('auth.smsSentWithCode', { code: response.devCode, sec: response.expiresInSec }, `验证码 ${response.devCode}（${response.expiresInSec}s）`)
+        : t('auth.smsSent', { sec: response.expiresInSec }, `验证码已发送（${response.expiresInSec}s）`);
+      setSmsHint(tip);
+    } catch {
+      // Error already handled by store.
+    }
   };
+
+  const handleSmsSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    clearError();
+    setSmsHint(null);
+    try {
+      await signInWithSms(phone, smsCode);
+      setSmsCode('');
+    } catch {
+      // Error already handled by store.
+    }
+  };
+
+  const handleWechatSignIn = async () => {
+    clearError();
+    setSmsHint(null);
+    try {
+      const mockCode = `wx_${Date.now()}`;
+      await signInWithWechat(mockCode, 'web_h5');
+    } catch {
+      // Error already handled by store.
+    }
+  };
+
+  const handleAppleSignIn = async () => {
+    clearError();
+    setSmsHint(null);
+    try {
+      const bridge = (window as any)?.SanctuaryAppleAuthBridge;
+      if (bridge?.signIn) {
+        const payload = await bridge.signIn();
+        await signInWithApple(payload?.identityToken || '', payload?.authorizationCode);
+        return;
+      }
+      setSmsHint(t('auth.appleBridgeMissing'));
+    } catch {
+      // Error already handled by store.
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+    } catch {
+      // Error state is already handled by store.
+    }
+  };
+
+  const userPrimaryName = user?.displayName || user?.phone || user?.email || '';
+  const userSecondaryName = user?.phone || user?.email || '';
+  const userAvatarChar = (userPrimaryName || 'U').slice(0, 1).toUpperCase();
 
   if (isInProject && activeProjectId) {
     return (
@@ -405,13 +498,13 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
                       <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                         <div className="flex items-center gap-3 mb-3">
                           <div className="w-12 h-12 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center text-white font-bold text-lg">
-                            {user.email[0].toUpperCase()}
+                            {userAvatarChar}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="text-sm font-bold text-slate-900 truncate">
-                              {user.email.split('@')[0]}
+                              {userPrimaryName}
                             </div>
-                            <div className="text-xs text-slate-500 truncate">{user.email}</div>
+                            <div className="text-xs text-slate-500 truncate">{userSecondaryName}</div>
                           </div>
                         </div>
                         <button
@@ -427,10 +520,18 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
                     <div className="space-y-4">
                       <div className="text-center mb-4">
                         <h4 className="text-sm font-bold text-slate-900 mb-1">
-                          {authMode === 'signin' ? t('life.settings.welcomeBack') : t('life.settings.createAccount')}
+                          {isCnRegion
+                            ? t('auth.cnTitle')
+                            : authMode === 'signin'
+                              ? t('life.settings.welcomeBack')
+                              : t('life.settings.createAccount')}
                         </h4>
                         <p className="text-xs text-slate-500">
-                          {authMode === 'signin' ? t('life.settings.signInHint') : t('life.settings.signUpHint')}
+                          {isCnRegion
+                            ? t('auth.cnHint')
+                            : authMode === 'signin'
+                              ? t('life.settings.signInHint')
+                              : t('life.settings.signUpHint')}
                         </p>
                       </div>
 
@@ -439,60 +540,139 @@ export const LifeTheaterApp: React.FC<LifeTheaterAppProps> = ({ route, onRouteCh
                           <p className="text-xs text-red-700">{error}</p>
                         </div>
                       )}
-
-                      <form onSubmit={handleAuth} className="space-y-3">
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                            {t('life.settings.email')}
-                          </label>
-                          <input
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
-                            placeholder="your@email.com"
-                            required
-                            disabled={isLoading}
-                          />
+                      {smsHint && (
+                        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                          <p className="text-xs text-emerald-700">{smsHint}</p>
                         </div>
+                      )}
 
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                            {t('life.settings.password')}
-                          </label>
-                          <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
-                            placeholder="••••••••"
-                            required
-                            disabled={isLoading}
-                            minLength={6}
-                          />
+                      {isCnRegion ? (
+                        <div className="space-y-3">
+                          <form onSubmit={handleSmsSignIn} className="space-y-3">
+                            <div>
+                              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                {t('auth.phone')}
+                              </label>
+                              <input
+                                type="tel"
+                                value={phone}
+                                onChange={(e) => setPhone(e.target.value)}
+                                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                                placeholder="+86 13800000000"
+                                required
+                                disabled={isLoading}
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                {t('auth.smsCode')}
+                              </label>
+                              <div className="flex gap-2">
+                                <input
+                                  type="text"
+                                  value={smsCode}
+                                  onChange={(e) => setSmsCode(e.target.value)}
+                                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                                  placeholder="123456"
+                                  required
+                                  disabled={isLoading}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={handleSendSmsCode}
+                                  disabled={isLoading || !phone.trim()}
+                                  className="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 disabled:opacity-50"
+                                >
+                                  {t('auth.sendCode')}
+                                </button>
+                              </div>
+                            </div>
+                            <button
+                              type="submit"
+                              disabled={isLoading}
+                              className="w-full py-3 px-4 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {isLoading ? `${t('common.processing')}...` : t('auth.signInWithSms')}
+                            </button>
+                          </form>
+                          {canUseWechat && (
+                            <button
+                              type="button"
+                              onClick={handleWechatSignIn}
+                              disabled={isLoading}
+                              className="w-full py-2.5 px-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-sm font-semibold hover:bg-emerald-100 disabled:opacity-50"
+                            >
+                              {t('auth.signInWithWechat')}
+                            </button>
+                          )}
+                          {canUseApple && (
+                            <button
+                              type="button"
+                              onClick={handleAppleSignIn}
+                              disabled={isLoading}
+                              className="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
+                            >
+                              {t('auth.signInWithApple')}
+                            </button>
+                          )}
                         </div>
+                      ) : (
+                        <>
+                          <form onSubmit={handleAuth} className="space-y-3">
+                            <div>
+                              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                {t('life.settings.email')}
+                              </label>
+                              <input
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                                placeholder="your@email.com"
+                                required
+                                disabled={isLoading}
+                              />
+                            </div>
 
-                        <button
-                          type="submit"
-                          disabled={isLoading}
-                          className="w-full py-3 px-4 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {isLoading ? `${t('common.processing')}...` : authMode === 'signin' ? t('life.settings.signIn') : t('life.settings.signUp')}
-                        </button>
-                      </form>
+                            <div>
+                              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                                {t('life.settings.password')}
+                              </label>
+                              <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+                                placeholder="••••••••"
+                                required
+                                disabled={isLoading}
+                                minLength={6}
+                              />
+                            </div>
 
-                      <div className="text-center">
-                        <button
-                          onClick={() => {
-                            setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
-                            clearError();
-                          }}
-                          disabled={isLoading}
-                          className="text-xs text-slate-600 hover:text-slate-900 font-semibold"
-                        >
-                          {authMode === 'signin' ? t('life.settings.switchToSignUp') : t('life.settings.switchToSignIn')}
-                        </button>
-                      </div>
+                            <button
+                              type="submit"
+                              disabled={isLoading}
+                              className="w-full py-3 px-4 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {isLoading ? `${t('common.processing')}...` : authMode === 'signin' ? t('life.settings.signIn') : t('life.settings.signUp')}
+                            </button>
+                          </form>
+
+                          <div className="text-center">
+                            <button
+                              onClick={() => {
+                                setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
+                                clearError();
+                              }}
+                              disabled={isLoading}
+                              className="text-xs text-slate-600 hover:text-slate-900 font-semibold"
+                            >
+                              {authMode === 'signin' ? t('life.settings.switchToSignUp') : t('life.settings.switchToSignIn')}
+                            </button>
+                          </div>
+                        </>
+                      )}
                     </div>
                   )}
 

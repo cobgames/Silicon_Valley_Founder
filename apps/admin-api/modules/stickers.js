@@ -5,7 +5,6 @@ import {
   consumeIdempotency,
   ensureUserRecord,
   makeId,
-  mutateDb,
   now,
   saveIdempotency,
   snapshotWallet,
@@ -61,7 +60,7 @@ export function registerStickerRoutes(app, ctx) {
 
       const idemKey = idempotencyKey(req, ctx.sanitizeSegment);
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         if (idemKey) {
           const idemHit = consumeIdempotency(db, 'stickers_gacha_draw', idemKey);
           if (idemHit) return idemHit;
@@ -116,7 +115,7 @@ export function registerStickerRoutes(app, ctx) {
       const imageUrl = String(req.body?.imageUrl || '').trim();
       const name = String(req.body?.name || 'Minted Sticker').trim();
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         if (idemKey) {
           const idemHit = consumeIdempotency(db, 'stickers_mint', idemKey);
           if (idemHit) return idemHit;

@@ -4,6 +4,7 @@ import PlatformApp from './App';
 import { LifeTheaterRouter } from './apps/life-theater-web/LifeTheaterRouter';
 import { AdminRouter } from './apps/admin-web/AdminRouter';
 import { I18nProvider } from './src/i18n/provider';
+import { BackendReadinessGate } from './src/components/BackendReadinessGate';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error("Could not find root element");
@@ -15,7 +16,9 @@ const RootApp = appParam === 'admin' ? AdminRouter : appParam === 'platform' ? P
 root.render(
   <React.StrictMode>
     <I18nProvider>
-      <RootApp />
+      <BackendReadinessGate>
+        <RootApp />
+      </BackendReadinessGate>
     </I18nProvider>
   </React.StrictMode>
 );

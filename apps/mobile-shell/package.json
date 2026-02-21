@@ -10,6 +10,7 @@
     "prepare:ios": "npm run build:web && npm run sync:ios"
   },
   "dependencies": {
+    "@capacitor-community/apple-sign-in": "latest",
     "@capacitor/push-notifications": "latest",
     "@capacitor/core": "latest",
     "@capacitor/ios": "latest",

@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
-import { registerAuthRoutes } from './modules/auth.js';
+import { createAuthMiddleware, registerAuthRoutes } from './modules/auth/index.js';
 import { registerWalletRoutes } from './modules/wallet.js';
 import { registerAIRoutes } from './modules/ai.js';
 import { registerSocialRoutes } from './modules/social.js';
@@ -14,6 +14,9 @@ import { registerNotificationRoutes } from './modules/notifications.js';
 import { registerModerationRoutes } from './modules/moderation.js';
 import { registerLeaderboardRoutes } from './modules/leaderboard.js';
 import { registerPushRoutes } from './modules/push.js';
+import { createRepository } from './modules/repository/index.js';
+import { createRedisClient } from './modules/cache/redisClient.js';
+import { createStorageDriver } from './modules/storage/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -194,7 +197,18 @@ function deepClone(value) {
 const routeContext = {
   repoRoot: REPO_ROOT,
   sanitizeSegment,
+  repository: createRepository({
+    region: process.env.RELEASE_REGION || 'global',
+  }),
+  cache: createRedisClient(),
+  storage: createStorageDriver(),
+  runtime: {
+    releaseRegion: process.env.RELEASE_REGION || 'global',
+  },
 };
+
+app.use('/api/mobile', createAuthMiddleware(routeContext));
+app.use('/api/web', createAuthMiddleware(routeContext));
 
 registerAuthRoutes(app, routeContext);
 registerWalletRoutes(app, routeContext);
@@ -206,6 +220,15 @@ registerNotificationRoutes(app, routeContext);
 registerLeaderboardRoutes(app, routeContext);
 registerPushRoutes(app, routeContext);
 registerModerationRoutes(app, routeContext);
+
+async function collectDependencyHealth() {
+  const [repo, cache, storage] = await Promise.all([
+    routeContext.repository.health(),
+    routeContext.cache.health(),
+    routeContext.storage.health(),
+  ]);
+  return { repo, cache, storage };
+}
 
 async function writeJson(absPath, value) {
   await fs.mkdir(path.dirname(absPath), { recursive: true });
@@ -607,15 +630,55 @@ async function geminiApiDownloadJSONL(responsesFile) {
   return text;
 }
 
-app.get('/healthz', (_req, res) => {
+app.get('/livez', (_req, res) => {
   res.json({
     ok: true,
     service: 'admin-api',
+    profile: {
+      region: routeContext.runtime.releaseRegion,
+      repositoryBackend: routeContext.repository.backend,
+      cacheMode: routeContext.cache.mode,
+      storageDriver: routeContext.storage.kind,
+    },
+    now: Date.now(),
+  });
+});
+
+app.get('/readyz', async (_req, res) => {
+  const deps = await collectDependencyHealth();
+  const ok = Boolean(deps.repo?.ok) && Boolean(deps.cache?.ok) && Boolean(deps.storage?.ok);
+  res.status(ok ? 200 : 503).json({
+    ok,
+    service: 'admin-api',
+    profile: {
+      region: routeContext.runtime.releaseRegion,
+      repositoryBackend: routeContext.repository.backend,
+      cacheMode: routeContext.cache.mode,
+      storageDriver: routeContext.storage.kind,
+    },
+    dependencies: deps,
+    now: Date.now(),
+  });
+});
+
+app.get('/healthz', async (_req, res) => {
+  const deps = await collectDependencyHealth();
+  const ok = Boolean(deps.repo?.ok) && Boolean(deps.cache?.ok) && Boolean(deps.storage?.ok);
+  res.status(ok ? 200 : 503).json({
+    ok,
+    service: 'admin-api',
+    profile: {
+      region: routeContext.runtime.releaseRegion,
+      repositoryBackend: routeContext.repository.backend,
+      cacheMode: routeContext.cache.mode,
+      storageDriver: routeContext.storage.kind,
+    },
     repoRoot: REPO_ROOT,
     assetRoot: ASSET_ROOT,
     snapshotRoot: SNAPSHOT_ROOT,
     batchJobRoot: BATCH_JOB_ROOT,
     geminiApiKeyConfigured: Boolean(getGeminiApiKey()),
+    dependencies: deps,
     now: Date.now(),
   });
 });
@@ -630,12 +693,22 @@ app.post('/api/assets/save-original', async (req, res) => {
       path.join(ASSET_ROOT, payload.projectId, 'originals', payload.assetId, payload.slot, fileName)
     );
     const bytes = await writeBase64Image({ absPath, base64: payload.base64 });
+    let storage = null;
+    try {
+      const key = `${process.env.RELEASE_REGION || 'global'}/asset/original/${payload.projectId}/${payload.assetId}/${payload.slot}/${fileName}`;
+      const binary = Buffer.from(payload.base64, 'base64');
+      await routeContext.storage.putObject(key, binary, { 'Content-Type': payload.mimeType });
+      storage = await routeContext.storage.getObjectUrl(key, 3600).catch(() => ({ key }));
+    } catch {
+      storage = null;
+    }
     res.json({
       ok: true,
       bytes,
       mimeType: payload.mimeType,
       absolutePath: absPath,
       relativePath: toRepoRelativeWebPath(absPath),
+      storage,
     });
   } catch (error) {
     res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
@@ -652,6 +725,15 @@ app.post('/api/assets/save-final', async (req, res) => {
       path.join(ASSET_ROOT, payload.projectId, 'final', payload.assetId, fileName)
     );
     const bytes = await writeBase64Image({ absPath, base64: payload.base64 });
+    let storage = null;
+    try {
+      const key = `${process.env.RELEASE_REGION || 'global'}/asset/final/${payload.projectId}/${payload.assetId}/${fileName}`;
+      const binary = Buffer.from(payload.base64, 'base64');
+      await routeContext.storage.putObject(key, binary, { 'Content-Type': payload.mimeType });
+      storage = await routeContext.storage.getObjectUrl(key, 3600).catch(() => ({ key }));
+    } catch {
+      storage = null;
+    }
     res.json({
       ok: true,
       bytes,
@@ -660,6 +742,7 @@ app.post('/api/assets/save-final', async (req, res) => {
       relativePath: toRepoRelativeWebPath(absPath),
       width: Number(req.body.width) || null,
       height: Number(req.body.height) || null,
+      storage,
     });
   } catch (error) {
     res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
@@ -1167,7 +1250,27 @@ app.post('/api/snapshots/rollback-canonical', async (req, res) => {
   }
 });
 
-app.listen(PORT, HOST, () => {
+await routeContext.repository.init().catch((error) => {
+  console.error('[admin-api] repository init failed:', error instanceof Error ? error.message : String(error));
+});
+await routeContext.storage.init().catch((error) => {
+  console.error('[admin-api] storage init failed:', error instanceof Error ? error.message : String(error));
+});
+
+const server = app.listen(PORT, HOST, () => {
   console.log(`[admin-api] listening on http://${HOST}:${PORT}`);
   console.log(`[admin-api] repo root: ${REPO_ROOT}`);
 });
+
+async function gracefulShutdown() {
+  await Promise.allSettled([
+    routeContext.repository.close?.(),
+    routeContext.cache.close?.(),
+  ]);
+  server.close(() => {
+    process.exit(0);
+  });
+}
+
+process.on('SIGINT', gracefulShutdown);
+process.on('SIGTERM', gracefulShutdown);

@@ -35,6 +35,19 @@ function resolvePersistedUserId(): string {
   }
 }
 
+function resolvePersistedAccessToken(): string {
+  if (typeof window === 'undefined' || !window.localStorage) return '';
+  try {
+    const raw = window.localStorage.getItem('user-storage');
+    if (!raw) return '';
+    const parsed = JSON.parse(raw);
+    const token = parsed?.state?.session?.access_token;
+    return typeof token === 'string' ? token : '';
+  } catch {
+    return '';
+  }
+}
+
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   if (Date.now() < apiOfflineUntil) {
     throw new Error('API service unavailable');
@@ -44,12 +57,19 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   const baseUrl = resolveApiBaseUrl();
   const url = `${baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
 
+  const accessToken = resolvePersistedAccessToken();
+  const allowLegacyUserHeader = String((import.meta as any)?.env?.VITE_AUTH_USE_X_USER_ID_FALLBACK || '').trim() === 'true';
   const headers: Record<string, string> = {
     Accept: 'application/json',
-    'x-user-id': resolvePersistedUserId(),
     'x-lang': getRuntimeLocale(),
     ...options.headers,
   };
+
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  } else if (allowLegacyUserHeader) {
+    headers['x-user-id'] = resolvePersistedUserId();
+  }
 
   if (options.idempotencyKey) {
     headers['idempotency-key'] = options.idempotencyKey;

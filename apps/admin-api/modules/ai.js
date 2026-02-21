@@ -3,7 +3,6 @@ import {
   bumpWalletVersion,
   ensureUserRecord,
   makeId,
-  mutateDb,
   now,
   snapshotWallet,
 } from './dataStore.js';
@@ -129,7 +128,7 @@ export function registerAIRoutes(app, ctx) {
       const intent = clampText(req.body?.intent || req.body?.storyIntent, copy.defaultIntent);
       const style = clampText(req.body?.style || req.body?.styleTone, copy.defaultStyle);
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         const user = ensureUserRecord(db, userId);
         const wallet = user.wallet;
 
@@ -195,7 +194,7 @@ export function registerAIRoutes(app, ctx) {
       const assetId = String(req.body?.assetId || '').trim() || `asset_${Date.now()}`;
       if (!artifactId) throw new Error('artifactId is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         const user = ensureUserRecord(db, userId);
         const wallet = user.wallet;
         db.drafts = db.drafts || {};

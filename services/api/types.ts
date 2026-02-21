@@ -1,4 +1,5 @@
 import type { LocaleCode } from '@/src/i18n/types';
+import type { AuthConfig, Session } from '@/src/platform/types';
 
 export type MembershipTier = 'none' | 'wanderer' | 'resident' | 'architect';
 
@@ -25,6 +26,70 @@ export interface WalletState {
   inventory: Record<string, number>;
   inventoryVersion: number;
   lastDailyGacha: number;
+}
+
+export interface AuthConfigResponse {
+  ok: boolean;
+  config: AuthConfig;
+}
+
+export interface AuthSmsSendRequest {
+  phone: string;
+}
+
+export interface AuthSmsSendResponse {
+  ok: boolean;
+  data: {
+    sent: boolean;
+    expiresInSec: number;
+    devCode?: string;
+  };
+}
+
+export interface AuthSmsVerifyRequest {
+  phone: string;
+  code: string;
+}
+
+export interface AuthWechatUrlResponse {
+  ok: boolean;
+  data: {
+    url: string;
+    state: string;
+  };
+}
+
+export interface AuthWechatCallbackRequest {
+  code: string;
+  state: string;
+}
+
+export interface AuthAppleVerifyRequest {
+  identityToken: string;
+  authorizationCode?: string;
+}
+
+export interface AuthSupabaseExchangeRequest {
+  accessToken: string;
+  refreshToken?: string;
+}
+
+export interface AuthRefreshRequest {
+  refreshToken: string;
+}
+
+export interface AuthLogoutRequest {
+  refreshToken?: string;
+}
+
+export interface AuthSessionResponse {
+  ok: boolean;
+  session: Session;
+}
+
+export interface AuthMeResponse {
+  ok: boolean;
+  user: Session['user'] | null;
 }
 
 export interface WalletResponse {

@@ -1,0 +1,13 @@
+CREATE INDEX IF NOT EXISTS idx_auth_sessions_user_id ON auth_sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_auth_sessions_expires_at ON auth_sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_wallet_ledger_user_id ON wallet_ledger(user_id);
+CREATE INDEX IF NOT EXISTS idx_wallet_ledger_created_at ON wallet_ledger(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ugc_posts_created_at ON ugc_posts(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ugc_posts_user_id ON ugc_posts(user_id);
+CREATE INDEX IF NOT EXISTS idx_echo_interactions_post_id ON echo_interactions(post_id);
+CREATE INDEX IF NOT EXISTS idx_gift_interactions_post_id ON gift_interactions(post_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_id_created_at ON notifications(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_reports_status_created_at ON reports(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_moderation_queue_state_created_at ON moderation_queue(state, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_push_tokens_user_platform ON push_tokens(user_id, platform);
+CREATE INDEX IF NOT EXISTS idx_idempotency_scope_key ON idempotency_keys(scope, request_key);

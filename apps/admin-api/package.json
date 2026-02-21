@@ -4,10 +4,16 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "migrate:cn": "node modules/repository/sqlMigrator.js"
   },
   "dependencies": {
+    "ali-oss": "^6.22.0",
     "cors": "latest",
-    "express": "latest"
+    "dotenv": "^16.6.1",
+    "express": "latest",
+    "ioredis": "^5.8.1",
+    "minio": "^8.0.6",
+    "pg": "^8.16.3"
   }
 }

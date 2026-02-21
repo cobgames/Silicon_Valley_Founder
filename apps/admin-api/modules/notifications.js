@@ -1,5 +1,5 @@
 import express from 'express';
-import { ensureUserRecord, mutateDb, now } from './dataStore.js';
+import { ensureUserRecord, now } from './dataStore.js';
 import { resolveUserId, sendBadRequest } from './routeHelpers.js';
 
 function ensureAuthenticated(userId) {
@@ -51,7 +51,7 @@ export function registerNotificationRoutes(app, ctx) {
       const limit = normalizeLimit(req.query?.limit, 20, 50);
       const cursor = normalizeCursor(req.query?.cursor);
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureUserRecord(db, userId);
         const list = listUserNotifications(db, userId);
         const sliced = list.slice(cursor, cursor + limit);
@@ -90,7 +90,7 @@ export function registerNotificationRoutes(app, ctx) {
       const notificationId = ctx.sanitizeSegment(req.body?.notificationId || req.body?.id);
       if (!notificationId) throw new Error('notificationId is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureUserRecord(db, userId);
         ensureNotificationShape(db);
         const item = db.notifications.items[notificationId];
@@ -120,7 +120,7 @@ export function registerNotificationRoutes(app, ctx) {
       const userId = resolveUserId(req, ctx.sanitizeSegment);
       ensureAuthenticated(userId);
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureUserRecord(db, userId);
         ensureNotificationShape(db);
         let updated = 0;

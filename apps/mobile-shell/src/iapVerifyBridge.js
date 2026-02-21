@@ -1,11 +1,20 @@
 const API_BASE = process.env.VITE_USER_API_BASE_URL || 'http://127.0.0.1:8787';
 
-export async function verifyIapAndCreditWallet({ userId, transactionId, productId, productType, tier, sparks, days }) {
+export async function verifyIapAndCreditWallet({
+  userId,
+  accessToken,
+  transactionId,
+  productId,
+  productType,
+  tier,
+  sparks,
+  days,
+}) {
   const response = await fetch(`${API_BASE}/api/mobile/wallet/iap/verify`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-user-id': userId,
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : { 'x-user-id': userId }),
       'idempotency-key': `ios_${transactionId}`,
     },
     body: JSON.stringify({

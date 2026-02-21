@@ -4,7 +4,6 @@ import {
   consumeIdempotency,
   ensureUserRecord,
   makeId,
-  mutateDb,
   now,
   saveIdempotency,
   snapshotWallet,
@@ -67,7 +66,7 @@ export function registerPaymentRoutes(app, ctx) {
       const request = normalizeOrderRequest(req.body || {});
       if (request.amountRmb <= 0) throw new Error('amountRmb must be > 0');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         const user = ensureUserRecord(db, userId);
         db.payments.orders = db.payments.orders || {};
 
@@ -110,19 +109,20 @@ export function registerPaymentRoutes(app, ctx) {
 
   router.post('/wallet/pay/notify', async (req, res) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
+      const requestedUserId = resolveUserId(req, ctx.sanitizeSegment);
       const orderId = ctx.sanitizeSegment(req.body?.orderId);
       const status = String(req.body?.status || 'paid').trim().toLowerCase();
       if (!orderId) throw new Error('orderId is required');
       const idemKey = idempotencyKey(req, ctx.sanitizeSegment) || `${orderId}_${status}`;
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         const idemHit = consumeIdempotency(db, 'wallet_pay_notify', idemKey);
         if (idemHit) return idemHit;
 
         db.payments.orders = db.payments.orders || {};
         const order = db.payments.orders[orderId];
         if (!order) throw new Error('order not found');
+        const userId = requestedUserId === 'guest_user' ? order.userId : requestedUserId;
         if (order.userId !== userId) throw new Error('order user mismatch');
 
         const user = ensureUserRecord(db, userId);

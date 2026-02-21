@@ -2,6 +2,18 @@ import type { MetaData } from '../../types';
 import { apiRequest, makeIdempotencyKey } from './client';
 import { getRuntimeLocale } from '@/src/i18n/runtime';
 import type {
+  AuthAppleVerifyRequest,
+  AuthConfigResponse,
+  AuthLogoutRequest,
+  AuthMeResponse,
+  AuthRefreshRequest,
+  AuthSessionResponse,
+  AuthSmsSendRequest,
+  AuthSmsSendResponse,
+  AuthSmsVerifyRequest,
+  AuthSupabaseExchangeRequest,
+  AuthWechatCallbackRequest,
+  AuthWechatUrlResponse,
   BlockResponse,
   CreateWebPaymentRequest,
   CreateWebPaymentResponse,
@@ -60,6 +72,71 @@ export function walletToMetaPatch(wallet: WalletState): Partial<MetaData> {
 
 export async function fetchWallet(): Promise<WalletResponse> {
   return apiRequest<WalletResponse>('/api/mobile/wallet');
+}
+
+export async function fetchAuthConfig(): Promise<AuthConfigResponse> {
+  return apiRequest<AuthConfigResponse>('/api/mobile/auth/config');
+}
+
+export async function sendAuthSmsCode(input: AuthSmsSendRequest): Promise<AuthSmsSendResponse> {
+  return apiRequest<AuthSmsSendResponse>('/api/mobile/auth/sms/send', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function verifyAuthSmsCode(input: AuthSmsVerifyRequest): Promise<AuthSessionResponse> {
+  return apiRequest<AuthSessionResponse>('/api/mobile/auth/sms/verify', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function fetchWechatAuthUrl(redirectUri?: string): Promise<AuthWechatUrlResponse> {
+  const params = new URLSearchParams();
+  if (redirectUri) params.set('redirectUri', redirectUri);
+  const query = params.toString();
+  const path = query ? `/api/mobile/auth/wechat/url?${query}` : '/api/mobile/auth/wechat/url';
+  return apiRequest<AuthWechatUrlResponse>(path);
+}
+
+export async function verifyWechatCallback(input: AuthWechatCallbackRequest): Promise<AuthSessionResponse> {
+  return apiRequest<AuthSessionResponse>('/api/mobile/auth/wechat/callback', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function verifyAppleSignIn(input: AuthAppleVerifyRequest): Promise<AuthSessionResponse> {
+  return apiRequest<AuthSessionResponse>('/api/mobile/auth/apple/verify', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function exchangeSupabaseAuth(input: AuthSupabaseExchangeRequest): Promise<AuthSessionResponse> {
+  return apiRequest<AuthSessionResponse>('/api/mobile/auth/supabase/exchange', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function refreshAuthSession(input: AuthRefreshRequest): Promise<AuthSessionResponse> {
+  return apiRequest<AuthSessionResponse>('/api/mobile/auth/refresh', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function logoutAuthSession(input: AuthLogoutRequest): Promise<{ ok: boolean }> {
+  return apiRequest<{ ok: boolean }>('/api/mobile/auth/logout', {
+    method: 'POST',
+    body: input,
+  });
+}
+
+export async function fetchAuthMe(): Promise<AuthMeResponse> {
+  return apiRequest<AuthMeResponse>('/api/mobile/auth/me');
 }
 
 export async function createStoryPack(input: StoryPackCreateRequest): Promise<StoryPackCreateResponse> {

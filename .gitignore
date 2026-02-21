@@ -31,3 +31,6 @@ dist-ssr
 
 # Generated Assets
 Assets/generated/
+
+# Local ops env files
+ops/env/*.env

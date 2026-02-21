@@ -2,13 +2,22 @@ import { PushNotifications } from '@capacitor/push-notifications';
 
 const API_BASE = process.env.VITE_USER_API_BASE_URL || 'http://127.0.0.1:8787';
 
-async function registerTokenToServer({ userId, token }) {
+function buildAuthHeaders({ userId, accessToken }) {
+  const headers = {
+    'Content-Type': 'application/json',
+  };
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  } else if (userId) {
+    headers['x-user-id'] = userId;
+  }
+  return headers;
+}
+
+async function registerTokenToServer({ userId, accessToken, token }) {
   const response = await fetch(`${API_BASE}/api/mobile/push/register`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-user-id': userId,
-    },
+    headers: buildAuthHeaders({ userId, accessToken }),
     body: JSON.stringify({
       token,
       platform: 'ios',
@@ -26,7 +35,7 @@ async function registerTokenToServer({ userId, token }) {
   return payload;
 }
 
-export async function initIosPush({ userId }) {
+export async function initIosPush({ userId, accessToken }) {
   if (!userId) return;
 
   await PushNotifications.requestPermissions();
@@ -34,7 +43,7 @@ export async function initIosPush({ userId }) {
 
   PushNotifications.addListener('registration', async (token) => {
     try {
-      await registerTokenToServer({ userId, token: token.value });
+      await registerTokenToServer({ userId, accessToken, token: token.value });
     } catch (error) {
       console.warn('[pushBridge] failed to sync APNs token:', error);
     }
@@ -45,14 +54,11 @@ export async function initIosPush({ userId }) {
   });
 }
 
-export async function unregisterIosPush({ userId, token }) {
+export async function unregisterIosPush({ userId, accessToken, token }) {
   if (!userId) return;
   await fetch(`${API_BASE}/api/mobile/push/unregister`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-user-id': userId,
-    },
+    headers: buildAuthHeaders({ userId, accessToken }),
     body: JSON.stringify({
       token,
       platform: 'ios',

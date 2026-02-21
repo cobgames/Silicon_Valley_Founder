@@ -1,5 +1,5 @@
 import express from 'express';
-import { ensureUserRecord, makeId, mutateDb, now } from './dataStore.js';
+import { ensureUserRecord, makeId, now } from './dataStore.js';
 import { resolveUserId, sendBadRequest } from './routeHelpers.js';
 
 function ensureAuthenticated(userId) {
@@ -29,7 +29,7 @@ export function registerPushRoutes(app, ctx) {
       const token = String(req.body?.token || '').trim();
       if (!token) throw new Error('token is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensurePushShape(db);
         ensureUserRecord(db, userId);
 
@@ -76,7 +76,7 @@ export function registerPushRoutes(app, ctx) {
       const deviceId = ctx.sanitizeSegment(req.body?.deviceId || '');
       const platform = normalizePlatform(req.body?.platform);
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensurePushShape(db);
         let removed = 0;
         for (const [id, row] of Object.entries(db.push.tokens)) {

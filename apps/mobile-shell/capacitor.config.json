@@ -20,6 +20,10 @@
     },
     "Purchases": {
       "entitlement": "premium"
+    },
+    "SignInWithApple": {
+      "clientId": "com.projectsanctuary.app.cn",
+      "redirectURI": "https://auth.project-sanctuary.cn/apple/callback"
     }
   }
 }

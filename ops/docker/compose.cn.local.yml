@@ -1,0 +1,72 @@
+name: sanctuary-cn-local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sanctuary_cn_postgres
+    restart: unless-stopped
+    ports:
+      - "${CN_PG_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: ${CN_PG_DATABASE:-sanctuary_cn}
+      POSTGRES_USER: ${CN_PG_USER:-postgres}
+      POSTGRES_PASSWORD: ${CN_PG_PASSWORD:-postgres}
+    volumes:
+      - sanctuary_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${CN_PG_USER:-postgres} -d ${CN_PG_DATABASE:-sanctuary_cn}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: sanctuary_cn_redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${CN_REDIS_PORT:-6379}:6379"
+    volumes:
+      - sanctuary_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    container_name: sanctuary_cn_minio
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${CN_MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${CN_MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "${CN_MINIO_API_PORT:-9000}:9000"
+      - "${CN_MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - sanctuary_minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: "no"
+    entrypoint: >-
+      /bin/sh -c "
+      mc alias set local http://minio:9000 ${CN_MINIO_ROOT_USER:-minioadmin} ${CN_MINIO_ROOT_PASSWORD:-minioadmin} &&
+      mc mb --ignore-existing local/${CN_MINIO_BUCKET:-sanctuary-dev} &&
+      mc anonymous set none local/${CN_MINIO_BUCKET:-sanctuary-dev};
+      "
+
+volumes:
+  sanctuary_pg_data:
+  sanctuary_redis_data:
+  sanctuary_minio_data:

@@ -4,7 +4,6 @@ import {
   bumpWalletVersion,
   consumeIdempotency,
   ensureUserRecord,
-  mutateDb,
   now,
   saveIdempotency,
   snapshotWallet,
@@ -70,7 +69,7 @@ export function registerWalletRoutes(app, ctx) {
   router.get('/wallet', async (req, res) => {
     try {
       const userId = resolveUserId(req, ctx.sanitizeSegment);
-      const wallet = await mutateDb(ctx.repoRoot, (db) => {
+      const wallet = await ctx.repository.write((db) => {
         const user = ensureUserRecord(db, userId);
         return snapshotWallet(user.wallet);
       });
@@ -92,7 +91,7 @@ export function registerWalletRoutes(app, ctx) {
 
       const idemKey = idempotencyKey(req, ctx.sanitizeSegment) || transactionId;
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         const idemHit = consumeIdempotency(db, 'wallet_iap_verify', idemKey);
         if (idemHit) return idemHit;
 
@@ -157,7 +156,7 @@ export function registerWalletRoutes(app, ctx) {
       if (!stickerId) throw new Error('stickerId is required');
       if (!Number.isFinite(amount) || amount <= 0) throw new Error('amount must be > 0');
 
-      const wallet = await mutateDb(ctx.repoRoot, (db) => {
+      const wallet = await ctx.repository.write((db) => {
         const user = ensureUserRecord(db, userId);
         user.wallet.inventory[stickerId] = Number(user.wallet.inventory[stickerId] || 0) + Math.floor(amount);
         bumpInventoryVersion(user.wallet);

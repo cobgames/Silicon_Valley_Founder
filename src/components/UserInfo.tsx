@@ -12,6 +12,9 @@ export function UserInfo() {
   const { t } = useI18n();
   const { user, signOut, refreshUser } = useUserStore();
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const primaryName = user?.displayName || user?.username || user?.phone || user?.email || '';
+  const secondaryName = user?.phone || user?.email || '';
+  const avatarChar = (primaryName || 'U').slice(0, 1).toUpperCase();
 
   // 组件加载时刷新用户信息
   useEffect(() => {
@@ -33,15 +36,15 @@ export function UserInfo() {
           // 已登录状态
           <>
             <div className="flex items-center gap-2 px-3 py-1.5 bg-white/75 border border-black/5 rounded-2xl min-w-0 backdrop-blur">
-              <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-blue-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-                {user.email[0].toUpperCase()}
-              </div>
+                <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-blue-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                {avatarChar}
+                </div>
               <div className="text-sm min-w-0">
                 <div className="font-semibold text-[#3f3a34] truncate max-w-[8rem] sm:max-w-[11rem]">
-                  {user.username || user.email.split('@')[0]}
+                  {primaryName}
                 </div>
                 <div className="text-[#6a655f] text-[11px] truncate max-w-[8rem] sm:max-w-[11rem] hidden sm:block">
-                  {user.email}
+                  {secondaryName}
                 </div>
               </div>
             </div>

@@ -4,7 +4,6 @@ import {
   bumpWalletVersion,
   ensureUserRecord,
   makeId,
-  mutateDb,
   now,
   snapshotWallet,
   toSortedArray,
@@ -701,7 +700,7 @@ export function registerSocialRoutes(app, ctx) {
       const cursor = normalizeCursor(req.query?.cursor);
       const viewerContext = parseViewerContext(req.query?.viewerContext);
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureOfficialShowcasePosts(db);
         const recoConfig = ensureRecoConfig(db);
         const viewerStyleTags = getViewerStyleTags(db, viewerId);
@@ -774,7 +773,7 @@ export function registerSocialRoutes(app, ctx) {
       const artifactId = ctx.sanitizeSegment(req.body?.artifactId);
       if (!artifactId) throw new Error('artifactId is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         const user = ensureUserRecord(db, userId);
         db.drafts = db.drafts || {};
         db.posts = db.posts || {};
@@ -866,7 +865,7 @@ export function registerSocialRoutes(app, ctx) {
       if (!endingId) throw new Error('endingId is required');
       if (!endingTitle) throw new Error('endingTitle is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         db.posts = db.posts || {};
         const user = ensureUserRecord(db, userId);
         const displayName = user.displayName || `creator_${userId.slice(0, 6)}`;
@@ -962,7 +961,7 @@ export function registerSocialRoutes(app, ctx) {
       const echoType = normalizeEchoType(req.body?.echoType);
       if (!postId) throw new Error('postId is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureCounterStore(db);
         db.posts = db.posts || {};
         db.interactions.echoes = db.interactions.echoes || {};
@@ -1039,7 +1038,7 @@ export function registerSocialRoutes(app, ctx) {
       const stickerId = ctx.sanitizeSegment(req.body?.stickerId);
       if (!postId || !stickerId) throw new Error('postId and stickerId are required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureCounterStore(db);
         db.posts = db.posts || {};
         db.interactions.gifts = db.interactions.gifts || {};
@@ -1141,7 +1140,7 @@ export function registerSocialRoutes(app, ctx) {
       if (!targetUserId) throw new Error('targetUserId is required');
       if (targetUserId === followerId) throw new Error('Cannot follow yourself');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureRelations(db);
         ensureCounterStore(db);
         ensureUserRecord(db, targetUserId);
@@ -1203,7 +1202,7 @@ export function registerSocialRoutes(app, ctx) {
       const targetUserId = ctx.sanitizeSegment(req.body?.targetUserId);
       if (!targetUserId) throw new Error('targetUserId is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureRelations(db);
         const key = followKey(followerId, targetUserId);
         const existing = db.relations.follows[key];
@@ -1240,7 +1239,7 @@ export function registerSocialRoutes(app, ctx) {
       if (!targetUserId) throw new Error('targetUserId is required');
       if (targetUserId === blockerId) throw new Error('Cannot block yourself');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureRelations(db);
         ensureUserRecord(db, blockerId);
         ensureUserRecord(db, targetUserId);
@@ -1284,7 +1283,7 @@ export function registerSocialRoutes(app, ctx) {
       const targetUserId = ctx.sanitizeSegment(req.body?.targetUserId);
       if (!targetUserId) throw new Error('targetUserId is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureRelations(db);
         const key = blockKey(blockerId, targetUserId);
         const existing = db.relations.blocks[key];
@@ -1315,7 +1314,7 @@ export function registerSocialRoutes(app, ctx) {
       if (!postId && !targetUserId) throw new Error('postId or targetUserId is required');
       if (!reason) throw new Error('reason is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         db.reports = db.reports || {};
         db.reports.items = db.reports.items || {};
         db.moderation = db.moderation || {};
@@ -1375,7 +1374,7 @@ export function registerSocialRoutes(app, ctx) {
       const targetUserId = ctx.sanitizeSegment(req.params?.userId);
       if (!targetUserId) throw new Error('userId is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureOfficialShowcasePosts(db);
         ensureRelations(db);
         const user = ensureUserRecord(db, targetUserId);
@@ -1426,7 +1425,7 @@ export function registerSocialRoutes(app, ctx) {
       const limit = normalizeLimit(req.query?.limit, 20, 50);
       const cursor = normalizeCursor(req.query?.cursor);
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureOfficialShowcasePosts(db);
         let list = Object.values(db.posts || {})
           .filter((post) => post.userId === targetUserId)

@@ -38,6 +38,7 @@ export const GameView: React.FC<GameViewProps> = ({
 }) => {
   const { t } = useI18n();
   const { user } = useUserStore();
+  const cloudSaveEnabled = (import.meta.env.VITE_BACKEND_TYPE || 'supabase') !== 'postgres';
   const { isCompact, isUltraCompact } = useViewportDensity();
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const mappedAvatar = projectId ? getAssetMapImageSrc(projectId, role.id, 'avatar') : null;
@@ -132,7 +133,7 @@ export const GameView: React.FC<GameViewProps> = ({
       </button>
 
       {/* 保存/加载按钮 */}
-      {user && onExportState && onImportState && projectId && (
+      {cloudSaveEnabled && user && onExportState && onImportState && projectId && (
         <div className="absolute z-50" style={{ top: isUltraCompact ? 12 : 16, left: isUltraCompact ? 12 : 16 }}>
           <GameSave
             projectId={projectId}

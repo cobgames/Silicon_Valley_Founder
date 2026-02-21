@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+// Compatibility runtime store.
+// Primary persistence is expected to be repository-backed (Postgres/Supabase + Redis) in production.
 const STORE_FILE = path.join('content', 'runtime', 'mobile-launch-db.json');
 
 function deepClone(value) {
@@ -40,7 +42,7 @@ function defaultUser(userId) {
   };
 }
 
-function defaultDb() {
+export function createDefaultDb() {
   return {
     schemaVersion: '1.1',
     users: {},
@@ -109,7 +111,7 @@ let cache = null;
 let cacheFilePath = '';
 
 function ensureDbShape(db) {
-  if (!db || typeof db !== 'object') return defaultDb();
+  if (!db || typeof db !== 'object') return createDefaultDb();
   db.schemaVersion = String(db.schemaVersion || '1.1');
   db.users = db.users && typeof db.users === 'object' ? db.users : {};
   db.drafts = db.drafts && typeof db.drafts === 'object' ? db.drafts : {};
@@ -151,10 +153,10 @@ function ensureDbShape(db) {
   db.moderation.userRisk = db.moderation.userRisk && typeof db.moderation.userRisk === 'object' ? db.moderation.userRisk : {};
   db.moderation.recoConfig = db.moderation.recoConfig && typeof db.moderation.recoConfig === 'object'
     ? db.moderation.recoConfig
-    : deepClone(defaultDb().moderation.recoConfig);
+    : deepClone(createDefaultDb().moderation.recoConfig);
   db.moderation.recoConfig.forYouWeights = db.moderation.recoConfig.forYouWeights && typeof db.moderation.recoConfig.forYouWeights === 'object'
     ? db.moderation.recoConfig.forYouWeights
-    : deepClone(defaultDb().moderation.recoConfig.forYouWeights);
+    : deepClone(createDefaultDb().moderation.recoConfig.forYouWeights);
 
   db.reports = db.reports && typeof db.reports === 'object' ? db.reports : { items: {}, actions: {} };
   db.reports.items = db.reports.items && typeof db.reports.items === 'object' ? db.reports.items : {};
@@ -189,11 +191,11 @@ async function ensureLoaded(repoRoot) {
     const raw = await fs.readFile(filePath, 'utf8');
     const parsed = JSON.parse(raw);
     cache = ensureDbShape({
-      ...defaultDb(),
+      ...createDefaultDb(),
       ...(parsed && typeof parsed === 'object' ? parsed : {}),
     });
   } catch {
-    cache = ensureDbShape(defaultDb());
+    cache = ensureDbShape(createDefaultDb());
   }
 }
 
@@ -299,4 +301,8 @@ export function toSortedArray(recordMap, compare) {
   const list = Object.values(recordMap || {});
   if (typeof compare === 'function') list.sort(compare);
   return list;
+}
+
+export function ensureRuntimeDbShape(db) {
+  return ensureDbShape(db);
 }

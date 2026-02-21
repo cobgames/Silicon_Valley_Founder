@@ -1,5 +1,5 @@
 import express from 'express';
-import { ensureUserRecord, mutateDb, now } from './dataStore.js';
+import { ensureUserRecord, now } from './dataStore.js';
 import { resolveUserId, sendBadRequest } from './routeHelpers.js';
 
 const PERIOD_MS = {
@@ -119,7 +119,7 @@ export function registerLeaderboardRoutes(app, ctx) {
       const limit = normalizeLimit(req.query?.limit, 20, 100);
       const cursor = normalizeCursor(req.query?.cursor);
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         db.leaderboard = db.leaderboard || {};
         db.leaderboard.snapshots = db.leaderboard.snapshots || {};
 

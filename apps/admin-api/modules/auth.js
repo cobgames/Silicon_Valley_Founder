@@ -1,5 +1,5 @@
 import express from 'express';
-import { ensureUserRecord, mutateDb, snapshotWallet } from './dataStore.js';
+import { ensureUserRecord, snapshotWallet } from './dataStore.js';
 import { resolveUserId, sendBadRequest } from './routeHelpers.js';
 
 export function registerAuthRoutes(app, ctx) {
@@ -8,7 +8,7 @@ export function registerAuthRoutes(app, ctx) {
   router.get('/auth/me', async (req, res) => {
     try {
       const userId = resolveUserId(req, ctx.sanitizeSegment);
-      const profile = await mutateDb(ctx.repoRoot, (db) => {
+      const profile = await ctx.repository.write((db) => {
         const user = ensureUserRecord(db, userId);
         return {
           id: userId,

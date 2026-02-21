@@ -1,5 +1,5 @@
 import express from 'express';
-import { ensureUserRecord, makeId, mutateDb, now } from './dataStore.js';
+import { ensureUserRecord, makeId, now } from './dataStore.js';
 import { sendBadRequest } from './routeHelpers.js';
 
 const DEFAULT_RECO_CONFIG = {
@@ -92,7 +92,7 @@ export function registerModerationRoutes(app, ctx) {
       const limit = normalizeLimit(req.query?.limit, 40, 200);
       const cursor = normalizeCursor(req.query?.cursor);
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureModerationShape(db);
         const rows = Object.values(db.moderation.queue)
           .filter((item) => item && item.status === 'pending')
@@ -143,7 +143,7 @@ export function registerModerationRoutes(app, ctx) {
       const reason = String(req.body?.reason || '').trim() || 'manual_review';
       if (!postId) throw new Error('postId is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureModerationShape(db);
         const post = db.posts[postId];
         if (!post) throw new Error('post not found');
@@ -220,7 +220,7 @@ export function registerModerationRoutes(app, ctx) {
       const cursor = normalizeCursor(req.query?.cursor);
       const statusFilter = String(req.query?.status || '').trim().toLowerCase();
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureModerationShape(db);
         let list = Object.values(db.reports.items)
           .filter((row) => Boolean(row))
@@ -255,7 +255,7 @@ export function registerModerationRoutes(app, ctx) {
       const reason = String(req.body?.reason || '').trim() || 'resolved_by_admin';
       if (!reportId) throw new Error('reportId is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureModerationShape(db);
         const report = db.reports.items[reportId];
         if (!report) throw new Error('report not found');
@@ -308,7 +308,7 @@ export function registerModerationRoutes(app, ctx) {
 
   router.get('/lounge/risk-users', async (req, res) => {
     try {
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureModerationShape(db);
         const users = Object.values(db.users || {})
           .filter((user) => user && (Number(user.strikes || 0) > 0 || db.moderation.userRisk[user.userId]))
@@ -339,7 +339,7 @@ export function registerModerationRoutes(app, ctx) {
       const reason = String(req.body?.reason || '').trim() || 'admin_action';
       if (!userId) throw new Error('userId is required');
 
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureModerationShape(db);
         ensureUserRecord(db, userId);
 
@@ -379,7 +379,7 @@ export function registerModerationRoutes(app, ctx) {
 
   router.get('/lounge/reco-config', async (_req, res) => {
     try {
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureModerationShape(db);
         return {
           ok: true,
@@ -395,7 +395,7 @@ export function registerModerationRoutes(app, ctx) {
   router.post('/lounge/reco-config', async (req, res) => {
     try {
       const input = req.body && typeof req.body === 'object' ? req.body : {};
-      const payload = await mutateDb(ctx.repoRoot, (db) => {
+      const payload = await ctx.repository.write((db) => {
         ensureModerationShape(db);
         db.moderation.recoConfig = {
           ...db.moderation.recoConfig,
