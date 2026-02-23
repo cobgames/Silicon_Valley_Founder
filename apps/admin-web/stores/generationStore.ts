@@ -98,7 +98,12 @@ interface GenerationState {
   generateImage: (
     projectId: string,
     assetId: string,
-    slot: PromptSlot
+    slot: PromptSlot,
+    persistOptions?: {
+      scope?: 'project' | 'platform';
+      resourceGroup?: string;
+      resourceId?: string;
+    }
   ) => Promise<void>;
 
   // Select a prompt version to view its images
@@ -299,7 +304,7 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
     }));
   },
 
-  generateImage: async (projectId, assetId, slot) => {
+  generateImage: async (projectId, assetId, slot, persistOptions) => {
     const key = makeKey(projectId, assetId, slot);
     const slotState = get().slots[key];
     if (!slotState || slotState.activePromptVersion === 0) return;
@@ -361,6 +366,9 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
               imageIndex: nextIdx + i,
               base64: imageBase64,
               mimeType,
+              scope: persistOptions?.scope,
+              resourceGroup: persistOptions?.resourceGroup,
+              resourceId: persistOptions?.resourceId,
             });
             originalPath = saved.relativePath;
             originalAbsolutePath = saved.absolutePath;
@@ -437,13 +445,26 @@ export const useGenerationStore = create<GenerationState>((set, get) => ({
         latencyMs: Date.now() - startedAt,
       });
     } catch (err: any) {
+      const rawMessage = err?.message ?? String(err);
+      const normalizedMessage = /timed out|timeout|aborted|abort/i.test(String(rawMessage))
+        ? `图片生成超时，请重试或简化提示词（详情：${rawMessage}）`
+        : String(rawMessage);
+      console.error('[generationStore] image generation failed', {
+        projectId,
+        assetId,
+        slot,
+        promptVersion: pv.version,
+        provider: modelSettings.image.provider,
+        model: modelSettings.image.model,
+        error: err,
+      });
       set((s) => ({
         slots: {
           ...s.slots,
           [key]: {
             ...(s.slots[key] ?? emptySlot),
             imageStatus: 'error',
-            error: err?.message ?? String(err),
+            error: normalizedMessage,
           },
         },
       }));

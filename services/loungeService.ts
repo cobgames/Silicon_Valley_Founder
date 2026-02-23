@@ -41,6 +41,14 @@ function emptyEchoBreakdown() {
   };
 }
 
+function emptyGiftPreview() {
+  return {
+    items: [],
+    overflow: 0,
+    total: 0,
+  };
+}
+
 function mapPost(input: CommunityPost): LoungePost {
   const visibility = input.visibility === 'private' ? 'private' : 'public';
   return {
@@ -63,7 +71,15 @@ function mapPost(input: CommunityPost): LoungePost {
       ...emptyEchoBreakdown(),
       ...(input.echoBreakdown || {}),
     },
+    moodTop: Array.isArray(input.moodTop) ? input.moodTop : [],
     giftCount: Number(input.giftCount || 0),
+    giftPreview: input.giftPreview && typeof input.giftPreview === 'object'
+      ? {
+          ...emptyGiftPreview(),
+          ...input.giftPreview,
+          items: Array.isArray(input.giftPreview.items) ? input.giftPreview.items : [],
+        }
+      : emptyGiftPreview(),
     likesCount: Number(input.likesCount || 0),
     createdAt: Number(input.createdAt || Date.now()),
     updatedAt: Number(input.updatedAt || Date.now()),

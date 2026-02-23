@@ -1,0 +1,189 @@
+{
+  "version": "1.0.0",
+  "group": "platform-shell",
+  "updatedAt": 1771850393515,
+  "resources": [
+    {
+      "resourceId": "platform_shell_logo",
+      "group": "platform-shell",
+      "categoryId": "brand_logo",
+      "slot": "brand_logo",
+      "displayName": {
+        "zh-CN": "平台品牌标识",
+        "en-US": "Platform Brand Mark"
+      },
+      "localeText": {
+        "zh-CN": "平台品牌标识",
+        "en-US": "Platform Brand Mark"
+      },
+      "usage": {
+        "surface": "platform_top_nav",
+        "component": "apps/platform-web/PlatformRouter.tsx",
+        "description": "用于平台主导航品牌标识。",
+        "zIndexHint": 10
+      },
+      "spec": {
+        "width": 512,
+        "height": 512,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 245760,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 3.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Platform shell brand mark, minimal rounded emblem, high contrast, no text, solid chroma #00D1FF for clean background removal.",
+        "stylePreset": "platform_shell_brand"
+      },
+      "finalize": {
+        "presetId": "brand_transparent"
+      },
+      "promptTemplate": "Platform shell brand mark, minimal rounded emblem, high contrast, no text, solid chroma #00D1FF for clean background removal.",
+      "fallbackAssetPath": "/Assets/life-theater/life-theater-brandmark-placeholder.png",
+      "currentAssetPath": "/Assets/life-theater/life-theater-brandmark-placeholder.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "design-lead",
+      "lastReviewedAt": 1771848000000,
+      "changeNote": "Initial migration from static placeholders",
+      "updatedAt": 1771848000000
+    },
+    {
+      "resourceId": "platform_shell_empty_state",
+      "group": "platform-shell",
+      "categoryId": "empty_state",
+      "slot": "empty_state",
+      "displayName": {
+        "zh-CN": "平台空状态图",
+        "en-US": "Platform Empty State"
+      },
+      "localeText": {
+        "zh-CN": "平台空状态图",
+        "en-US": "Platform Empty State"
+      },
+      "usage": {
+        "surface": "platform_empty",
+        "component": "apps/platform-web/PlatformRouter.tsx",
+        "description": "用于平台通用空状态占位图。"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "webp",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Soft platform empty state illustration, calm neutral background, no text.",
+        "stylePreset": "platform_shell_state"
+      },
+      "finalize": {
+        "presetId": "cover_16_9"
+      },
+      "promptTemplate": "Soft platform empty state illustration, calm neutral background, no text.",
+      "fallbackAssetPath": "/Assets/life-theater/life-theater-story-placeholder.png",
+      "currentAssetPath": "/Assets/life-theater/life-theater-story-placeholder.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "design-lead",
+      "lastReviewedAt": 1771848000000,
+      "changeNote": "Initial migration from static placeholders",
+      "updatedAt": 1771848000000
+    },
+    {
+      "resourceId": "fallback_cover_default",
+      "group": "platform-shell",
+      "categoryId": "fallback_cover",
+      "slot": "fallback_cover",
+      "displayName": {
+        "zh-CN": "全局兜底封面",
+        "en-US": "Global Fallback Cover"
+      },
+      "localeText": {
+        "zh-CN": "全局兜底封面",
+        "en-US": "Global Fallback Cover"
+      },
+      "usage": {
+        "surface": "global_fallback",
+        "component": "core/platformAssets.ts",
+        "description": "用于官方项目封面缺失时的兜底图。"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "webp",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Neutral cinematic fallback cover with soft lighting and no text.",
+        "stylePreset": "platform_shell_cover"
+      },
+      "finalize": {
+        "presetId": "cover_16_9"
+      },
+      "promptTemplate": "Neutral cinematic fallback cover with soft lighting and no text.",
+      "fallbackAssetPath": "/Assets/life-theater/life-theater-bg-midlife-placeholder.png",
+      "currentAssetPath": "/Assets/life-theater/life-theater-bg-midlife-placeholder.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "design-lead",
+      "lastReviewedAt": 1771848000000,
+      "changeNote": "Initial migration from static placeholders",
+      "updatedAt": 1771848000000
+    }
+  ]
+}

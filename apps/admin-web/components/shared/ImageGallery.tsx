@@ -36,7 +36,11 @@ export const ImageGallery: React.FC<Props> = ({
           <div
             key={`${iv.promptVersion}.${iv.imageIndex}`}
             className="admin-image-thumb"
-            onClick={() => setLightboxIdx(idx)}
+            onClick={(event) => {
+              const target = event.target as HTMLElement | null;
+              if (target?.closest('[data-image-action="1"]')) return;
+              setLightboxIdx(idx);
+            }}
           >
             {iv.imageBase64 ? (
               <img
@@ -87,6 +91,8 @@ export const ImageGallery: React.FC<Props> = ({
               >
                 {onUseAsAsset && (
                   <button
+                    type="button"
+                    data-image-action="1"
                     className="admin-btn"
                     style={{
                       fontSize: 10,
@@ -96,6 +102,7 @@ export const ImageGallery: React.FC<Props> = ({
                       background: 'rgba(15, 23, 42, 0.85)',
                     }}
                     onClick={(event) => {
+                      event.preventDefault();
                       event.stopPropagation();
                       onUseAsAsset(iv);
                     }}
@@ -105,6 +112,8 @@ export const ImageGallery: React.FC<Props> = ({
                 )}
                 {onFinalizeAsAsset && (
                   <button
+                    type="button"
+                    data-image-action="1"
                     className="admin-btn"
                     style={{
                       fontSize: 10,
@@ -115,6 +124,7 @@ export const ImageGallery: React.FC<Props> = ({
                     }}
                     disabled={finalizingImageKey === `${iv.promptVersion}.${iv.imageIndex}`}
                     onClick={async (event) => {
+                      event.preventDefault();
                       event.stopPropagation();
                       await onFinalizeAsAsset(iv);
                     }}
@@ -124,6 +134,8 @@ export const ImageGallery: React.FC<Props> = ({
                 )}
                 {onRevealImagePath && iv.originalPath && (
                   <button
+                    type="button"
+                    data-image-action="1"
                     className="admin-btn"
                     style={{
                       fontSize: 10,
@@ -133,6 +145,7 @@ export const ImageGallery: React.FC<Props> = ({
                       background: 'rgba(51, 65, 85, 0.95)',
                     }}
                     onClick={async (event) => {
+                      event.preventDefault();
                       event.stopPropagation();
                       await onRevealImagePath(iv);
                     }}
@@ -183,6 +196,7 @@ export const ImageGallery: React.FC<Props> = ({
             {images.length > 1 && (
               <>
                 <button
+                  type="button"
                   style={{
                     position: 'absolute', left: -50, top: '50%', transform: 'translateY(-50%)',
                     background: 'rgba(255,255,255,0.1)', border: 'none', color: '#e2e8f0',
@@ -196,6 +210,7 @@ export const ImageGallery: React.FC<Props> = ({
                   ‹
                 </button>
                 <button
+                  type="button"
                   style={{
                     position: 'absolute', right: -50, top: '50%', transform: 'translateY(-50%)',
                     background: 'rgba(255,255,255,0.1)', border: 'none', color: '#e2e8f0',
@@ -213,6 +228,7 @@ export const ImageGallery: React.FC<Props> = ({
 
             {/* Close button */}
             <button
+              type="button"
               style={{
                 position: 'absolute', top: -40, right: 0,
                 background: 'none', border: 'none', color: '#94a3b8',

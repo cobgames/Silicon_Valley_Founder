@@ -22,7 +22,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const ASSET_ROOT = path.join(REPO_ROOT, 'Assets', 'projects');
+const PLATFORM_ASSET_ROOT = path.join(REPO_ROOT, 'Assets', 'platform');
 const SNAPSHOT_ROOT = path.join(REPO_ROOT, 'content', 'projects');
+const PLATFORM_CONTENT_ROOT = path.join(REPO_ROOT, 'content', 'platform-assets');
 const PGC_ROOT = path.join(REPO_ROOT, 'content', 'pgc');
 const BATCH_JOB_ROOT = path.join(REPO_ROOT, 'content', 'projects');
 
@@ -129,10 +131,19 @@ function normalizeAssetPayload(body) {
   const projectId = sanitizeSegment(body.projectId);
   const assetId = sanitizeSegment(body.assetId);
   const slot = sanitizeSegment(body.slot);
+  const scope = String(body.scope || 'project').trim().toLowerCase() === 'platform' ? 'platform' : 'project';
+  const resourceGroup = sanitizeSegment(body.resourceGroup || 'lounge') || 'lounge';
+  const resourceId = sanitizeSegment(body.resourceId || assetId || projectId);
   const promptVersion = Number(body.promptVersion || 0);
   const imageIndex = Number(body.imageIndex || 0);
-  if (!projectId || !assetId || !slot) {
+  if (!slot) {
+    throw new Error('slot is required');
+  }
+  if (scope === 'project' && (!projectId || !assetId)) {
     throw new Error('projectId/assetId/slot are required');
+  }
+  if (scope === 'platform' && !resourceId) {
+    throw new Error('resourceId is required for platform scope');
   }
   if (Number.isNaN(promptVersion) || Number.isNaN(imageIndex)) {
     throw new Error('promptVersion and imageIndex must be numbers');
@@ -143,11 +154,341 @@ function normalizeAssetPayload(body) {
     projectId,
     assetId,
     slot,
+    scope,
+    resourceGroup,
+    resourceId,
     promptVersion,
     imageIndex,
     base64: parsed.base64,
     mimeType,
   };
+}
+
+function resolveAssetOutputPath(payload, stage, ext) {
+  if (payload.scope === 'platform') {
+    if (stage === 'original') {
+      const fileName = `v${payload.promptVersion}.${payload.imageIndex}.${ext}`;
+      return ensurePathInsideRoot(
+        PLATFORM_ASSET_ROOT,
+        path.join(
+          PLATFORM_ASSET_ROOT,
+          payload.resourceGroup,
+          'originals',
+          payload.resourceId,
+          payload.slot,
+          fileName
+        )
+      );
+    }
+    const fileName = `${payload.slot}_final_v${payload.promptVersion}.${payload.imageIndex}.${ext}`;
+    return ensurePathInsideRoot(
+      PLATFORM_ASSET_ROOT,
+      path.join(
+        PLATFORM_ASSET_ROOT,
+        payload.resourceGroup,
+        'final',
+        payload.resourceId,
+        fileName
+      )
+    );
+  }
+
+  if (stage === 'original') {
+    const fileName = `v${payload.promptVersion}.${payload.imageIndex}.${ext}`;
+    return ensurePathInsideRoot(
+      ASSET_ROOT,
+      path.join(ASSET_ROOT, payload.projectId, 'originals', payload.assetId, payload.slot, fileName)
+    );
+  }
+
+  const fileName = `${payload.slot}_final_v${payload.promptVersion}.${payload.imageIndex}.${ext}`;
+  return ensurePathInsideRoot(
+    ASSET_ROOT,
+    path.join(ASSET_ROOT, payload.projectId, 'final', payload.assetId, fileName)
+  );
+}
+
+function resolveStorageKey(payload, stage, ext) {
+  const region = process.env.RELEASE_REGION || 'global';
+  if (payload.scope === 'platform') {
+    if (stage === 'original') {
+      return `${region}/asset/platform/${payload.resourceGroup}/original/${payload.resourceId}/${payload.slot}/v${payload.promptVersion}.${payload.imageIndex}.${ext}`;
+    }
+    return `${region}/asset/platform/${payload.resourceGroup}/final/${payload.resourceId}/${payload.slot}_final_v${payload.promptVersion}.${payload.imageIndex}.${ext}`;
+  }
+  if (stage === 'original') {
+    return `${region}/asset/original/${payload.projectId}/${payload.assetId}/${payload.slot}/v${payload.promptVersion}.${payload.imageIndex}.${ext}`;
+  }
+  return `${region}/asset/final/${payload.projectId}/${payload.assetId}/${payload.slot}_final_v${payload.promptVersion}.${payload.imageIndex}.${ext}`;
+}
+
+function resolvePlatformManifestPath(group = 'lounge') {
+  const safeGroup = sanitizeSegment(group || 'lounge') || 'lounge';
+  return ensurePathInsideRoot(
+    PLATFORM_CONTENT_ROOT,
+    path.join(PLATFORM_CONTENT_ROOT, safeGroup, 'v1', 'manifest.json')
+  );
+}
+
+const PLATFORM_CATEGORY_SET = new Set([
+  'mood_icon',
+  'mood_icon_active',
+  'gift_sticker',
+  'gift_fx',
+  'lounge_state',
+  'lounge_overlay',
+  'official_cover',
+  'brand_logo',
+  'about_illustration',
+  'empty_state',
+  'fallback_cover',
+]);
+const PLATFORM_ALPHA_MODE_SET = new Set(['required', 'forbidden', 'optional']);
+
+function toNumber(value, fallback, min = Number.NEGATIVE_INFINITY, max = Number.POSITIVE_INFINITY) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, parsed));
+}
+
+function normalizeLocaleMap(input) {
+  if (!input || typeof input !== 'object') return {};
+  const row = input;
+  const out = {};
+  if (typeof row['zh-CN'] === 'string' && row['zh-CN'].trim()) {
+    out['zh-CN'] = row['zh-CN'].trim();
+  }
+  if (typeof row['en-US'] === 'string' && row['en-US'].trim()) {
+    out['en-US'] = row['en-US'].trim();
+  }
+  return out;
+}
+
+function inferPlatformCategoryId(resourceId, slot, explicitCategoryId) {
+  const explicit = String(explicitCategoryId || '').trim();
+  if (PLATFORM_CATEGORY_SET.has(explicit)) return explicit;
+  if (slot === 'mood_icon') return 'mood_icon';
+  if (slot === 'mood_icon_active') return 'mood_icon_active';
+  if (slot === 'gift_sticker') return 'gift_sticker';
+  if (slot === 'gift_fx') return 'gift_fx';
+  if (resourceId.startsWith('mood_icon_') && resourceId.endsWith('_active')) return 'mood_icon_active';
+  if (resourceId.startsWith('mood_icon_')) return 'mood_icon';
+  if (resourceId.startsWith('gift_sticker_')) return 'gift_sticker';
+  if (resourceId === 'gift_launch_fx' || resourceId === 'gift_land_fx') return 'gift_fx';
+  if (resourceId.startsWith('lounge_state_')) return 'lounge_state';
+  if (resourceId.startsWith('lounge_overlay_') || resourceId === 'gift_wall_bg' || resourceId === 'gift_tray_bg') return 'lounge_overlay';
+  if (resourceId.startsWith('lounge_empty_')) return 'empty_state';
+  if (resourceId.startsWith('official_cover_')) return 'official_cover';
+  if (resourceId.startsWith('life_theater_logo') || resourceId.startsWith('platform_shell_logo')) return 'brand_logo';
+  if (resourceId.startsWith('life_theater_about_')) return 'about_illustration';
+  return 'fallback_cover';
+}
+
+function defaultSpecByCategory(categoryId) {
+  if (categoryId === 'mood_icon' || categoryId === 'mood_icon_active') {
+    return { width: 128, height: 128, aspectRatio: '1:1', format: 'png', fit: 'contain', maxBytes: 122880, retina: [1, 2] };
+  }
+  if (categoryId === 'gift_sticker') {
+    return { width: 256, height: 256, aspectRatio: '1:1', format: 'png', fit: 'contain', maxBytes: 286720, retina: [1, 2] };
+  }
+  if (categoryId === 'gift_fx') {
+    return { width: 512, height: 512, aspectRatio: '1:1', format: 'png', fit: 'contain', maxBytes: 430080, retina: [1, 2] };
+  }
+  if (categoryId === 'brand_logo') {
+    return { width: 512, height: 512, aspectRatio: '1:1', format: 'png', fit: 'contain', maxBytes: 245760, retina: [1, 2] };
+  }
+  if (categoryId === 'lounge_overlay') {
+    return { width: 1200, height: 675, aspectRatio: '16:9', format: 'png', fit: 'cover', maxBytes: 573440, retina: [1, 2] };
+  }
+  return { width: 1200, height: 675, aspectRatio: '16:9', format: categoryId === 'about_illustration' ? 'jpg' : 'webp', fit: 'cover', maxBytes: 778240, retina: [1, 2] };
+}
+
+function defaultAlphaByCategory(categoryId) {
+  if (
+    categoryId === 'mood_icon'
+    || categoryId === 'mood_icon_active'
+    || categoryId === 'gift_sticker'
+    || categoryId === 'gift_fx'
+    || categoryId === 'brand_logo'
+  ) {
+    return {
+      mode: 'required',
+      chromaKeyColor: '#00D1FF',
+      removeBg: true,
+      tolerance: 62,
+      feather: 34,
+      autoDetectFromCorners: true,
+    };
+  }
+  if (
+    categoryId === 'official_cover'
+    || categoryId === 'lounge_state'
+    || categoryId === 'empty_state'
+    || categoryId === 'about_illustration'
+    || categoryId === 'fallback_cover'
+  ) {
+    return {
+      mode: 'forbidden',
+      chromaKeyColor: '',
+      removeBg: false,
+      tolerance: 0,
+      feather: 0,
+      autoDetectFromCorners: false,
+    };
+  }
+  return {
+    mode: 'optional',
+    chromaKeyColor: '#00D1FF',
+    removeBg: false,
+    tolerance: 58,
+    feather: 28,
+    autoDetectFromCorners: true,
+  };
+}
+
+function normalizePlatformResourceEntry(input, fallbackGroup) {
+  if (!input || typeof input !== 'object') return null;
+  const row = input;
+  const resourceId = String(row.resourceId || '').trim();
+  if (!resourceId) return null;
+  const group = String(row.group || fallbackGroup || '').trim() || fallbackGroup;
+  const slot = String(row.slot || '').trim() || 'generic';
+  const categoryId = inferPlatformCategoryId(resourceId, slot, row.categoryId);
+  const defaultSpec = defaultSpecByCategory(categoryId);
+  const defaultAlpha = defaultAlphaByCategory(categoryId);
+  const promptTemplate = String(row.promptTemplate || row.generation?.promptTemplate || '').trim();
+  const displayName = normalizeLocaleMap(row.displayName || row.localeText);
+  const localeText = normalizeLocaleMap(row.localeText || row.displayName);
+  const usageSurfaceFallback = categoryId === 'official_cover'
+    ? 'explore_featured'
+    : (categoryId === 'mood_icon' || categoryId === 'mood_icon_active')
+      ? 'lounge_mood_bar'
+      : (categoryId === 'gift_sticker' || categoryId === 'gift_fx')
+        ? 'lounge_card'
+        : 'platform_surface';
+  const usageComponentFallback = group === 'life-theater'
+    ? 'apps/life-theater-web/LifeTheaterApp.tsx'
+    : group === 'platform-shell'
+      ? 'apps/platform-web/PlatformRouter.tsx'
+      : 'views/LoungeView.tsx';
+  const spec = {
+    width: Math.round(toNumber(row.spec?.width, defaultSpec.width, 16, 4096)),
+    height: Math.round(toNumber(row.spec?.height, defaultSpec.height, 16, 4096)),
+    aspectRatio: String(row.spec?.aspectRatio || defaultSpec.aspectRatio),
+    format: String(row.spec?.format || defaultSpec.format),
+    fit: String(row.spec?.fit || defaultSpec.fit),
+    maxBytes: Math.round(toNumber(row.spec?.maxBytes, defaultSpec.maxBytes, 1024, 10485760)),
+    retina: Array.isArray(row.spec?.retina)
+      ? row.spec.retina.map((item) => Number(item)).filter((item) => Number.isFinite(item) && item > 0)
+      : defaultSpec.retina,
+  };
+  const alpha = {
+    mode: String(row.alpha?.mode || defaultAlpha.mode),
+    chromaKeyColor: String(row.alpha?.chromaKeyColor || defaultAlpha.chromaKeyColor || '').trim() || undefined,
+    removeBg: row.alpha?.removeBg == null ? defaultAlpha.removeBg : Boolean(row.alpha.removeBg),
+    tolerance: Math.round(toNumber(row.alpha?.tolerance, defaultAlpha.tolerance, 0, 255)),
+    feather: Math.round(toNumber(row.alpha?.feather, defaultAlpha.feather, 0, 255)),
+    autoDetectFromCorners: row.alpha?.autoDetectFromCorners == null
+      ? defaultAlpha.autoDetectFromCorners
+      : Boolean(row.alpha.autoDetectFromCorners),
+  };
+  return {
+    resourceId,
+    group,
+    categoryId,
+    slot,
+    displayName,
+    localeText,
+    usage: {
+      surface: String(row.usage?.surface || usageSurfaceFallback).trim() || usageSurfaceFallback,
+      component: String(row.usage?.component || usageComponentFallback).trim() || usageComponentFallback,
+      description: String(row.usage?.description || `${resourceId} used on ${usageSurfaceFallback}`).trim() || `${resourceId} used on ${usageSurfaceFallback}`,
+      zIndexHint: row.usage?.zIndexHint == null ? undefined : Math.round(toNumber(row.usage?.zIndexHint, 0, -1000, 1000)),
+    },
+    spec,
+    alpha,
+    qa: {
+      minContrastRatio: Number(toNumber(row.qa?.minContrastRatio, 2.6, 1, 21).toFixed(2)),
+      outlineRequired: Boolean(row.qa?.outlineRequired),
+      safePaddingPx: Math.round(toNumber(row.qa?.safePaddingPx, 6, 0, 64)),
+      noTextWatermark: row.qa?.noTextWatermark == null ? true : Boolean(row.qa.noTextWatermark),
+    },
+    generation: {
+      promptTemplate,
+      negativePrompt: String(row.generation?.negativePrompt || '').trim() || undefined,
+      stylePreset: String(row.generation?.stylePreset || 'platform_default').trim() || 'platform_default',
+    },
+    finalize: {
+      presetId: String(row.finalize?.presetId || 'platform_default').trim() || 'platform_default',
+    },
+    promptTemplate,
+    fallbackAssetPath: String(row.fallbackAssetPath || '').trim() || '',
+    currentAssetPath: String(row.currentAssetPath || '').trim() || String(row.fallbackAssetPath || '').trim(),
+    status: String(row.status || 'draft'),
+    owner: String(row.owner || 'content-team').trim() || 'content-team',
+    reviewer: String(row.reviewer || 'content-lead').trim() || 'content-lead',
+    lastReviewedAt: Math.round(toNumber(row.lastReviewedAt, row.updatedAt || Date.now(), 0)),
+    changeNote: String(row.changeNote || '').trim(),
+    updatedAt: Math.round(toNumber(row.updatedAt, Date.now(), 0)),
+  };
+}
+
+function normalizePlatformManifest(manifest, fallbackGroup = 'lounge') {
+  const safeGroup = sanitizeSegment(fallbackGroup || manifest?.group || 'lounge') || 'lounge';
+  const resources = Array.isArray(manifest?.resources)
+    ? manifest.resources
+      .map((item) => normalizePlatformResourceEntry(item, safeGroup))
+      .filter((item) => Boolean(item))
+    : [];
+  return {
+    version: String(manifest?.version || '1.0.0'),
+    group: safeGroup,
+    updatedAt: Number(manifest?.updatedAt || Date.now()),
+    resources,
+  };
+}
+
+function validatePlatformManifest(manifest) {
+  const resources = Array.isArray(manifest?.resources) ? manifest.resources : [];
+  resources.forEach((resource, index) => {
+    if (!resource?.resourceId) {
+      throw new Error(`resources[${index}].resourceId is required`);
+    }
+    if (!PLATFORM_CATEGORY_SET.has(String(resource.categoryId || ''))) {
+      throw new Error(`resources[${index}] has invalid categoryId: ${resource.categoryId || '<empty>'}`);
+    }
+    if (!PLATFORM_ALPHA_MODE_SET.has(String(resource?.alpha?.mode || ''))) {
+      throw new Error(`resources[${index}] has invalid alpha.mode: ${resource?.alpha?.mode || '<empty>'}`);
+    }
+    if (!resource?.usage || !resource?.usage.surface || !resource?.usage.component) {
+      throw new Error(`resources[${index}] usage.surface/component are required`);
+    }
+    if (!resource?.spec || Number(resource.spec.width) <= 0 || Number(resource.spec.height) <= 0) {
+      throw new Error(`resources[${index}] spec.width/spec.height must be positive`);
+    }
+    if (String(resource.alpha.mode) === 'required' && String(resource.spec.format) === 'jpg') {
+      throw new Error(`resources[${index}] alpha.required cannot use jpg format`);
+    }
+  });
+}
+
+async function readPlatformManifest(group = 'lounge') {
+  const filePath = resolvePlatformManifestPath(group);
+  try {
+    const raw = await fs.readFile(filePath, 'utf8');
+    return normalizePlatformManifest(JSON.parse(raw), group);
+  } catch {
+    return normalizePlatformManifest({}, group);
+  }
+}
+
+async function writePlatformManifest(group, manifest) {
+  const filePath = resolvePlatformManifestPath(group);
+  const normalized = normalizePlatformManifest(manifest, group);
+  validatePlatformManifest(normalized);
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.writeFile(filePath, `${JSON.stringify(normalized, null, 2)}\n`, 'utf8');
+  return normalized;
 }
 
 function normalizePathToAbsolute(inputPath) {
@@ -687,15 +1028,11 @@ app.post('/api/assets/save-original', async (req, res) => {
   try {
     const payload = normalizeAssetPayload(req.body || {});
     const ext = mimeToExt(payload.mimeType);
-    const fileName = `v${payload.promptVersion}.${payload.imageIndex}.${ext}`;
-    const absPath = ensurePathInsideRoot(
-      ASSET_ROOT,
-      path.join(ASSET_ROOT, payload.projectId, 'originals', payload.assetId, payload.slot, fileName)
-    );
+    const absPath = resolveAssetOutputPath(payload, 'original', ext);
     const bytes = await writeBase64Image({ absPath, base64: payload.base64 });
     let storage = null;
     try {
-      const key = `${process.env.RELEASE_REGION || 'global'}/asset/original/${payload.projectId}/${payload.assetId}/${payload.slot}/${fileName}`;
+      const key = resolveStorageKey(payload, 'original', ext);
       const binary = Buffer.from(payload.base64, 'base64');
       await routeContext.storage.putObject(key, binary, { 'Content-Type': payload.mimeType });
       storage = await routeContext.storage.getObjectUrl(key, 3600).catch(() => ({ key }));
@@ -706,6 +1043,9 @@ app.post('/api/assets/save-original', async (req, res) => {
       ok: true,
       bytes,
       mimeType: payload.mimeType,
+      scope: payload.scope,
+      resourceGroup: payload.resourceGroup,
+      resourceId: payload.resourceId,
       absolutePath: absPath,
       relativePath: toRepoRelativeWebPath(absPath),
       storage,
@@ -719,15 +1059,11 @@ app.post('/api/assets/save-final', async (req, res) => {
   try {
     const payload = normalizeAssetPayload(req.body || {});
     const ext = mimeToExt(payload.mimeType);
-    const fileName = `${payload.slot}_final_v${payload.promptVersion}.${payload.imageIndex}.${ext}`;
-    const absPath = ensurePathInsideRoot(
-      ASSET_ROOT,
-      path.join(ASSET_ROOT, payload.projectId, 'final', payload.assetId, fileName)
-    );
+    const absPath = resolveAssetOutputPath(payload, 'final', ext);
     const bytes = await writeBase64Image({ absPath, base64: payload.base64 });
     let storage = null;
     try {
-      const key = `${process.env.RELEASE_REGION || 'global'}/asset/final/${payload.projectId}/${payload.assetId}/${fileName}`;
+      const key = resolveStorageKey(payload, 'final', ext);
       const binary = Buffer.from(payload.base64, 'base64');
       await routeContext.storage.putObject(key, binary, { 'Content-Type': payload.mimeType });
       storage = await routeContext.storage.getObjectUrl(key, 3600).catch(() => ({ key }));
@@ -738,11 +1074,84 @@ app.post('/api/assets/save-final', async (req, res) => {
       ok: true,
       bytes,
       mimeType: payload.mimeType,
+      scope: payload.scope,
+      resourceGroup: payload.resourceGroup,
+      resourceId: payload.resourceId,
       absolutePath: absPath,
       relativePath: toRepoRelativeWebPath(absPath),
       width: Number(req.body.width) || null,
       height: Number(req.body.height) || null,
       storage,
+    });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.get('/api/admin/platform-assets/manifest', async (req, res) => {
+  try {
+    const group = sanitizeSegment(req.query?.group || 'lounge') || 'lounge';
+    const manifest = await readPlatformManifest(group);
+    res.json({ ok: true, group, manifest });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.post('/api/admin/platform-assets/manifest/save', async (req, res) => {
+  try {
+    const group = sanitizeSegment(req.body?.group || req.body?.manifest?.group || 'lounge') || 'lounge';
+    const incoming = req.body?.manifest && typeof req.body.manifest === 'object'
+      ? req.body.manifest
+      : req.body;
+    const saved = await writePlatformManifest(group, {
+      ...(incoming || {}),
+      group,
+      updatedAt: Date.now(),
+    });
+    res.json({ ok: true, group, manifest: saved });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.post('/api/admin/platform-assets/regenerate', async (req, res) => {
+  try {
+    const group = sanitizeSegment(req.body?.group || 'lounge') || 'lounge';
+    const resourceId = sanitizeSegment(req.body?.resourceId);
+    if (!resourceId) {
+      throw new Error('resourceId is required');
+    }
+
+    const manifest = await readPlatformManifest(group);
+    const resources = Array.isArray(manifest.resources) ? manifest.resources : [];
+    const idx = resources.findIndex((item) => String(item?.resourceId || '') === resourceId);
+    if (idx < 0) {
+      throw new Error(`resource not found: ${resourceId}`);
+    }
+
+    const resource = {
+      ...(resources[idx] || {}),
+      promptTemplate: String(req.body?.promptTemplate || resources[idx]?.promptTemplate || ''),
+      status: 'pending',
+      updatedAt: Date.now(),
+      regenTicket: `regen_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    };
+    resources[idx] = resource;
+
+    const saved = await writePlatformManifest(group, {
+      ...manifest,
+      group,
+      resources,
+      updatedAt: Date.now(),
+    });
+
+    res.json({
+      ok: true,
+      group,
+      resourceId,
+      resource,
+      manifest: saved,
     });
   } catch (error) {
     res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });

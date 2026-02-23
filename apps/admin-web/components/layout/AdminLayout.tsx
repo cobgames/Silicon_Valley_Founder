@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AdminSidebar } from './AdminSidebar';
 import { AssetListPanel } from '../list/AssetListPanel';
 import { DetailPanel } from '../detail/DetailPanel';
-import { useAdminStore } from '../../stores/adminStore';
+import { useAdminStore, SYSTEM_ASSETS_PROJECT_ID } from '../../stores/adminStore';
 import { getPgcSeriesContent } from '@/core/pgcContent';
 import { getTextModelName, getImageModelName } from '../../services/adminAIService';
 import { AIContentStudio } from '@/src/components/AIContentStudio';
@@ -76,6 +76,8 @@ export const AdminLayout: React.FC = () => {
   const selectedProjectId = useAdminStore((s) => s.selectedProjectId);
   const projectData = useAdminStore((s) => s.projectData);
   const projects = useAdminStore((s) => s.projects);
+  const platformResources = useAdminStore((s) => s.platformResources);
+  const selectedPlatformGroup = useAdminStore((s) => s.selectedPlatformGroup);
   const selectProject = useAdminStore((s) => s.selectProject);
   const replaceProjectContent = useAdminStore((s) => s.replaceProjectContent);
   const upsertProjectContent = useAdminStore((s) => s.upsertProjectContent);
@@ -115,6 +117,15 @@ export const AdminLayout: React.FC = () => {
     if (!selectedProjectId) return '';
     return projects.find((p) => p.id === selectedProjectId)?.title || selectedProjectId;
   }, [projects, selectedProjectId]);
+  const isSystemProject = selectedProjectId === SYSTEM_ASSETS_PROJECT_ID;
+  const isPgcProject = Boolean(selectedProjectId && selectedProjectId !== SYSTEM_ASSETS_PROJECT_ID);
+  const studioProjectId = useMemo(() => {
+    if (selectedProjectId && selectedProjectId !== SYSTEM_ASSETS_PROJECT_ID) {
+      return selectedProjectId;
+    }
+    const firstPgc = projects.find((project) => project.id !== SYSTEM_ASSETS_PROJECT_ID);
+    return firstPgc?.id || 'sv-founder';
+  }, [projects, selectedProjectId]);
 
   const refreshProjectViews = async (projectId: string) => {
     setMetricsLoading(true);
@@ -143,7 +154,7 @@ export const AdminLayout: React.FC = () => {
   // 切换项目后清空门禁结果，避免复用旧项目状态误发布。
   useEffect(() => {
     setGateReport(null);
-    if (selectedProjectId) {
+    if (selectedProjectId && selectedProjectId !== SYSTEM_ASSETS_PROJECT_ID) {
       refreshProjectViews(selectedProjectId);
     } else {
       setModelSettings(null);
@@ -165,6 +176,12 @@ export const AdminLayout: React.FC = () => {
     window.addEventListener('storage', syncCoins);
     return () => window.removeEventListener('storage', syncCoins);
   }, []);
+
+  useEffect(() => {
+    if (selectedProjectId === SYSTEM_ASSETS_PROJECT_ID && workspace === 'studio') {
+      setWorkspace('assets');
+    }
+  }, [selectedProjectId, workspace]);
 
   const addCoins = (amount: number) => {
     if (amount <= 0) return;
@@ -314,7 +331,7 @@ export const AdminLayout: React.FC = () => {
   };
 
   const handleExportProjectPackage = () => {
-    if (!selectedProjectId) return;
+    if (!isPgcProject || !selectedProjectId) return;
     const content = projectData[selectedProjectId];
     if (!content) return;
     const json = exportStudioProjectPackageJSON(selectedProjectId, content, modelSettings);
@@ -340,8 +357,8 @@ export const AdminLayout: React.FC = () => {
     }
   };
 
-  const textModelLabel = modelSettings?.text.model || (selectedProjectId ? getTextModelName(selectedProjectId) : getTextModelName());
-  const imageModelLabel = modelSettings?.image.model || (selectedProjectId ? getImageModelName(selectedProjectId) : getImageModelName());
+  const textModelLabel = modelSettings?.text.model || (isPgcProject && selectedProjectId ? getTextModelName(selectedProjectId) : getTextModelName());
+  const imageModelLabel = modelSettings?.image.model || (isPgcProject && selectedProjectId ? getImageModelName(selectedProjectId) : getImageModelName());
   const failureRate = metrics ? `${(metrics.failureRate * 100).toFixed(1)}%` : '--';
   const avgLatency = metrics ? `${metrics.averageLatencyMs}ms` : '--';
   const p95Latency = metrics ? `${metrics.p95LatencyMs}ms` : '--';
@@ -401,8 +418,21 @@ export const AdminLayout: React.FC = () => {
     }
   };
 
-  const bulkForSelectedProject = Boolean(selectedProjectId && bulkProjectId === selectedProjectId);
-  const bulkBlockedByOtherProject = Boolean(bulkRunning && bulkProjectId && bulkProjectId !== selectedProjectId);
+  const bulkForSelectedProject = Boolean(
+    selectedProjectId
+    && (
+      bulkProjectId === selectedProjectId
+      || (selectedProjectId === SYSTEM_ASSETS_PROJECT_ID && String(bulkProjectId || '').startsWith('platform-'))
+    )
+  );
+  const bulkBlockedByOtherProject = Boolean(
+    bulkRunning
+    && bulkProjectId
+    && (
+      bulkProjectId !== selectedProjectId
+      && !(selectedProjectId === SYSTEM_ASSETS_PROJECT_ID && String(bulkProjectId).startsWith('platform-'))
+    )
+  );
   const bulkProcessed = bulkCompleted + bulkFailed;
   const bulkProgress = bulkQueued > 0 ? Math.min(100, Math.round((bulkProcessed / bulkQueued) * 100)) : 0;
   const bulkPhaseLabelMap: Record<string, string> = {
@@ -433,6 +463,8 @@ export const AdminLayout: React.FC = () => {
         return t('admin.sidebar.endings');
       case 'stats':
         return t('admin.sidebar.stats');
+      case 'platform_resources':
+        return t('admin.sidebar.platformResources');
     }
   };
 
@@ -440,9 +472,17 @@ export const AdminLayout: React.FC = () => {
     options: { target: BulkTarget; selection: BulkSelectionMode; mode: BulkRunMode }
   ) => {
     if (!selectedProjectId) return;
-    const content = projectData[selectedProjectId];
+    const isPlatformTarget = options.target === 'platform_resources';
+    const content = projectData[selectedProjectId] || projectData[Object.keys(projectData)[0]];
     if (!content) return;
-    void bulkStart(selectedProjectId, content, options);
+    const runProjectId = isPlatformTarget
+      ? `platform-${selectedPlatformGroup || 'lounge'}`
+      : selectedProjectId;
+    void bulkStart(runProjectId, content, options, {
+      platformResources: isPlatformTarget
+        ? platformResources
+        : undefined,
+    });
   };
 
   const openBulkDialog = (target: BulkTarget) => {
@@ -461,6 +501,8 @@ export const AdminLayout: React.FC = () => {
               <button
                 className={`admin-workspace-btn ${workspace === 'studio' ? 'active' : ''}`}
                 onClick={() => setWorkspace('studio')}
+                disabled={isSystemProject}
+                title={isSystemProject ? t('admin.workspace.systemProjectHint', undefined, 'System assets project only supports Assets workspace') : undefined}
               >
                 {t('admin.workspace.studio')}
               </button>
@@ -478,7 +520,7 @@ export const AdminLayout: React.FC = () => {
             >
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>
-                  {project.title}
+                  {project.id === SYSTEM_ASSETS_PROJECT_ID ? t('admin.system.project') : project.title}
                 </option>
               ))}
             </select>
@@ -487,33 +529,37 @@ export const AdminLayout: React.FC = () => {
                 {selectedProjectId}
               </span>
             )}
-            <button className="admin-btn" onClick={() => setSettingsOpen(true)} disabled={!selectedProjectId}>
-              {t('admin.modelSettings')}
-            </button>
-            <button className="admin-btn" onClick={handleExportProjectPackage} disabled={!selectedProjectId || !projectData[selectedProjectId]}>
-              {t('admin.exportPackage')}
-            </button>
-            <button
-              className="admin-btn"
-              onClick={() => {
-                const input = document.createElement('input');
-                input.type = 'file';
-                input.accept = 'application/json,.json';
-                input.onchange = () => {
-                  const file = input.files?.[0];
-                  if (file) handleImportProjectPackage(file).catch((error) => {
-                    const message = error instanceof Error ? error.message : String(error);
-                    window.alert(t('admin.alert.importFailed', { message }, `Import failed: ${message}`));
-                  });
-                };
-                input.click();
-              }}
-            >
-              {t('admin.importPackage')}
-            </button>
-            <button className="admin-btn" onClick={() => setHistoryOpen(true)} disabled={!selectedProjectId}>
-              {t('admin.publishHistory')}
-            </button>
+            {isPgcProject && (
+              <>
+                <button className="admin-btn" onClick={() => setSettingsOpen(true)} disabled={!selectedProjectId}>
+                  {t('admin.modelSettings')}
+                </button>
+                <button className="admin-btn" onClick={handleExportProjectPackage} disabled={!selectedProjectId || !projectData[selectedProjectId]}>
+                  {t('admin.exportPackage')}
+                </button>
+                <button
+                  className="admin-btn"
+                  onClick={() => {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'application/json,.json';
+                    input.onchange = () => {
+                      const file = input.files?.[0];
+                      if (file) handleImportProjectPackage(file).catch((error) => {
+                        const message = error instanceof Error ? error.message : String(error);
+                        window.alert(t('admin.alert.importFailed', { message }, `Import failed: ${message}`));
+                      });
+                    };
+                    input.click();
+                  }}
+                >
+                  {t('admin.importPackage')}
+                </button>
+                <button className="admin-btn" onClick={() => setHistoryOpen(true)} disabled={!selectedProjectId}>
+                  {t('admin.publishHistory')}
+                </button>
+              </>
+            )}
             <button className="admin-btn" onClick={() => setReviewQueueOpen(true)}>
               {t('admin.community.reviewQueue')}
             </button>
@@ -523,66 +569,84 @@ export const AdminLayout: React.FC = () => {
             <button className="admin-btn" onClick={() => setRecoConfigOpen(true)}>
               {t('admin.community.recoConfig')}
             </button>
-            <button className="admin-btn" onClick={handleRunGate}>
-              {t('admin.publishGate')}
-            </button>
-            <button
-              className="admin-btn primary"
-              onClick={handlePublish}
-              disabled={!selectedProjectId || gateReport?.projectId !== selectedProjectId || !gateReport.pass}
-              title={gateReport?.projectId === selectedProjectId && gateReport.pass
-                ? t('admin.publish.ready', undefined, 'Gate passed')
-                : t('admin.publish.needGate', undefined, 'Run publish gate first')}
-            >
-              {t('admin.publish')}
-            </button>
+            {isPgcProject && (
+              <>
+                <button className="admin-btn" onClick={handleRunGate}>
+                  {t('admin.publishGate')}
+                </button>
+                <button
+                  className="admin-btn primary"
+                  onClick={handlePublish}
+                  disabled={!selectedProjectId || gateReport?.projectId !== selectedProjectId || !gateReport.pass}
+                  title={gateReport?.projectId === selectedProjectId && gateReport.pass
+                    ? t('admin.publish.ready', undefined, 'Gate passed')
+                    : t('admin.publish.needGate', undefined, 'Run publish gate first')}
+                >
+                  {t('admin.publish')}
+                </button>
+              </>
+            )}
+            {!isSystemProject && (
+              <>
+                <button
+                  className="admin-btn"
+                  onClick={() => openBulkDialog('roles')}
+                  disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
+                  title={workspace !== 'assets'
+                    ? t('admin.workspace.switchToAssets', undefined, 'Switch to Assets workspace')
+                    : bulkBlockedByOtherProject
+                      ? t('admin.bulk.processingProject', { projectId: bulkProjectId || '' }, `Processing project ${bulkProjectId}`)
+                      : t('admin.bulk.rolesHint', undefined, 'Bulk generate role avatar/background')}
+                >
+                  {t('admin.bulk.roles')}
+                </button>
+                <button
+                  className="admin-btn"
+                  onClick={() => openBulkDialog('cards')}
+                  disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
+                  title={workspace !== 'assets'
+                    ? t('admin.workspace.switchToAssets', undefined, 'Switch to Assets workspace')
+                    : bulkBlockedByOtherProject
+                      ? t('admin.bulk.processingProject', { projectId: bulkProjectId || '' }, `Processing project ${bulkProjectId}`)
+                      : t('admin.bulk.cardsHint', undefined, 'Bulk generate card assets')}
+                >
+                  {t('admin.bulk.cards')}
+                </button>
+                <button
+                  className="admin-btn"
+                  onClick={() => openBulkDialog('endings')}
+                  disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
+                  title={workspace !== 'assets'
+                    ? t('admin.workspace.switchToAssets', undefined, 'Switch to Assets workspace')
+                    : bulkBlockedByOtherProject
+                      ? t('admin.bulk.processingProject', { projectId: bulkProjectId || '' }, `Processing project ${bulkProjectId}`)
+                      : t('admin.bulk.endingsHint', undefined, 'Bulk generate ending assets')}
+                >
+                  {t('admin.bulk.endings')}
+                </button>
+                <button
+                  className="admin-btn"
+                  onClick={() => openBulkDialog('stats')}
+                  disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
+                  title={workspace !== 'assets'
+                    ? t('admin.workspace.switchToAssets', undefined, 'Switch to Assets workspace')
+                    : bulkBlockedByOtherProject
+                      ? t('admin.bulk.processingProject', { projectId: bulkProjectId || '' }, `Processing project ${bulkProjectId}`)
+                      : t('admin.bulk.statsHint', undefined, 'Bulk generate stat icons')}
+                >
+                  {t('admin.bulk.stats')}
+                </button>
+              </>
+            )}
             <button
               className="admin-btn"
-              onClick={() => openBulkDialog('roles')}
-              disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
+              onClick={() => openBulkDialog('platform_resources')}
+              disabled={!selectedProjectId || !isSystemProject || bulkRunning || workspace !== 'assets'}
               title={workspace !== 'assets'
                 ? t('admin.workspace.switchToAssets', undefined, 'Switch to Assets workspace')
-                : bulkBlockedByOtherProject
-                  ? t('admin.bulk.processingProject', { projectId: bulkProjectId || '' }, `Processing project ${bulkProjectId}`)
-                  : t('admin.bulk.rolesHint', undefined, 'Bulk generate role avatar/background')}
+                : t('admin.bulk.platformResourcesHint', undefined, 'Bulk generate platform assets')}
             >
-              {t('admin.bulk.roles')}
-            </button>
-            <button
-              className="admin-btn"
-              onClick={() => openBulkDialog('cards')}
-              disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
-              title={workspace !== 'assets'
-                ? t('admin.workspace.switchToAssets', undefined, 'Switch to Assets workspace')
-                : bulkBlockedByOtherProject
-                  ? t('admin.bulk.processingProject', { projectId: bulkProjectId || '' }, `Processing project ${bulkProjectId}`)
-                  : t('admin.bulk.cardsHint', undefined, 'Bulk generate card assets')}
-            >
-              {t('admin.bulk.cards')}
-            </button>
-            <button
-              className="admin-btn"
-              onClick={() => openBulkDialog('endings')}
-              disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
-              title={workspace !== 'assets'
-                ? t('admin.workspace.switchToAssets', undefined, 'Switch to Assets workspace')
-                : bulkBlockedByOtherProject
-                  ? t('admin.bulk.processingProject', { projectId: bulkProjectId || '' }, `Processing project ${bulkProjectId}`)
-                  : t('admin.bulk.endingsHint', undefined, 'Bulk generate ending assets')}
-            >
-              {t('admin.bulk.endings')}
-            </button>
-            <button
-              className="admin-btn"
-              onClick={() => openBulkDialog('stats')}
-              disabled={!selectedProjectId || bulkRunning || bulkBlockedByOtherProject || workspace !== 'assets'}
-              title={workspace !== 'assets'
-                ? t('admin.workspace.switchToAssets', undefined, 'Switch to Assets workspace')
-                : bulkBlockedByOtherProject
-                  ? t('admin.bulk.processingProject', { projectId: bulkProjectId || '' }, `Processing project ${bulkProjectId}`)
-                  : t('admin.bulk.statsHint', undefined, 'Bulk generate stat icons')}
-            >
-              {t('admin.bulk.stats')}
+              {t('admin.bulk.platformResources')}
             </button>
             <span className="admin-badge yellow">{t('admin.coins')}: {formatNumber(coins)}</span>
             <button className="admin-btn" onClick={() => addCoins(100)}>{t('admin.add100')}</button>
@@ -596,7 +660,7 @@ export const AdminLayout: React.FC = () => {
               className="admin-inline-model-select"
               value={textModelLabel}
               onChange={(e) => handleQuickTextModelChange(e.target.value)}
-              disabled={!selectedProjectId || !modelSettings}
+              disabled={!isPgcProject || !selectedProjectId || !modelSettings}
             >
               {QUICK_TEXT_MODELS.map((item) => (
                 <option value={item.value} key={item.value}>{item.label}</option>
@@ -612,7 +676,7 @@ export const AdminLayout: React.FC = () => {
               className="admin-inline-model-select"
               value={imageModelLabel}
               onChange={(e) => handleQuickImageModelChange(e.target.value)}
-              disabled={!selectedProjectId || !modelSettings}
+              disabled={!isPgcProject || !selectedProjectId || !modelSettings}
             >
               {QUICK_IMAGE_MODELS.map((item) => (
                 <option value={item.value} key={item.value}>{item.label}</option>
@@ -691,7 +755,7 @@ export const AdminLayout: React.FC = () => {
       {workspace === 'studio' ? (
         <div className="admin-studio-host">
           <AIContentStudio
-            projectId={selectedProjectId || 'sv-founder'}
+            projectId={studioProjectId}
             embedded
             showHeader={false}
             onProjectRegistered={handleStudioProjectRegistered}

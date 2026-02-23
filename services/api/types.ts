@@ -14,6 +14,38 @@ export interface EchoBreakdown {
   awe: number;
 }
 
+export interface MoodTopItem {
+  type: EchoType;
+  count: number;
+  ratio: number;
+}
+
+export interface GiftPreviewItem {
+  id: string;
+  emoji: string;
+  count: number;
+  size?: number;
+  rotation?: number;
+  zIndex?: number;
+}
+
+export interface GiftPreview {
+  items: GiftPreviewItem[];
+  overflow: number;
+  total: number;
+}
+
+export interface PlacedStickerPayload {
+  id: string;
+  stickerId?: string;
+  emoji: string;
+  x: number;
+  y: number;
+  size?: number;
+  rotation?: number;
+  zIndex?: number;
+}
+
 export interface WalletState {
   sparks: number;
   membership: MembershipTier;
@@ -210,15 +242,12 @@ export interface CommunityPost {
     lora?: string;
   };
   tags: string[];
-  placedStickers: Array<{
-    id: string;
-    emoji: string;
-    x: number;
-    y: number;
-  }>;
+  placedStickers: PlacedStickerPayload[];
   echoesCount: number;
   echoBreakdown: EchoBreakdown;
+  moodTop: MoodTopItem[];
   giftCount: number;
+  giftPreview: GiftPreview;
   likesCount: number;
   createdAt: number;
   updatedAt: number;
@@ -368,6 +397,12 @@ export interface LoungeCreatorProfile {
   totalPosts: number;
   totalEchoes: number;
   totalGifts: number;
+  moodPortrait?: {
+    last7: EchoBreakdown;
+    last30: EchoBreakdown;
+    top7: MoodTopItem[];
+    top30: MoodTopItem[];
+  };
   xp: number;
   level: string;
   badges: string[];

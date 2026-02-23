@@ -44,6 +44,9 @@ export interface SaveAssetResponse {
   ok: true;
   bytes: number;
   mimeType: string;
+  scope?: 'project' | 'platform';
+  resourceGroup?: string;
+  resourceId?: string;
   absolutePath: string;
   relativePath: string;
   width?: number | null;
@@ -58,6 +61,9 @@ export async function saveGeneratedOriginalToDisk(input: {
   imageIndex: number;
   base64: string;
   mimeType?: string;
+  scope?: 'project' | 'platform';
+  resourceGroup?: string;
+  resourceId?: string;
 }): Promise<SaveAssetResponse> {
   return postJSON<SaveAssetResponse>('/api/assets/save-original', input as Record<string, unknown>);
 }
@@ -72,6 +78,9 @@ export async function saveGeneratedFinalToDisk(input: {
   mimeType?: string;
   width?: number;
   height?: number;
+  scope?: 'project' | 'platform';
+  resourceGroup?: string;
+  resourceId?: string;
 }): Promise<SaveAssetResponse> {
   return postJSON<SaveAssetResponse>('/api/assets/save-final', input as Record<string, unknown>);
 }

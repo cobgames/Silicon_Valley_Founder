@@ -9,6 +9,7 @@ import { useUserStore } from '../../src/stores/userStore';
 import { useI18n } from '../../src/i18n/useI18n';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { getReleaseRegion } from '../../src/config/releaseRegion';
+import { resolveOfficialProjectCover, resolvePlatformAssetPath } from '../../core/platformAssets';
 
 type ThemeCard = {
   id: string;
@@ -28,7 +29,7 @@ function buildThemeCards(t: (key: string) => string): ThemeCard[] {
       subtitle: t('life.card.renjian.subtitle'),
       tagline: t('life.card.renjian.tagline'),
       blurb: t('life.card.renjian.blurb'),
-      background: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
+      background: resolveOfficialProjectCover('renjian-shuangcheng'),
       projectId: 'renjian-shuangcheng',
     },
     {
@@ -37,7 +38,7 @@ function buildThemeCards(t: (key: string) => string): ThemeCard[] {
       subtitle: t('life.card.midlife.subtitle'),
       tagline: t('life.card.midlife.tagline'),
       blurb: t('life.card.midlife.blurb'),
-      background: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
+      background: resolveOfficialProjectCover('midlife-reboot'),
       projectId: 'midlife-reboot',
     },
     {
@@ -46,7 +47,7 @@ function buildThemeCards(t: (key: string) => string): ThemeCard[] {
       subtitle: t('life.card.sv.subtitle'),
       tagline: t('life.card.sv.tagline'),
       blurb: t('life.card.sv.blurb'),
-      background: '/Assets/life-theater/life-theater-bg-sv-placeholder.png',
+      background: resolveOfficialProjectCover('sv-founder'),
       projectId: 'sv-founder',
     },
     {
@@ -55,18 +56,36 @@ function buildThemeCards(t: (key: string) => string): ThemeCard[] {
       subtitle: t('life.card.warring.subtitle'),
       tagline: t('life.card.warring.tagline'),
       blurb: t('life.card.warring.blurb'),
-      background: '/Assets/life-theater/life-theater-bg-warring-placeholder.png',
+      background: resolveOfficialProjectCover('warring-realms'),
       projectId: 'warring-realms',
     },
   ];
 }
 
-const LOGO_SRC = '/Assets/life-theater/life-theater-logo.png';
-const STORY_SRC = '/Assets/life-theater/life-theater-about-story.png';
-const MISSION_SRC = '/Assets/life-theater/life-theater-about-mission.png';
-const TROUPE_DIRECTOR_SRC = '/Assets/life-theater/life-theater-about-director.png';
-const TROUPE_CODER_SRC = '/Assets/life-theater/life-theater-about-coder.png';
-const TROUPE_ARTIST_SRC = '/Assets/life-theater/life-theater-about-artist.png';
+const LOGO_SRC = resolvePlatformAssetPath('life_theater_logo', {
+  group: 'life-theater',
+  fallback: '/Assets/life-theater/life-theater-logo.png',
+});
+const STORY_SRC = resolvePlatformAssetPath('life_theater_about_story', {
+  group: 'life-theater',
+  fallback: '/Assets/life-theater/life-theater-about-story.png',
+});
+const MISSION_SRC = resolvePlatformAssetPath('life_theater_about_mission', {
+  group: 'life-theater',
+  fallback: '/Assets/life-theater/life-theater-about-mission.png',
+});
+const TROUPE_DIRECTOR_SRC = resolvePlatformAssetPath('life_theater_about_director', {
+  group: 'life-theater',
+  fallback: '/Assets/life-theater/life-theater-about-director.png',
+});
+const TROUPE_CODER_SRC = resolvePlatformAssetPath('life_theater_about_coder', {
+  group: 'life-theater',
+  fallback: '/Assets/life-theater/life-theater-about-coder.png',
+});
+const TROUPE_ARTIST_SRC = resolvePlatformAssetPath('life_theater_about_artist', {
+  group: 'life-theater',
+  fallback: '/Assets/life-theater/life-theater-about-artist.png',
+});
 
 interface LifeTheaterAppProps {
   route: LifeTheaterRoute;

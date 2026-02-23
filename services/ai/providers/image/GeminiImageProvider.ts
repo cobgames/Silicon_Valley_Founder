@@ -17,6 +17,7 @@ import {
   APIError,
   RateLimitError,
   ContentFilteredError,
+  TimeoutError,
 } from '../../infrastructure/errors';
 
 type GeneratedImagePayload = {
@@ -174,9 +175,31 @@ export class GeminiImageProvider extends BaseProvider implements IImageProvider 
       || normalized.includes('unsupported');
   }
 
+  private isTimeoutLikeError(error: unknown): boolean {
+    const name = String((error as any)?.name || '').toLowerCase();
+    const message = String((error as any)?.message || '').toLowerCase();
+    return name.includes('timeout')
+      || name.includes('abort')
+      || message.includes('timed out')
+      || message.includes('timeout')
+      || message.includes('aborted');
+  }
+
+  private throwTimeoutError(error: unknown, model: string): never {
+    const timeoutMs = Number(this.config.timeout || 60000);
+    const seconds = Math.ceil(timeoutMs / 1000);
+    const details = String((error as any)?.message || 'request aborted');
+    throw new TimeoutError(
+      `Image generation timed out after ${seconds}s (${model}). ${details}`,
+      timeoutMs,
+      this.name
+    );
+  }
+
   private async requestNativeGeminiImage(
     url: string,
-    request: ImageGenerationRequest
+    request: ImageGenerationRequest,
+    model: string
   ): Promise<GeneratedImagePayload[]> {
     const prompt = this.buildNativePrompt(request);
     const configAttempts = this.buildNativeGenerationConfigAttempts(request);
@@ -187,15 +210,23 @@ export class GeminiImageProvider extends BaseProvider implements IImageProvider 
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: configAttempts[i],
       };
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': this.config.apiKey!,
-        },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(this.config.timeout || 60000),
-      });
+      let response: Response;
+      try {
+        response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': this.config.apiKey!,
+          },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(this.config.timeout || 60000),
+        });
+      } catch (error) {
+        if (this.isTimeoutLikeError(error)) {
+          this.throwTimeoutError(error, model);
+        }
+        throw error;
+      }
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -264,15 +295,23 @@ export class GeminiImageProvider extends BaseProvider implements IImageProvider 
       Object.assign(body, request.params);
     }
 
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': this.config.apiKey!,
-      },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(this.config.timeout || 60000),
-    });
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': this.config.apiKey!,
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(this.config.timeout || 60000),
+      });
+    } catch (error) {
+      if (this.isTimeoutLikeError(error)) {
+        this.throwTimeoutError(error, model);
+      }
+      throw error;
+    }
 
     if (!response.ok) {
       await this.handleAPIError(response);
@@ -310,17 +349,40 @@ export class GeminiImageProvider extends BaseProvider implements IImageProvider 
   ): Promise<ImageGenerationResponse> {
     const targetCount = Math.min(request.numImages || 1, this.capabilities.maxBatchSize);
     const images: GeneratedImagePayload[] = [];
+    const errors: string[] = [];
     for (let i = 0; i < targetCount; i += 1) {
-      const oneCallImages = await this.requestNativeGeminiImage(url, request);
-      images.push(...oneCallImages);
-      if (images.length >= targetCount) break;
+      try {
+        const oneCallImages = await this.requestNativeGeminiImage(url, request, model);
+        images.push(...oneCallImages);
+        if (images.length >= targetCount) break;
+      } catch (error) {
+        const message = String((error as any)?.message || error || 'unknown error');
+        errors.push(message);
+        if (images.length === 0) {
+          throw error;
+        }
+        console.warn(
+          `[${this.name}] Native image generation partially succeeded (${images.length}/${targetCount}), then failed: ${message}`
+        );
+        break;
+      }
     }
+
+    if (images.length === 0) {
+      throw new APIError('No images generated', this.name, 500, { errors });
+    }
+
+    const generatedCount = Math.min(images.length, targetCount);
     return {
-      images: images.slice(0, targetCount),
+      images: images.slice(0, generatedCount),
       metadata: {
         model,
         safetyRating: 'native-gemini',
         ignoredParams: this.getNativeIgnoredParams(request),
+        requestedCount: targetCount,
+        generatedCount,
+        partialFailure: errors.length > 0,
+        warnings: errors,
       },
     };
   }

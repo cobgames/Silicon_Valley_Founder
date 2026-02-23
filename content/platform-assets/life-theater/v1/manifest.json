@@ -1,0 +1,369 @@
+{
+  "version": "1.0.0",
+  "group": "life-theater",
+  "updatedAt": 1771850393514,
+  "resources": [
+    {
+      "resourceId": "life_theater_about_artist",
+      "group": "life-theater",
+      "categoryId": "about_illustration",
+      "slot": "about_illustration",
+      "displayName": {
+        "zh-CN": "关于页-美术头像",
+        "en-US": "About Artist Illustration"
+      },
+      "localeText": {
+        "zh-CN": "关于页-美术头像",
+        "en-US": "About Artist Illustration"
+      },
+      "usage": {
+        "surface": "life_theater_about",
+        "component": "apps/life-theater-web/LifeTheaterApp.tsx",
+        "description": "用于 About 页面主创成员美术头像。"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "jpg",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Portrait-style illustration for artist profile on Life Theater about page, warm and creative, no text.",
+        "stylePreset": "life_theater_about"
+      },
+      "finalize": {
+        "presetId": "cover_16_9"
+      },
+      "promptTemplate": "Portrait-style illustration for artist profile on Life Theater about page, warm and creative, no text.",
+      "fallbackAssetPath": "/Assets/life-theater/life-theater-about-artist.png",
+      "currentAssetPath": "/Assets/life-theater/life-theater-about-artist.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "design-lead",
+      "lastReviewedAt": 1771848000000,
+      "changeNote": "Initial migration from static life-theater assets",
+      "updatedAt": 1771848000000
+    },
+    {
+      "resourceId": "life_theater_about_coder",
+      "group": "life-theater",
+      "categoryId": "about_illustration",
+      "slot": "about_illustration",
+      "displayName": {
+        "zh-CN": "关于页-程序头像",
+        "en-US": "About Coder Illustration"
+      },
+      "localeText": {
+        "zh-CN": "关于页-程序头像",
+        "en-US": "About Coder Illustration"
+      },
+      "usage": {
+        "surface": "life_theater_about",
+        "component": "apps/life-theater-web/LifeTheaterApp.tsx",
+        "description": "用于 About 页面主创成员程序头像。"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "jpg",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Portrait-style illustration for coder profile on Life Theater about page, modern and practical, no text.",
+        "stylePreset": "life_theater_about"
+      },
+      "finalize": {
+        "presetId": "cover_16_9"
+      },
+      "promptTemplate": "Portrait-style illustration for coder profile on Life Theater about page, modern and practical, no text.",
+      "fallbackAssetPath": "/Assets/life-theater/life-theater-about-coder.png",
+      "currentAssetPath": "/Assets/life-theater/life-theater-about-coder.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "design-lead",
+      "lastReviewedAt": 1771848000000,
+      "changeNote": "Initial migration from static life-theater assets",
+      "updatedAt": 1771848000000
+    },
+    {
+      "resourceId": "life_theater_about_director",
+      "group": "life-theater",
+      "categoryId": "about_illustration",
+      "slot": "about_illustration",
+      "displayName": {
+        "zh-CN": "关于页-导演头像",
+        "en-US": "About Director Illustration"
+      },
+      "localeText": {
+        "zh-CN": "关于页-导演头像",
+        "en-US": "About Director Illustration"
+      },
+      "usage": {
+        "surface": "life_theater_about",
+        "component": "apps/life-theater-web/LifeTheaterApp.tsx",
+        "description": "用于 About 页面主创成员导演头像。"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "jpg",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Portrait-style illustration for director profile on Life Theater about page, warm and trustworthy, no text.",
+        "stylePreset": "life_theater_about"
+      },
+      "finalize": {
+        "presetId": "cover_16_9"
+      },
+      "promptTemplate": "Portrait-style illustration for director profile on Life Theater about page, warm and trustworthy, no text.",
+      "fallbackAssetPath": "/Assets/life-theater/life-theater-about-director.png",
+      "currentAssetPath": "/Assets/life-theater/life-theater-about-director.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "design-lead",
+      "lastReviewedAt": 1771848000000,
+      "changeNote": "Initial migration from static life-theater assets",
+      "updatedAt": 1771848000000
+    },
+    {
+      "resourceId": "life_theater_about_mission",
+      "group": "life-theater",
+      "categoryId": "about_illustration",
+      "slot": "about_illustration",
+      "displayName": {
+        "zh-CN": "关于页-使命图",
+        "en-US": "About Mission Illustration"
+      },
+      "localeText": {
+        "zh-CN": "关于页-使命图",
+        "en-US": "About Mission Illustration"
+      },
+      "usage": {
+        "surface": "life_theater_about",
+        "component": "apps/life-theater-web/LifeTheaterApp.tsx",
+        "description": "用于 About 页面使命模块插画。"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "jpg",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Wide cinematic illustration for mission section in Life Theater about page, creative workshop mood, no text.",
+        "stylePreset": "life_theater_about"
+      },
+      "finalize": {
+        "presetId": "cover_16_9"
+      },
+      "promptTemplate": "Wide cinematic illustration for mission section in Life Theater about page, creative workshop mood, no text.",
+      "fallbackAssetPath": "/Assets/life-theater/life-theater-about-mission.png",
+      "currentAssetPath": "/Assets/life-theater/life-theater-about-mission.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "design-lead",
+      "lastReviewedAt": 1771848000000,
+      "changeNote": "Initial migration from static life-theater assets",
+      "updatedAt": 1771848000000
+    },
+    {
+      "resourceId": "life_theater_about_story",
+      "group": "life-theater",
+      "categoryId": "about_illustration",
+      "slot": "about_illustration",
+      "displayName": {
+        "zh-CN": "关于页-故事图",
+        "en-US": "About Story Illustration"
+      },
+      "localeText": {
+        "zh-CN": "关于页-故事图",
+        "en-US": "About Story Illustration"
+      },
+      "usage": {
+        "surface": "life_theater_about",
+        "component": "apps/life-theater-web/LifeTheaterApp.tsx",
+        "description": "用于 About 页面故事模块插画。"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "jpg",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Wide cinematic illustration for story section in Life Theater about page, warm stage lighting, optimistic atmosphere, no text.",
+        "stylePreset": "life_theater_about"
+      },
+      "finalize": {
+        "presetId": "cover_16_9"
+      },
+      "promptTemplate": "Wide cinematic illustration for story section in Life Theater about page, warm stage lighting, optimistic atmosphere, no text.",
+      "fallbackAssetPath": "/Assets/life-theater/life-theater-about-story.png",
+      "currentAssetPath": "/Assets/life-theater/life-theater-about-story.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "design-lead",
+      "lastReviewedAt": 1771848000000,
+      "changeNote": "Initial migration from static life-theater assets",
+      "updatedAt": 1771848000000
+    },
+    {
+      "resourceId": "life_theater_logo",
+      "group": "life-theater",
+      "categoryId": "brand_logo",
+      "slot": "brand_logo",
+      "displayName": {
+        "zh-CN": "人生小剧场 Logo",
+        "en-US": "Life Theater Logo"
+      },
+      "localeText": {
+        "zh-CN": "人生小剧场 Logo",
+        "en-US": "Life Theater Logo"
+      },
+      "usage": {
+        "surface": "life_theater_home",
+        "component": "apps/life-theater-web/LifeTheaterApp.tsx",
+        "description": "用于人生小剧场顶部品牌入口。",
+        "zIndexHint": 10
+      },
+      "spec": {
+        "width": 512,
+        "height": 512,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 245760,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 3.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Brand logo for Life Theater, rounded emblem, clean geometry, mint and navy palette, solid chroma background #00D1FF, bold outer contour for reliable cutout.",
+        "stylePreset": "life_theater_brand"
+      },
+      "finalize": {
+        "presetId": "brand_transparent"
+      },
+      "promptTemplate": "Brand logo for Life Theater, rounded emblem, clean geometry, mint and navy palette, solid chroma background #00D1FF, bold outer contour for reliable cutout.",
+      "fallbackAssetPath": "/Assets/life-theater/life-theater-logo.png",
+      "currentAssetPath": "/Assets/life-theater/life-theater-logo.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "design-lead",
+      "lastReviewedAt": 1771848000000,
+      "changeNote": "Initial migration from static life-theater assets",
+      "updatedAt": 1771848000000
+    }
+  ]
+}

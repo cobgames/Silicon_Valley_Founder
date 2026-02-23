@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useGenerationStore } from '../../stores/generationStore';
 import { ImageGallery } from './ImageGallery';
 import { VersionTimeline } from './VersionTimeline';
@@ -14,6 +14,7 @@ import {
 import {
   finalizeGeneratedImage,
   getSlotFinalizeSpec,
+  type FinalizeSpec,
 } from '../../services/assetFinalizer';
 import {
   getAdminApiInfo,
@@ -40,6 +41,26 @@ interface Props {
   statLabels?: Partial<Record<StatKey, string>>;
   statContextSummary?: string;
   label?: string;
+  assetScope?: 'project' | 'platform';
+  resourceGroup?: string;
+  resourceId?: string;
+  platformFinalizeSpecOverride?: Partial<FinalizeSpec>;
+  platformPostProcessOverride?: FinalizePostProcess;
+  onFinalizedAsset?: (payload: {
+    relativePath: string;
+    absolutePath?: string;
+    promptVersion: number;
+    imageIndex: number;
+    mimeType: string;
+  }) => void;
+  onMappedAsset?: (payload: {
+    source: 'generated' | 'final';
+    relativePath: string;
+    absolutePath?: string;
+    promptVersion: number;
+    imageIndex: number;
+    mimeType: string;
+  }) => void | Promise<void>;
 }
 
 const EMPTY_SLOT_STATE = {
@@ -50,6 +71,8 @@ const EMPTY_SLOT_STATE = {
   imageStatus: 'idle' as const,
   error: null as string | null,
 };
+
+type FinalizePostProcess = NonNullable<Parameters<typeof finalizeGeneratedImage>[0]['postProcess']>;
 
 export const PromptWorkstation: React.FC<Props> = ({
   projectId,
@@ -69,6 +92,13 @@ export const PromptWorkstation: React.FC<Props> = ({
   statLabels,
   statContextSummary,
   label,
+  assetScope = 'project',
+  resourceGroup,
+  resourceId,
+  platformFinalizeSpecOverride,
+  platformPostProcessOverride,
+  onFinalizedAsset,
+  onMappedAsset,
 }) => {
   const { t, formatDateTime } = useI18n();
   const slotKey = `${projectId}:${assetId}:${promptSlot}`;
@@ -93,6 +123,11 @@ export const PromptWorkstation: React.FC<Props> = ({
   const [promptGenerationElapsedSec, setPromptGenerationElapsedSec] = useState(0);
   const [lastPromptSuccessAt, setLastPromptSuccessAt] = useState<number | null>(null);
   const [lastPromptErrorAt, setLastPromptErrorAt] = useState<number | null>(null);
+  const lastSyncedMappedKeyRef = useRef<string>('');
+  const resolvedAssetScope: 'project' | 'platform' = assetScope === 'platform' ? 'platform' : 'project';
+  const finalizeSpec = resolvedAssetScope === 'platform' && platformFinalizeSpecOverride
+    ? { ...getSlotFinalizeSpec(promptSlot), ...platformFinalizeSpecOverride }
+    : getSlotFinalizeSpec(promptSlot);
 
   const refreshAssetMap = useCallback(() => {
     setMappedAsset(getAssetMap(projectId, assetId, promptSlot));
@@ -106,6 +141,36 @@ export const PromptWorkstation: React.FC<Props> = ({
   useEffect(() => {
     refreshAssetMap();
   }, [refreshAssetMap]);
+
+  useEffect(() => {
+    if (!onMappedAsset || !mappedAsset) return;
+    if (!(mappedAsset.source === 'generated' || mappedAsset.source === 'final')) return;
+
+    const relativePath = mappedAsset.source === 'final'
+      ? mappedAsset.finalPath
+      : mappedAsset.generatedPath;
+    if (!relativePath) return;
+    const absolutePath = mappedAsset.source === 'final'
+      ? mappedAsset.finalAbsolutePath
+      : mappedAsset.generatedAbsolutePath;
+    const mimeType = mappedAsset.mimeType || 'image/png';
+    const syncKey = [
+      mappedAsset.source,
+      relativePath,
+      mappedAsset.promptVersion,
+      mappedAsset.imageIndex,
+    ].join('|');
+    if (lastSyncedMappedKeyRef.current === syncKey) return;
+    lastSyncedMappedKeyRef.current = syncKey;
+    void onMappedAsset({
+      source: mappedAsset.source,
+      relativePath,
+      absolutePath,
+      promptVersion: mappedAsset.promptVersion,
+      imageIndex: mappedAsset.imageIndex,
+      mimeType,
+    });
+  }, [mappedAsset, onMappedAsset]);
 
   useEffect(() => {
     if (slot.imageStatus === 'done') refreshAssetMap();
@@ -235,8 +300,12 @@ export const PromptWorkstation: React.FC<Props> = ({
   }, [projectId, assetId, promptSlot, activePV, editText, updateEnhancedPrompt]);
 
   const handleGenerateImage = useCallback(() => {
-    generateImage(projectId, assetId, promptSlot);
-  }, [projectId, assetId, promptSlot, generateImage]);
+    generateImage(projectId, assetId, promptSlot, {
+      scope: resolvedAssetScope,
+      resourceGroup,
+      resourceId: resourceId || assetId,
+    });
+  }, [projectId, assetId, promptSlot, generateImage, resolvedAssetScope, resourceGroup, resourceId]);
 
   const handleUseGeneratedAsset = useCallback((image: ImageVersion) => {
     setAssetPipelineError(null);
@@ -267,6 +336,8 @@ export const PromptWorkstation: React.FC<Props> = ({
         imageIndex: image.imageIndex,
         imageBase64: image.imageBase64,
         sourceMimeType: image.mimeType || 'image/png',
+        spec: resolvedAssetScope === 'platform' ? platformFinalizeSpecOverride : undefined,
+        postProcess: resolvedAssetScope === 'platform' ? platformPostProcessOverride : undefined,
       });
       let persisted: {
         relativePath: string;
@@ -285,6 +356,9 @@ export const PromptWorkstation: React.FC<Props> = ({
           mimeType: finalized.outputMimeType,
           width: finalized.width,
           height: finalized.height,
+          scope: resolvedAssetScope,
+          resourceGroup,
+          resourceId: resourceId || assetId,
         });
         persisted = {
           relativePath: diskSaved.relativePath,
@@ -309,6 +383,15 @@ export const PromptWorkstation: React.FC<Props> = ({
         finalFormat: finalized.format,
       });
       refreshAssetMap();
+      if (onFinalizedAsset) {
+        onFinalizedAsset({
+          relativePath: persisted.relativePath,
+          absolutePath: persisted.absolutePath,
+          promptVersion: finalized.promptVersion,
+          imageIndex: finalized.imageIndex,
+          mimeType: finalized.outputMimeType,
+        });
+      }
     } catch (error) {
       const detail = error instanceof Error ? error.message : 'Finalize 失败。';
       const base = getAdminApiInfo().baseUrl;
@@ -316,7 +399,18 @@ export const PromptWorkstation: React.FC<Props> = ({
     } finally {
       setFinalizingImageKey(null);
     }
-  }, [projectId, assetId, promptSlot, refreshAssetMap]);
+  }, [
+    projectId,
+    assetId,
+    promptSlot,
+    refreshAssetMap,
+    resolvedAssetScope,
+    resourceGroup,
+    resourceId,
+    onFinalizedAsset,
+    platformFinalizeSpecOverride,
+    platformPostProcessOverride,
+  ]);
 
   const handleClearMap = useCallback(() => {
     setAssetPipelineError(null);
@@ -649,8 +743,8 @@ export const PromptWorkstation: React.FC<Props> = ({
           <span style={{ fontSize: 12, color: '#94a3b8' }}>
             {t(
               'admin.prompt.useFinalizeHint',
-              { width: getSlotFinalizeSpec(promptSlot).width, height: getSlotFinalizeSpec(promptSlot).height },
-              `\"Use\" links original image directly. \"Finalize\" outputs ${getSlotFinalizeSpec(promptSlot).width}x${getSlotFinalizeSpec(promptSlot).height} final asset.`
+              { width: finalizeSpec.width, height: finalizeSpec.height },
+              `\"Use\" links original image directly. \"Finalize\" outputs ${finalizeSpec.width}x${finalizeSpec.height} final asset.`
             )}
           </span>
           {(mappedAsset?.source === 'generated' || mappedAsset?.source === 'final') && (

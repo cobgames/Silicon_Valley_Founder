@@ -21,6 +21,13 @@ export interface FinalizeRequest {
   imageBase64: string;
   sourceMimeType?: string;
   spec?: Partial<FinalizeSpec>;
+  postProcess?: {
+    removeSolidBg?: boolean;
+    bgColorHex?: string;
+    tolerance?: number;
+    feather?: number;
+    autoDetectFromCorners?: boolean;
+  };
 }
 
 export interface FinalizeResult {
@@ -113,6 +120,108 @@ function drawImage(
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
 }
 
+type RGB = { r: number; g: number; b: number };
+
+function parseHexColor(input?: string): RGB | null {
+  const raw = String(input || '').trim().replace(/^#/, '');
+  if (!raw) return null;
+  if (!/^[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(raw)) return null;
+  const full = raw.length === 3
+    ? raw.split('').map((ch) => `${ch}${ch}`).join('')
+    : raw;
+  return {
+    r: parseInt(full.slice(0, 2), 16),
+    g: parseInt(full.slice(2, 4), 16),
+    b: parseInt(full.slice(4, 6), 16),
+  };
+}
+
+function colorDistance(a: RGB, b: RGB): number {
+  const dr = a.r - b.r;
+  const dg = a.g - b.g;
+  const db = a.b - b.b;
+  return Math.sqrt(dr * dr + dg * dg + db * db);
+}
+
+function detectCornerColor(data: Uint8ClampedArray, width: number, height: number): RGB {
+  const sample = Math.max(6, Math.floor(Math.min(width, height) * 0.08));
+  const points: Array<[number, number]> = [
+    [0, 0],
+    [Math.max(0, width - sample), 0],
+    [0, Math.max(0, height - sample)],
+    [Math.max(0, width - sample), Math.max(0, height - sample)],
+  ];
+
+  let totalR = 0;
+  let totalG = 0;
+  let totalB = 0;
+  let count = 0;
+
+  points.forEach(([startX, startY]) => {
+    for (let y = startY; y < Math.min(height, startY + sample); y += 1) {
+      for (let x = startX; x < Math.min(width, startX + sample); x += 1) {
+        const i = (y * width + x) * 4;
+        const alpha = data[i + 3];
+        if (alpha === 0) continue;
+        totalR += data[i];
+        totalG += data[i + 1];
+        totalB += data[i + 2];
+        count += 1;
+      }
+    }
+  });
+
+  if (count === 0) {
+    return { r: 255, g: 255, b: 255 };
+  }
+  return {
+    r: Math.round(totalR / count),
+    g: Math.round(totalG / count),
+    b: Math.round(totalB / count),
+  };
+}
+
+function applySolidBackgroundCutout(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  options?: FinalizeRequest['postProcess']
+): void {
+  if (!options?.removeSolidBg) return;
+
+  const imageData = ctx.getImageData(0, 0, width, height);
+  const data = imageData.data;
+  const tolerance = clamp(Number(options.tolerance ?? 58), 0, 255);
+  const feather = clamp(Number(options.feather ?? 28), 0, 255);
+  const autoDetect = options.autoDetectFromCorners !== false;
+
+  const explicitColor = parseHexColor(options.bgColorHex);
+  const keyColor = explicitColor || (autoDetect ? detectCornerColor(data, width, height) : null);
+  if (!keyColor) return;
+
+  const maxDistance = tolerance + feather;
+  const featherSafe = Math.max(feather, 1);
+
+  for (let i = 0; i < data.length; i += 4) {
+    const alpha = data[i + 3];
+    if (alpha === 0) continue;
+    const pixel: RGB = { r: data[i], g: data[i + 1], b: data[i + 2] };
+    const d = colorDistance(pixel, keyColor);
+
+    if (d <= tolerance) {
+      data[i + 3] = 0;
+      continue;
+    }
+
+    if (d < maxDistance) {
+      const keep = (d - tolerance) / featherSafe;
+      data[i + 3] = Math.round(alpha * keep);
+    }
+  }
+
+  ctx.putImageData(imageData, 0, 0);
+}
+
 function ensureDomContext(): void {
   if (typeof document === 'undefined') {
     throw new Error('当前环境不支持图片后处理（缺少 DOM）。');
@@ -136,6 +245,7 @@ export async function finalizeGeneratedImage(request: FinalizeRequest): Promise<
   if (!ctx) throw new Error('创建画布上下文失败。');
 
   drawImage(ctx, image, spec.width, spec.height, spec.fit);
+  applySolidBackgroundCutout(ctx, spec.width, spec.height, request.postProcess);
   const dataUrl = canvas.toDataURL(mimeType, spec.quality);
   const commaIndex = dataUrl.indexOf(',');
   if (commaIndex < 0) {
@@ -160,4 +270,3 @@ export async function finalizeGeneratedImage(request: FinalizeRequest): Promise<
     format: spec.format,
   };
 }
-

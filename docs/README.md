@@ -2,7 +2,7 @@
 title: "Project Sanctuary 文档入口"
 status: active
 owner: "docs-team"
-last_updated: "2026-02-21"
+last_updated: "2026-02-23"
 source_of_truth: yes
 ---
 
@@ -29,6 +29,7 @@ source_of_truth: yes
 - 技术架构评审：`docs/architecture/tech-architecture-review.md`
 - AI 服务实现：`docs/engineering/ai-service-implementation.md`
 - 平台实现指南：`docs/engineering/platform-implementation-guide.md`
+- 系统资源规范：`docs/engineering/system-assets-spec.md`
 - 文档治理规则：`docs/standards/documentation-policy.md`
 - 变更触发规则：`docs/standards/documentation-change-rules.md`
 - 历史 Wiki：`docs/reference/wiki/README.md`

@@ -190,6 +190,34 @@ export const CreatorProfileSheet: React.FC<CreatorProfileSheetProps> = ({
                   </div>
                 </div>
 
+                {profile.moodPortrait ? (
+                  <div className="mt-4 rounded-xl bg-[#f8f6f2] p-3">
+                    <div className="text-[12px] font-bold text-[#4a453f] mb-2">{t('lounge.profile.moodPortrait')}</div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <div className="text-[11px] text-[#8a847d] mb-1">{t('lounge.profile.last7')}</div>
+                        <div className="flex gap-1 flex-wrap">
+                          {(profile.moodPortrait.top7 || []).map((row: any) => (
+                            <span key={`m7_${row.type}`} className="text-[10px] px-2 py-0.5 rounded-full bg-white text-[#5a524a]">
+                              {t(`lounge.echo.${row.type}` as any)} {row.count}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[11px] text-[#8a847d] mb-1">{t('lounge.profile.last30')}</div>
+                        <div className="flex gap-1 flex-wrap">
+                          {(profile.moodPortrait.top30 || []).map((row: any) => (
+                            <span key={`m30_${row.type}`} className="text-[10px] px-2 py-0.5 rounded-full bg-white text-[#5a524a]">
+                              {t(`lounge.echo.${row.type}` as any)} {row.count}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+
                 <div className="mt-4 grid grid-cols-3 gap-2">
                   <button
                     disabled={busy}

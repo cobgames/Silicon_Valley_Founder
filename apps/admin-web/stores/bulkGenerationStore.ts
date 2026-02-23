@@ -13,6 +13,7 @@ import {
   getBatchImageJobStatus,
   saveGeneratedOriginalToDisk,
 } from '../services/adminPublishApi';
+import { patchPlatformResource } from '../services/platformResourceService';
 import { getProjectModelSettings } from '../services/modelSettings';
 import type { ImageVersion, PromptSlot } from '../types';
 import {
@@ -23,9 +24,10 @@ import {
 } from '../services/statPromptContext';
 import { resolveProjectGameStyle } from '../services/projectStyleProfile';
 import { buildStatAssets } from '../services/statAssetCatalog';
+import type { PlatformResourceAsset } from '../types';
 
-type BulkAssetType = 'role' | 'card' | 'ending' | 'stat';
-export type BulkTarget = 'roles' | 'cards' | 'endings' | 'stats';
+type BulkAssetType = 'role' | 'card' | 'ending' | 'stat' | 'platform_resource';
+export type BulkTarget = 'roles' | 'cards' | 'endings' | 'stats' | 'platform_resources';
 export type BulkSelectionMode = 'all' | 'inactive';
 export type BulkRunMode = 'online' | 'batch';
 
@@ -38,14 +40,19 @@ interface BulkStartOptions {
   mode: BulkRunMode;
 }
 
+interface BulkStartContext {
+  platformResources?: PlatformResourceAsset[];
+}
+
 type BulkTask = {
   assetType: BulkAssetType;
   assetId: string;
+  resourceGroup?: string;
   slot: PromptSlot;
   label: string;
   originalPrompt: string;
   context: {
-    assetType: BulkAssetType;
+    assetType: 'role' | 'card' | 'ending' | 'stat';
     assetCategory?: string;
     endingType?: string;
     statKey?: StatKey;
@@ -87,7 +94,12 @@ interface BulkGenerationState {
   message: string;
   logs: BulkGenerationLog[];
   lastOptions: BulkStartOptions | null;
-  start: (projectId: string, content: PgcSeriesContent, options: BulkStartOptions) => Promise<void>;
+  start: (
+    projectId: string,
+    content: PgcSeriesContent,
+    options: BulkStartOptions,
+    context?: BulkStartContext
+  ) => Promise<void>;
   cancel: () => void;
   reset: () => void;
 }
@@ -136,6 +148,8 @@ function targetLabel(target: BulkTarget): string {
       return '结局';
     case 'stats':
       return '四维图标';
+    case 'platform_resources':
+      return '平台资源';
   }
 }
 
@@ -149,6 +163,8 @@ function targetPseudoAssetType(target: BulkTarget): BulkAssetType {
       return 'ending';
     case 'stats':
       return 'stat';
+    case 'platform_resources':
+      return 'platform_resource';
   }
 }
 
@@ -177,8 +193,21 @@ async function persistGeneratedImages(input: {
   promptVersion: number;
   imageModel: string;
   images: Array<{ base64: string; mimeType?: string }>;
-}): Promise<{ savedCount: number }> {
-  const { projectId, assetId, slot, promptVersion, imageModel, images } = input;
+  scope?: 'project' | 'platform';
+  resourceGroup?: string;
+  resourceId?: string;
+}): Promise<{ savedCount: number; firstRelativePath?: string }> {
+  const {
+    projectId,
+    assetId,
+    slot,
+    promptVersion,
+    imageModel,
+    images,
+    scope,
+    resourceGroup,
+    resourceId,
+  } = input;
   if (!images.length) return { savedCount: 0 };
 
   const nextIdx = await getNextImageIndex(projectId, assetId, slot, promptVersion);
@@ -207,6 +236,9 @@ async function persistGeneratedImages(input: {
         imageIndex,
         base64: imageBase64,
         mimeType,
+        scope,
+        resourceGroup,
+        resourceId,
       });
       originalPath = saved.relativePath;
       originalAbsolutePath = saved.absolutePath;
@@ -255,13 +287,37 @@ async function persistGeneratedImages(input: {
     });
   }
 
-  return { savedCount: images.length };
+  return {
+    savedCount: images.length,
+    firstRelativePath: firstMapped?.generatedPath,
+  };
+}
+
+async function syncPlatformManifestResourcePath(
+  resourceId: string,
+  relativePath?: string,
+  group = 'lounge'
+): Promise<void> {
+  const safeResourceId = String(resourceId || '').trim();
+  const safePath = String(relativePath || '').trim();
+  const safeGroup = String(group || 'lounge').trim() || 'lounge';
+  if (!safeResourceId || !safePath) return;
+  if (!safePath.startsWith('/Assets/')) return;
+  await patchPlatformResource({
+    group: safeGroup,
+    resourceId: safeResourceId,
+    patch: {
+      currentAssetPath: safePath,
+      status: 'active',
+    },
+  });
 }
 
 async function buildBulkTasks(
   projectId: string,
   content: PgcSeriesContent,
-  options: BulkStartOptions
+  options: BulkStartOptions,
+  context?: BulkStartContext
 ): Promise<{ tasks: BulkTask[]; skipped: number }> {
   const tasks: BulkTask[] = [];
   let skipped = 0;
@@ -395,6 +451,46 @@ async function buildBulkTasks(
     }
   }
 
+  if (options.target === 'platform_resources') {
+    const resources = Array.isArray(context?.platformResources) ? context?.platformResources : [];
+    for (const resource of resources) {
+      const resourceId = String(resource.resourceId || resource.id || '').trim();
+      if (!resourceId) continue;
+      if (shouldSkipBySelection(resourceId, 'image')) {
+        skipped += 1;
+        continue;
+      }
+      const title = resource.displayName?.['zh-CN']
+        || resource.displayName?.['en-US']
+        || resource.localeText?.['zh-CN']
+        || resource.localeText?.['en-US']
+        || resourceId;
+      const narrativeParts = [
+        resource.displayName?.['en-US'] || resource.localeText?.['en-US'] || '',
+        resource.displayName?.['zh-CN'] || resource.localeText?.['zh-CN'] || '',
+        resource.slot || '',
+        resource.status || '',
+      ].filter(Boolean);
+      tasks.push({
+        assetType: 'platform_resource',
+        assetId: resourceId,
+        resourceGroup: String(resource.group || 'lounge').trim() || 'lounge',
+        slot: 'image',
+        label: title,
+        originalPrompt: trimPrompt(resource.generation?.promptTemplate || resource.promptTemplate)
+          || `Platform UI asset for lounge module: ${title}. Clear silhouette, high readability, production-ready.`,
+        context: {
+          assetType: 'card',
+          assetCategory: `platform_resource_${resource.slot || 'generic'}`,
+          assetTitle: title,
+          assetNarrative: narrativeParts.join(' | '),
+          statLabels,
+          statContextSummary: `Platform resource ${resourceId} (${resource.slot || 'generic'})`,
+        },
+      });
+    }
+  }
+
   return { tasks, skipped };
 }
 
@@ -425,11 +521,16 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
   logs: [],
   lastOptions: null,
 
-  start: async (projectId, content, options) => {
+  start: async (projectId, content, options, context) => {
     if (get().running) return;
 
-    const gameStyle = resolveProjectGameStyle(projectId, content.bundle.ruleset);
-    const themeId = content.defaultThemeId || content.bundle.ruleset?.default_theme_id || 'default';
+    const isPlatformTarget = options.target === 'platform_resources';
+    const gameStyle = isPlatformTarget
+      ? 'platform_resource'
+      : resolveProjectGameStyle(projectId, content.bundle.ruleset);
+    const themeId = isPlatformTarget
+      ? 'lounge'
+      : (content.defaultThemeId || content.bundle.ruleset?.default_theme_id || 'default');
     const optionsLabel = formatOptionsLabel(options);
 
     set({
@@ -454,7 +555,7 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
     });
 
     try {
-      const { tasks, skipped } = await buildBulkTasks(projectId, content, options);
+      const { tasks, skipped } = await buildBulkTasks(projectId, content, options, context);
       if (tasks.length === 0) {
         set((state) => ({
           ...state,
@@ -583,7 +684,14 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
         }));
 
         if (options.mode === 'online') {
-          await generationState.generateImage(projectId, task.assetId, task.slot);
+          const persistOptions = task.assetType === 'platform_resource'
+            ? {
+                scope: 'platform' as const,
+                resourceGroup: task.resourceGroup || 'lounge',
+                resourceId: task.assetId,
+              }
+            : undefined;
+          await generationState.generateImage(projectId, task.assetId, task.slot, persistOptions);
           const afterImage = useGenerationStore.getState().getSlot(projectId, task.assetId, task.slot);
           if (afterImage.imageStatus === 'error' || afterImage.imageVersions.length === 0) {
             set((state) => ({
@@ -615,6 +723,15 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
               message: `在线完成 v${afterImage.activePromptVersion}（${afterImage.imageVersions.length} 张）`,
             }),
           }));
+          if (task.assetType === 'platform_resource') {
+            try {
+              const mapped = getAssetMap(projectId, task.assetId, task.slot);
+              const pathToSync = mapped?.finalPath || mapped?.generatedPath;
+              await syncPlatformManifestResourcePath(task.assetId, pathToSync, task.resourceGroup || 'lounge');
+            } catch (error) {
+              console.warn('[bulkGeneration] failed to sync platform resource path:', error);
+            }
+          }
           continue;
         }
 
@@ -748,7 +865,23 @@ export const useBulkGenerationStore = create<BulkGenerationState>((set, get) => 
                 promptVersion: prepared.promptVersion,
                 imageModel: modelSettings.image.model,
                 images: result.images,
+                scope: prepared.task.assetType === 'platform_resource' ? 'platform' : undefined,
+                resourceGroup: prepared.task.assetType === 'platform_resource'
+                  ? (prepared.task.resourceGroup || 'lounge')
+                  : undefined,
+                resourceId: prepared.task.assetType === 'platform_resource' ? prepared.task.assetId : undefined,
               });
+              if (prepared.task.assetType === 'platform_resource') {
+                try {
+                  await syncPlatformManifestResourcePath(
+                    prepared.task.assetId,
+                    persisted.firstRelativePath,
+                    prepared.task.resourceGroup || 'lounge'
+                  );
+                } catch (error) {
+                  console.warn('[bulkGeneration] failed to sync platform resource path:', error);
+                }
+              }
 
               await generationState.loadSlot(projectId, prepared.task.assetId, prepared.task.slot);
               set((state) => ({

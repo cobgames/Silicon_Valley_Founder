@@ -25,6 +25,7 @@ export const BulkGenerateDialog: React.FC<Props> = ({ open, target, onClose, onC
     if (target === 'cards') return t('admin.bulkDialog.title.cards');
     if (target === 'endings') return t('admin.bulkDialog.title.endings');
     if (target === 'stats') return t('admin.bulkDialog.title.stats');
+    if (target === 'platform_resources') return t('admin.bulkDialog.title.platformResources');
     return t('admin.bulkDialog.title.default');
   }, [target, t]);
 

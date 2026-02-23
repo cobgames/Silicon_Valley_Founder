@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bell,
+  Eye,
   Gift,
   Loader2,
   RefreshCw,
@@ -25,6 +26,10 @@ import type { EchoType } from '../services/api/types';
 import { CreatorProfileSheet } from './lounge/CreatorProfileSheet';
 import { NotificationInbox } from './lounge/NotificationInbox';
 import { LeaderboardSheet } from './lounge/LeaderboardSheet';
+import { MoodResponseBar } from './lounge/MoodResponseBar';
+import { GiftStickerWallSheet } from './lounge/GiftStickerWallSheet';
+import { GiftTrajectoryLayer, type GiftBurst } from './lounge/GiftTrajectoryLayer';
+import { resolveGiftStickerPath } from '@/core/platformAssets';
 
 interface LoungeViewProps {
   meta: MetaData;
@@ -55,6 +60,55 @@ function toShareText(post: LoungePost) {
   return `${post.title}\nPrompt: ${post.generationData.prompt}\nSeed: ${post.generationData.seed}`;
 }
 
+function deriveGiftPreview(post: LoungePost) {
+  if (post.giftPreview?.items?.length) {
+    return post.giftPreview;
+  }
+  const grouped = new Map<string, { id: string; emoji: string; count: number }>();
+  (post.placedStickers || []).forEach((item) => {
+    const key = `${String(item.stickerId || '')}:${String(item.emoji || '')}`;
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        id: String(item.stickerId || item.id || key),
+        emoji: String(item.emoji || '✨'),
+        count: 0,
+      });
+    }
+    grouped.get(key)!.count += 1;
+  });
+  const items = Array.from(grouped.values()).slice(0, 3).map((item, idx) => ({
+    ...item,
+    size: 44,
+    rotation: idx === 0 ? -8 : idx === 1 ? 7 : 0,
+    zIndex: 10 + idx,
+  }));
+  return {
+    items,
+    overflow: Math.max(0, (post.placedStickers || []).length - items.length),
+    total: (post.placedStickers || []).length,
+  };
+}
+
+const GiftVisual: React.FC<{
+  id: string;
+  emoji: string;
+  className?: string;
+}> = ({ id, emoji, className }) => {
+  const [errored, setErrored] = useState(false);
+  const src = resolveGiftStickerPath(id, '');
+  if (!src || errored) {
+    return <span className={className}>{emoji}</span>;
+  }
+  return (
+    <img
+      src={src}
+      alt={id}
+      className={className || 'w-9 h-9 object-contain'}
+      onError={() => setErrored(true)}
+    />
+  );
+};
+
 export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) => {
   const { t, locale } = useI18n();
   const { user } = useUserStore();
@@ -73,6 +127,10 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [giftWallPost, setGiftWallPost] = useState<LoungePost | null>(null);
+  const [giftWallOpen, setGiftWallOpen] = useState(false);
+  const [activeMoodByPost, setActiveMoodByPost] = useState<Record<string, EchoType | null>>({});
+  const [giftBursts, setGiftBursts] = useState<GiftBurst[]>([]);
 
   const isLoggedIn = Boolean(user?.id);
 
@@ -168,6 +226,7 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
     try {
       const response = await loungeService.echo(post.id, echoType);
       setPosts((prev) => prev.map((p) => (p.id === post.id ? { ...p, ...response.post } : p)));
+      setActiveMoodByPost((prev) => ({ ...prev, [post.id]: echoType }));
       setToast(`${t('lounge.toast.echoSent')} ${ECHO_OPTIONS.find((i) => i.type === echoType)?.icon || ''}`);
       playSfx('SUCCESS');
       setTimeout(() => setToast(null), 1800);
@@ -181,6 +240,11 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
     if (!requireAuth()) return;
     setSelectedPost(post);
     setStickerDrawerOpen(true);
+  };
+
+  const handleOpenGiftWall = (post: LoungePost) => {
+    setGiftWallPost(post);
+    setGiftWallOpen(true);
   };
 
   const handleGiftSticker = async (sticker: Sticker) => {
@@ -198,6 +262,17 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
       setPosts((prev) => prev.map((p) => (p.id === selectedPost.id ? { ...p, ...response.post } : p)));
       onUpdateMeta(walletToMetaPatch(response.senderWallet));
       playSfx('POP');
+      const burstId = `gift_burst_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const burst: GiftBurst = {
+        id: burstId,
+        emoji: sticker.emoji,
+        toX: -80 + Math.floor(Math.random() * 160),
+        toY: -180 - Math.floor(Math.random() * 140),
+      };
+      setGiftBursts((prev) => [...prev, burst]);
+      window.setTimeout(() => {
+        setGiftBursts((prev) => prev.filter((item) => item.id !== burstId));
+      }, 900);
       setToast(`${t('lounge.toast.giftSent')} 🎁`);
     } catch (error) {
       setToast(error instanceof Error ? error.message : t('lounge.toast.giftFailed'));
@@ -289,94 +364,116 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {posts.map((post) => (
-                <motion.article
-                  key={post.id}
-                  layout
-                  className="rounded-2xl overflow-hidden bg-white shadow-sm border border-black/5"
-                >
-                  <div className="relative aspect-[4/3] bg-[#e9e4dd]">
-                    <SafeImage src={post.imageUrl} className="w-full h-full object-cover" />
-                    {post.placedStickers?.map((ps) => (
-                      <motion.div
-                        key={ps.id}
-                        initial={{ scale: 0.8, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        className="absolute text-xl drop-shadow pointer-events-none"
-                        style={{ left: `${ps.x}%`, top: `${ps.y}%` }}
-                      >
-                        {ps.emoji}
-                      </motion.div>
-                    ))}
-                  </div>
-
-                  <div className="p-3.5">
-                    <h4 className="text-base font-black text-[#3f3a34] line-clamp-2">{post.title}</h4>
-                    <button
-                      className="mt-1 flex items-center gap-2 text-xs text-[#7a736c] hover:text-[#3f3a34]"
-                      onClick={() => openCreatorProfile(post.userId)}
-                    >
-                      <img src={post.userAvatar} className="w-5 h-5 rounded-full" />
-                      <span>@{post.userName}</span>
-                      <span>·</span>
-                      <span>{formatRelativeTime(post.createdAt, locale)}</span>
-                    </button>
-
-                    <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-[#5f5851]">
-                      <div className="rounded-xl bg-[#f8f6f2] px-2.5 py-1.5">
-                        {t('lounge.echoes')}: {post.echoesCount || 0}
-                      </div>
-                      <div className="rounded-xl bg-[#f8f6f2] px-2.5 py-1.5">
-                        {t('lounge.gifts')}: {post.giftCount || 0}
+              {posts.map((post) => {
+                const preview = deriveGiftPreview(post);
+                return (
+                  <motion.article
+                    key={post.id}
+                    layout
+                    className="rounded-2xl overflow-hidden bg-white shadow-sm border border-black/5"
+                  >
+                    <div className="relative aspect-[4/3] bg-[#e9e4dd]">
+                      <SafeImage src={post.imageUrl} className="w-full h-full object-cover" />
+                      <div className="absolute inset-x-3 bottom-3 flex items-end gap-2 pointer-events-none">
+                        {preview.items.slice(0, 3).map((item, idx) => (
+                          <div
+                            key={`${post.id}_${item.id}_${idx}`}
+                            className="w-12 h-12 rounded-xl bg-white/92 backdrop-blur shadow flex items-center justify-center text-2xl"
+                            style={{
+                              transform: `rotate(${Number(item.rotation || 0)}deg)`,
+                              zIndex: Number(item.zIndex || (10 + idx)),
+                            }}
+                          >
+                            <GiftVisual id={item.id} emoji={item.emoji} className="w-10 h-10 object-contain" />
+                          </div>
+                        ))}
+                        {preview.overflow > 0 ? (
+                          <div className="px-2.5 h-7 rounded-full bg-black/65 text-white text-xs font-bold flex items-center">
+                            +{preview.overflow}
+                          </div>
+                        ) : null}
                       </div>
                     </div>
 
-                    <div className="mt-3 grid grid-cols-6 gap-1.5">
-                      {ECHO_OPTIONS.map((echo) => (
-                        <button
-                          key={`${post.id}_${echo.type}`}
-                          onClick={() => handleSendEcho(post, echo.type)}
-                          className="h-8 rounded-lg bg-[#f8f6f2] hover:bg-[#ece7de] text-sm"
-                          title={t(echo.labelKey as any)}
-                        >
-                          {echo.icon}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="mt-3 grid grid-cols-4 gap-1.5">
+                    <div className="p-3.5">
+                      <h4 className="text-base font-black text-[#3f3a34] line-clamp-2">{post.title}</h4>
                       <button
-                        className="h-9 rounded-xl bg-[#f3efe8] text-[#3f3a34] hover:bg-[#e8e2d8] grid place-items-center"
-                        onClick={() => handleOpenGift(post)}
-                        title={t('lounge.action.gift')}
-                      >
-                        <Gift size={16} />
-                      </button>
-                      <button
-                        className="h-9 rounded-xl bg-[#f3efe8] text-[#3f3a34] hover:bg-[#e8e2d8] grid place-items-center"
-                        onClick={() => handleStyleSync(post)}
-                        title={t('lounge.action.copyStyle')}
-                      >
-                        <Wand2 size={16} />
-                      </button>
-                      <button
-                        className="h-9 rounded-xl bg-[#f3efe8] text-[#3f3a34] hover:bg-[#e8e2d8] grid place-items-center"
-                        onClick={() => handleShare(post)}
-                        title={t('lounge.action.share')}
-                      >
-                        <Share2 size={16} />
-                      </button>
-                      <button
-                        className="h-9 rounded-xl bg-[#f3efe8] text-[#3f3a34] hover:bg-[#e8e2d8] grid place-items-center"
+                        className="mt-1 flex items-center gap-2 text-xs text-[#7a736c] hover:text-[#3f3a34]"
                         onClick={() => openCreatorProfile(post.userId)}
-                        title={t('lounge.action.profile')}
                       >
-                        <UserRound size={16} />
+                        <img src={post.userAvatar} className="w-5 h-5 rounded-full" />
+                        <span>@{post.userName}</span>
+                        <span>·</span>
+                        <span>{formatRelativeTime(post.createdAt, locale)}</span>
                       </button>
+
+                      <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-[#5f5851]">
+                        <div className="rounded-xl bg-[#f8f6f2] px-2.5 py-1.5">
+                          {t('lounge.echoes')}: {post.echoesCount || 0}
+                        </div>
+                        <div className="rounded-xl bg-[#f8f6f2] px-2.5 py-1.5">
+                          {t('lounge.gifts')}: {post.giftCount || 0}
+                        </div>
+                      </div>
+
+                      <div className="mt-3">
+                        <MoodResponseBar
+                          breakdown={{
+                            peaceful: Number(post.echoBreakdown?.peaceful || 0),
+                            dreamy: Number(post.echoBreakdown?.dreamy || 0),
+                            warm: Number(post.echoBreakdown?.warm || 0),
+                            blue: Number(post.echoBreakdown?.blue || 0),
+                            healing: Number(post.echoBreakdown?.healing || 0),
+                            awe: Number(post.echoBreakdown?.awe || 0),
+                          }}
+                          total={Number(post.echoesCount || 0)}
+                          activeType={activeMoodByPost[post.id] || null}
+                          onSend={(mood) => handleSendEcho(post, mood)}
+                          disabled={isSubmitting}
+                        />
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-5 gap-1.5">
+                        <button
+                          className="h-9 rounded-xl bg-[#f3efe8] text-[#3f3a34] hover:bg-[#e8e2d8] grid place-items-center"
+                          onClick={() => handleOpenGift(post)}
+                          title={t('lounge.action.gift')}
+                        >
+                          <Gift size={16} />
+                        </button>
+                        <button
+                          className="h-9 rounded-xl bg-[#f3efe8] text-[#3f3a34] hover:bg-[#e8e2d8] grid place-items-center"
+                          onClick={() => handleOpenGiftWall(post)}
+                          title={t('lounge.giftWall.title')}
+                        >
+                          <Eye size={16} />
+                        </button>
+                        <button
+                          className="h-9 rounded-xl bg-[#f3efe8] text-[#3f3a34] hover:bg-[#e8e2d8] grid place-items-center"
+                          onClick={() => handleStyleSync(post)}
+                          title={t('lounge.action.copyStyle')}
+                        >
+                          <Wand2 size={16} />
+                        </button>
+                        <button
+                          className="h-9 rounded-xl bg-[#f3efe8] text-[#3f3a34] hover:bg-[#e8e2d8] grid place-items-center"
+                          onClick={() => handleShare(post)}
+                          title={t('lounge.action.share')}
+                        >
+                          <Share2 size={16} />
+                        </button>
+                        <button
+                          className="h-9 rounded-xl bg-[#f3efe8] text-[#3f3a34] hover:bg-[#e8e2d8] grid place-items-center"
+                          onClick={() => openCreatorProfile(post.userId)}
+                          title={t('lounge.action.profile')}
+                        >
+                          <UserRound size={16} />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </motion.article>
-              ))}
+                  </motion.article>
+                );
+              })}
             </div>
 
             {nextCursor && (
@@ -417,7 +514,7 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
                   className="aspect-square bg-[#f8f6f2] rounded-2xl flex items-center justify-center text-3xl border border-black/5 hover:border-[#a6dcc8]"
                   title={`${s.name} x ${meta.inventory?.[s.id] || 0}`}
                 >
-                  {s.emoji}
+                  <GiftVisual id={s.id} emoji={s.emoji} className="w-11 h-11 object-contain" />
                 </button>
               ))}
             </div>
@@ -427,6 +524,14 @@ export const LoungeView: React.FC<LoungeViewProps> = ({ meta, onUpdateMeta }) =>
           </motion.div>
         )}
       </AnimatePresence>
+
+      <GiftStickerWallSheet
+        open={giftWallOpen}
+        post={giftWallPost}
+        onClose={() => setGiftWallOpen(false)}
+      />
+
+      <GiftTrajectoryLayer bursts={giftBursts} />
 
       <CreatorProfileSheet
         open={profileOpen}

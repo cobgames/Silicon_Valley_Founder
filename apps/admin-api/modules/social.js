@@ -1,4 +1,7 @@
 import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   bumpInventoryVersion,
   bumpWalletVersion,
@@ -11,6 +14,11 @@ import {
 import { STICKERS } from './constants.js';
 import { resolveLocale, resolveUserId, sendBadRequest } from './routeHelpers.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
+const LOUNGE_MANIFEST_PATH = path.join(REPO_ROOT, 'content', 'platform-assets', 'lounge', 'v1', 'manifest.json');
+
 const DEFAULT_AVATARS = [
   'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
   'https://api.dicebear.com/7.x/avataaars/svg?seed=Aria',
@@ -19,6 +27,45 @@ const DEFAULT_AVATARS = [
   'https://api.dicebear.com/7.x/avataaars/svg?seed=Momo',
 ];
 
+let officialCoverCache = {
+  loadedAt: 0,
+  map: {},
+};
+
+function loadOfficialCoverMap() {
+  const nowTs = Date.now();
+  if (nowTs - officialCoverCache.loadedAt < 5_000) {
+    return officialCoverCache.map;
+  }
+
+  try {
+    const raw = fs.readFileSync(LOUNGE_MANIFEST_PATH, 'utf8');
+    const parsed = JSON.parse(raw);
+    const resources = Array.isArray(parsed?.resources) ? parsed.resources : [];
+    const map = {};
+    resources.forEach((resource) => {
+      const resourceId = String(resource?.resourceId || '');
+      if (!resourceId.startsWith('official_cover_')) return;
+      const storyId = resourceId.replace('official_cover_', '');
+      const pathValue = String(resource?.currentAssetPath || resource?.fallbackAssetPath || '').trim();
+      if (!storyId || !pathValue) return;
+      map[storyId] = pathValue;
+    });
+    officialCoverCache = { loadedAt: nowTs, map };
+    return map;
+  } catch {
+    officialCoverCache = { loadedAt: nowTs, map: {} };
+    return officialCoverCache.map;
+  }
+}
+
+function resolveOfficialCoverPath(storyId, fallback) {
+  const coverMap = loadOfficialCoverMap();
+  const fromManifest = String(coverMap?.[storyId] || '').trim();
+  if (fromManifest) return fromManifest;
+  return fallback || '/Assets/life-theater/life-theater-bg-midlife-placeholder.png';
+}
+
 const OFFICIAL_STORIES = [
   {
     id: 'renjian-shuangcheng',
@@ -26,7 +73,7 @@ const OFFICIAL_STORIES = [
       'zh-CN': '人间双程',
       'en-US': 'When We Grow Old',
     },
-    coverImage: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
+    coverImage: '/Assets/platform/lounge/official/renjian-shuangcheng.png',
     author: { name: 'Official Studio', avatar: DEFAULT_AVATARS[0] },
     stats: { heat: 68000, likes: 3200 },
     tags: ['PGC', 'Romance', 'Era'],
@@ -37,7 +84,7 @@ const OFFICIAL_STORIES = [
       'zh-CN': '中年再启',
       'en-US': 'Midlife Reboot',
     },
-    coverImage: '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
+    coverImage: '/Assets/platform/lounge/official/midlife-reboot.png',
     author: { name: 'Official Studio', avatar: DEFAULT_AVATARS[1] },
     stats: { heat: 42000, likes: 1200 },
     tags: ['PGC', 'Growth'],
@@ -48,7 +95,7 @@ const OFFICIAL_STORIES = [
       'zh-CN': '硅谷创业者',
       'en-US': 'Silicon Valley Founder',
     },
-    coverImage: '/Assets/life-theater/life-theater-bg-sv-placeholder.png',
+    coverImage: '/Assets/platform/lounge/official/sv-founder.png',
     author: { name: 'Official Studio', avatar: DEFAULT_AVATARS[2] },
     stats: { heat: 27000, likes: 980 },
     tags: ['PGC', 'Startup'],
@@ -59,7 +106,7 @@ const OFFICIAL_STORIES = [
       'zh-CN': '诸国权谋',
       'en-US': 'Warring Realms',
     },
-    coverImage: '/Assets/life-theater/life-theater-bg-warring-placeholder.png',
+    coverImage: '/Assets/platform/lounge/official/warring-realms.png',
     author: { name: 'Official Studio', avatar: DEFAULT_AVATARS[3] },
     stats: { heat: 25000, likes: 1800 },
     tags: ['PGC', 'Strategy'],
@@ -77,6 +124,14 @@ const ECHO_TYPES = {
 };
 
 const ECHO_KEYS = Object.keys(ECHO_TYPES);
+const ECHO_SIGNAL_WEIGHTS = {
+  peaceful: 0.85,
+  dreamy: 0.92,
+  warm: 0.95,
+  blue: 0.72,
+  healing: 1.0,
+  awe: 0.8,
+};
 const HIGH_RISK_TERMS = ['violence', 'terror', 'extremism', 'porn', 'nsfw', '暴力', '恐怖', '涉黄', '极端'];
 const XP_EVENT = {
   publish: 80,
@@ -113,12 +168,18 @@ function mapOfficialStoriesForLocale(locale) {
     return {
       ...story,
       title: localizedTitle,
+      coverImage: resolveOfficialCoverPath(story.id, story.coverImage),
     };
   });
 }
 
 function getOfficialStoryById(storyId) {
-  return OFFICIAL_STORIES.find((story) => story.id === storyId) || null;
+  const story = OFFICIAL_STORIES.find((item) => item.id === storyId);
+  if (!story) return null;
+  return {
+    ...story,
+    coverImage: resolveOfficialCoverPath(story.id, story.coverImage),
+  };
 }
 
 function officialPostId(storyId) {
@@ -170,6 +231,77 @@ function emptyEchoBreakdown() {
     blue: 0,
     healing: 0,
     awe: 0,
+  };
+}
+
+function normalizeEchoBreakdown(input) {
+  return {
+    ...emptyEchoBreakdown(),
+    ...(input && typeof input === 'object' ? input : {}),
+  };
+}
+
+function weightedEchoScore(echoBreakdown) {
+  const breakdown = normalizeEchoBreakdown(echoBreakdown);
+  let weightedCount = 0;
+  for (const key of ECHO_KEYS) {
+    weightedCount += Number(breakdown[key] || 0) * Number(ECHO_SIGNAL_WEIGHTS[key] || 1);
+  }
+  return Math.min(1, weightedCount / 24);
+}
+
+function buildMoodTop(echoBreakdown) {
+  const breakdown = normalizeEchoBreakdown(echoBreakdown);
+  const total = ECHO_KEYS.reduce((sum, key) => sum + Number(breakdown[key] || 0), 0);
+  if (total <= 0) return [];
+  return ECHO_KEYS
+    .map((key) => ({
+      type: key,
+      count: Number(breakdown[key] || 0),
+      ratio: Number((Number(breakdown[key] || 0) / total).toFixed(4)),
+    }))
+    .filter((row) => row.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 3);
+}
+
+function buildGiftPreview(placedStickers) {
+  const list = Array.isArray(placedStickers) ? placedStickers : [];
+  if (list.length === 0) {
+    return {
+      items: [],
+      overflow: 0,
+      total: 0,
+    };
+  }
+
+  const recencyMap = new Map();
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    const item = list[i];
+    const key = `${String(item.id || '')}:${String(item.emoji || '')}`;
+    if (!recencyMap.has(key)) {
+      recencyMap.set(key, {
+        id: String(item.id || key),
+        emoji: String(item.emoji || '🎁'),
+        count: 0,
+        size: Number(item.size || 44),
+        rotation: Number(item.rotation || 0),
+        zIndex: Number(item.zIndex || 1),
+      });
+    }
+    const row = recencyMap.get(key);
+    row.count += 1;
+  }
+  const items = Array.from(recencyMap.values()).slice(0, 3).map((item, idx) => ({
+    ...item,
+    rotation: Number.isFinite(item.rotation) ? item.rotation : (idx === 0 ? -8 : idx === 1 ? 6 : 0),
+    zIndex: Number.isFinite(item.zIndex) ? item.zIndex : 10 + idx,
+    size: Number.isFinite(item.size) ? item.size : 44,
+  }));
+  return {
+    items,
+    overflow: Math.max(0, list.length - items.length),
+    total: list.length,
   };
 }
 
@@ -418,7 +550,8 @@ function ensureOfficialShowcasePosts(db) {
   officialUser.avatar = DEFAULT_AVATARS[0];
 
   for (let index = 0; index < OFFICIAL_STORIES.length; index += 1) {
-    const story = OFFICIAL_STORIES[index];
+    const seedStory = OFFICIAL_STORIES[index];
+    const story = getOfficialStoryById(seedStory.id) || seedStory;
     const postId = officialPostId(story.id);
     const existing = db.posts[postId] && typeof db.posts[postId] === 'object' ? db.posts[postId] : null;
     const seededEchoes = Math.max(6, Math.min(30, Math.round(Number(story.stats?.heat || 0) / 3000)));
@@ -529,7 +662,11 @@ function calcAffinity(db, viewerId, authorId, postId) {
   if (!viewerId || viewerId === 'guest_user') return 0;
   let score = 0;
   if (isFollowing(db, viewerId, authorId)) score += 0.6;
-  if ((db.interactions?.echoes || {})[`${viewerId}:${postId}:peaceful`]) score += 0.15;
+  for (const type of ECHO_KEYS) {
+    if ((db.interactions?.echoes || {})[`${viewerId}:${postId}:${type}`]) {
+      score += 0.05;
+    }
+  }
   if ((db.interactions?.gifts || {})) {
     for (const row of Object.values(db.interactions.gifts)) {
       if (row.senderId === viewerId && row.postId === postId) {
@@ -548,12 +685,12 @@ function freshnessScore(createdAt, k = 1.2) {
 
 function calcForYouScore(db, post, viewerId, viewerStyleTags, recoConfig) {
   const weights = recoConfig.forYouWeights || DEFAULT_RECO_CONFIG.forYouWeights;
-  const echoScore = Math.min(1, Number(post.echoesCount || 0) / 30);
+  const moodScore = weightedEchoScore(post.echoBreakdown);
   const giftScore = Math.min(1, Number(post.giftCount || 0) / 12);
   const affinity = calcAffinity(db, viewerId, post.userId, post.id);
   const fresh = freshnessScore(post.createdAt, recoConfig.freshnessDecayK);
   const style = calcStyleMatch(post, viewerStyleTags);
-  const score = (Number(weights.echo || 0.35) * echoScore)
+  const score = (Number(weights.echo || 0.35) * moodScore)
     + (Number(weights.gift || 0.25) * giftScore)
     + (Number(weights.affinity || 0.15) * affinity)
     + (Number(weights.freshness || 0.15) * fresh)
@@ -562,6 +699,7 @@ function calcForYouScore(db, post, viewerId, viewerStyleTags, recoConfig) {
     score,
     affinity,
     style,
+    moodScore,
   };
 }
 
@@ -617,6 +755,8 @@ function mapPostForClient(post, ctx = {}) {
   const followed = db && viewerId && viewerId !== 'guest_user' ? isFollowing(db, viewerId, post.userId) : false;
   const blocked = db && viewerId && viewerId !== 'guest_user' ? isBlockedEither(db, viewerId, post.userId) : false;
 
+  const echoBreakdown = normalizeEchoBreakdown(post.echoBreakdown);
+  const placedStickers = Array.isArray(post.placedStickers) ? post.placedStickers : [];
   return {
     id: post.id,
     userId: post.userId,
@@ -626,13 +766,12 @@ function mapPostForClient(post, ctx = {}) {
     title: resolvePostTitle(post, locale),
     generationData: post.generationData || {},
     tags: Array.isArray(post.tags) ? post.tags : [],
-    placedStickers: Array.isArray(post.placedStickers) ? post.placedStickers : [],
+    placedStickers,
     echoesCount: Number(post.echoesCount || 0),
-    echoBreakdown: {
-      ...emptyEchoBreakdown(),
-      ...(post.echoBreakdown || {}),
-    },
+    echoBreakdown,
+    moodTop: buildMoodTop(echoBreakdown),
     giftCount: Number(post.giftCount || 0),
+    giftPreview: buildGiftPreview(placedStickers),
     likesCount: Number(post.likesCount || 0),
     createdAt: Number(post.createdAt || 0),
     updatedAt: Number(post.updatedAt || 0),
@@ -643,6 +782,35 @@ function mapPostForClient(post, ctx = {}) {
     isBlockedAuthor: Boolean(blocked),
     releaseId: post.releaseId || null,
     artifactId: post.artifactId || null,
+  };
+}
+
+function buildMoodPortraitFromPosts(posts) {
+  const nowTs = now();
+  const last7Cutoff = nowTs - 7 * 24 * 3600_000;
+  const last30Cutoff = nowTs - 30 * 24 * 3600_000;
+  const total7 = emptyEchoBreakdown();
+  const total30 = emptyEchoBreakdown();
+
+  for (const post of posts) {
+    const breakdown = normalizeEchoBreakdown(post?.echoBreakdown);
+    const createdAt = Number(post?.createdAt || 0);
+    for (const key of ECHO_KEYS) {
+      if (createdAt >= last30Cutoff) {
+        total30[key] += Number(breakdown[key] || 0);
+      }
+      if (createdAt >= last7Cutoff) {
+        total7[key] += Number(breakdown[key] || 0);
+      }
+    }
+  }
+
+  const top = (input) => buildMoodTop(input).slice(0, 3);
+  return {
+    last7: total7,
+    last30: total30,
+    top7: top(total7),
+    top30: top(total30),
   };
 }
 
@@ -952,13 +1120,13 @@ export function registerSocialRoutes(app, ctx) {
     }
   });
 
-  router.post('/social/echo', async (req, res) => {
+  const handleMoodInteraction = async (req, res) => {
     try {
       const userId = resolveUserId(req, ctx.sanitizeSegment);
       const locale = resolveLocale(req);
       ensureAuthenticated(userId);
       const postId = ctx.sanitizeSegment(req.body?.postId);
-      const echoType = normalizeEchoType(req.body?.echoType);
+      const echoType = normalizeEchoType(req.body?.echoType || req.body?.moodType);
       if (!postId) throw new Error('postId is required');
 
       const payload = await ctx.repository.write((db) => {
@@ -1027,7 +1195,10 @@ export function registerSocialRoutes(app, ctx) {
     } catch (error) {
       sendBadRequest(res, error);
     }
-  });
+  };
+
+  router.post('/social/echo', handleMoodInteraction);
+  router.post('/social/mood', handleMoodInteraction);
 
   router.post('/social/gift', async (req, res) => {
     try {
@@ -1077,12 +1248,19 @@ export function registerSocialRoutes(app, ctx) {
         const emoji = STICKERS[stickerId]?.emoji || '✨';
         const placed = {
           id: makeId('gift'),
+          stickerId,
           emoji,
           x: 30 + Math.floor(Math.random() * 40),
           y: 30 + Math.floor(Math.random() * 40),
+          size: 42 + Math.floor(Math.random() * 14),
+          rotation: -12 + Math.floor(Math.random() * 24),
+          zIndex: 10 + Math.floor(Math.random() * 6),
         };
         post.placedStickers = Array.isArray(post.placedStickers) ? post.placedStickers : [];
         post.placedStickers.push(placed);
+        if (post.placedStickers.length > 60) {
+          post.placedStickers = post.placedStickers.slice(post.placedStickers.length - 60);
+        }
         post.giftCount = Number(post.giftCount || 0) + 1;
         post.updatedAt = now();
 
@@ -1384,6 +1562,7 @@ export function registerSocialRoutes(app, ctx) {
         const publicPosts = posts.filter((post) => post.visibility === 'public' && post.reviewState !== 'rejected');
         const totalEchoes = publicPosts.reduce((sum, post) => sum + Number(post.echoesCount || 0), 0);
         const totalGifts = publicPosts.reduce((sum, post) => sum + Number(post.giftCount || 0), 0);
+        const moodPortrait = buildMoodPortraitFromPosts(publicPosts);
         const xp = getUserXp(db, targetUserId);
         const level = getLevelFromXp(xp);
 
@@ -1402,6 +1581,7 @@ export function registerSocialRoutes(app, ctx) {
             xp,
             level: level.id,
             badges: getUserBadges(db, targetUserId),
+            moodPortrait,
             isFollowing: viewerId !== 'guest_user' ? isFollowing(db, viewerId, targetUserId) : false,
             isBlocked: viewerId !== 'guest_user' ? isBlockedBy(db, viewerId, targetUserId) : false,
             locale,

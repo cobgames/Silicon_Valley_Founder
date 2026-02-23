@@ -60,7 +60,11 @@ export const AssetListItem: React.FC<Props> = ({ item, isActive, onClick }) => {
   const label = getAssetLabel(item);
   const category = getAssetCategory(item);
   const projectId = useAdminStore((s) => s.selectedProjectId);
-  const status = useSlotStatus(projectId, id, item.type);
+  const slotProjectId = item.type === 'platform_resource'
+    ? `platform-${item.data.group || 'lounge'}`
+    : projectId;
+  const slotAssetType = item.type === 'platform_resource' ? 'card' : item.type;
+  const status = useSlotStatus(slotProjectId, id, slotAssetType);
 
   return (
     <div className={`admin-list-item${isActive ? ' active' : ''}`} onClick={onClick}>
@@ -92,6 +96,9 @@ export const AssetListItem: React.FC<Props> = ({ item, isActive, onClick }) => {
         )}
         {item.type === 'stat' && (
           <span className="admin-badge yellow">{item.data.icon || '🧩'} {item.data.key}</span>
+        )}
+        {item.type === 'platform_resource' && (
+          <span className="admin-badge purple">{item.data.categoryId} · {item.data.status}</span>
         )}
       </div>
     </div>

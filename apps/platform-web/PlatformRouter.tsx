@@ -37,6 +37,16 @@ export const PlatformRouter: React.FC = () => {
   ));
   const { user } = useUserStore();
 
+  const openLifeTheater = useCallback(() => {
+    const current = new URL(window.location.href);
+    const next = new URL('/life-theater', current.origin);
+    const lang = current.searchParams.get('lang');
+    if (lang) {
+      next.searchParams.set('lang', lang);
+    }
+    window.location.assign(`${next.pathname}${next.search}`);
+  }, []);
+
   const handleProjectExit = () => {
     setActiveProjectId(null);
   };
@@ -81,7 +91,12 @@ export const PlatformRouter: React.FC = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const current = new URL(window.location.href);
-    if (current.searchParams.get('app') !== 'platform') return;
+    const appParam = current.searchParams.get('app');
+    if (appParam && appParam !== 'platform') return;
+    if (current.pathname === '/life-theater' || current.pathname.startsWith('/life-theater/')) return;
+    if (current.pathname === '/admin' || current.pathname.startsWith('/admin/')) return;
+
+    current.searchParams.delete('app');
     current.searchParams.set('tab', activeTab);
     const next = `${current.pathname}?${current.searchParams.toString()}${current.hash}`;
     window.history.replaceState(null, '', next);
@@ -101,6 +116,9 @@ export const PlatformRouter: React.FC = () => {
               </div>
             </div>
             <div className="platform-header-actions">
+              <button className="platform-entry-button" onClick={openLifeTheater}>
+                {t('platform.header.lifeTheaterEntry')}
+              </button>
               <LanguageSwitcher showLabel={false} compact />
               <UserInfo />
             </div>

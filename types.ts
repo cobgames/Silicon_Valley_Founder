@@ -77,9 +77,34 @@ export interface GachaPack {
 
 export interface PlacedSticker {
   id: string;
+  stickerId?: string;
   emoji: string;
   x: number;
   y: number;
+  size?: number;
+  rotation?: number;
+  zIndex?: number;
+}
+
+export interface MoodTopItem {
+  type: 'peaceful' | 'dreamy' | 'warm' | 'blue' | 'healing' | 'awe';
+  count: number;
+  ratio: number;
+}
+
+export interface GiftPreviewItem {
+  id: string;
+  emoji: string;
+  count: number;
+  size?: number;
+  rotation?: number;
+  zIndex?: number;
+}
+
+export interface GiftPreview {
+  items: GiftPreviewItem[];
+  overflow: number;
+  total: number;
 }
 
 export interface LoungePost {
@@ -106,7 +131,9 @@ export interface LoungePost {
     healing: number;
     awe: number;
   };
+  moodTop?: MoodTopItem[];
   giftCount?: number;
+  giftPreview?: GiftPreview;
   likesCount?: number;
   createdAt?: number;
   updatedAt?: number;

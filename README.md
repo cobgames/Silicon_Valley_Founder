@@ -33,9 +33,22 @@ npm run dev:cn
 npm run dev:global
 npm run typecheck
 npm run docs:validate
+npm run assets:migrate
+npm run assets:validate
 npm run build:cn
 npm run build:global
 ```
+
+## 系统资源项目（System Assets）
+
+- 规范文档（SoT）：[`docs/engineering/system-assets-spec.md`](docs/engineering/system-assets-spec.md)
+- 资源清单路径：
+  - `content/platform-assets/lounge/v1/manifest.json`
+  - `content/platform-assets/life-theater/v1/manifest.json`
+  - `content/platform-assets/platform-shell/v1/manifest.json`
+- 迁移与校验：
+  - `npm run assets:migrate`
+  - `npm run assets:validate`
 
 ## CN 认证联调开关
 

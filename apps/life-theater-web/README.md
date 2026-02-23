@@ -10,6 +10,7 @@
 
 - `apps/life-theater-web` 门面与导流入口
 - 活动位、主题卡、设置区与登录引导
+- 次入口路径：`/life-theater`
 
 ## SoT 指向
 

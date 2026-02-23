@@ -28,6 +28,7 @@ interface ImageRuntimeOptions {
   projectId?: string;
   provider?: ImageProviderType;
   model?: string;
+  timeout?: number;
   negativePrompt?: string;
   aspectRatio?: string;
   numberOfImages?: number;
@@ -110,13 +111,18 @@ function getImageProvider(options?: ImageRuntimeOptions) {
     getImageProviderConfig(provider, options?.projectId),
     options?.model
   );
+  const timeoutInput = Number(options?.timeout ?? providerCfg.timeout ?? 0);
+  const resolvedTimeout =
+    Number.isFinite(timeoutInput) && timeoutInput > 0
+      ? Math.max(timeoutInput, 180000)
+      : 180000;
 
   switch (provider) {
     case 'gemini':
       return new GeminiImageProvider({
         model: 'gemini-3-pro-image-preview',
-        timeout: 60000,
         ...providerCfg,
+        timeout: resolvedTimeout,
       });
     case 'stable-diffusion':
       return new StableDiffusionProvider(providerCfg);
@@ -127,8 +133,8 @@ function getImageProvider(options?: ImageRuntimeOptions) {
     default:
       return new GeminiImageProvider({
         model: 'gemini-3-pro-image-preview',
-        timeout: 60000,
         ...providerCfg,
+        timeout: resolvedTimeout,
       });
   }
 }

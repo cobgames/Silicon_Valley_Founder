@@ -1,0 +1,2439 @@
+{
+  "version": "1.0.0",
+  "group": "lounge",
+  "updatedAt": 1771850393511,
+  "resources": [
+    {
+      "resourceId": "lounge_empty_following",
+      "group": "lounge",
+      "categoryId": "empty_state",
+      "slot": "lounge_state",
+      "displayName": {
+        "zh-CN": "为空态：关注",
+        "en-US": "Empty State: Following"
+      },
+      "localeText": {
+        "zh-CN": "为空态：关注",
+        "en-US": "Empty State: Following"
+      },
+      "usage": {
+        "surface": "platform_surface",
+        "component": "views/LoungeView.tsx",
+        "description": "lounge_empty_following used on platform_surface"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "webp",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Editorial illustration for lounge Following empty state: two armchairs facing each other with dotted connection line and gentle plants, calm social atmosphere, no text, no watermark, 16:9.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Editorial illustration for lounge Following empty state: two armchairs facing each other with dotted connection line and gentle plants, calm social atmosphere, no text, no watermark, 16:9.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/lounge_empty_following/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "lounge_empty_for_you",
+      "group": "lounge",
+      "categoryId": "empty_state",
+      "slot": "lounge_state",
+      "displayName": {
+        "zh-CN": "为空态：为你",
+        "en-US": "Empty State: For You"
+      },
+      "localeText": {
+        "zh-CN": "为空态：为你",
+        "en-US": "Empty State: For You"
+      },
+      "usage": {
+        "surface": "platform_surface",
+        "component": "views/LoungeView.tsx",
+        "description": "lounge_empty_for_you used on platform_surface"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "webp",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Editorial illustration for lounge For You empty state: cozy sofa corner, floating recommendation cards silhouette, warm daylight, clean modern social app style, no text, no watermark, 16:9.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Editorial illustration for lounge For You empty state: cozy sofa corner, floating recommendation cards silhouette, warm daylight, clean modern social app style, no text, no watermark, 16:9.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/lounge_empty_for_you/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688171322,
+      "changeNote": "",
+      "updatedAt": 1771688171322
+    },
+    {
+      "resourceId": "lounge_empty_latest",
+      "group": "lounge",
+      "categoryId": "empty_state",
+      "slot": "lounge_state",
+      "displayName": {
+        "zh-CN": "为空态：最新",
+        "en-US": "Empty State: Latest"
+      },
+      "localeText": {
+        "zh-CN": "为空态：最新",
+        "en-US": "Empty State: Latest"
+      },
+      "usage": {
+        "surface": "platform_surface",
+        "component": "views/LoungeView.tsx",
+        "description": "lounge_empty_latest used on platform_surface"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "webp",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Editorial illustration for lounge Latest empty state: fresh timeline cards sliding in with clock accent, bright and dynamic but clean composition, no text, no watermark, 16:9.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Editorial illustration for lounge Latest empty state: fresh timeline cards sliding in with clock accent, bright and dynamic but clean composition, no text, no watermark, 16:9.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/lounge_empty_latest/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688168400,
+      "changeNote": "",
+      "updatedAt": 1771688168400
+    },
+    {
+      "resourceId": "gift_land_fx",
+      "group": "lounge",
+      "categoryId": "gift_fx",
+      "slot": "gift_system",
+      "displayName": {
+        "zh-CN": "落点特效",
+        "en-US": "Landing Effect"
+      },
+      "localeText": {
+        "zh-CN": "落点特效",
+        "en-US": "Landing Effect"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_land_fx used on lounge_card",
+        "zIndexHint": 20
+      },
+      "spec": {
+        "width": 512,
+        "height": 512,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 430080,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "FX sprite for gift landing moment, soft circular burst with tiny stars and confetti, warm gold and mint accents, solid chroma background #00D1FF, no text, no watermark, overlay friendly. Use flat pure chroma background #00D1FF, no gradient, no checkerboard. Keep all particles separated and high contrast for automatic background cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "FX sprite for gift landing moment, soft circular burst with tiny stars and confetti, warm gold and mint accents, solid chroma background #00D1FF, no text, no watermark, overlay friendly. Use flat pure chroma background #00D1FF, no gradient, no checkerboard. Keep all particles separated and high contrast for automatic background cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/gift_land_fx/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "gift_launch_fx",
+      "group": "lounge",
+      "categoryId": "gift_fx",
+      "slot": "gift_system",
+      "displayName": {
+        "zh-CN": "发射特效",
+        "en-US": "Launch Effect"
+      },
+      "localeText": {
+        "zh-CN": "发射特效",
+        "en-US": "Launch Effect"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_launch_fx used on lounge_card",
+        "zIndexHint": 20
+      },
+      "spec": {
+        "width": 512,
+        "height": 512,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 430080,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "FX sprite for gift launch trajectory, curved comet-like particle streak, mint and cyan glow, solid chroma background #00D1FF, high contrast, no text, no watermark, optimized for overlay animation. Use flat pure chroma background #00D1FF, no gradient, no checkerboard. Keep all particles separated and high contrast for automatic background cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "FX sprite for gift launch trajectory, curved comet-like particle streak, mint and cyan glow, solid chroma background #00D1FF, high contrast, no text, no watermark, optimized for overlay animation. Use flat pure chroma background #00D1FF, no gradient, no checkerboard. Keep all particles separated and high contrast for automatic background cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/gift_launch_fx/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "gift_sticker_visual_01",
+      "group": "lounge",
+      "categoryId": "gift_sticker",
+      "slot": "gift_sticker",
+      "displayName": {
+        "zh-CN": "治愈抱抱",
+        "en-US": "Cozy Hug"
+      },
+      "localeText": {
+        "zh-CN": "治愈抱抱",
+        "en-US": "Cozy Hug"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_sticker_visual_01 used on lounge_card"
+      },
+      "spec": {
+        "width": 256,
+        "height": 256,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 286720,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 8,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Gift sticker, adorable plush bear giving a warm hug gesture, pastel caramel and cream tones, thick white stroke border, high readability, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Gift sticker, adorable plush bear giving a warm hug gesture, pastel caramel and cream tones, thick white stroke border, high readability, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/final/gift_sticker_visual_01/image_final_v4.1.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771689499972,
+      "changeNote": "",
+      "updatedAt": 1771689499972
+    },
+    {
+      "resourceId": "gift_sticker_visual_02",
+      "group": "lounge",
+      "categoryId": "gift_sticker",
+      "slot": "gift_sticker",
+      "displayName": {
+        "zh-CN": "好运四叶草",
+        "en-US": "Lucky Clover"
+      },
+      "localeText": {
+        "zh-CN": "好运四叶草",
+        "en-US": "Lucky Clover"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_sticker_visual_02 used on lounge_card"
+      },
+      "spec": {
+        "width": 256,
+        "height": 256,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 286720,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 8,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Gift sticker, bright four-leaf clover with tiny sparkle dots, fresh green palette, thick white stroke border, clean vector-like cartoon style, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Gift sticker, bright four-leaf clover with tiny sparkle dots, fresh green palette, thick white stroke border, clean vector-like cartoon style, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/final/gift_sticker_visual_02/image_final_v1.1.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771725373302,
+      "changeNote": "",
+      "updatedAt": 1771725373302
+    },
+    {
+      "resourceId": "gift_sticker_visual_03",
+      "group": "lounge",
+      "categoryId": "gift_sticker",
+      "slot": "gift_sticker",
+      "displayName": {
+        "zh-CN": "闪耀王冠",
+        "en-US": "Shine Crown"
+      },
+      "localeText": {
+        "zh-CN": "闪耀王冠",
+        "en-US": "Shine Crown"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_sticker_visual_03 used on lounge_card"
+      },
+      "spec": {
+        "width": 256,
+        "height": 256,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 286720,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 8,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Gift sticker, golden crown with gem highlights and sparkle accents, high-contrast cartoon style, thick white stroke border, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Gift sticker, golden crown with gem highlights and sparkle accents, high-contrast cartoon style, thick white stroke border, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/gift_sticker_visual_03/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054028,
+      "changeNote": "",
+      "updatedAt": 1771688054028
+    },
+    {
+      "resourceId": "gift_sticker_visual_04",
+      "group": "lounge",
+      "categoryId": "gift_sticker",
+      "slot": "gift_sticker",
+      "displayName": {
+        "zh-CN": "小小烟花",
+        "en-US": "Tiny Fireworks"
+      },
+      "localeText": {
+        "zh-CN": "小小烟花",
+        "en-US": "Tiny Fireworks"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_sticker_visual_04 used on lounge_card"
+      },
+      "spec": {
+        "width": 256,
+        "height": 256,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 286720,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 8,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Gift sticker, celebratory mini fireworks burst with confetti stars, vivid cyan-orange palette, bold contour and white stroke border, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Gift sticker, celebratory mini fireworks burst with confetti stars, vivid cyan-orange palette, bold contour and white stroke border, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/gift_sticker_visual_04/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688191764,
+      "changeNote": "",
+      "updatedAt": 1771688191764
+    },
+    {
+      "resourceId": "gift_sticker_visual_05",
+      "group": "lounge",
+      "categoryId": "gift_sticker",
+      "slot": "gift_sticker",
+      "displayName": {
+        "zh-CN": "胜利奖杯",
+        "en-US": "Victory Trophy"
+      },
+      "localeText": {
+        "zh-CN": "胜利奖杯",
+        "en-US": "Victory Trophy"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_sticker_visual_05 used on lounge_card"
+      },
+      "spec": {
+        "width": 256,
+        "height": 256,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 286720,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 8,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Gift sticker, classic champion trophy with ribbon accents, bright gold and navy palette, thick white stroke border, clear shape for small display, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Gift sticker, classic champion trophy with ribbon accents, bright gold and navy palette, thick white stroke border, clear shape for small display, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/gift_sticker_visual_05/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054028,
+      "changeNote": "",
+      "updatedAt": 1771688054028
+    },
+    {
+      "resourceId": "gift_sticker_visual_06",
+      "group": "lounge",
+      "categoryId": "gift_sticker",
+      "slot": "gift_sticker",
+      "displayName": {
+        "zh-CN": "守护纸鹤",
+        "en-US": "Paper Crane"
+      },
+      "localeText": {
+        "zh-CN": "守护纸鹤",
+        "en-US": "Paper Crane"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_sticker_visual_06 used on lounge_card"
+      },
+      "spec": {
+        "width": 256,
+        "height": 256,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 286720,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 8,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Gift sticker, origami paper crane with gentle glow and tiny hearts, ivory and mint palette, thick white stroke border, clean readable silhouette, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Gift sticker, origami paper crane with gentle glow and tiny hearts, ivory and mint palette, thick white stroke border, clean readable silhouette, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/final/gift_sticker_visual_06/image_final_v1.1.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688781445,
+      "changeNote": "",
+      "updatedAt": 1771688781445
+    },
+    {
+      "resourceId": "gift_sticker_visual_07",
+      "group": "lounge",
+      "categoryId": "gift_sticker",
+      "slot": "gift_sticker",
+      "displayName": {
+        "zh-CN": "热可可杯",
+        "en-US": "Cocoa Mug"
+      },
+      "localeText": {
+        "zh-CN": "热可可杯",
+        "en-US": "Cocoa Mug"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_sticker_visual_07 used on lounge_card"
+      },
+      "spec": {
+        "width": 256,
+        "height": 256,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 286720,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 8,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Gift sticker, hot cocoa mug with marshmallow and steam swirl, warm brown palette, cute cartoon rendering, thick white stroke border, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Gift sticker, hot cocoa mug with marshmallow and steam swirl, warm brown palette, cute cartoon rendering, thick white stroke border, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/gift_sticker_visual_07/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "gift_sticker_visual_08",
+      "group": "lounge",
+      "categoryId": "gift_sticker",
+      "slot": "gift_sticker",
+      "displayName": {
+        "zh-CN": "夜空流星",
+        "en-US": "Shooting Star"
+      },
+      "localeText": {
+        "zh-CN": "夜空流星",
+        "en-US": "Shooting Star"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_sticker_visual_08 used on lounge_card"
+      },
+      "spec": {
+        "width": 256,
+        "height": 256,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 286720,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 8,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Gift sticker, shooting star with curved trail and stardust, deep blue and gold palette, high-contrast contour, thick white stroke border, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Gift sticker, shooting star with curved trail and stardust, deep blue and gold palette, high-contrast contour, thick white stroke border, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/gift_sticker_visual_08/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "gift_sticker_visual_09",
+      "group": "lounge",
+      "categoryId": "gift_sticker",
+      "slot": "gift_sticker",
+      "displayName": {
+        "zh-CN": "向日葵笑脸",
+        "en-US": "Sunny Bloom"
+      },
+      "localeText": {
+        "zh-CN": "向日葵笑脸",
+        "en-US": "Sunny Bloom"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_sticker_visual_09 used on lounge_card"
+      },
+      "spec": {
+        "width": 256,
+        "height": 256,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 286720,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 8,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Gift sticker, smiling sunflower face with bright petals, cheerful yellow and green palette, bold cartoon style, thick white stroke border, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Gift sticker, smiling sunflower face with bright petals, cheerful yellow and green palette, bold cartoon style, thick white stroke border, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/gift_sticker_visual_09/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "gift_sticker_visual_10",
+      "group": "lounge",
+      "categoryId": "gift_sticker",
+      "slot": "gift_sticker",
+      "displayName": {
+        "zh-CN": "彩虹糖果",
+        "en-US": "Rainbow Candy"
+      },
+      "localeText": {
+        "zh-CN": "彩虹糖果",
+        "en-US": "Rainbow Candy"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_sticker_visual_10 used on lounge_card"
+      },
+      "spec": {
+        "width": 256,
+        "height": 256,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 286720,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 8,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Gift sticker, wrapped rainbow candy with glossy highlights, saturated playful palette, thick white stroke border, strong readability, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Gift sticker, wrapped rainbow candy with glossy highlights, saturated playful palette, thick white stroke border, strong readability, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/gift_sticker_visual_10/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "gift_sticker_visual_11",
+      "group": "lounge",
+      "categoryId": "gift_sticker",
+      "slot": "gift_sticker",
+      "displayName": {
+        "zh-CN": "星愿信封",
+        "en-US": "Wish Letter"
+      },
+      "localeText": {
+        "zh-CN": "星愿信封",
+        "en-US": "Wish Letter"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_sticker_visual_11 used on lounge_card"
+      },
+      "spec": {
+        "width": 256,
+        "height": 256,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 286720,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 8,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Gift sticker, opened envelope releasing tiny stars and light particles, cream and blue palette, thick white stroke border, clean cute style, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Gift sticker, opened envelope releasing tiny stars and light particles, cream and blue palette, thick white stroke border, clean cute style, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/gift_sticker_visual_11/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "gift_sticker_visual_12",
+      "group": "lounge",
+      "categoryId": "gift_sticker",
+      "slot": "gift_sticker",
+      "displayName": {
+        "zh-CN": "招财猫爪",
+        "en-US": "Lucky Paw"
+      },
+      "localeText": {
+        "zh-CN": "招财猫爪",
+        "en-US": "Lucky Paw"
+      },
+      "usage": {
+        "surface": "lounge_card",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_sticker_visual_12 used on lounge_card"
+      },
+      "spec": {
+        "width": 256,
+        "height": 256,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 286720,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 8,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Gift sticker, lucky cat paw with little bell charm and sparkles, pink and gold palette, bold contour with white stroke border, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Gift sticker, lucky cat paw with little bell charm and sparkles, pink and gold palette, bold contour with white stroke border, solid chroma background #00D1FF, no text, no watermark, 256x256. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/final/gift_sticker_visual_12/image_final_v1.1.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "gift_tray_bg",
+      "group": "lounge",
+      "categoryId": "lounge_overlay",
+      "slot": "gift_system",
+      "displayName": {
+        "zh-CN": "礼物托盘背景",
+        "en-US": "Gift Tray Background"
+      },
+      "localeText": {
+        "zh-CN": "礼物托盘背景",
+        "en-US": "Gift Tray Background"
+      },
+      "usage": {
+        "surface": "platform_surface",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_tray_bg used on platform_surface"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "png",
+        "fit": "cover",
+        "maxBytes": 573440,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "optional",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": false,
+        "tolerance": 58,
+        "feather": 28,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "UI panel background for gift picker tray, rounded glassmorphism plate with subtle gradient edge and tactile depth, clean center area for stickers, no text, no watermark, 16:9.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "UI panel background for gift picker tray, rounded glassmorphism plate with subtle gradient edge and tactile depth, clean center area for stickers, no text, no watermark, 16:9.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/gift_tray_bg/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771687960901,
+      "changeNote": "",
+      "updatedAt": 1771687960901
+    },
+    {
+      "resourceId": "gift_wall_bg",
+      "group": "lounge",
+      "categoryId": "lounge_overlay",
+      "slot": "gift_system",
+      "displayName": {
+        "zh-CN": "贴纸墙底图",
+        "en-US": "Sticker Wall Background"
+      },
+      "localeText": {
+        "zh-CN": "贴纸墙底图",
+        "en-US": "Sticker Wall Background"
+      },
+      "usage": {
+        "surface": "platform_surface",
+        "component": "views/LoungeView.tsx",
+        "description": "gift_wall_bg used on platform_surface"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "png",
+        "fit": "cover",
+        "maxBytes": 573440,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "optional",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": false,
+        "tolerance": 58,
+        "feather": 28,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "UI background plate for sticker wall detail sheet, soft paper texture mixed with frosted glass panel, warm neutral palette, subtle depth, no characters, no text, no watermark, 16:9.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "UI background plate for sticker wall detail sheet, soft paper texture mixed with frosted glass panel, warm neutral palette, subtle depth, no characters, no text, no watermark, 16:9.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/gift_wall_bg/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "lounge_overlay_card_mask",
+      "group": "lounge",
+      "categoryId": "lounge_overlay",
+      "slot": "lounge_overlay",
+      "displayName": {
+        "zh-CN": "卡片遮罩",
+        "en-US": "Card Mask Overlay"
+      },
+      "localeText": {
+        "zh-CN": "卡片遮罩",
+        "en-US": "Card Mask Overlay"
+      },
+      "usage": {
+        "surface": "platform_surface",
+        "component": "views/LoungeView.tsx",
+        "description": "lounge_overlay_card_mask used on platform_surface"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "png",
+        "fit": "cover",
+        "maxBytes": 573440,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "optional",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": false,
+        "tolerance": 58,
+        "feather": 28,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "UI overlay texture for lounge post card readability, bottom-up dark-to-transparent gradient with subtle film grain, preserve center image detail, no text, no watermark, 16:9.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "UI overlay texture for lounge post card readability, bottom-up dark-to-transparent gradient with subtle film grain, preserve center image detail, no text, no watermark, 16:9.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/lounge_overlay_card_mask/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "lounge_overlay_mood_strip",
+      "group": "lounge",
+      "categoryId": "lounge_overlay",
+      "slot": "lounge_overlay",
+      "displayName": {
+        "zh-CN": "回应区底纹",
+        "en-US": "Mood Strip Texture"
+      },
+      "localeText": {
+        "zh-CN": "回应区底纹",
+        "en-US": "Mood Strip Texture"
+      },
+      "usage": {
+        "surface": "platform_surface",
+        "component": "views/LoungeView.tsx",
+        "description": "lounge_overlay_mood_strip used on platform_surface"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "png",
+        "fit": "cover",
+        "maxBytes": 573440,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "optional",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": false,
+        "tolerance": 58,
+        "feather": 28,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "UI texture strip for mood response area, very subtle soft-noise and micro-dot pattern, warm neutral tone, low-contrast background that highlights colored mood chips, no text, no watermark.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "UI texture strip for mood response area, very subtle soft-noise and micro-dot pattern, warm neutral tone, low-contrast background that highlights colored mood chips, no text, no watermark.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/lounge_overlay_mood_strip/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "lounge_state_blocked",
+      "group": "lounge",
+      "categoryId": "lounge_state",
+      "slot": "lounge_state",
+      "displayName": {
+        "zh-CN": "状态：不可见",
+        "en-US": "State: Blocked"
+      },
+      "localeText": {
+        "zh-CN": "状态：不可见",
+        "en-US": "State: Blocked"
+      },
+      "usage": {
+        "surface": "platform_surface",
+        "component": "views/LoungeView.tsx",
+        "description": "lounge_state_blocked used on platform_surface"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "webp",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "State illustration/icon for blocked visibility: shield barrier with slash path and neutral warning tone, simple high-recognition silhouette, no text, no watermark, transparent or clean solid background.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "State illustration/icon for blocked visibility: shield barrier with slash path and neutral warning tone, simple high-recognition silhouette, no text, no watermark, transparent or clean solid background.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/lounge_state_blocked/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "lounge_state_pending_review",
+      "group": "lounge",
+      "categoryId": "lounge_state",
+      "slot": "lounge_state",
+      "displayName": {
+        "zh-CN": "状态：审核中",
+        "en-US": "State: Under Review"
+      },
+      "localeText": {
+        "zh-CN": "状态：审核中",
+        "en-US": "State: Under Review"
+      },
+      "usage": {
+        "surface": "platform_surface",
+        "component": "views/LoungeView.tsx",
+        "description": "lounge_state_pending_review used on platform_surface"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "webp",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "State illustration/icon for content under review: shield plus magnifier with amber indicator light, clear status metaphor, minimal background, no text, no watermark, transparent or clean solid background.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "State illustration/icon for content under review: shield plus magnifier with amber indicator light, clear status metaphor, minimal background, no text, no watermark, transparent or clean solid background.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/lounge_state_pending_review/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "lounge_state_private",
+      "group": "lounge",
+      "categoryId": "lounge_state",
+      "slot": "lounge_state",
+      "displayName": {
+        "zh-CN": "状态：私密",
+        "en-US": "State: Private"
+      },
+      "localeText": {
+        "zh-CN": "状态：私密",
+        "en-US": "State: Private"
+      },
+      "usage": {
+        "surface": "platform_surface",
+        "component": "views/LoungeView.tsx",
+        "description": "lounge_state_private used on platform_surface"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "webp",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "State illustration/icon for private content: small lock with curtain fold and muted moon tone, safe and calm visual language, no text, no watermark, transparent or clean solid background.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "State illustration/icon for private content: small lock with curtain fold and muted moon tone, safe and calm visual language, no text, no watermark, transparent or clean solid background.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/lounge_state_private/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "mood_icon_awe",
+      "group": "lounge",
+      "categoryId": "mood_icon",
+      "slot": "mood_icon",
+      "displayName": {
+        "zh-CN": "太惊艳",
+        "en-US": "Awe"
+      },
+      "localeText": {
+        "zh-CN": "太惊艳",
+        "en-US": "Awe"
+      },
+      "usage": {
+        "surface": "lounge_mood_bar",
+        "component": "views/LoungeView.tsx",
+        "description": "mood_icon_awe used on lounge_mood_bar"
+      },
+      "spec": {
+        "width": 128,
+        "height": 128,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 122880,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "UI icon, miniature galaxy swirl with star dust ring, deep navy and cyan glow palette, crisp bold contour, centered composition, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "UI icon, miniature galaxy swirl with star dust ring, deep navy and cyan glow palette, crisp bold contour, centered composition, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/mood_icon_awe/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054028,
+      "changeNote": "",
+      "updatedAt": 1771688054028
+    },
+    {
+      "resourceId": "mood_icon_blue",
+      "group": "lounge",
+      "categoryId": "mood_icon",
+      "slot": "mood_icon",
+      "displayName": {
+        "zh-CN": "我共情",
+        "en-US": "Empathy"
+      },
+      "localeText": {
+        "zh-CN": "我共情",
+        "en-US": "Empathy"
+      },
+      "usage": {
+        "surface": "lounge_mood_bar",
+        "component": "views/LoungeView.tsx",
+        "description": "mood_icon_blue used on lounge_mood_bar"
+      },
+      "spec": {
+        "width": 128,
+        "height": 128,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 122880,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "UI icon, soft rain cloud with one teardrop and subtle heart accent, blue-gray palette, strong silhouette, centered, solid chroma background #00D1FF, no text, no watermark, high readability at tiny size, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "UI icon, soft rain cloud with one teardrop and subtle heart accent, blue-gray palette, strong silhouette, centered, solid chroma background #00D1FF, no text, no watermark, high readability at tiny size, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/mood_icon_blue/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054028,
+      "changeNote": "",
+      "updatedAt": 1771688054028
+    },
+    {
+      "resourceId": "mood_icon_dreamy",
+      "group": "lounge",
+      "categoryId": "mood_icon",
+      "slot": "mood_icon",
+      "displayName": {
+        "zh-CN": "有画面",
+        "en-US": "Vivid"
+      },
+      "localeText": {
+        "zh-CN": "有画面",
+        "en-US": "Vivid"
+      },
+      "usage": {
+        "surface": "lounge_mood_bar",
+        "component": "views/LoungeView.tsx",
+        "description": "mood_icon_dreamy used on lounge_mood_bar"
+      },
+      "spec": {
+        "width": 128,
+        "height": 128,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 122880,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "UI icon, sparkling star cluster with motion trail, warm gold and cream palette, clean thick outline, centered composition, high contrast for tiny display, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "UI icon, sparkling star cluster with motion trail, warm gold and cream palette, clean thick outline, centered composition, high contrast for tiny display, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/mood_icon_dreamy/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054027,
+      "changeNote": "",
+      "updatedAt": 1771688054027
+    },
+    {
+      "resourceId": "mood_icon_healing",
+      "group": "lounge",
+      "categoryId": "mood_icon",
+      "slot": "mood_icon",
+      "displayName": {
+        "zh-CN": "被治愈",
+        "en-US": "Healing"
+      },
+      "localeText": {
+        "zh-CN": "被治愈",
+        "en-US": "Healing"
+      },
+      "usage": {
+        "surface": "lounge_mood_bar",
+        "component": "views/LoungeView.tsx",
+        "description": "mood_icon_healing used on lounge_mood_bar"
+      },
+      "spec": {
+        "width": 128,
+        "height": 128,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 122880,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "UI icon, fresh sprout leaf with small light spark, green and mint palette, clear outline, centered composition, solid chroma background #00D1FF, no text, no watermark, tiny-size readability, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "UI icon, fresh sprout leaf with small light spark, green and mint palette, clear outline, centered composition, solid chroma background #00D1FF, no text, no watermark, tiny-size readability, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/mood_icon_healing/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054028,
+      "changeNote": "",
+      "updatedAt": 1771688054028
+    },
+    {
+      "resourceId": "mood_icon_peaceful",
+      "group": "lounge",
+      "categoryId": "mood_icon",
+      "slot": "mood_icon",
+      "displayName": {
+        "zh-CN": "安抚",
+        "en-US": "Comfort"
+      },
+      "localeText": {
+        "zh-CN": "安抚",
+        "en-US": "Comfort"
+      },
+      "usage": {
+        "surface": "lounge_mood_bar",
+        "component": "views/LoungeView.tsx",
+        "description": "mood_icon_peaceful used on lounge_mood_bar"
+      },
+      "spec": {
+        "width": 128,
+        "height": 128,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 122880,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "UI icon, single white dove with gentle wing curve, mint and ivory palette, clean thick outline, centered composition, high contrast for small size, solid chroma background #00D1FF, no text, no watermark, no shadow clutter, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "UI icon, single white dove with gentle wing curve, mint and ivory palette, clean thick outline, centered composition, high contrast for small size, solid chroma background #00D1FF, no text, no watermark, no shadow clutter, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/final/mood_icon_peaceful/image_final_v1.1.png",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771725301036,
+      "changeNote": "",
+      "updatedAt": 1771725301036
+    },
+    {
+      "resourceId": "mood_icon_warm",
+      "group": "lounge",
+      "categoryId": "mood_icon",
+      "slot": "mood_icon",
+      "displayName": {
+        "zh-CN": "很温暖",
+        "en-US": "Warm"
+      },
+      "localeText": {
+        "zh-CN": "很温暖",
+        "en-US": "Warm"
+      },
+      "usage": {
+        "surface": "lounge_mood_bar",
+        "component": "views/LoungeView.tsx",
+        "description": "mood_icon_warm used on lounge_mood_bar"
+      },
+      "spec": {
+        "width": 128,
+        "height": 128,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 122880,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "UI icon, cozy ceramic mug with heart-shaped steam, amber and cocoa palette, bold readable contour, centered, solid chroma background #00D1FF, no text, no watermark, small-size clarity priority, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "UI icon, cozy ceramic mug with heart-shaped steam, amber and cocoa palette, bold readable contour, centered, solid chroma background #00D1FF, no text, no watermark, small-size clarity priority, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/mood_icon_warm/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688144178,
+      "changeNote": "",
+      "updatedAt": 1771688144178
+    },
+    {
+      "resourceId": "mood_icon_awe_active",
+      "group": "lounge",
+      "categoryId": "mood_icon_active",
+      "slot": "mood_icon_active",
+      "displayName": {
+        "zh-CN": "太惊艳（激活）",
+        "en-US": "Awe (Active)"
+      },
+      "localeText": {
+        "zh-CN": "太惊艳（激活）",
+        "en-US": "Awe (Active)"
+      },
+      "usage": {
+        "surface": "lounge_mood_bar",
+        "component": "views/LoungeView.tsx",
+        "description": "mood_icon_awe_active used on lounge_mood_bar"
+      },
+      "spec": {
+        "width": 128,
+        "height": 128,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 122880,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Active-state UI icon, same galaxy swirl symbol, add radiant cosmic halo ring and starburst glow, strong silhouette, centered composition, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Active-state UI icon, same galaxy swirl symbol, add radiant cosmic halo ring and starburst glow, strong silhouette, centered composition, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/mood_icon_awe_active/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054028,
+      "changeNote": "",
+      "updatedAt": 1771688054028
+    },
+    {
+      "resourceId": "mood_icon_blue_active",
+      "group": "lounge",
+      "categoryId": "mood_icon_active",
+      "slot": "mood_icon_active",
+      "displayName": {
+        "zh-CN": "我共情（激活）",
+        "en-US": "Empathy (Active)"
+      },
+      "localeText": {
+        "zh-CN": "我共情（激活）",
+        "en-US": "Empathy (Active)"
+      },
+      "usage": {
+        "surface": "lounge_mood_bar",
+        "component": "views/LoungeView.tsx",
+        "description": "mood_icon_blue_active used on lounge_mood_bar"
+      },
+      "spec": {
+        "width": 128,
+        "height": 128,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 122880,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Active-state UI icon, same rain cloud symbol, add cyan-blue aura ring and gentle shimmer, bold readable silhouette, centered composition, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Active-state UI icon, same rain cloud symbol, add cyan-blue aura ring and gentle shimmer, bold readable silhouette, centered composition, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/mood_icon_blue_active/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054028,
+      "changeNote": "",
+      "updatedAt": 1771688054028
+    },
+    {
+      "resourceId": "mood_icon_dreamy_active",
+      "group": "lounge",
+      "categoryId": "mood_icon_active",
+      "slot": "mood_icon_active",
+      "displayName": {
+        "zh-CN": "有画面（激活）",
+        "en-US": "Vivid (Active)"
+      },
+      "localeText": {
+        "zh-CN": "有画面（激活）",
+        "en-US": "Vivid (Active)"
+      },
+      "usage": {
+        "surface": "lounge_mood_bar",
+        "component": "views/LoungeView.tsx",
+        "description": "mood_icon_dreamy_active used on lounge_mood_bar"
+      },
+      "spec": {
+        "width": 128,
+        "height": 128,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 122880,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Active-state UI icon, same sparkle cluster symbol, add radiant gold halo ring and dynamic glint, clear bold contour, centered composition, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Active-state UI icon, same sparkle cluster symbol, add radiant gold halo ring and dynamic glint, clear bold contour, centered composition, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/mood_icon_dreamy_active/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054028,
+      "changeNote": "",
+      "updatedAt": 1771688054028
+    },
+    {
+      "resourceId": "mood_icon_healing_active",
+      "group": "lounge",
+      "categoryId": "mood_icon_active",
+      "slot": "mood_icon_active",
+      "displayName": {
+        "zh-CN": "被治愈（激活）",
+        "en-US": "Healing (Active)"
+      },
+      "localeText": {
+        "zh-CN": "被治愈（激活）",
+        "en-US": "Healing (Active)"
+      },
+      "usage": {
+        "surface": "lounge_mood_bar",
+        "component": "views/LoungeView.tsx",
+        "description": "mood_icon_healing_active used on lounge_mood_bar"
+      },
+      "spec": {
+        "width": 128,
+        "height": 128,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 122880,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Active-state UI icon, same sprout symbol, add fresh green halo ring and light burst accent, crisp outline, centered composition, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Active-state UI icon, same sprout symbol, add fresh green halo ring and light burst accent, crisp outline, centered composition, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/mood_icon_healing_active/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054028,
+      "changeNote": "",
+      "updatedAt": 1771688054028
+    },
+    {
+      "resourceId": "mood_icon_peaceful_active",
+      "group": "lounge",
+      "categoryId": "mood_icon_active",
+      "slot": "mood_icon_active",
+      "displayName": {
+        "zh-CN": "安抚（激活）",
+        "en-US": "Comfort (Active)"
+      },
+      "localeText": {
+        "zh-CN": "安抚（激活）",
+        "en-US": "Comfort (Active)"
+      },
+      "usage": {
+        "surface": "lounge_mood_bar",
+        "component": "views/LoungeView.tsx",
+        "description": "mood_icon_peaceful_active used on lounge_mood_bar"
+      },
+      "spec": {
+        "width": 128,
+        "height": 128,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 122880,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Active-state UI icon, same dove symbol as comfort icon, add luminous mint halo ring and subtle pulse highlight, strong contrast, centered, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Active-state UI icon, same dove symbol as comfort icon, add luminous mint halo ring and subtle pulse highlight, strong contrast, centered, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/mood_icon_peaceful_active/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688158194,
+      "changeNote": "",
+      "updatedAt": 1771688158194
+    },
+    {
+      "resourceId": "mood_icon_warm_active",
+      "group": "lounge",
+      "categoryId": "mood_icon_active",
+      "slot": "mood_icon_active",
+      "displayName": {
+        "zh-CN": "很温暖（激活）",
+        "en-US": "Warm (Active)"
+      },
+      "localeText": {
+        "zh-CN": "很温暖（激活）",
+        "en-US": "Warm (Active)"
+      },
+      "usage": {
+        "surface": "lounge_mood_bar",
+        "component": "views/LoungeView.tsx",
+        "description": "mood_icon_warm_active used on lounge_mood_bar"
+      },
+      "spec": {
+        "width": 128,
+        "height": 128,
+        "aspectRatio": "1:1",
+        "format": "png",
+        "fit": "contain",
+        "maxBytes": 122880,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "required",
+        "chromaKeyColor": "#00D1FF",
+        "removeBg": true,
+        "tolerance": 62,
+        "feather": 34,
+        "autoDetectFromCorners": true
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": true,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Active-state UI icon, same cozy mug symbol, add warm amber halo ring and soft glow pulse, high contrast at small size, centered, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Active-state UI icon, same cozy mug symbol, add warm amber halo ring and soft glow pulse, high contrast at small size, centered, solid chroma background #00D1FF, no text, no watermark, 128x128. Use flat pure chroma background #00D1FF, no gradient, no checkerboard, no fake transparency. Add a thick clean outer contour around the subject for easy automatic cutout.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/mood_icon_warm_active/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054028,
+      "changeNote": "",
+      "updatedAt": 1771688054028
+    },
+    {
+      "resourceId": "official_cover_midlife-reboot",
+      "group": "lounge",
+      "categoryId": "official_cover",
+      "slot": "official_cover",
+      "displayName": {
+        "zh-CN": "中年再启封面",
+        "en-US": "Midlife Reboot Cover"
+      },
+      "localeText": {
+        "zh-CN": "中年再启封面",
+        "en-US": "Midlife Reboot Cover"
+      },
+      "usage": {
+        "surface": "explore_featured",
+        "component": "views/LoungeView.tsx",
+        "description": "official_cover_midlife-reboot used on explore_featured"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "webp",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Official game cover illustration for midlife reinvention: determined adult standing between office and home worlds, city dusk lights, hopeful comeback atmosphere, teal-orange cinematic grade, no title text, no watermark, 16:9.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Official game cover illustration for midlife reinvention: determined adult standing between office and home worlds, city dusk lights, hopeful comeback atmosphere, teal-orange cinematic grade, no title text, no watermark, 16:9.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/official_cover_midlife-reboot/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688164666,
+      "changeNote": "",
+      "updatedAt": 1771688164666
+    },
+    {
+      "resourceId": "official_cover_renjian-shuangcheng",
+      "group": "lounge",
+      "categoryId": "official_cover",
+      "slot": "official_cover",
+      "displayName": {
+        "zh-CN": "人间双程封面",
+        "en-US": "When We Grow Old Cover"
+      },
+      "localeText": {
+        "zh-CN": "人间双程封面",
+        "en-US": "When We Grow Old Cover"
+      },
+      "usage": {
+        "surface": "explore_featured",
+        "component": "views/LoungeView.tsx",
+        "description": "official_cover_renjian-shuangcheng used on explore_featured"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "webp",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Official game cover illustration for romantic life chronicle: couple journey from rural youth to silver-haired old age, train track and sunset horizon, nostalgic cinematic painting, warm sepia to gold gradient, no title text, no watermark, 16:9.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Official game cover illustration for romantic life chronicle: couple journey from rural youth to silver-haired old age, train track and sunset horizon, nostalgic cinematic painting, warm sepia to gold gradient, no title text, no watermark, 16:9.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/official_cover_renjian-shuangcheng/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "official_cover_sv-founder",
+      "group": "lounge",
+      "categoryId": "official_cover",
+      "slot": "official_cover",
+      "displayName": {
+        "zh-CN": "硅谷创业者封面",
+        "en-US": "Silicon Valley Founder Cover"
+      },
+      "localeText": {
+        "zh-CN": "硅谷创业者封面",
+        "en-US": "Silicon Valley Founder Cover"
+      },
+      "usage": {
+        "surface": "explore_featured",
+        "component": "views/LoungeView.tsx",
+        "description": "official_cover_sv-founder used on explore_featured"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "webp",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Official game cover illustration for startup satire drama: stressed founder in server room with comic chaos elements, bold lines and vivid colors, high-energy entrepreneurial mood, no title text, no watermark, 16:9.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Official game cover illustration for startup satire drama: stressed founder in server room with comic chaos elements, bold lines and vivid colors, high-energy entrepreneurial mood, no title text, no watermark, 16:9.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/official_cover_sv-founder/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    },
+    {
+      "resourceId": "official_cover_warring-realms",
+      "group": "lounge",
+      "categoryId": "official_cover",
+      "slot": "official_cover",
+      "displayName": {
+        "zh-CN": "诸国权谋封面",
+        "en-US": "Warring Realms Cover"
+      },
+      "localeText": {
+        "zh-CN": "诸国权谋封面",
+        "en-US": "Warring Realms Cover"
+      },
+      "usage": {
+        "surface": "explore_featured",
+        "component": "views/LoungeView.tsx",
+        "description": "official_cover_warring-realms used on explore_featured"
+      },
+      "spec": {
+        "width": 1200,
+        "height": 675,
+        "aspectRatio": "16:9",
+        "format": "webp",
+        "fit": "cover",
+        "maxBytes": 778240,
+        "retina": [
+          1,
+          2
+        ]
+      },
+      "alpha": {
+        "mode": "forbidden",
+        "removeBg": false,
+        "tolerance": 0,
+        "feather": 0,
+        "autoDetectFromCorners": false
+      },
+      "qa": {
+        "minContrastRatio": 2.6,
+        "outlineRequired": false,
+        "safePaddingPx": 6,
+        "noTextWatermark": true
+      },
+      "generation": {
+        "promptTemplate": "Official game cover illustration for ancient strategy epic: rival banners, war map table, commanders in dramatic lighting, bronze and ink palette, grand tactical atmosphere, no title text, no watermark, 16:9.",
+        "stylePreset": "platform_default"
+      },
+      "finalize": {
+        "presetId": "platform_default"
+      },
+      "promptTemplate": "Official game cover illustration for ancient strategy epic: rival banners, war map table, commanders in dramatic lighting, bronze and ink palette, grand tactical atmosphere, no title text, no watermark, 16:9.",
+      "fallbackAssetPath": "",
+      "currentAssetPath": "/Assets/platform/lounge/originals/official_cover_warring-realms/image/v1.1.jpg",
+      "status": "active",
+      "owner": "content-team",
+      "reviewer": "content-lead",
+      "lastReviewedAt": 1771688054029,
+      "changeNote": "",
+      "updatedAt": 1771688054029
+    }
+  ]
+}
