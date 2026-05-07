@@ -1,10 +1,18 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
+// admin-api/modules/auth/providers/emailPasswordProvider.ts — depth: src/apps/admin-api/modules/auth/providers
+
 import crypto from 'node:crypto';
 import { promisify } from 'node:util';
 import { makeId, now } from '../../dataStore.js';
 import { resolveOrCreateUser } from './identityLinker.js';
+import type { CacheClient } from '../../cache/redisClient.js';
+import type { Repository } from '../../repository/index.js';
+import type { IdentityProfile, ProviderUser } from './types.js';
 
-const scryptAsync = promisify(crypto.scrypt);
+const scryptAsync = promisify(crypto.scrypt) as (
+  password: string,
+  salt: Buffer,
+  keylen: number,
+) => Promise<Buffer>;
 
 const EMAIL_SIGNIN_LIMIT_SEC = Math.max(5, Number(process.env.AUTH_EMAIL_SIGNIN_INTERVAL_SEC || 5));
 const EMAIL_SIGNUP_LIMIT_SEC = Math.max(
@@ -13,7 +21,22 @@ const EMAIL_SIGNUP_LIMIT_SEC = Math.max(
 );
 const PASSWORD_MIN_LENGTH = Math.max(8, Number(process.env.AUTH_EMAIL_PASSWORD_MIN_LENGTH || 8));
 
-function normalizeEmail(input) {
+interface SignupArgs {
+  repository: Repository;
+  cache: CacheClient;
+  email?: unknown;
+  password?: unknown;
+  clientIp?: unknown;
+}
+
+interface SigninArgs {
+  repository: Repository;
+  cache: CacheClient;
+  email?: unknown;
+  password?: unknown;
+}
+
+function normalizeEmail(input: unknown): string {
   const email = String(input || '')
     .trim()
     .toLowerCase();
@@ -24,7 +47,7 @@ function normalizeEmail(input) {
   return email;
 }
 
-function normalizePassword(input) {
+function normalizePassword(input: unknown): string {
   const password = String(input || '');
   if (password.length < PASSWORD_MIN_LENGTH) {
     throw new Error(`password must be at least ${PASSWORD_MIN_LENGTH} characters`);
@@ -32,15 +55,15 @@ function normalizePassword(input) {
   return password;
 }
 
-function hashEmailForId(email) {
+function hashEmailForId(email: string): string {
   return crypto.createHash('sha256').update(email).digest('hex').slice(0, 24);
 }
 
-function cacheSafeEmail(email) {
+function cacheSafeEmail(email: string): string {
   return Buffer.from(String(email || '')).toString('base64url');
 }
 
-function ensureAuthState(db) {
+function ensureAuthState(db: any): void {
   db.auth = db.auth && typeof db.auth === 'object' ? db.auth : {};
   db.auth.auditLogs =
     db.auth.auditLogs && typeof db.auth.auditLogs === 'object' ? db.auth.auditLogs : {};
@@ -49,13 +72,13 @@ function ensureAuthState(db) {
   db.users = db.users && typeof db.users === 'object' ? db.users : {};
 }
 
-async function hashPassword(password, saltHex) {
+async function hashPassword(password: string, saltHex: string): Promise<string> {
   const salt = Buffer.from(saltHex, 'hex');
   const derived = await scryptAsync(password, salt, 64);
   return Buffer.from(derived).toString('hex');
 }
 
-async function assertSignupRate(cache, clientIp) {
+async function assertSignupRate(cache: CacheClient, clientIp: unknown): Promise<void> {
   const ip =
     String(clientIp || 'unknown')
       .trim()
@@ -68,7 +91,7 @@ async function assertSignupRate(cache, clientIp) {
   await cache.set(key, String(now()), EMAIL_SIGNUP_LIMIT_SEC);
 }
 
-async function assertSigninRate(cache, email) {
+async function assertSigninRate(cache: CacheClient, email: string): Promise<void> {
   const key = `auth:email:signin:${cacheSafeEmail(email)}`;
   const existed = await cache.get(key);
   if (existed) {
@@ -77,10 +100,10 @@ async function assertSigninRate(cache, email) {
   await cache.set(key, String(now()), EMAIL_SIGNIN_LIMIT_SEC);
 }
 
-function toUserShape(profile) {
+function toUserShape(profile: IdentityProfile): ProviderUser {
   return {
     id: profile.userId,
-    email: profile.email,
+    email: profile.email || null,
     phone: profile.phone || null,
     displayName: profile.displayName,
     provider: profile.provider || 'email_test',
@@ -90,13 +113,19 @@ function toUserShape(profile) {
   };
 }
 
-export async function signupWithEmailPassword({ repository, cache, email, password, clientIp }) {
+export async function signupWithEmailPassword({
+  repository,
+  cache,
+  email,
+  password,
+  clientIp,
+}: SignupArgs): Promise<ProviderUser> {
   const normalizedEmail = normalizeEmail(email);
   const normalizedPassword = normalizePassword(password);
 
   await assertSignupRate(cache, clientIp);
 
-  const user = await repository.write(async (db) => {
+  const user = await repository.write(async (db: any) => {
     ensureAuthState(db);
     if (db.auth.emailAccounts[normalizedEmail]) {
       throw new Error('email already exists');
@@ -142,13 +171,18 @@ export async function signupWithEmailPassword({ repository, cache, email, passwo
   return user;
 }
 
-export async function signinWithEmailPassword({ repository, cache, email, password }) {
+export async function signinWithEmailPassword({
+  repository,
+  cache,
+  email,
+  password,
+}: SigninArgs): Promise<ProviderUser> {
   const normalizedEmail = normalizeEmail(email);
   const normalizedPassword = normalizePassword(password);
 
   await assertSigninRate(cache, normalizedEmail);
 
-  const user = await repository.write(async (db) => {
+  const user = await repository.write(async (db: any) => {
     ensureAuthState(db);
 
     const account = db.auth.emailAccounts[normalizedEmail];

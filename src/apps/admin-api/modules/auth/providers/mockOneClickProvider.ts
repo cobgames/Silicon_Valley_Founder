@@ -1,9 +1,25 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
+// admin-api/modules/auth/providers/mockOneClickProvider.ts — depth: src/apps/admin-api/modules/auth/providers
+
 import { makeId } from '../../dataStore.js';
+import type { CacheClient } from '../../cache/redisClient.js';
+import type { OneClickChannel, OneClickCredential, OneClickPreauthResult } from './types.js';
 
 const MOCK_TOKEN_TTL_SEC = Math.max(30, Number(process.env.AUTH_CN_ONE_CLICK_MOCK_TTL_SEC || 180));
 
-function normalizePhone(input) {
+interface PreauthArgs {
+  cache: CacheClient;
+  channel: OneClickChannel;
+  traceId: string;
+}
+
+interface VerifyArgs {
+  cache: CacheClient;
+  credentialToken?: unknown;
+  traceId?: unknown;
+  channel?: unknown;
+}
+
+function normalizePhone(input: unknown): string {
   const value = String(input || '')
     .trim()
     .replace(/\s+/g, '');
@@ -14,16 +30,20 @@ function normalizePhone(input) {
   return value;
 }
 
-function pickMockPhone() {
+function pickMockPhone(): string {
   const suffix = `${Math.floor(10000000 + Math.random() * 90000000)}`;
   return `+86139${suffix}`;
 }
 
-function mockCredentialCacheKey(token) {
+function mockCredentialCacheKey(token: string): string {
   return `auth:oneclick:mock:${token}`;
 }
 
-export async function createMockOneClickPreauth({ cache, channel, traceId }) {
+export async function createMockOneClickPreauth({
+  cache,
+  channel,
+  traceId,
+}: PreauthArgs): Promise<OneClickPreauthResult> {
   const credentialToken = `mock_oc_${makeId('token')}`;
   const phone = pickMockPhone();
   const carrier = 'mock';
@@ -54,7 +74,12 @@ export async function createMockOneClickPreauth({ cache, channel, traceId }) {
   };
 }
 
-export async function verifyMockOneClickCredential({ cache, credentialToken, traceId, channel }) {
+export async function verifyMockOneClickCredential({
+  cache,
+  credentialToken,
+  traceId,
+  channel,
+}: VerifyArgs): Promise<OneClickCredential> {
   const token = String(credentialToken || '').trim();
   const normalizedTraceId = String(traceId || '').trim();
   const normalizedChannel = String(channel || 'h5')
@@ -67,7 +92,13 @@ export async function verifyMockOneClickCredential({ cache, credentialToken, tra
     throw new Error('one-click credential expired or invalid');
   }
 
-  let payload = null;
+  let payload: {
+    credentialToken?: string;
+    traceId?: string;
+    channel?: string;
+    phone?: unknown;
+    carrier?: unknown;
+  } | null = null;
   try {
     payload = JSON.parse(String(raw));
   } catch {

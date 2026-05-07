@@ -1,7 +1,21 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
-import { makeId, now } from '../../dataStore.js';
+// admin-api/modules/auth/providers/supabaseProvider.ts — depth: src/apps/admin-api/modules/auth/providers
 
-function decodeJwtPayload(token) {
+import { makeId, now } from '../../dataStore.js';
+import type { Repository } from '../../repository/index.js';
+import type { ProviderUser } from './types.js';
+
+interface ExchangeArgs {
+  repository: Repository;
+  accessToken?: unknown;
+}
+
+interface SupabaseJwtPayload {
+  sub?: string;
+  email?: string;
+  [key: string]: unknown;
+}
+
+function decodeJwtPayload(token: unknown): SupabaseJwtPayload | null {
   const raw = String(token || '').trim();
   const [, payload] = raw.split('.');
   if (!payload) return null;
@@ -9,19 +23,22 @@ function decodeJwtPayload(token) {
     const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
     const pad = normalized.length % 4;
     const body = pad ? `${normalized}${'='.repeat(4 - pad)}` : normalized;
-    return JSON.parse(Buffer.from(body, 'base64').toString('utf8'));
+    return JSON.parse(Buffer.from(body, 'base64').toString('utf8')) as SupabaseJwtPayload;
   } catch {
     return null;
   }
 }
 
-function ensureAuthState(db) {
+function ensureAuthState(db: any): void {
   db.auth = db.auth && typeof db.auth === 'object' ? db.auth : {};
   db.auth.auditLogs =
     db.auth.auditLogs && typeof db.auth.auditLogs === 'object' ? db.auth.auditLogs : {};
 }
 
-export async function exchangeSupabaseIdentity({ repository, accessToken }) {
+export async function exchangeSupabaseIdentity({
+  repository,
+  accessToken,
+}: ExchangeArgs): Promise<ProviderUser> {
   const token = String(accessToken || '').trim();
   if (!token) throw new Error('accessToken is required');
 
@@ -31,7 +48,7 @@ export async function exchangeSupabaseIdentity({ repository, accessToken }) {
   const email = payload.email ? String(payload.email) : null;
   const userId = `global_${sub}`;
 
-  const user = await repository.write((db) => {
+  const user = await repository.write((db: any) => {
     ensureAuthState(db);
     db.users = db.users && typeof db.users === 'object' ? db.users : {};
     const existing = db.users[userId] || {};
@@ -61,7 +78,8 @@ export async function exchangeSupabaseIdentity({ repository, accessToken }) {
 
     return {
       id: userId,
-      email: profile.email || undefined,
+      email: profile.email || null,
+      phone: profile.phone || null,
       displayName: profile.displayName,
       provider: 'supabase',
       region: 'global',

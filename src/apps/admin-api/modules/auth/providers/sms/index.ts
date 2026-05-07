@@ -1,12 +1,31 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
+// admin-api/modules/auth/providers/sms/index.ts — depth: src/apps/admin-api/modules/auth/providers/sms
+
 import { sendSmsCodeByMock, verifySmsCodeByMock } from './mockSmsProvider.js';
 import {
   isAliyunSmsReady,
   sendSmsCodeByAliyun,
   verifySmsCodeByAliyun,
 } from './aliyunSmsProvider.js';
+import type { CacheClient } from '../../../cache/redisClient.js';
+import type { Repository } from '../../../repository/index.js';
+import type { ProviderUser, SmsSendResult } from '../types.js';
 
-function resolveSmsProvider() {
+interface SendArgs {
+  repository: Repository;
+  cache: CacheClient;
+  phone: unknown;
+}
+
+interface VerifyArgs extends SendArgs {
+  code: unknown;
+}
+
+interface SmsHandlers {
+  sendSmsCode: (args: SendArgs) => Promise<SmsSendResult>;
+  verifySmsCode: (args: VerifyArgs) => Promise<ProviderUser>;
+}
+
+function resolveSmsProvider(): 'aliyun' | 'mock' {
   const mode = String(process.env.AUTH_CN_SMS_PROVIDER || 'mock')
     .trim()
     .toLowerCase();
@@ -14,7 +33,7 @@ function resolveSmsProvider() {
   return 'mock';
 }
 
-function allowSmsMock() {
+function allowSmsMock(): boolean {
   const raw = String(process.env.AUTH_CN_SMS_ALLOW_MOCK || '')
     .trim()
     .toLowerCase();
@@ -22,13 +41,13 @@ function allowSmsMock() {
   return raw === 'true';
 }
 
-function selectSmsHandlers() {
+function selectSmsHandlers(): SmsHandlers {
   const provider = resolveSmsProvider();
   if (provider === 'aliyun') {
     if (isAliyunSmsReady()) {
       return {
-        sendSmsCode: sendSmsCodeByAliyun,
-        verifySmsCode: verifySmsCodeByAliyun,
+        sendSmsCode: sendSmsCodeByAliyun as SmsHandlers['sendSmsCode'],
+        verifySmsCode: verifySmsCodeByAliyun as SmsHandlers['verifySmsCode'],
       };
     }
     if (!allowSmsMock()) {
@@ -41,12 +60,12 @@ function selectSmsHandlers() {
   };
 }
 
-export async function sendSmsCode(params) {
+export async function sendSmsCode(params: SendArgs): Promise<SmsSendResult> {
   const handlers = selectSmsHandlers();
   return handlers.sendSmsCode(params);
 }
 
-export async function verifySmsCode(params) {
+export async function verifySmsCode(params: VerifyArgs): Promise<ProviderUser> {
   const handlers = selectSmsHandlers();
   return handlers.verifySmsCode(params);
 }

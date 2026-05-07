@@ -1,15 +1,19 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
+// admin-api/modules/auth/providers/identityLinker.ts — depth: src/apps/admin-api/modules/auth/providers
+
 import crypto from 'node:crypto';
 import { now } from '../../dataStore.js';
+import type { IdentityProfile, ResolveOrCreateOptions, ResolvedIdentity } from './types.js';
 
-function normalizeRegion(input) {
+type Region = 'cn' | 'global';
+
+function normalizeRegion(input: unknown): Region {
   const value = String(input || 'cn')
     .trim()
     .toLowerCase();
   return value === 'global' ? 'global' : 'cn';
 }
 
-function normalizeProvider(input) {
+function normalizeProvider(input: unknown): string {
   const value = String(input || '')
     .trim()
     .toLowerCase();
@@ -17,13 +21,13 @@ function normalizeProvider(input) {
   return value;
 }
 
-function normalizeProviderUserId(input) {
+function normalizeProviderUserId(input: unknown): string {
   const value = String(input || '').trim();
   if (!value) throw new Error('providerUserId is required');
   return value;
 }
 
-function normalizePhone(input) {
+function normalizePhone(input: unknown): string {
   const value = String(input || '')
     .trim()
     .replace(/\s+/g, '');
@@ -32,11 +36,11 @@ function normalizePhone(input) {
   return value;
 }
 
-function identityKey(provider, providerUserId) {
+function identityKey(provider: string, providerUserId: string): string {
   return `${normalizeProvider(provider)}:${normalizeProviderUserId(providerUserId)}`;
 }
 
-function ensureAuthState(db) {
+function ensureAuthState(db: any): void {
   db.auth = db.auth && typeof db.auth === 'object' ? db.auth : {};
   db.auth.identities =
     db.auth.identities && typeof db.auth.identities === 'object' ? db.auth.identities : {};
@@ -47,20 +51,25 @@ function ensureAuthState(db) {
   db.users = db.users && typeof db.users === 'object' ? db.users : {};
 }
 
-function stableUserId(region, provider, providerUserId, fallback = '') {
+function stableUserId(
+  region: string,
+  provider: string,
+  providerUserId: string,
+  fallback = '',
+): string {
   const seed = `${region}:${provider}:${providerUserId || fallback || String(now())}`;
   const suffix = crypto.createHash('sha256').update(seed).digest('hex').slice(0, 16);
   return `${region}_${provider}_${suffix}`;
 }
 
-export function resolveUserIdByIdentity(db, provider, providerUserId) {
+export function resolveUserIdByIdentity(db: any, provider: string, providerUserId: string): string {
   ensureAuthState(db);
   const key = identityKey(provider, providerUserId);
   const mapped = db.auth.identities[key];
   return mapped ? String(mapped) : '';
 }
 
-export function resolveUserIdByPhone(db, phone) {
+export function resolveUserIdByPhone(db: any, phone: string): string {
   ensureAuthState(db);
   const normalized = normalizePhone(phone);
   if (!normalized) return '';
@@ -68,13 +77,18 @@ export function resolveUserIdByPhone(db, phone) {
   return mapped ? String(mapped) : '';
 }
 
-export function bindIdentity(db, provider, providerUserId, userId) {
+export function bindIdentity(
+  db: any,
+  provider: string,
+  providerUserId: string,
+  userId: string,
+): void {
   ensureAuthState(db);
   const key = identityKey(provider, providerUserId);
   db.auth.identities[key] = String(userId);
 }
 
-export function bindPhone(db, phone, userId) {
+export function bindPhone(db: any, phone: string, userId: string): string {
   ensureAuthState(db);
   const normalized = normalizePhone(phone);
   if (!normalized) return '';
@@ -82,7 +96,7 @@ export function bindPhone(db, phone, userId) {
   return normalized;
 }
 
-export function resolveOrCreateUser(db, options = {}) {
+export function resolveOrCreateUser(db: any, options: ResolveOrCreateOptions): ResolvedIdentity {
   ensureAuthState(db);
   const provider = normalizeProvider(options.provider);
   const region = normalizeRegion(options.region);
@@ -112,10 +126,10 @@ export function resolveOrCreateUser(db, options = {}) {
     userId = stableUserId(region, provider, providerUserId, phone || email);
   }
 
-  const existing = db.users[userId] || {};
-  const createdAt = existing.createdAt || now();
+  const existing = (db.users[userId] as Partial<IdentityProfile>) || {};
+  const createdAt = Number(existing.createdAt || now());
   const updatedAt = now();
-  const nextProfile = {
+  const nextProfile: IdentityProfile = {
     ...existing,
     userId,
     displayName:

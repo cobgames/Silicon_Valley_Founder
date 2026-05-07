@@ -1,10 +1,32 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
+// admin-api/modules/auth/providers/oneClickProvider.ts — depth: src/apps/admin-api/modules/auth/providers
+
 import { makeId, now } from '../../dataStore.js';
 import { createAliyunPreauth, verifyAliyunCredential } from './aliyunNumberAuthProvider.js';
 import { createMockOneClickPreauth, verifyMockOneClickCredential } from './mockOneClickProvider.js';
 import { resolveOrCreateUser } from './identityLinker.js';
+import type { CacheClient } from '../../cache/redisClient.js';
+import type { Repository } from '../../repository/index.js';
+import type {
+  OneClickChannel,
+  OneClickCredential,
+  OneClickPreauthResult,
+  ProviderUser,
+} from './types.js';
 
-function normalizePhone(input) {
+interface CreatePreauthArgs {
+  cache: CacheClient;
+  channel?: unknown;
+}
+
+interface VerifyArgs {
+  repository: Repository;
+  cache: CacheClient;
+  credentialToken?: unknown;
+  traceId?: unknown;
+  channel?: unknown;
+}
+
+function normalizePhone(input: unknown): string {
   const value = String(input || '')
     .trim()
     .replace(/\s+/g, '');
@@ -15,7 +37,7 @@ function normalizePhone(input) {
   return value;
 }
 
-function resolveProviderMode() {
+function resolveProviderMode(): 'aliyun' | 'mock' {
   const mode = String(process.env.AUTH_CN_ONE_CLICK_PROVIDER || 'aliyun')
     .trim()
     .toLowerCase();
@@ -23,7 +45,7 @@ function resolveProviderMode() {
   return 'aliyun';
 }
 
-function allowMockFallback() {
+function allowMockFallback(): boolean {
   return (
     String(process.env.AUTH_CN_ONE_CLICK_ALLOW_MOCK || '')
       .trim()
@@ -31,7 +53,7 @@ function allowMockFallback() {
   );
 }
 
-function resolveAliyunReady() {
+function resolveAliyunReady(): boolean {
   return [
     'ALIYUN_NUMBER_AUTH_ENDPOINT',
     'ALIYUN_NUMBER_AUTH_ACCESS_KEY_ID',
@@ -39,13 +61,21 @@ function resolveAliyunReady() {
   ].every((key) => String(process.env[key] || '').trim().length > 0);
 }
 
-function ensureAuthState(db) {
+function ensureAuthState(db: any): void {
   db.auth = db.auth && typeof db.auth === 'object' ? db.auth : {};
   db.auth.auditLogs =
     db.auth.auditLogs && typeof db.auth.auditLogs === 'object' ? db.auth.auditLogs : {};
 }
 
-async function preauthByMode({ cache, channel, traceId }) {
+async function preauthByMode({
+  cache,
+  channel,
+  traceId,
+}: {
+  cache: CacheClient;
+  channel: OneClickChannel;
+  traceId: string;
+}): Promise<OneClickPreauthResult> {
   const mode = resolveProviderMode();
   if (mode === 'mock') {
     return createMockOneClickPreauth({ cache, channel, traceId });
@@ -61,7 +91,17 @@ async function preauthByMode({ cache, channel, traceId }) {
   return createAliyunPreauth({ channel, traceId });
 }
 
-async function verifyByMode({ cache, credentialToken, traceId, channel }) {
+async function verifyByMode({
+  cache,
+  credentialToken,
+  traceId,
+  channel,
+}: {
+  cache: CacheClient;
+  credentialToken: unknown;
+  traceId: unknown;
+  channel: OneClickChannel;
+}): Promise<OneClickCredential> {
   const mode = resolveProviderMode();
   if (mode === 'mock') {
     return verifyMockOneClickCredential({ cache, credentialToken, traceId, channel });
@@ -77,13 +117,19 @@ async function verifyByMode({ cache, credentialToken, traceId, channel }) {
   return verifyAliyunCredential({ credentialToken, traceId, channel });
 }
 
-export async function createOneClickPreauth({ cache, channel }) {
-  const normalizedChannel =
-    String(channel || 'h5')
-      .trim()
-      .toLowerCase() === 'ios'
-      ? 'ios'
-      : 'h5';
+function normalizeChannel(input: unknown): OneClickChannel {
+  return String(input || 'h5')
+    .trim()
+    .toLowerCase() === 'ios'
+    ? 'ios'
+    : 'h5';
+}
+
+export async function createOneClickPreauth({
+  cache,
+  channel,
+}: CreatePreauthArgs): Promise<OneClickPreauthResult> {
+  const normalizedChannel = normalizeChannel(channel);
   const traceId = makeId('oc_trace');
   return preauthByMode({ cache, channel: normalizedChannel, traceId });
 }
@@ -94,13 +140,8 @@ export async function verifyOneClickCredential({
   credentialToken,
   traceId,
   channel,
-}) {
-  const normalizedChannel =
-    String(channel || 'h5')
-      .trim()
-      .toLowerCase() === 'ios'
-      ? 'ios'
-      : 'h5';
+}: VerifyArgs): Promise<ProviderUser> {
+  const normalizedChannel = normalizeChannel(channel);
   const resolved = await verifyByMode({
     cache,
     credentialToken,
@@ -109,7 +150,7 @@ export async function verifyOneClickCredential({
   });
 
   const normalizedPhone = normalizePhone(resolved.phone);
-  const user = await repository.write((db) => {
+  const user = await repository.write((db: any) => {
     ensureAuthState(db);
     const resolvedUser = resolveOrCreateUser(db, {
       provider: 'one_click',
@@ -139,7 +180,7 @@ export async function verifyOneClickCredential({
     return {
       id: resolvedUser.userId,
       phone: normalizedPhone,
-      email: resolvedUser.profile.email || undefined,
+      email: resolvedUser.profile.email || null,
       displayName: resolvedUser.profile.displayName,
       provider: 'one_click',
       region: 'cn',

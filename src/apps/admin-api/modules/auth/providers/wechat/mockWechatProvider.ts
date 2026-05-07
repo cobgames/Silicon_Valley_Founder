@@ -1,10 +1,32 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
+// admin-api/modules/auth/providers/wechat/mockWechatProvider.ts — depth: src/apps/admin-api/modules/auth/providers/wechat
+
 import { makeId, now } from '../../../dataStore.js';
 import { resolveOrCreateUser } from '../identityLinker.js';
+import type { Repository } from '../../../repository/index.js';
+import type {
+  IdentityProfile,
+  ProviderUser,
+  WechatAuthUrlResult,
+  WechatChannel,
+} from '../types.js';
 
 const WECHAT_STATE_TTL_MS = 5 * 60 * 1000;
 
-function normalizeWechatChannel(input) {
+interface CreateUrlArgs {
+  repository: Repository;
+  redirectUri?: unknown;
+  channel?: unknown;
+}
+
+interface VerifyArgs {
+  repository: Repository;
+  code?: unknown;
+  state?: unknown;
+  channel?: unknown;
+  traceId?: unknown;
+}
+
+function normalizeWechatChannel(input: unknown): WechatChannel {
   const value = String(input || '')
     .trim()
     .toLowerCase();
@@ -13,7 +35,7 @@ function normalizeWechatChannel(input) {
   return 'h5';
 }
 
-function ensureWechatState(db) {
+function ensureWechatState(db: any): void {
   db.auth = db.auth && typeof db.auth === 'object' ? db.auth : {};
   db.auth.wechatStates =
     db.auth.wechatStates && typeof db.auth.wechatStates === 'object' ? db.auth.wechatStates : {};
@@ -21,26 +43,26 @@ function ensureWechatState(db) {
     db.auth.auditLogs && typeof db.auth.auditLogs === 'object' ? db.auth.auditLogs : {};
 }
 
-function resolveWechatMode(channel) {
+function resolveWechatMode(channel: WechatChannel): 'app' | 'qr' | 'oauth' {
   if (channel === 'ios') return 'app';
   if (channel === 'pc') return 'qr';
   return 'oauth';
 }
 
-function buildMockCode(channel, traceId) {
+function buildMockCode(channel: WechatChannel, traceId: string): string {
   return `wx_mock_${channel}_${traceId.slice(-8)}`;
 }
 
-function buildMockPhone() {
+function buildMockPhone(): string {
   const suffix = `${Math.floor(10000000 + Math.random() * 90000000)}`;
   return `+86139${suffix}`;
 }
 
-function toUserShape(profile) {
+function toUserShape(profile: IdentityProfile): ProviderUser {
   return {
     id: profile.userId,
-    email: profile.email || undefined,
-    phone: profile.phone || undefined,
+    email: profile.email || null,
+    phone: profile.phone || null,
     displayName: profile.displayName,
     provider: 'wechat',
     region: 'cn',
@@ -49,7 +71,11 @@ function toUserShape(profile) {
   };
 }
 
-export async function createWechatAuthUrlByMock({ repository, redirectUri, channel }) {
+export async function createWechatAuthUrlByMock({
+  repository,
+  redirectUri,
+  channel,
+}: CreateUrlArgs): Promise<WechatAuthUrlResult> {
   const normalizedChannel = normalizeWechatChannel(channel);
   const mode = resolveWechatMode(normalizedChannel);
   const state = makeId('wx_state');
@@ -57,7 +83,7 @@ export async function createWechatAuthUrlByMock({ repository, redirectUri, chann
   const mockCode = buildMockCode(normalizedChannel, traceId);
   const mockPhone = buildMockPhone();
 
-  await repository.write((db) => {
+  await repository.write((db: any) => {
     ensureWechatState(db);
     db.auth.wechatStates[state] = {
       state,
@@ -94,7 +120,13 @@ export async function createWechatAuthUrlByMock({ repository, redirectUri, chann
   };
 }
 
-export async function verifyWechatCallbackByMock({ repository, code, state, channel, traceId }) {
+export async function verifyWechatCallbackByMock({
+  repository,
+  code,
+  state,
+  channel,
+  traceId,
+}: VerifyArgs): Promise<ProviderUser> {
   const normalizedCode = String(code || '').trim();
   const normalizedState = String(state || '').trim();
   const normalizedTraceId = String(traceId || '').trim();
@@ -102,7 +134,7 @@ export async function verifyWechatCallbackByMock({ repository, code, state, chan
   if (!normalizedCode) throw new Error('code is required');
   if (!normalizedState) throw new Error('state is required');
 
-  const user = await repository.write((db) => {
+  const user = await repository.write((db: any) => {
     ensureWechatState(db);
     const stateRecord = db.auth.wechatStates[normalizedState];
     if (!stateRecord) throw new Error('invalid state');

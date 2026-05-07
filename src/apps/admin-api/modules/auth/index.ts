@@ -1,5 +1,12 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
-import express from 'express';
+// admin-api/modules/auth/index.ts — depth: src/apps/admin-api/modules/auth
+
+import express, {
+  type Express,
+  type NextFunction,
+  type Request,
+  type Response,
+  type RequestHandler,
+} from 'express';
 import { ensureUserRecord, now } from '../dataStore.js';
 import {
   issueSessionTokens,
@@ -7,6 +14,7 @@ import {
   rotateSessionWithRefreshToken,
   isSessionRevoked,
   verifyAccessToken,
+  type UserProfile,
 } from './tokenService.js';
 import { sendSmsCode, verifySmsCode } from './providers/smsProvider.js';
 import { createWechatAuthUrl, verifyWechatCallback } from './providers/wechatProvider.js';
@@ -17,12 +25,40 @@ import {
   signinWithEmailPassword,
 } from './providers/emailPasswordProvider.js';
 import { createOneClickPreauth, verifyOneClickCredential } from './providers/oneClickProvider.js';
+import type { CacheClient } from '../cache/redisClient.js';
+import type { Repository } from '../repository/index.js';
+import type { SanitizeSegment } from '../routeHelpers.js';
+
+type Region = 'cn' | 'global';
+
+export interface AuthMiddlewareContext {
+  repository: Repository;
+  cache: CacheClient;
+  sanitizeSegment: SanitizeSegment;
+}
+
+export interface AuthRouteContext extends AuthMiddlewareContext {}
+
+export interface AuthState {
+  userId: string;
+  sessionId: string;
+  provider: string;
+  region: string;
+  displayName: string | null;
+  phone: string | null;
+  email: string | null;
+  isGuest: boolean;
+}
+
+interface AuthedRequest extends Request {
+  auth?: AuthState;
+}
 
 const CN_SUFFIX_FALLBACK = ['.cn', '.com.cn', '.cn.local'];
 const ALLOW_X_USER_ID_FALLBACK =
   String(process.env.AUTH_ALLOW_X_USER_ID_FALLBACK || '').trim() === 'true';
 
-function isProductionEnv() {
+function isProductionEnv(): boolean {
   return (
     String(process.env.NODE_ENV || '')
       .trim()
@@ -30,7 +66,7 @@ function isProductionEnv() {
   );
 }
 
-function isCnEmailTestEnabled() {
+function isCnEmailTestEnabled(): boolean {
   if (isProductionEnv()) return false;
   return (
     String(process.env.AUTH_CN_EMAIL_TEST_LOGIN || '')
@@ -39,7 +75,7 @@ function isCnEmailTestEnabled() {
   );
 }
 
-function isCnOneClickEnabled() {
+function isCnOneClickEnabled(): boolean {
   return (
     String(process.env.AUTH_CN_ONE_CLICK_ENABLED || '')
       .trim()
@@ -47,7 +83,7 @@ function isCnOneClickEnabled() {
   );
 }
 
-function isCnWechatEnabled() {
+function isCnWechatEnabled(): boolean {
   const raw = String(process.env.AUTH_CN_WECHAT_ENABLED || '')
     .trim()
     .toLowerCase();
@@ -55,7 +91,7 @@ function isCnWechatEnabled() {
   return raw === 'true';
 }
 
-function resolveClientIp(req) {
+function resolveClientIp(req: Request): string {
   const xfwd = req.headers['x-forwarded-for'];
   if (Array.isArray(xfwd) && xfwd.length > 0) {
     return String(xfwd[0]).split(',')[0].trim();
@@ -66,7 +102,7 @@ function resolveClientIp(req) {
   return req.ip || req.socket?.remoteAddress || 'unknown';
 }
 
-function normalizeRegion(input) {
+function normalizeRegion(input: unknown): Region | null {
   const value = String(input || '')
     .trim()
     .toLowerCase();
@@ -76,7 +112,7 @@ function normalizeRegion(input) {
   return null;
 }
 
-function resolveCnHostSuffixes() {
+function resolveCnHostSuffixes(): string[] {
   const raw = String(process.env.CN_HOST_SUFFIXES || '').trim();
   if (!raw) return CN_SUFFIX_FALLBACK;
   const parsed = raw
@@ -87,7 +123,7 @@ function resolveCnHostSuffixes() {
   return parsed.length > 0 ? parsed : CN_SUFFIX_FALLBACK;
 }
 
-function resolveRequestRegion(req) {
+function resolveRequestRegion(req: Request): Region {
   const headerRegion = normalizeRegion(req.headers['x-release-region']);
   if (headerRegion) return headerRegion;
 
@@ -103,7 +139,7 @@ function resolveRequestRegion(req) {
   return 'global';
 }
 
-function resolvePlatform(req) {
+function resolvePlatform(req: Request): string {
   const fromHeader = String(req.headers['x-platform'] || '')
     .trim()
     .toLowerCase();
@@ -113,7 +149,7 @@ function resolvePlatform(req) {
   return 'web';
 }
 
-function parseBearerToken(req) {
+function parseBearerToken(req: Request): string {
   const authHeader = req.headers.authorization;
   if (!authHeader) return '';
   const value = Array.isArray(authHeader) ? authHeader[0] : authHeader;
@@ -122,16 +158,21 @@ function parseBearerToken(req) {
   return matched ? matched[1].trim() : '';
 }
 
-function normalizeAuthUser(rawUser, fallback = {}) {
+interface AuthUserWire extends UserProfile {}
+
+function normalizeAuthUser(
+  rawUser: Partial<AuthUserWire> | null | undefined,
+  fallback: Partial<AuthUserWire> = {},
+): AuthUserWire {
   const nowIso = new Date().toISOString();
   return {
-    id: String(rawUser?.id || rawUser?.userId || fallback.id || '').trim(),
+    id: String(rawUser?.id || (rawUser as any)?.userId || fallback.id || '').trim(),
     email: rawUser?.email || fallback.email || null,
     phone: rawUser?.phone || fallback.phone || null,
     displayName: String(
       rawUser?.displayName ||
         fallback.displayName ||
-        rawUser?.username ||
+        (rawUser as any)?.username ||
         fallback.phone ||
         fallback.email ||
         'creator',
@@ -143,7 +184,7 @@ function normalizeAuthUser(rawUser, fallback = {}) {
   };
 }
 
-function buildAuthConfig(region, platform) {
+function buildAuthConfig(region: Region, platform: string) {
   const isCn = region === 'cn';
   const isIos = platform === 'ios';
   const emailTestEnabled = isCn && isCnEmailTestEnabled();
@@ -170,7 +211,7 @@ function buildAuthConfig(region, platform) {
   };
 }
 
-function openAuthPath(pathname = '') {
+function openAuthPath(pathname = ''): boolean {
   const value = String(pathname || '');
   return [
     '/auth/config',
@@ -188,7 +229,7 @@ function openAuthPath(pathname = '') {
   ].includes(value);
 }
 
-function openUnauthPath(req) {
+function openUnauthPath(req: Request): boolean {
   const path = String(req.path || '');
   if (openAuthPath(path)) return true;
   if (String(req.baseUrl || '').includes('/api/web') && path === '/wallet/pay/notify') {
@@ -197,24 +238,30 @@ function openUnauthPath(req) {
   return false;
 }
 
-function ensureAuthenticated(req) {
+function ensureAuthenticated(req: AuthedRequest): void {
   if (!req.auth || req.auth.userId === 'guest_user') {
     throw new Error('Authentication required');
   }
 }
 
-function resolveCompatUserId(req, sanitizeSegment) {
+function resolveCompatUserId(req: Request, sanitizeSegment: SanitizeSegment): string {
   const headerUserId = req.headers['x-user-id'];
-  const queryUserId = req.query?.userId;
-  const bodyUserId = req.body?.userId;
+  const queryUserId = (req.query as Record<string, unknown>)?.userId;
+  const bodyUserId = (req.body as Record<string, unknown>)?.userId;
   const raw = Array.isArray(headerUserId)
     ? headerUserId[0]
     : headerUserId || queryUserId || bodyUserId || 'guest_user';
   return sanitizeSegment(raw) || 'guest_user';
 }
 
-export function createAuthMiddleware(ctx) {
-  return async (req, res, next) => {
+function sendError(res: Response, status: number, error: unknown): Response {
+  return res
+    .status(status)
+    .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+}
+
+export function createAuthMiddleware(ctx: AuthMiddlewareContext): RequestHandler {
+  return async (req: AuthedRequest, res: Response, next: NextFunction) => {
     try {
       if (req.method === 'OPTIONS') return next();
       const region = resolveRequestRegion(req);
@@ -266,22 +313,24 @@ export function createAuthMiddleware(ctx) {
       };
 
       if (req.method !== 'GET' && !openUnauthPath(req)) {
-        return res.status(401).json({ ok: false, error: 'Authentication required' });
+        res.status(401).json({ ok: false, error: 'Authentication required' });
+        return;
       }
       return next();
     } catch (error) {
-      return res.status(401).json({
+      res.status(401).json({
         ok: false,
         error: error instanceof Error ? error.message : String(error),
       });
+      return;
     }
   };
 }
 
-export function registerAuthRoutes(app, ctx) {
+export function registerAuthRoutes(app: Express, ctx: AuthRouteContext): void {
   const router = express.Router();
 
-  router.get('/auth/config', async (req, res) => {
+  router.get('/auth/config', async (req: Request, res: Response) => {
     try {
       const region = resolveRequestRegion(req);
       const platform = resolvePlatform(req);
@@ -290,22 +339,21 @@ export function registerAuthRoutes(app, ctx) {
         config: buildAuthConfig(region, platform),
       });
     } catch (error) {
-      res
-        .status(400)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 400, error);
     }
   });
 
-  router.post('/auth/email/signup', async (req, res) => {
+  router.post('/auth/email/signup', async (req: Request, res: Response) => {
     try {
       const region = resolveRequestRegion(req);
       if (region !== 'cn') throw new Error('email signup is only available in cn region');
       if (!isCnEmailTestEnabled()) throw new Error('email test login is disabled');
+      const body = (req.body || {}) as Record<string, unknown>;
       const user = await signupWithEmailPassword({
         repository: ctx.repository,
         cache: ctx.cache,
-        email: req.body?.email,
-        password: req.body?.password,
+        email: body.email,
+        password: body.password,
         clientIp: resolveClientIp(req),
       });
       const payload = await issueSessionTokens({
@@ -318,22 +366,21 @@ export function registerAuthRoutes(app, ctx) {
       });
       res.json({ ok: true, user, ...payload });
     } catch (error) {
-      res
-        .status(400)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 400, error);
     }
   });
 
-  router.post('/auth/email/signin', async (req, res) => {
+  router.post('/auth/email/signin', async (req: Request, res: Response) => {
     try {
       const region = resolveRequestRegion(req);
       if (region !== 'cn') throw new Error('email signin is only available in cn region');
       if (!isCnEmailTestEnabled()) throw new Error('email test login is disabled');
+      const body = (req.body || {}) as Record<string, unknown>;
       const user = await signinWithEmailPassword({
         repository: ctx.repository,
         cache: ctx.cache,
-        email: req.body?.email,
-        password: req.body?.password,
+        email: body.email,
+        password: body.password,
       });
       const payload = await issueSessionTokens({
         repository: ctx.repository,
@@ -345,57 +392,54 @@ export function registerAuthRoutes(app, ctx) {
       });
       res.json({ ok: true, user, ...payload });
     } catch (error) {
-      res
-        .status(400)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 400, error);
     }
   });
 
-  router.post('/auth/sms/send', async (req, res) => {
+  router.post('/auth/sms/send', async (req: Request, res: Response) => {
     try {
       const region = resolveRequestRegion(req);
       if (region !== 'cn') throw new Error('SMS auth is not available in global region');
+      const body = (req.body || {}) as Record<string, unknown>;
       const data = await sendSmsCode({
         repository: ctx.repository,
         cache: ctx.cache,
-        phone: req.body?.phone,
+        phone: body.phone,
       });
       res.json({ ok: true, data });
     } catch (error) {
-      res
-        .status(400)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 400, error);
     }
   });
 
-  router.post('/auth/oneclick/preauth', async (req, res) => {
+  router.post('/auth/oneclick/preauth', async (req: Request, res: Response) => {
     try {
       const region = resolveRequestRegion(req);
       if (region !== 'cn') throw new Error('one-click auth is not available in global region');
       if (!isCnOneClickEnabled()) throw new Error('one-click auth is disabled');
+      const body = (req.body || {}) as Record<string, unknown>;
       const data = await createOneClickPreauth({
         cache: ctx.cache,
-        channel: req.body?.channel,
+        channel: body.channel,
       });
       res.json({ ok: true, data });
     } catch (error) {
-      res
-        .status(400)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 400, error);
     }
   });
 
-  router.post('/auth/oneclick/verify', async (req, res) => {
+  router.post('/auth/oneclick/verify', async (req: Request, res: Response) => {
     try {
       const region = resolveRequestRegion(req);
       if (region !== 'cn') throw new Error('one-click auth is not available in global region');
       if (!isCnOneClickEnabled()) throw new Error('one-click auth is disabled');
+      const body = (req.body || {}) as Record<string, unknown>;
       const user = await verifyOneClickCredential({
         repository: ctx.repository,
         cache: ctx.cache,
-        credentialToken: req.body?.credentialToken,
-        traceId: req.body?.traceId,
-        channel: req.body?.channel,
+        credentialToken: body.credentialToken,
+        traceId: body.traceId,
+        channel: body.channel,
       });
       const payload = await issueSessionTokens({
         repository: ctx.repository,
@@ -407,21 +451,20 @@ export function registerAuthRoutes(app, ctx) {
       });
       res.json({ ok: true, ...payload });
     } catch (error) {
-      res
-        .status(400)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 400, error);
     }
   });
 
-  router.post('/auth/sms/verify', async (req, res) => {
+  router.post('/auth/sms/verify', async (req: Request, res: Response) => {
     try {
       const region = resolveRequestRegion(req);
       if (region !== 'cn') throw new Error('SMS auth is not available in global region');
+      const body = (req.body || {}) as Record<string, unknown>;
       const user = await verifySmsCode({
         repository: ctx.repository,
         cache: ctx.cache,
-        phone: req.body?.phone,
-        code: req.body?.code,
+        phone: body.phone,
+        code: body.code,
       });
       const payload = await issueSessionTokens({
         repository: ctx.repository,
@@ -433,42 +476,40 @@ export function registerAuthRoutes(app, ctx) {
       });
       res.json({ ok: true, ...payload });
     } catch (error) {
-      res
-        .status(400)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 400, error);
     }
   });
 
-  router.get('/auth/wechat/url', async (req, res) => {
+  router.get('/auth/wechat/url', async (req: Request, res: Response) => {
     try {
       const region = resolveRequestRegion(req);
       if (region !== 'cn') throw new Error('WeChat auth is not available in global region');
       if (!isCnWechatEnabled()) throw new Error('WeChat auth is disabled');
+      const query = (req.query || {}) as Record<string, unknown>;
       const data = await createWechatAuthUrl({
         repository: ctx.repository,
-        redirectUri: req.query?.redirectUri,
-        channel: req.query?.channel,
+        redirectUri: query.redirectUri,
+        channel: query.channel,
         userAgent: req.headers['user-agent'],
       });
       res.json({ ok: true, data });
     } catch (error) {
-      res
-        .status(400)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 400, error);
     }
   });
 
-  router.post('/auth/wechat/callback', async (req, res) => {
+  router.post('/auth/wechat/callback', async (req: Request, res: Response) => {
     try {
       const region = resolveRequestRegion(req);
       if (region !== 'cn') throw new Error('WeChat auth is not available in global region');
       if (!isCnWechatEnabled()) throw new Error('WeChat auth is disabled');
+      const body = (req.body || {}) as Record<string, unknown>;
       const user = await verifyWechatCallback({
         repository: ctx.repository,
-        code: req.body?.code,
-        state: req.body?.state,
-        channel: req.body?.channel,
-        traceId: req.body?.traceId,
+        code: body.code,
+        state: body.state,
+        channel: body.channel,
+        traceId: body.traceId,
       });
       const payload = await issueSessionTokens({
         repository: ctx.repository,
@@ -480,20 +521,19 @@ export function registerAuthRoutes(app, ctx) {
       });
       res.json({ ok: true, ...payload });
     } catch (error) {
-      res
-        .status(400)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 400, error);
     }
   });
 
-  router.post('/auth/apple/verify', async (req, res) => {
+  router.post('/auth/apple/verify', async (req: Request, res: Response) => {
     try {
       const region = resolveRequestRegion(req);
       if (region !== 'cn') throw new Error('Apple auth is not available in global region');
+      const body = (req.body || {}) as Record<string, unknown>;
       const user = await verifyAppleIdentity({
         repository: ctx.repository,
-        identityToken: req.body?.identityToken,
-        authorizationCode: req.body?.authorizationCode,
+        identityToken: body.identityToken,
+        authorizationCode: body.authorizationCode,
       });
       const payload = await issueSessionTokens({
         repository: ctx.repository,
@@ -505,20 +545,19 @@ export function registerAuthRoutes(app, ctx) {
       });
       res.json({ ok: true, ...payload });
     } catch (error) {
-      res
-        .status(400)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 400, error);
     }
   });
 
-  router.post('/auth/supabase/exchange', async (req, res) => {
+  router.post('/auth/supabase/exchange', async (req: Request, res: Response) => {
     try {
       const region = resolveRequestRegion(req);
       if (region !== 'global')
         throw new Error('Supabase exchange is only available in global region');
+      const body = (req.body || {}) as Record<string, unknown>;
       const user = await exchangeSupabaseIdentity({
         repository: ctx.repository,
-        accessToken: req.body?.accessToken,
+        accessToken: body.accessToken,
       });
       const payload = await issueSessionTokens({
         repository: ctx.repository,
@@ -530,15 +569,14 @@ export function registerAuthRoutes(app, ctx) {
       });
       res.json({ ok: true, ...payload });
     } catch (error) {
-      res
-        .status(400)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 400, error);
     }
   });
 
-  router.post('/auth/refresh', async (req, res) => {
+  router.post('/auth/refresh', async (req: Request, res: Response) => {
     try {
-      const refreshToken = String(req.body?.refreshToken || '').trim();
+      const body = (req.body || {}) as Record<string, unknown>;
+      const refreshToken = String(body.refreshToken || '').trim();
       if (!refreshToken) throw new Error('refreshToken is required');
       const payload = await rotateSessionWithRefreshToken({
         repository: ctx.repository,
@@ -546,46 +584,45 @@ export function registerAuthRoutes(app, ctx) {
       });
       res.json({ ok: true, ...payload });
     } catch (error) {
-      res
-        .status(401)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 401, error);
     }
   });
 
-  router.post('/auth/logout', async (req, res) => {
+  router.post('/auth/logout', async (req: AuthedRequest, res: Response) => {
     try {
+      const body = (req.body || {}) as { refreshToken?: string };
       await revokeSession({
         repository: ctx.repository,
         cache: ctx.cache,
         sessionId: req.auth?.sessionId,
-        refreshToken: req.body?.refreshToken,
+        refreshToken: body.refreshToken,
       });
       res.json({ ok: true });
     } catch (error) {
-      res
-        .status(400)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 400, error);
     }
   });
 
-  router.get('/auth/me', async (req, res) => {
+  router.get('/auth/me', async (req: AuthedRequest, res: Response) => {
     try {
       if (!req.auth || req.auth.userId === 'guest_user') {
-        return res.json({ ok: true, user: null });
+        res.json({ ok: true, user: null });
+        return;
       }
       ensureAuthenticated(req);
+      const auth = req.auth;
 
-      const user = await ctx.repository.write((db) => {
-        const record = ensureUserRecord(db, req.auth.userId);
+      const user = await ctx.repository.write((db: any) => {
+        const record = ensureUserRecord(db, auth.userId) as any;
         record.displayName =
-          req.auth.displayName || record.displayName || `creator_${req.auth.userId.slice(0, 6)}`;
-        if (req.auth.phone) record.phone = req.auth.phone;
-        if (req.auth.email) record.email = req.auth.email;
-        record.provider = req.auth.provider || record.provider || 'sms';
-        record.region = req.auth.region || record.region || 'cn';
+          auth.displayName || record.displayName || `creator_${auth.userId.slice(0, 6)}`;
+        if (auth.phone) record.phone = auth.phone;
+        if (auth.email) record.email = auth.email;
+        record.provider = auth.provider || record.provider || 'sms';
+        record.region = auth.region || record.region || 'cn';
         record.updatedAt = now();
         return normalizeAuthUser({
-          id: req.auth.userId,
+          id: auth.userId,
           email: record.email || null,
           phone: record.phone || null,
           displayName: record.displayName,
@@ -596,11 +633,11 @@ export function registerAuthRoutes(app, ctx) {
         });
       });
 
-      return res.json({ ok: true, user });
+      res.json({ ok: true, user });
+      return;
     } catch (error) {
-      return res
-        .status(401)
-        .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+      sendError(res, 401, error);
+      return;
     }
   });
 

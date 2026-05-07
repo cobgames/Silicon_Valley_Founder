@@ -1,5 +1,26 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
-function normalizePhone(input) {
+// admin-api/modules/auth/providers/aliyunNumberAuthProvider.ts — depth: src/apps/admin-api/modules/auth/providers
+
+import type { OneClickChannel, OneClickCredential, OneClickPreauthResult } from './types.js';
+
+interface PreauthArgs {
+  channel: OneClickChannel;
+  traceId: string;
+}
+
+interface VerifyArgs {
+  credentialToken?: unknown;
+  traceId?: unknown;
+  channel?: unknown;
+}
+
+interface BaseConfig {
+  endpoint: string;
+  accessKeyId: string;
+  accessKeySecret: string;
+  scene: string;
+}
+
+function normalizePhone(input: unknown): string {
   const value = String(input || '')
     .trim()
     .replace(/\s+/g, '');
@@ -10,13 +31,13 @@ function normalizePhone(input) {
   return value;
 }
 
-function requiredEnv(name) {
+function requiredEnv(name: string): string {
   const value = String(process.env[name] || '').trim();
   if (!value) throw new Error(`${name} is not configured`);
   return value;
 }
 
-function resolveBaseConfig() {
+function resolveBaseConfig(): BaseConfig {
   return {
     endpoint: requiredEnv('ALIYUN_NUMBER_AUTH_ENDPOINT'),
     accessKeyId: requiredEnv('ALIYUN_NUMBER_AUTH_ACCESS_KEY_ID'),
@@ -25,7 +46,10 @@ function resolveBaseConfig() {
   };
 }
 
-export async function createAliyunPreauth({ channel, traceId }) {
+export async function createAliyunPreauth({
+  channel,
+  traceId,
+}: PreauthArgs): Promise<OneClickPreauthResult> {
   const config = resolveBaseConfig();
   return {
     vendor: 'aliyun',
@@ -40,7 +64,11 @@ export async function createAliyunPreauth({ channel, traceId }) {
   };
 }
 
-export async function verifyAliyunCredential({ credentialToken, traceId, channel }) {
+export async function verifyAliyunCredential({
+  credentialToken,
+  traceId,
+  channel,
+}: VerifyArgs): Promise<OneClickCredential> {
   const config = resolveBaseConfig();
   const token = String(credentialToken || '').trim();
   const normalizedTraceId = String(traceId || '').trim();
@@ -66,7 +94,14 @@ export async function verifyAliyunCredential({ credentialToken, traceId, channel
     }),
   });
 
-  const payload = await response.json().catch(() => ({}));
+  const payload = (await response.json().catch(() => ({}))) as {
+    ok?: boolean;
+    error?: string;
+    data?: { phone?: unknown; carrier?: unknown; traceId?: unknown };
+    phone?: unknown;
+    carrier?: unknown;
+    traceId?: unknown;
+  };
   if (!response.ok || payload?.ok === false) {
     throw new Error(payload?.error || `aliyun number auth verify failed (${response.status})`);
   }

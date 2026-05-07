@@ -1,8 +1,31 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
+// admin-api/modules/auth/providers/wechat/index.ts — depth: src/apps/admin-api/modules/auth/providers/wechat
+
 import { createWechatAuthUrlByMock, verifyWechatCallbackByMock } from './mockWechatProvider.js';
 import { createWechatAuthUrlByReal, verifyWechatCallbackByReal } from './realWechatProvider.js';
+import type { Repository } from '../../../repository/index.js';
+import type { ProviderUser, WechatAuthUrlResult, WechatChannel } from '../types.js';
 
-function resolveWechatProvider() {
+interface CreateUrlArgs {
+  repository: Repository;
+  redirectUri?: unknown;
+  channel?: unknown;
+  userAgent?: unknown;
+}
+
+interface VerifyArgs {
+  repository: Repository;
+  code?: unknown;
+  state?: unknown;
+  channel?: unknown;
+  traceId?: unknown;
+}
+
+interface WechatHandlers {
+  createWechatAuthUrl: (args: CreateUrlArgs) => Promise<WechatAuthUrlResult>;
+  verifyWechatCallback: (args: VerifyArgs) => Promise<ProviderUser>;
+}
+
+function resolveWechatProvider(): 'real' | 'mock' {
   const mode = String(process.env.AUTH_CN_WECHAT_PROVIDER || 'mock')
     .trim()
     .toLowerCase();
@@ -10,7 +33,7 @@ function resolveWechatProvider() {
   return 'mock';
 }
 
-function allowWechatMock() {
+function allowWechatMock(): boolean {
   const raw = String(process.env.AUTH_CN_WECHAT_ALLOW_MOCK || '')
     .trim()
     .toLowerCase();
@@ -18,14 +41,14 @@ function allowWechatMock() {
   return raw === 'true';
 }
 
-function resolveRealWechatReady() {
+function resolveRealWechatReady(): boolean {
   return Boolean(
     String(process.env.WECHAT_APP_ID || '').trim() &&
     String(process.env.WECHAT_APP_SECRET || '').trim(),
   );
 }
 
-export function normalizeWechatChannel(input) {
+export function normalizeWechatChannel(input: unknown): WechatChannel {
   const value = String(input || '')
     .trim()
     .toLowerCase();
@@ -34,7 +57,7 @@ export function normalizeWechatChannel(input) {
   return 'h5';
 }
 
-function selectWechatHandlers() {
+function selectWechatHandlers(): WechatHandlers {
   const provider = resolveWechatProvider();
   if (provider === 'real') {
     if (resolveRealWechatReady()) {
@@ -53,12 +76,12 @@ function selectWechatHandlers() {
   };
 }
 
-export async function createWechatAuthUrl(params) {
+export async function createWechatAuthUrl(params: CreateUrlArgs): Promise<WechatAuthUrlResult> {
   const handlers = selectWechatHandlers();
   return handlers.createWechatAuthUrl(params);
 }
 
-export async function verifyWechatCallback(params) {
+export async function verifyWechatCallback(params: VerifyArgs): Promise<ProviderUser> {
   const handlers = selectWechatHandlers();
   return handlers.verifyWechatCallback(params);
 }
