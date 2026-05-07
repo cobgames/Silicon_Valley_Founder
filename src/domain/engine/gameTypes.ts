@@ -38,6 +38,22 @@ export interface PromptVersionMeta {
   hash?: string;
 }
 
+/**
+ * ADR-0009 §4: bundle.json self-describing asset path. When set, the runtime
+ * uses this as the canonical source for the asset (highest priority below
+ * admin-web localStorage edits + published snapshots), removing the need
+ * to maintain a parallel `default-asset-map.json`.
+ */
+export interface AssetPathRef {
+  /** Public URL relative to the site root, e.g. `/Assets/projects/.../v2.1.jpg`. */
+  path: string;
+  mimeType?: string;
+  width?: number;
+  height?: number;
+  /** `final` if it has gone through finalize pipeline; default `original`. */
+  source?: 'original' | 'final';
+}
+
 export interface Choice {
   text: string;
   effects: Effect;
@@ -62,6 +78,8 @@ export interface Card {
   prompt_versions?: {
     image_prompt?: PromptVersionMeta;
   };
+  /** ADR-0009 §4: self-describing `slot=image` asset. */
+  image?: AssetPathRef;
 }
 
 export interface Role {
@@ -79,6 +97,12 @@ export interface Role {
     avatar_prompt?: PromptVersionMeta;
     portrait_prompt?: PromptVersionMeta;
     background_prompt?: PromptVersionMeta;
+  };
+  /** ADR-0009 §4: self-describing per-slot assets (avatar / portrait / background). */
+  images?: {
+    avatar?: AssetPathRef;
+    portrait?: AssetPathRef;
+    background?: AssetPathRef;
   };
 }
 
@@ -101,6 +125,8 @@ export interface Ending {
   prompt_versions?: {
     image_prompt?: PromptVersionMeta;
   };
+  /** ADR-0009 §4: self-describing `slot=image` asset. */
+  image?: AssetPathRef;
 }
 
 export type GameMode = 'NORMAL' | 'DAILY' | 'CUSTOM';

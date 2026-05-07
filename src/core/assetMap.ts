@@ -1,3 +1,8 @@
+// Eagerly load the bundle-self-describe lookup so it's part of the fallback
+// chain. Imported here (not at module top) to keep the dependency direction
+// clean: assetMap → bundleAssetMap (one-way).
+import { getBundleAssetMapEntry as readBundleAsset } from './bundleAssetMap';
+
 export type AssetMapSlot = 'image' | 'avatar' | 'portrait' | 'background';
 
 export type AssetMapSource = 'generated' | 'final' | 'local';
@@ -123,9 +128,16 @@ export function getAssetMap(
   const localStore = loadStore();
   const localEntry = localStore[key];
   const snapshotEntry = snapshotAssetMapStore[key];
-  if (!localEntry) return snapshotEntry ?? null;
-  if (!snapshotEntry) return localEntry;
-  return snapshotEntry.updatedAt > localEntry.updatedAt ? snapshotEntry : localEntry;
+  // ADR-0009 §4: bundle.json self-describe layer is the design-time canonical
+  // declaration; consulted only when neither admin-edit nor snapshot has a
+  // hit, so admin overrides remain authoritative.
+  const bundleEntry = readBundleAsset(projectId, assetId, slot);
+  if (localEntry) {
+    if (!snapshotEntry) return localEntry;
+    return snapshotEntry.updatedAt > localEntry.updatedAt ? snapshotEntry : localEntry;
+  }
+  if (snapshotEntry) return snapshotEntry;
+  return bundleEntry ?? null;
 }
 
 export function listProjectAssetMaps(projectId: string): AssetMapEntry[] {

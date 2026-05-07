@@ -1331,6 +1331,11 @@
         "unique": true
       },
       "image_prompt": "microchip on fingertip cyberpunk",
+      "image": {
+        "path": "/Assets/projects/sv-founder/originals/arc_bio_001/image/v2.1.jpg",
+        "mimeType": "image/jpeg",
+        "source": "original"
+      },
       "left": {
         "text": "你是魔鬼吗？",
         "effects": {

@@ -177,7 +177,23 @@ ai-service          asset-service          social-service   admin-cms
 
 ---
 
-### 四、内容/快照管线缺一个"reproducible build" ⭐️
+### 四、内容/快照管线缺一个"reproducible build" ✅（schema + runtime 已落地）
+
+**进度（2026-05-07）**：bundle 自描述层已接入，sv-founder 填了 1 张示范卡。
+分阶段把 `default-asset-map.json` 中的条目逐步迁回 bundle.json 是后续工作
+（不阻塞——两者 fallback 链共存，迁移可在任何时候做）。
+
+- ✅ `Card.image` / `Ending.image` / `Role.images.{avatar|portrait|background}`
+  字段（schema + types）
+- ✅ `src/core/bundleAssetMap.ts` 把 bundle 声明转成 AssetMapEntry，接
+  入 `getAssetMap` fallback 链；`pgcContent.ts` 在静态 + 快照加载时
+  各调一次 `registerBundleAssetMap`
+- ✅ `npm run validate:bundle-images` 校验声明的文件实际存在
+- ✅ 9 条测试覆盖 extraction + fallback precedence
+- ⏳ 把 `default-asset-map.json` 2927 行条目逐步迁回 bundle.json（每张
+  卡上加一行 `"image": { "path": "..." }`），完成后即可移除
+  `scripts/db/build-default-assetmap.mjs` 这一层
+- ⏳ admin-web 编辑流改为直接 PATCH bundle.json（admin-api 端点尚未实现）
 
 **现状**：5 个层次都在管"卡牌 X 用哪张图"，没有单一权威来源（SoT）：
 

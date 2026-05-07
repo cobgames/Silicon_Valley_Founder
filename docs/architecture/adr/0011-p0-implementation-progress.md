@@ -183,5 +183,11 @@ ledger; COMMIT`，PG 不可达时回退到 dataStore JSON 桥接（dev/global �
    `engine.ts` 与 `packSchema.ts` 全通用、4 个 PGC bundle.json 迁移到新格式。
    UI 层（StatBar / MenuView）的 4 字段渲染留作"第 5 个游戏开发时"一并重构。
    admin-api 79/79 + root engine 29/29 测试全过
-5. ⏳ ADR-0009 §4 bundle.json 自描述图路径
+5. ✅ **ADR-0009 §4 bundle.json 自描述图路径**（接入完成，分阶段填充）——
+   `Card / Role / Ending` 加可选 `image` / `images` 字段；`packSchema` 加
+   `AssetPathRefSchema` 接受 `/Assets/...png|jpg|jpeg|webp|svg`；新模块
+   `src/core/bundleAssetMap.ts` 把声明的路径接到 `getAssetMap` fallback
+   链（precedence：localStorage > snapshot > bundle 自描述）；新脚本
+   `npm run validate:bundle-images` 验证声明的图文件存在；sv-founder 已
+   填示范声明（arc_bio_001）。后续 PR 可逐步迁出 default-asset-map.json
 6. ⏳ ADR-0009 §8 内容审核接入

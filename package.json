@@ -27,6 +27,7 @@
     "prepare": "simple-git-hooks || true",
     "validate:pack": "tsx tools/validate-pack.ts",
     "validate:projects": "tsx tools/validate-projects.ts",
+    "validate:bundle-images": "node scripts/validate-bundle-images.mjs",
     "test": "vitest",
     "test:run": "vitest run",
     "test:run:admin-api": "npm --prefix src/apps/admin-api test",

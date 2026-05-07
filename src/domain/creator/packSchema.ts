@@ -68,6 +68,19 @@ const PromptVersionMetaSchema = z
   })
   .strict();
 
+// ADR-0009 §4: self-describing image assets on bundle entries. Path must
+// start with `/Assets/` and end with one of the supported image extensions.
+const ASSET_PATH_RE = /^\/Assets\/[A-Za-z0-9/_.-]+\.(png|jpe?g|webp|svg)$/i;
+const AssetPathRefSchema = z
+  .object({
+    path: z.string().min(1).regex(ASSET_PATH_RE, 'image.path must be /Assets/...'),
+    mimeType: z.string().min(1).optional(),
+    width: z.number().int().positive().optional(),
+    height: z.number().int().positive().optional(),
+    source: z.enum(['original', 'final']).optional(),
+  })
+  .strict();
+
 const CardPromptVersionsSchema = z
   .object({
     image_prompt: PromptVersionMetaSchema.optional(),
@@ -106,6 +119,7 @@ const CardSchema = z
       })
       .strict()
       .optional(),
+    image: AssetPathRefSchema.optional(),
   })
   .strict();
 
@@ -119,6 +133,7 @@ const EndingSchema = z
     image_prompt: z.string().min(1),
     prompt_versions: EndingPromptVersionsSchema.optional(),
     source_story: z.string().min(1).optional(),
+    image: AssetPathRefSchema.optional(),
   })
   .strict();
 
@@ -135,6 +150,14 @@ const RoleSchema = z
     portrait_prompt: z.string().min(1).optional(),
     background_prompt: z.string().min(1).optional(),
     prompt_versions: RolePromptVersionsSchema.optional(),
+    images: z
+      .object({
+        avatar: AssetPathRefSchema.optional(),
+        portrait: AssetPathRefSchema.optional(),
+        background: AssetPathRefSchema.optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 

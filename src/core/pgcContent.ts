@@ -5,6 +5,7 @@ import { parseThemePack } from '@domain/theme';
 import type { Relic, ShopItem } from '@shared/types';
 import { parseRelics, parseShopItems } from '@domain/creator/economySchema';
 import { replaceSnapshotAssetMaps, type AssetMapEntry } from './assetMap';
+import { registerBundleAssetMap } from './bundleAssetMap';
 import type { LocaleCode } from '@shared/i18n/types';
 import { normalizeLocale } from '@shared/i18n/types';
 import type { LocaleOverrideBundle } from '@domain/creator/localeOverrideTypes';
@@ -61,9 +62,14 @@ const staticBundles: Record<string, RulesetBundle> = {};
 for (const [file, mod] of Object.entries(bundleModules)) {
   const seriesId = extractSeriesId(file);
   if (!seriesId) continue;
-  staticBundles[seriesId] = (import.meta as any).env?.DEV
+  const parsed = (import.meta as any).env?.DEV
     ? parseRulesetBundle(mod.default)
     : (mod.default as RulesetBundle);
+  staticBundles[seriesId] = parsed;
+  // ADR-0009 §4: register the bundle's self-describing image refs into the
+  // asset-map fallback chain so card.image / role.images / ending.image are
+  // honoured at runtime without an extra build step.
+  registerBundleAssetMap(seriesId, parsed);
 }
 
 const staticThemesBySeries: Record<string, Record<string, ThemePack>> = {};
@@ -246,6 +252,7 @@ export async function hydrateSeriesFromPublishedSnapshot(
 
   registerRuntimeSeriesContent(seriesId, normalized);
   replaceSnapshotAssetMaps(seriesId, Array.isArray(manifest.assetMaps) ? manifest.assetMaps : []);
+  registerBundleAssetMap(seriesId, normalized.bundle);
   return true;
 }
 
