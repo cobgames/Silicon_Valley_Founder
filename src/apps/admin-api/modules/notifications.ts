@@ -1,56 +1,81 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
-import express from 'express';
-import { ensureUserRecord, now } from './dataStore.js';
-import { resolveUserId, sendBadRequest } from './routeHelpers.js';
+// admin-api/modules/notifications.ts — depth: src/apps/admin-api/modules
 
-function ensureAuthenticated(userId) {
+import express, { type Express, type Request, type Response } from 'express';
+import { ensureUserRecord, now } from './dataStore.js';
+import {
+  resolveUserId,
+  sendBadRequest,
+  type AuthedRequest,
+  type SanitizeSegment,
+} from './routeHelpers.js';
+import type { Repository } from './repository/index.js';
+
+interface NotificationRouteContext {
+  sanitizeSegment: SanitizeSegment;
+  repository: Repository;
+}
+
+interface NotificationItem {
+  id?: string;
+  userId?: string;
+  type?: string;
+  title?: string;
+  body?: string;
+  payload?: Record<string, unknown>;
+  read?: boolean;
+  readAt?: number;
+  createdAt?: number;
+}
+
+function ensureAuthenticated(userId: string): void {
   if (!userId || userId === 'guest_user') {
     throw new Error('Authentication required');
   }
 }
 
-function normalizeLimit(value, fallback = 20, max = 50) {
+function normalizeLimit(value: unknown, fallback = 20, max = 50): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.max(1, Math.min(max, Math.floor(parsed)));
 }
 
-function normalizeCursor(value) {
+function normalizeCursor(value: unknown): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return 0;
   return Math.max(0, Math.floor(parsed));
 }
 
-function ensureNotificationShape(db) {
+function ensureNotificationShape(db: any): void {
   db.notifications = db.notifications || {};
   db.notifications.items = db.notifications.items || {};
   db.notifications.readState = db.notifications.readState || {};
 }
 
-function listUserNotifications(db, userId) {
+function listUserNotifications(db: any, userId: string): NotificationItem[] {
   ensureNotificationShape(db);
-  return Object.values(db.notifications.items)
+  return (Object.values(db.notifications.items) as NotificationItem[])
     .filter((item) => item && item.userId === userId)
     .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
 }
 
-function recalcUnread(db, userId) {
+function recalcUnread(db: any, userId: string): number {
   const unread = listUserNotifications(db, userId).filter((item) => !item.read).length;
   db.notifications.readState[userId] = unread;
   return unread;
 }
 
-export function registerNotificationRoutes(app, ctx) {
+export function registerNotificationRoutes(app: Express, ctx: NotificationRouteContext): void {
   const router = express.Router();
 
-  router.get('/notifications', async (req, res) => {
+  router.get('/notifications', async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       ensureAuthenticated(userId);
-      const limit = normalizeLimit(req.query?.limit, 20, 50);
-      const cursor = normalizeCursor(req.query?.cursor);
+      const query = (req.query || {}) as Record<string, unknown>;
+      const limit = normalizeLimit(query.limit, 20, 50);
+      const cursor = normalizeCursor(query.cursor);
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureUserRecord(db, userId);
         const list = listUserNotifications(db, userId);
         const sliced = list.slice(cursor, cursor + limit);
@@ -83,17 +108,18 @@ export function registerNotificationRoutes(app, ctx) {
     }
   });
 
-  router.post('/notifications/read', async (req, res) => {
+  router.post('/notifications/read', async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       ensureAuthenticated(userId);
-      const notificationId = ctx.sanitizeSegment(req.body?.notificationId || req.body?.id);
+      const body = (req.body || {}) as { notificationId?: string; id?: string };
+      const notificationId = ctx.sanitizeSegment(body.notificationId || body.id);
       if (!notificationId) throw new Error('notificationId is required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureUserRecord(db, userId);
         ensureNotificationShape(db);
-        const item = db.notifications.items[notificationId];
+        const item: NotificationItem | undefined = db.notifications.items[notificationId];
         if (!item || item.userId !== userId) {
           throw new Error('notification not found');
         }
@@ -101,12 +127,7 @@ export function registerNotificationRoutes(app, ctx) {
         item.readAt = now();
         const unread = recalcUnread(db, userId);
 
-        return {
-          ok: true,
-          userId,
-          notificationId,
-          unread,
-        };
+        return { ok: true, userId, notificationId, unread };
       });
 
       res.json(payload);
@@ -115,16 +136,16 @@ export function registerNotificationRoutes(app, ctx) {
     }
   });
 
-  router.post('/notifications/read-all', async (req, res) => {
+  router.post('/notifications/read-all', async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       ensureAuthenticated(userId);
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureUserRecord(db, userId);
         ensureNotificationShape(db);
         let updated = 0;
-        for (const item of Object.values(db.notifications.items)) {
+        for (const item of Object.values(db.notifications.items) as NotificationItem[]) {
           if (!item || item.userId !== userId || item.read) continue;
           item.read = true;
           item.readAt = now();
@@ -132,12 +153,7 @@ export function registerNotificationRoutes(app, ctx) {
         }
         const unread = recalcUnread(db, userId);
 
-        return {
-          ok: true,
-          userId,
-          updated,
-          unread,
-        };
+        return { ok: true, userId, updated, unread };
       });
 
       res.json(payload);

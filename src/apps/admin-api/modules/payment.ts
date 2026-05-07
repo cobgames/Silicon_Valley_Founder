@@ -1,5 +1,6 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
-import express from 'express';
+// admin-api/modules/payment.ts — depth: src/apps/admin-api/modules
+
+import express, { type Express, type Request, type Response } from 'express';
 import {
   bumpWalletVersion,
   consumeIdempotency,
@@ -8,13 +9,57 @@ import {
   now,
   saveIdempotency,
   snapshotWallet,
+  type Wallet,
 } from './dataStore.js';
 import { MEMBERSHIP_MONTHLY_SPARKS, SPARK_PACKS } from './constants.js';
-import { idempotencyKey, resolveUserId, sendBadRequest } from './routeHelpers.js';
+
+type MembershipTier = keyof typeof MEMBERSHIP_MONTHLY_SPARKS;
+import {
+  idempotencyKey,
+  resolveUserId,
+  sendBadRequest,
+  type AuthedRequest,
+  type SanitizeSegment,
+} from './routeHelpers.js';
+import type { Repository } from './repository/index.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function normalizeOrderRequest(body = {}) {
+interface PaymentRouteContext {
+  sanitizeSegment: SanitizeSegment;
+  repository: Repository;
+}
+
+interface OrderRequestBody {
+  productType?: string;
+  channel?: string;
+  tier?: string;
+  amountRmb?: number;
+  sparks?: number;
+  days?: number;
+  productId?: string;
+}
+
+interface NormalizedOrder {
+  productType: 'sparks' | 'membership';
+  channel: string;
+  tier: MembershipTier | null;
+  amountRmb: number;
+  sparks: number;
+  days: number;
+  productId: string;
+}
+
+function normalizeMembershipTier(input: unknown): MembershipTier {
+  const tierInput = String(input || 'resident')
+    .trim()
+    .toLowerCase();
+  if (tierInput === 'architect') return 'architect';
+  if (tierInput === 'wanderer') return 'wanderer';
+  return 'resident';
+}
+
+function normalizeOrderRequest(body: OrderRequestBody = {}): NormalizedOrder {
   const productType = String(body.productType || 'sparks')
     .trim()
     .toLowerCase();
@@ -23,15 +68,11 @@ function normalizeOrderRequest(body = {}) {
     .toLowerCase();
 
   if (productType === 'membership') {
-    const tierInput = String(body.tier || 'resident')
-      .trim()
-      .toLowerCase();
-    const tier =
-      tierInput === 'architect' ? 'architect' : tierInput === 'wanderer' ? 'wanderer' : 'resident';
+    const tier = normalizeMembershipTier(body.tier);
     const defaultAmount = tier === 'architect' ? 68 : tier === 'resident' ? 30 : 12;
     const amountRmb = Number(body.amountRmb || defaultAmount);
     return {
-      productType,
+      productType: 'membership',
       channel,
       tier,
       amountRmb,
@@ -56,7 +97,7 @@ function normalizeOrderRequest(body = {}) {
   };
 }
 
-function applyMembership(wallet, tier, days) {
+function applyMembership(wallet: Wallet, tier: MembershipTier, days: number): void {
   const addMs = Math.max(1, Number(days || 30)) * DAY_MS;
   const baseTs = Number(wallet.membershipExpiresAt || 0);
   const nowTs = now();
@@ -65,17 +106,18 @@ function applyMembership(wallet, tier, days) {
   wallet.membershipExpiresAt = startAt + addMs;
 }
 
-export function registerPaymentRoutes(app, ctx) {
+export function registerPaymentRoutes(app: Express, ctx: PaymentRouteContext): void {
   const router = express.Router();
 
-  router.post('/wallet/pay/create', async (req, res) => {
+  router.post('/wallet/pay/create', async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
-      const request = normalizeOrderRequest(req.body || {});
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
+      const request = normalizeOrderRequest((req.body || {}) as OrderRequestBody);
       if (request.amountRmb <= 0) throw new Error('amountRmb must be > 0');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         const user = ensureUserRecord(db, userId);
+        db.payments = db.payments || {};
         db.payments.orders = db.payments.orders || {};
 
         const orderId = makeId('pay');
@@ -89,11 +131,11 @@ export function registerPaymentRoutes(app, ctx) {
           days: request.days,
           amountRmb: request.amountRmb,
           channel: request.channel,
-          status: 'pending',
+          status: 'pending' as const,
           createdAt: now(),
           updatedAt: now(),
-          paidAt: null,
-          appliedAt: null,
+          paidAt: null as number | null,
+          appliedAt: null as number | null,
         };
         db.payments.orders[orderId] = order;
 
@@ -115,20 +157,22 @@ export function registerPaymentRoutes(app, ctx) {
     }
   });
 
-  router.post('/wallet/pay/notify', async (req, res) => {
+  router.post('/wallet/pay/notify', async (req: Request, res: Response) => {
     try {
-      const requestedUserId = resolveUserId(req, ctx.sanitizeSegment);
-      const orderId = ctx.sanitizeSegment(req.body?.orderId);
-      const status = String(req.body?.status || 'paid')
+      const requestedUserId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
+      const body = (req.body || {}) as { orderId?: string; status?: string };
+      const orderId = ctx.sanitizeSegment(body.orderId);
+      const status = String(body.status || 'paid')
         .trim()
         .toLowerCase();
       if (!orderId) throw new Error('orderId is required');
       const idemKey = idempotencyKey(req, ctx.sanitizeSegment) || `${orderId}_${status}`;
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         const idemHit = consumeIdempotency(db, 'wallet_pay_notify', idemKey);
         if (idemHit) return idemHit;
 
+        db.payments = db.payments || {};
         db.payments.orders = db.payments.orders || {};
         const order = db.payments.orders[orderId];
         if (!order) throw new Error('order not found');
@@ -166,7 +210,11 @@ export function registerPaymentRoutes(app, ctx) {
         order.paidAt = now();
 
         if (order.productType === 'membership') {
-          applyMembership(user.wallet, order.tier || 'resident', order.days || 30);
+          applyMembership(
+            user.wallet,
+            (order.tier as MembershipTier) || 'resident',
+            order.days || 30,
+          );
         }
         user.wallet.sparks = Number(user.wallet.sparks || 0) + Number(order.sparks || 0);
         bumpWalletVersion(user.wallet);

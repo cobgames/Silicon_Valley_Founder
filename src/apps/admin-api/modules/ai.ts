@@ -1,20 +1,77 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
-import express from 'express';
-import { bumpWalletVersion, ensureUserRecord, makeId, now, snapshotWallet } from './dataStore.js';
+// admin-api/modules/ai.ts — depth: src/apps/admin-api/modules
+
+import express, { type Express, type Request, type Response } from 'express';
+import {
+  bumpWalletVersion,
+  ensureUserRecord,
+  makeId,
+  now,
+  snapshotWallet,
+  type Wallet,
+} from './dataStore.js';
 import { ASSET_REGENERATE_COST, STORYPACK_COST } from './constants.js';
-import { resolveLocale, resolveUserId, sendBadRequest } from './routeHelpers.js';
+import {
+  resolveLocale,
+  resolveUserId,
+  sendBadRequest,
+  type AuthedRequest,
+  type SanitizeSegment,
+} from './routeHelpers.js';
+import type { Repository } from './repository/index.js';
 
 const PREVIEW_IMAGES = [
   '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
   '/Assets/life-theater/life-theater-bg-sv-placeholder.png',
 ];
 
-function clampText(input, fallback) {
+type Locale = 'en-US' | 'zh-CN' | string;
+
+interface EndingShape {
+  id: string;
+  title: string;
+  type: string;
+}
+
+interface LocalizedCopy {
+  untitledDream: string;
+  defaultIntent: string;
+  defaultStyle: string;
+  statLabels: { money: string; sanity: string; team: string; hype: string };
+  roleName: string;
+  roleSummary: (storyTitle: string) => string;
+  chapterTitle: (index: number) => string;
+  cardText: (storyIntent: string, storyStyle: string) => string;
+  leftChoice: string;
+  rightChoice: string;
+  endings: EndingShape[];
+  regenerateTemplate: (assetType: string, draftTitle: string) => string;
+}
+
+interface AIRouteContext {
+  sanitizeSegment: SanitizeSegment;
+  repository: Repository;
+}
+
+interface StoryPackBody {
+  title?: string;
+  intent?: string;
+  storyIntent?: string;
+  style?: string;
+  styleTone?: string;
+}
+
+interface AssetRegenerateBody {
+  artifactId?: string;
+  assetType?: string;
+  assetId?: string;
+}
+
+function clampText(input: unknown, fallback: string): string {
   const value = String(input || '').trim();
   return value || fallback;
 }
 
-function localizedCopy(locale) {
+function localizedCopy(locale: Locale): LocalizedCopy {
   if (locale === 'en-US') {
     return {
       untitledDream: 'Untitled Dream',
@@ -27,11 +84,11 @@ function localizedCopy(locale) {
         hype: 'Chance',
       },
       roleName: 'Dual Protagonist Chronicle',
-      roleSummary: (storyTitle) =>
-        `Built around \"${storyTitle}\", focusing on relationship choices and growth tradeoffs.`,
-      chapterTitle: (index) => `Chapter ${index}`,
-      cardText: (storyIntent, storyStyle) =>
-        `A critical branching scene around \"${storyIntent}\" in ${storyStyle} style.`,
+      roleSummary: (storyTitle: string) =>
+        `Built around "${storyTitle}", focusing on relationship choices and growth tradeoffs.`,
+      chapterTitle: (index: number) => `Chapter ${index}`,
+      cardText: (storyIntent: string, storyStyle: string) =>
+        `A critical branching scene around "${storyIntent}" in ${storyStyle} style.`,
       leftChoice: 'Protect the bond',
       rightChoice: 'Push reality forward',
       endings: [
@@ -40,7 +97,8 @@ function localizedCopy(locale) {
         { id: 'end_silent_drift', title: 'Silent Drift', type: 'BAD_END' },
         { id: 'end_quiet_years', title: 'Quiet Years', type: 'NORMAL_END' },
       ],
-      regenerateTemplate: (assetType, draftTitle) => `Regenerated ${assetType} for ${draftTitle}`,
+      regenerateTemplate: (assetType: string, draftTitle: string) =>
+        `Regenerated ${assetType} for ${draftTitle}`,
     };
   }
 
@@ -55,10 +113,10 @@ function localizedCopy(locale) {
       hype: '机缘',
     },
     roleName: '双主角叙事',
-    roleSummary: (storyTitle) => `围绕“${storyTitle}”展开，强调关系选择与成长抉择。`,
-    chapterTitle: (index) => `章节 ${index}`,
-    cardText: (storyIntent, storyStyle) =>
-      `围绕“${storyIntent}”展开的关键抉择场景，风格为 ${storyStyle}。`,
+    roleSummary: (storyTitle: string) => `围绕"${storyTitle}"展开，强调关系选择与成长抉择。`,
+    chapterTitle: (index: number) => `章节 ${index}`,
+    cardText: (storyIntent: string, storyStyle: string) =>
+      `围绕"${storyIntent}"展开的关键抉择场景，风格为 ${storyStyle}。`,
     leftChoice: '守护关系',
     rightChoice: '推进现实',
     endings: [
@@ -67,17 +125,26 @@ function localizedCopy(locale) {
       { id: 'end_silent_drift', title: '沉默走散', type: 'BAD_END' },
       { id: 'end_quiet_years', title: '静默岁月', type: 'NORMAL_END' },
     ],
-    regenerateTemplate: (assetType, draftTitle) => `已为《${draftTitle}》精修 ${assetType}`,
+    regenerateTemplate: (assetType: string, draftTitle: string) =>
+      `已为《${draftTitle}》精修 ${assetType}`,
   };
 }
 
-function buildStoryPack({ artifactId, title, intent, style, locale }) {
+interface BuildStoryPackArgs {
+  artifactId: string;
+  title: string;
+  intent: string;
+  style: string;
+  locale: Locale;
+}
+
+function buildStoryPack({ artifactId, title, intent, style, locale }: BuildStoryPackArgs) {
   const copy = localizedCopy(locale);
   const baseTags = intent
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 4)
-    .map((word) => `tag_${word.toLowerCase().replace(/[^a-z0-9_\u4e00-\u9fa5]/g, '')}`)
+    .map((word) => `tag_${word.toLowerCase().replace(/[^a-z0-9_一-龥]/g, '')}`)
     .filter(Boolean);
 
   return {
@@ -109,33 +176,42 @@ function buildStoryPack({ artifactId, title, intent, style, locale }) {
   };
 }
 
-function resolveRegenerateCost(assetTypeRaw) {
+function resolveRegenerateCost(assetTypeRaw: string): number {
   const key = String(assetTypeRaw || '')
     .trim()
     .toLowerCase();
-  return Number(ASSET_REGENERATE_COST[key] || 3);
+  return Number((ASSET_REGENERATE_COST as Record<string, number>)[key] || 3);
 }
 
-export function registerAIRoutes(app, ctx) {
+function decrementFreeQuota(wallet: Wallet, key: keyof Wallet['freeQuota']): boolean {
+  const current = Number(wallet.freeQuota?.[key] || 0);
+  if (current > 0) {
+    wallet.freeQuota[key] = current - 1;
+    return true;
+  }
+  return false;
+}
+
+export function registerAIRoutes(app: Express, ctx: AIRouteContext): void {
   const router = express.Router();
 
-  router.post('/ai/storypack/create', async (req, res) => {
+  router.post('/ai/storypack/create', async (req: Request, res: Response) => {
     try {
       const locale = resolveLocale(req);
       const copy = localizedCopy(locale);
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
-      const title = clampText(req.body?.title, copy.untitledDream);
-      const intent = clampText(req.body?.intent || req.body?.storyIntent, copy.defaultIntent);
-      const style = clampText(req.body?.style || req.body?.styleTone, copy.defaultStyle);
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
+      const body = (req.body || {}) as StoryPackBody;
+      const title = clampText(body.title, copy.untitledDream);
+      const intent = clampText(body.intent || body.storyIntent, copy.defaultIntent);
+      const style = clampText(body.style || body.styleTone, copy.defaultStyle);
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         const user = ensureUserRecord(db, userId);
         const wallet = user.wallet;
 
         let cost = STORYPACK_COST;
         let usedFreeQuota = false;
-        if (Number(wallet.freeQuota?.storyPack || 0) > 0) {
-          wallet.freeQuota.storyPack = Number(wallet.freeQuota.storyPack || 0) - 1;
+        if (decrementFreeQuota(wallet, 'storyPack')) {
           cost = 0;
           usedFreeQuota = true;
         }
@@ -184,19 +260,20 @@ export function registerAIRoutes(app, ctx) {
     }
   });
 
-  router.post('/ai/asset/regenerate', async (req, res) => {
+  router.post('/ai/asset/regenerate', async (req: Request, res: Response) => {
     try {
       const locale = resolveLocale(req);
       const copy = localizedCopy(locale);
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
-      const artifactId = ctx.sanitizeSegment(req.body?.artifactId);
-      const assetType = String(req.body?.assetType || 'card_text')
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
+      const body = (req.body || {}) as AssetRegenerateBody;
+      const artifactId = ctx.sanitizeSegment(body.artifactId);
+      const assetType = String(body.assetType || 'card_text')
         .trim()
         .toLowerCase();
-      const assetId = String(req.body?.assetId || '').trim() || `asset_${Date.now()}`;
+      const assetId = String(body.assetId || '').trim() || `asset_${Date.now()}`;
       if (!artifactId) throw new Error('artifactId is required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         const user = ensureUserRecord(db, userId);
         const wallet = user.wallet;
         db.drafts = db.drafts || {};

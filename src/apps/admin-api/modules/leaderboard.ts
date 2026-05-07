@@ -1,40 +1,82 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
-import express from 'express';
-import { ensureUserRecord, now } from './dataStore.js';
-import { resolveUserId, sendBadRequest } from './routeHelpers.js';
+// admin-api/modules/leaderboard.ts — depth: src/apps/admin-api/modules
 
-const PERIOD_MS = {
+import express, { type Express, type Request, type Response } from 'express';
+import { ensureUserRecord, now } from './dataStore.js';
+import {
+  resolveUserId,
+  sendBadRequest,
+  type AuthedRequest,
+  type SanitizeSegment,
+} from './routeHelpers.js';
+import type { Repository } from './repository/index.js';
+
+type LeaderboardType = 'works' | 'creators';
+type LeaderboardPeriod = 'day' | 'week';
+
+const PERIOD_MS: Record<LeaderboardPeriod, number> = {
   day: 24 * 3600_000,
   week: 7 * 24 * 3600_000,
 };
 
-function normalizeType(value) {
+interface PostLike {
+  id?: string;
+  userId?: string;
+  userName?: string;
+  userAvatar?: string;
+  title?: string;
+  imageUrl?: string;
+  echoesCount?: number;
+  giftCount?: number;
+  likesCount?: number;
+  createdAt?: number;
+  visibility?: string;
+  reviewState?: string;
+}
+
+interface CreatorStat {
+  id: string;
+  userId: string;
+  userName: string;
+  userAvatar: string;
+  score: number;
+  posts: number;
+  echoes: number;
+  gifts: number;
+  likes: number;
+}
+
+interface LeaderboardRouteContext {
+  sanitizeSegment: SanitizeSegment;
+  repository: Repository;
+}
+
+function normalizeType(value: unknown): LeaderboardType {
   const raw = String(value || 'works')
     .trim()
     .toLowerCase();
   return raw === 'creators' ? 'creators' : 'works';
 }
 
-function normalizePeriod(value) {
+function normalizePeriod(value: unknown): LeaderboardPeriod {
   const raw = String(value || 'day')
     .trim()
     .toLowerCase();
   return raw === 'week' ? 'week' : 'day';
 }
 
-function normalizeLimit(value, fallback = 20, max = 100) {
+function normalizeLimit(value: unknown, fallback = 20, max = 100): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.max(1, Math.min(max, Math.floor(parsed)));
 }
 
-function normalizeCursor(value) {
+function normalizeCursor(value: unknown): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return 0;
   return Math.max(0, Math.floor(parsed));
 }
 
-function postHotScore(post) {
+function postHotScore(post: PostLike): number {
   return (
     Number(post.echoesCount || 0) * 1.2 +
     Number(post.giftCount || 0) * 2.4 +
@@ -42,15 +84,15 @@ function postHotScore(post) {
   );
 }
 
-function toWindowPosts(db, period) {
+function toWindowPosts(db: any, period: LeaderboardPeriod): PostLike[] {
   const windowMs = PERIOD_MS[period] || PERIOD_MS.day;
   const cutoff = now() - windowMs;
-  return Object.values(db.posts || {})
+  return (Object.values(db.posts || {}) as PostLike[])
     .filter((post) => post && post.visibility === 'public' && post.reviewState !== 'rejected')
     .filter((post) => Number(post.createdAt || 0) >= cutoff);
 }
 
-function buildWorksBoard(db, period) {
+function buildWorksBoard(db: any, period: LeaderboardPeriod) {
   const posts = toWindowPosts(db, period)
     .map((post) => ({
       id: post.id,
@@ -74,9 +116,9 @@ function buildWorksBoard(db, period) {
   return posts.map((entry, idx) => ({ ...entry, rank: idx + 1 }));
 }
 
-function buildCreatorsBoard(db, period) {
+function buildCreatorsBoard(db: any, period: LeaderboardPeriod) {
   const posts = toWindowPosts(db, period);
-  const stats = {};
+  const stats: Record<string, CreatorStat> = {};
 
   for (const post of posts) {
     const userId = String(post.userId || '').trim();
@@ -104,10 +146,7 @@ function buildCreatorsBoard(db, period) {
   }
 
   return Object.values(stats)
-    .map((entry) => ({
-      ...entry,
-      score: Number(entry.score.toFixed(3)),
-    }))
+    .map((entry) => ({ ...entry, score: Number(entry.score.toFixed(3)) }))
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
       return b.posts - a.posts;
@@ -115,18 +154,19 @@ function buildCreatorsBoard(db, period) {
     .map((entry, idx) => ({ ...entry, rank: idx + 1 }));
 }
 
-export function registerLeaderboardRoutes(app, ctx) {
+export function registerLeaderboardRoutes(app: Express, ctx: LeaderboardRouteContext): void {
   const router = express.Router();
 
-  router.get('/leaderboard', async (req, res) => {
+  router.get('/leaderboard', async (req: Request, res: Response) => {
     try {
-      const viewerId = resolveUserId(req, ctx.sanitizeSegment);
-      const type = normalizeType(req.query?.type);
-      const period = normalizePeriod(req.query?.period);
-      const limit = normalizeLimit(req.query?.limit, 20, 100);
-      const cursor = normalizeCursor(req.query?.cursor);
+      const viewerId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
+      const query = (req.query || {}) as Record<string, unknown>;
+      const type = normalizeType(query.type);
+      const period = normalizePeriod(query.period);
+      const limit = normalizeLimit(query.limit, 20, 100);
+      const cursor = normalizeCursor(query.cursor);
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         db.leaderboard = db.leaderboard || {};
         db.leaderboard.snapshots = db.leaderboard.snapshots || {};
 
@@ -135,12 +175,7 @@ export function registerLeaderboardRoutes(app, ctx) {
 
         const cacheKey = `${type}:${period}`;
         const generatedAt = now();
-        db.leaderboard.snapshots[cacheKey] = {
-          type,
-          period,
-          generatedAt,
-          entries,
-        };
+        db.leaderboard.snapshots[cacheKey] = { type, period, generatedAt, entries };
 
         const sliced = entries.slice(cursor, cursor + limit);
         const nextCursor =

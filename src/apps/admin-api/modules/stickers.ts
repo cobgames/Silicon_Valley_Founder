@@ -1,5 +1,6 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
-import express from 'express';
+// admin-api/modules/stickers.ts — depth: src/apps/admin-api/modules
+
+import express, { type Express, type Request, type Response } from 'express';
 import {
   bumpInventoryVersion,
   bumpWalletVersion,
@@ -9,31 +10,62 @@ import {
   now,
   saveIdempotency,
   snapshotWallet,
+  type Wallet,
 } from './dataStore.js';
-import { GACHA_PACKS, STICKER_MINT_COST, STICKERS, pickRandomSticker } from './constants.js';
-import { idempotencyKey, resolveUserId, sendBadRequest } from './routeHelpers.js';
+import {
+  GACHA_PACKS,
+  STICKER_MINT_COST,
+  STICKERS,
+  pickRandomSticker,
+  type GachaPack,
+  type Sticker,
+} from './constants.js';
+import {
+  idempotencyKey,
+  resolveUserId,
+  sendBadRequest,
+  type AuthedRequest,
+  type SanitizeSegment,
+} from './routeHelpers.js';
+import type { Repository } from './repository/index.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+interface StickerRouteContext {
+  sanitizeSegment: SanitizeSegment;
+  repository: Repository;
+}
 
-function todayStart(ts = now()) {
+interface DrawInputBody {
+  packId?: string;
+  count?: number;
+}
+
+interface MintBody {
+  imageUrl?: string;
+  name?: string;
+  mintTxnId?: string;
+}
+
+interface DrawInput {
+  packId: string;
+  count: 1 | 10;
+}
+
+function todayStart(ts: number = now()): number {
   const d = new Date(ts);
   d.setHours(0, 0, 0, 0);
   return d.getTime();
 }
 
-function normalizeDrawInput(body = {}) {
+function normalizeDrawInput(body: DrawInputBody = {}): DrawInput {
   const packId = String(body.packId || 'p_cozy')
     .trim()
     .toLowerCase()
     .replace(/-/g, '_');
   const count = Number(body.count || 1);
-  return {
-    packId,
-    count: count === 10 ? 10 : 1,
-  };
+  return { packId, count: count === 10 ? 10 : 1 };
 }
 
-function calcDrawCost(pack, count, wallet) {
+function calcDrawCost(pack: GachaPack, count: number, wallet: Wallet): number {
   if (pack.dailyFree) {
     const last = Number(wallet.lastDailyGacha || 0);
     if (last >= todayStart()) {
@@ -44,19 +76,19 @@ function calcDrawCost(pack, count, wallet) {
   return count === 10 ? Number(pack.price10 || 0) : Number(pack.price1 || 0);
 }
 
-export function registerStickerRoutes(app, ctx) {
+export function registerStickerRoutes(app: Express, ctx: StickerRouteContext): void {
   const router = express.Router();
 
-  router.post('/stickers/gacha/draw', async (req, res) => {
+  router.post('/stickers/gacha/draw', async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
-      const input = normalizeDrawInput(req.body || {});
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
+      const input = normalizeDrawInput((req.body || {}) as DrawInputBody);
       const pack = GACHA_PACKS[input.packId];
       if (!pack) throw new Error('pack not found');
 
       const idemKey = idempotencyKey(req, ctx.sanitizeSegment);
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         if (idemKey) {
           const idemHit = consumeIdempotency(db, 'stickers_gacha_draw', idemKey);
           if (idemHit) return idemHit;
@@ -73,7 +105,7 @@ export function registerStickerRoutes(app, ctx) {
         wallet.sparks = Number(wallet.sparks || 0) - cost;
         wallet.lastDailyGacha = now();
 
-        const results = [];
+        const results: Sticker[] = [];
         for (let i = 0; i < input.count; i += 1) {
           const sticker = pickRandomSticker(pack.pool);
           if (!sticker) continue;
@@ -104,15 +136,16 @@ export function registerStickerRoutes(app, ctx) {
     }
   });
 
-  router.post('/stickers/mint', async (req, res) => {
+  router.post('/stickers/mint', async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
+      const body = (req.body || {}) as MintBody;
       const idemKey =
-        idempotencyKey(req, ctx.sanitizeSegment) || ctx.sanitizeSegment(req.body?.mintTxnId);
-      const imageUrl = String(req.body?.imageUrl || '').trim();
-      const name = String(req.body?.name || 'Minted Sticker').trim();
+        idempotencyKey(req, ctx.sanitizeSegment) || ctx.sanitizeSegment(body.mintTxnId);
+      const imageUrl = String(body.imageUrl || '').trim();
+      const name = String(body.name || 'Minted Sticker').trim();
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         if (idemKey) {
           const idemHit = consumeIdempotency(db, 'stickers_mint', idemKey);
           if (idemHit) return idemHit;
@@ -131,7 +164,7 @@ export function registerStickerRoutes(app, ctx) {
           packId: 'minted',
           name: name || 'Minted Sticker',
           emoji: '🖼️',
-          rarity: 'SSR',
+          rarity: 'SSR' as const,
           imageUrl,
         };
         db.mintedStickers = db.mintedStickers || {};
@@ -166,6 +199,6 @@ export function registerStickerRoutes(app, ctx) {
   app.use('/api/mobile', router);
 }
 
-export function listKnownStickers() {
+export function listKnownStickers(): Sticker[] {
   return Object.values(STICKERS);
 }

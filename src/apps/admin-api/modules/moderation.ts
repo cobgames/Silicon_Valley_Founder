@@ -1,7 +1,9 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
-import express from 'express';
+// admin-api/modules/moderation.ts — depth: src/apps/admin-api/modules
+
+import express, { type Express, type Request, type Response } from 'express';
 import { ensureUserRecord, makeId, now } from './dataStore.js';
-import { sendBadRequest } from './routeHelpers.js';
+import { sendBadRequest, type SanitizeSegment } from './routeHelpers.js';
+import type { Repository } from './repository/index.js';
 
 const DEFAULT_RECO_CONFIG = {
   forYouWeights: {
@@ -16,7 +18,16 @@ const DEFAULT_RECO_CONFIG = {
   freshnessDecayK: 1.2,
 };
 
-function ensureModerationShape(db) {
+type ReviewAction = 'approve' | 'reject' | 'penalize';
+type ReportStatus = 'valid' | 'invalid';
+type RiskAction = 'limit_interaction' | 'ban_temp' | 'clear';
+
+interface ModerationRouteContext {
+  sanitizeSegment: SanitizeSegment;
+  repository: Repository;
+}
+
+function ensureModerationShape(db: any): void {
   db.posts = db.posts || {};
   db.moderation = db.moderation || {};
   db.moderation.queue = db.moderation.queue || {};
@@ -38,7 +49,14 @@ function ensureModerationShape(db) {
   db.notifications.readState = db.notifications.readState || {};
 }
 
-function createNotification(db, userId, type, title, body, payload = {}) {
+function createNotification(
+  db: any,
+  userId: string,
+  type: string,
+  title: string,
+  body: string,
+  payload: Record<string, unknown> = {},
+): void {
   const target = String(userId || '').trim();
   if (!target) return;
   ensureModerationShape(db);
@@ -56,19 +74,19 @@ function createNotification(db, userId, type, title, body, payload = {}) {
   db.notifications.readState[target] = Number(db.notifications.readState[target] || 0) + 1;
 }
 
-function normalizeLimit(value, fallback = 20, max = 100) {
+function normalizeLimit(value: unknown, fallback = 20, max = 100): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.max(1, Math.min(max, Math.floor(parsed)));
 }
 
-function normalizeCursor(value) {
+function normalizeCursor(value: unknown): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return 0;
   return Math.max(0, Math.floor(parsed));
 }
 
-function normalizeReviewAction(action) {
+function normalizeReviewAction(action: unknown): ReviewAction {
   const value = String(action || '')
     .trim()
     .toLowerCase();
@@ -76,7 +94,7 @@ function normalizeReviewAction(action) {
   throw new Error('action must be approve|reject|penalize');
 }
 
-function normalizeReportStatus(status) {
+function normalizeReportStatus(status: unknown): ReportStatus {
   const value = String(status || '')
     .trim()
     .toLowerCase();
@@ -84,7 +102,7 @@ function normalizeReportStatus(status) {
   throw new Error('status must be valid|invalid');
 }
 
-function normalizeRiskAction(action) {
+function normalizeRiskAction(action: unknown): RiskAction {
   const value = String(action || '')
     .trim()
     .toLowerCase();
@@ -92,17 +110,18 @@ function normalizeRiskAction(action) {
   throw new Error('action must be limit_interaction|ban_temp|clear');
 }
 
-export function registerModerationRoutes(app, ctx) {
+export function registerModerationRoutes(app: Express, ctx: ModerationRouteContext): void {
   const router = express.Router();
 
-  router.get('/lounge/review-queue', async (req, res) => {
+  router.get('/lounge/review-queue', async (req: Request, res: Response) => {
     try {
-      const limit = normalizeLimit(req.query?.limit, 40, 200);
-      const cursor = normalizeCursor(req.query?.cursor);
+      const query = (req.query || {}) as Record<string, unknown>;
+      const limit = normalizeLimit(query.limit, 40, 200);
+      const cursor = normalizeCursor(query.cursor);
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureModerationShape(db);
-        const rows = Object.values(db.moderation.queue)
+        const rows = (Object.values(db.moderation.queue) as any[])
           .filter((item) => item && item.status === 'pending')
           .sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
         const sliced = rows.slice(cursor, cursor + limit);
@@ -145,14 +164,15 @@ export function registerModerationRoutes(app, ctx) {
     }
   });
 
-  router.post('/lounge/review/:postId', async (req, res) => {
+  router.post('/lounge/review/:postId', async (req: Request, res: Response) => {
     try {
-      const postId = ctx.sanitizeSegment(req.params?.postId);
-      const action = normalizeReviewAction(req.body?.action);
-      const reason = String(req.body?.reason || '').trim() || 'manual_review';
+      const postId = ctx.sanitizeSegment((req.params || {}).postId);
+      const body = (req.body || {}) as { action?: string; reason?: string };
+      const action = normalizeReviewAction(body.action);
+      const reason = String(body.reason || '').trim() || 'manual_review';
       if (!postId) throw new Error('postId is required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureModerationShape(db);
         const post = db.posts[postId];
         if (!post) throw new Error('post not found');
@@ -176,7 +196,7 @@ export function registerModerationRoutes(app, ctx) {
         }
         post.updatedAt = now();
 
-        for (const queueItem of Object.values(db.moderation.queue)) {
+        for (const queueItem of Object.values(db.moderation.queue) as any[]) {
           if (!queueItem || queueItem.postId !== postId || queueItem.status !== 'pending') continue;
           queueItem.status = 'resolved';
           queueItem.resolvedAt = now();
@@ -223,17 +243,18 @@ export function registerModerationRoutes(app, ctx) {
     }
   });
 
-  router.get('/lounge/reports', async (req, res) => {
+  router.get('/lounge/reports', async (req: Request, res: Response) => {
     try {
-      const limit = normalizeLimit(req.query?.limit, 40, 200);
-      const cursor = normalizeCursor(req.query?.cursor);
-      const statusFilter = String(req.query?.status || '')
+      const query = (req.query || {}) as Record<string, unknown>;
+      const limit = normalizeLimit(query.limit, 40, 200);
+      const cursor = normalizeCursor(query.cursor);
+      const statusFilter = String(query.status || '')
         .trim()
         .toLowerCase();
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureModerationShape(db);
-        let list = Object.values(db.reports.items)
+        let list = (Object.values(db.reports.items) as any[])
           .filter((row) => Boolean(row))
           .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
 
@@ -260,14 +281,15 @@ export function registerModerationRoutes(app, ctx) {
     }
   });
 
-  router.post('/lounge/reports/:reportId/resolve', async (req, res) => {
+  router.post('/lounge/reports/:reportId/resolve', async (req: Request, res: Response) => {
     try {
-      const reportId = ctx.sanitizeSegment(req.params?.reportId);
-      const status = normalizeReportStatus(req.body?.status);
-      const reason = String(req.body?.reason || '').trim() || 'resolved_by_admin';
+      const reportId = ctx.sanitizeSegment((req.params || {}).reportId);
+      const body = (req.body || {}) as { status?: string; reason?: string };
+      const status = normalizeReportStatus(body.status);
+      const reason = String(body.reason || '').trim() || 'resolved_by_admin';
       if (!reportId) throw new Error('reportId is required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureModerationShape(db);
         const report = db.reports.items[reportId];
         if (!report) throw new Error('report not found');
@@ -318,11 +340,11 @@ export function registerModerationRoutes(app, ctx) {
     }
   });
 
-  router.get('/lounge/risk-users', async (req, res) => {
+  router.get('/lounge/risk-users', async (_req: Request, res: Response) => {
     try {
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureModerationShape(db);
-        const users = Object.values(db.users || {})
+        const users = (Object.values(db.users || {}) as any[])
           .filter(
             (user) =>
               user && (Number(user.strikes || 0) > 0 || db.moderation.userRisk[user.userId]),
@@ -347,14 +369,15 @@ export function registerModerationRoutes(app, ctx) {
     }
   });
 
-  router.post('/lounge/risk-users/:userId/action', async (req, res) => {
+  router.post('/lounge/risk-users/:userId/action', async (req: Request, res: Response) => {
     try {
-      const userId = ctx.sanitizeSegment(req.params?.userId);
-      const action = normalizeRiskAction(req.body?.action);
-      const reason = String(req.body?.reason || '').trim() || 'admin_action';
+      const userId = ctx.sanitizeSegment((req.params || {}).userId);
+      const body = (req.body || {}) as { action?: string; reason?: string };
+      const action = normalizeRiskAction(body.action);
+      const reason = String(body.reason || '').trim() || 'admin_action';
       if (!userId) throw new Error('userId is required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureModerationShape(db);
         ensureUserRecord(db, userId);
 
@@ -392,9 +415,9 @@ export function registerModerationRoutes(app, ctx) {
     }
   });
 
-  router.get('/lounge/reco-config', async (_req, res) => {
+  router.get('/lounge/reco-config', async (_req: Request, res: Response) => {
     try {
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureModerationShape(db);
         return {
           ok: true,
@@ -407,10 +430,11 @@ export function registerModerationRoutes(app, ctx) {
     }
   });
 
-  router.post('/lounge/reco-config', async (req, res) => {
+  router.post('/lounge/reco-config', async (req: Request, res: Response) => {
     try {
-      const input = req.body && typeof req.body === 'object' ? req.body : {};
-      const payload = await ctx.repository.write((db) => {
+      const input =
+        req.body && typeof req.body === 'object' ? (req.body as Record<string, any>) : {};
+      const payload = await ctx.repository.write((db: any) => {
         ensureModerationShape(db);
         db.moderation.recoConfig = {
           ...db.moderation.recoConfig,
