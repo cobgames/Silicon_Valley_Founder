@@ -4,9 +4,26 @@
 
 ## Repo guides
 
-- [CLAUDE.md](./CLAUDE.md): primary AI agent guide for this repo (architecture, conventions, what to read, what not to touch)
+- [AGENTS.md](./AGENTS.md): **canonical** project-level rules for any AI agent (Claude / Codex / Cursor). Single source of truth.
+- [CLAUDE.md](./CLAUDE.md): Claude-Code wrapper that imports `@AGENTS.md` plus Claude-specific notes
 - [README.md](./README.md): human onboarding and quick start
 - [docs/README.md](./docs/README.md): documentation source-of-truth (do not add docs outside this tree)
+- [docs/standards/agent-guidance.md](./docs/standards/agent-guidance.md): agent-guidance treatment rules (when to add a subsystem AGENTS.md, file size limits, ...)
+
+## Subsystem agent guides (read the closest one to where you're editing)
+
+- [src/apps/admin-api/AGENTS.md](./src/apps/admin-api/AGENTS.md): Node service rules — REPO_ROOT computation, API contract, JS→TS migration
+- [src/apps/admin-web/AGENTS.md](./src/apps/admin-web/AGENTS.md): Studio / admin frontend
+- [src/apps/platform-web/AGENTS.md](./src/apps/platform-web/AGENTS.md): player-facing frontend
+- [src/domain/AGENTS.md](./src/domain/AGENTS.md): pure-function discipline + type dictionary
+- [src/shared/services/ai/AGENTS.md](./src/shared/services/ai/AGENTS.md): AI safety constraints + provider chain
+- [scripts/AGENTS.md](./scripts/AGENTS.md): cross-platform .mjs rules + lib.mjs primitives
+
+## Task runbooks
+
+- [docs/guides/add-new-card.md](./docs/guides/add-new-card.md)
+- [docs/guides/rebuild-asset-map.md](./docs/guides/rebuild-asset-map.md)
+- [docs/guides/publish-snapshot.md](./docs/guides/publish-snapshot.md)
 
 ## Architecture
 

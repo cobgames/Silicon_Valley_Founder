@@ -58,3 +58,4 @@ supersedes: NNNN # 可选
 - [0006 - 测试策略：Vitest 单元 + Playwright E2E，关键路径必覆盖](./0006-test-strategy.md) — accepted, 2026-05-06
 - [0007 - 治理重构后的延期事项](./0007-deferred-followups.md) — accepted, 2026-05-06
 - [0008 - 把 shell 脚本全部改写为 Node.mjs，消除跨平台债](./0008-cross-platform-scripts.md) — accepted, 2026-05-06
+- [0009 - 产品演进路线评估（PGC → UGC 路径审计）](./0009-product-evolution-audit.md) — accepted, 2026-05-07
