@@ -1,11 +1,11 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
+// admin-api/server.ts — depth: src/apps/admin-api
 
 // Sentry must be initialized before any other module to instrument them.
 import { initServerSentry } from './observability.js';
 initServerSentry();
 
 import cors from 'cors';
-import express from 'express';
+import express, { type Request, type Response } from 'express';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,15 +21,15 @@ import { registerNotificationRoutes } from './modules/notifications.js';
 import { registerModerationRoutes } from './modules/moderation.js';
 import { registerLeaderboardRoutes } from './modules/leaderboard.js';
 import { registerPushRoutes } from './modules/push.js';
-import { createRepository } from './modules/repository/index.js';
-import { createRedisClient } from './modules/cache/redisClient.js';
+import { createRepository, type Repository } from './modules/repository/index.js';
+import { createRedisClient, type CacheClient } from './modules/cache/redisClient.js';
 import { createStorageDriver } from './modules/storage/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-// Note: server.js lives at src/apps/admin-api/server.js, so REPO_ROOT is
-// three levels up. Static assets moved to public/Assets/ (Vite-served);
-// editorial content lives under src/content/ (ADR-0003 layout).
+// server.ts lives at src/apps/admin-api/server.ts, so REPO_ROOT is three
+// levels up. Static assets moved to public/Assets/ (Vite-served); editorial
+// content lives under src/content/ (ADR-0003 layout).
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 const ASSET_ROOT = path.join(REPO_ROOT, 'public', 'Assets', 'projects');
 const PLATFORM_ASSET_ROOT = path.join(REPO_ROOT, 'public', 'Assets', 'platform');
@@ -42,11 +42,45 @@ const PORT = Number(process.env.ADMIN_API_PORT || 8787);
 const HOST = process.env.ADMIN_API_HOST || '127.0.0.1';
 const MAX_BODY = process.env.ADMIN_API_MAX_BODY || '25mb';
 
+interface RouteContext {
+  repoRoot: string;
+  sanitizeSegment: (value: unknown) => string;
+  repository: Repository;
+  cache: CacheClient;
+  storage: any;
+  runtime: { releaseRegion: string };
+}
+
+interface AssetPayload {
+  projectId: string;
+  assetId: string;
+  slot: string;
+  scope: 'project' | 'platform';
+  resourceGroup: string;
+  resourceId: string;
+  promptVersion: number;
+  imageIndex: number;
+  base64: string;
+  mimeType: string;
+}
+
+interface BatchRequestItem {
+  assetId: string;
+  slot: string;
+  promptVersion: number;
+  imageIndex: number;
+  prompt: string;
+  negativePrompt: string;
+  aspectRatio?: string;
+  imageSize?: string;
+  personGeneration?: string;
+}
+
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: MAX_BODY }));
 
-function parseDotEnvLine(line) {
+function parseDotEnvLine(line: string): { key: string; value: string } | null {
   const trimmed = String(line || '').trim();
   if (!trimmed || trimmed.startsWith('#')) return null;
   const idx = trimmed.indexOf('=');
@@ -63,7 +97,7 @@ function parseDotEnvLine(line) {
   return { key, value };
 }
 
-async function loadEnvFromRepoFiles() {
+async function loadEnvFromRepoFiles(): Promise<void> {
   const envCandidates = [path.join(REPO_ROOT, '.env.local'), path.join(REPO_ROOT, '.env')];
   for (const filePath of envCandidates) {
     try {
@@ -83,13 +117,13 @@ async function loadEnvFromRepoFiles() {
 
 await loadEnvFromRepoFiles();
 
-function sanitizeSegment(value) {
+function sanitizeSegment(value: unknown): string {
   return String(value || '')
     .trim()
     .replace(/[^a-zA-Z0-9._-]/g, '_');
 }
 
-function ensurePathInsideRoot(rootDir, targetPath) {
+function ensurePathInsideRoot(rootDir: string, targetPath: string): string {
   const resolvedRoot = path.resolve(rootDir);
   const resolvedTarget = path.resolve(targetPath);
   if (resolvedTarget === resolvedRoot) return resolvedTarget;
@@ -99,12 +133,12 @@ function ensurePathInsideRoot(rootDir, targetPath) {
   return resolvedTarget;
 }
 
-function toRepoRelativeWebPath(absPath) {
+function toRepoRelativeWebPath(absPath: string): string {
   const relative = path.relative(REPO_ROOT, absPath).split(path.sep).join('/');
   return `/${relative}`;
 }
 
-function parseBase64Input(base64OrDataUri) {
+function parseBase64Input(base64OrDataUri: unknown): { base64: string; mimeType: string | null } {
   const input = String(base64OrDataUri || '').trim();
   if (!input) {
     throw new Error('base64 is required');
@@ -120,21 +154,27 @@ function parseBase64Input(base64OrDataUri) {
   return { base64: input, mimeType: null };
 }
 
-function mimeToExt(mimeType) {
+function mimeToExt(mimeType: unknown): string {
   const mime = String(mimeType || '').toLowerCase();
   if (mime === 'image/jpeg' || mime === 'image/jpg') return 'jpg';
   if (mime === 'image/webp') return 'webp';
   return 'png';
 }
 
-async function writeBase64Image({ absPath, base64 }) {
+async function writeBase64Image({
+  absPath,
+  base64,
+}: {
+  absPath: string;
+  base64: string;
+}): Promise<number> {
   const data = Buffer.from(base64, 'base64');
   await fs.mkdir(path.dirname(absPath), { recursive: true });
   await fs.writeFile(absPath, data);
   return data.length;
 }
 
-function normalizeAssetPayload(body) {
+function normalizeAssetPayload(body: any): AssetPayload {
   const projectId = sanitizeSegment(body.projectId);
   const assetId = sanitizeSegment(body.assetId);
   const slot = sanitizeSegment(body.slot);
@@ -176,7 +216,11 @@ function normalizeAssetPayload(body) {
   };
 }
 
-function resolveAssetOutputPath(payload, stage, ext) {
+function resolveAssetOutputPath(
+  payload: AssetPayload,
+  stage: 'original' | 'final',
+  ext: string,
+): string {
   if (payload.scope === 'platform') {
     if (stage === 'original') {
       const fileName = `v${payload.promptVersion}.${payload.imageIndex}.${ext}`;
@@ -221,7 +265,11 @@ function resolveAssetOutputPath(payload, stage, ext) {
   );
 }
 
-function resolveStorageKey(payload, stage, ext) {
+function resolveStorageKey(
+  payload: AssetPayload,
+  stage: 'original' | 'final',
+  ext: string,
+): string {
   const region = process.env.RELEASE_REGION || 'global';
   if (payload.scope === 'platform') {
     if (stage === 'original') {
@@ -235,7 +283,7 @@ function resolveStorageKey(payload, stage, ext) {
   return `${region}/asset/final/${payload.projectId}/${payload.assetId}/${payload.slot}_final_v${payload.promptVersion}.${payload.imageIndex}.${ext}`;
 }
 
-function resolvePlatformManifestPath(group = 'lounge') {
+function resolvePlatformManifestPath(group = 'lounge'): string {
   const safeGroup = sanitizeSegment(group || 'lounge') || 'lounge';
   return ensurePathInsideRoot(
     PLATFORM_CONTENT_ROOT,
@@ -258,16 +306,21 @@ const PLATFORM_CATEGORY_SET = new Set([
 ]);
 const PLATFORM_ALPHA_MODE_SET = new Set(['required', 'forbidden', 'optional']);
 
-function toNumber(value, fallback, min = Number.NEGATIVE_INFINITY, max = Number.POSITIVE_INFINITY) {
+function toNumber(
+  value: unknown,
+  fallback: number,
+  min = Number.NEGATIVE_INFINITY,
+  max = Number.POSITIVE_INFINITY,
+): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.min(max, Math.max(min, parsed));
 }
 
-function normalizeLocaleMap(input) {
+function normalizeLocaleMap(input: any): Record<string, string> {
   if (!input || typeof input !== 'object') return {};
   const row = input;
-  const out = {};
+  const out: Record<string, string> = {};
   if (typeof row['zh-CN'] === 'string' && row['zh-CN'].trim()) {
     out['zh-CN'] = row['zh-CN'].trim();
   }
@@ -277,7 +330,11 @@ function normalizeLocaleMap(input) {
   return out;
 }
 
-function inferPlatformCategoryId(resourceId, slot, explicitCategoryId) {
+function inferPlatformCategoryId(
+  resourceId: string,
+  slot: string,
+  explicitCategoryId?: unknown,
+): string {
   const explicit = String(explicitCategoryId || '').trim();
   if (PLATFORM_CATEGORY_SET.has(explicit)) return explicit;
   if (slot === 'mood_icon') return 'mood_icon';
@@ -304,7 +361,7 @@ function inferPlatformCategoryId(resourceId, slot, explicitCategoryId) {
   return 'fallback_cover';
 }
 
-function defaultSpecByCategory(categoryId) {
+function defaultSpecByCategory(categoryId: string) {
   if (categoryId === 'mood_icon' || categoryId === 'mood_icon_active') {
     return {
       width: 128,
@@ -371,7 +428,7 @@ function defaultSpecByCategory(categoryId) {
   };
 }
 
-function defaultAlphaByCategory(categoryId) {
+function defaultAlphaByCategory(categoryId: string) {
   if (
     categoryId === 'mood_icon' ||
     categoryId === 'mood_icon_active' ||
@@ -380,7 +437,7 @@ function defaultAlphaByCategory(categoryId) {
     categoryId === 'brand_logo'
   ) {
     return {
-      mode: 'required',
+      mode: 'required' as const,
       chromaKeyColor: '#00D1FF',
       removeBg: true,
       tolerance: 62,
@@ -396,7 +453,7 @@ function defaultAlphaByCategory(categoryId) {
     categoryId === 'fallback_cover'
   ) {
     return {
-      mode: 'forbidden',
+      mode: 'forbidden' as const,
       chromaKeyColor: '',
       removeBg: false,
       tolerance: 0,
@@ -405,7 +462,7 @@ function defaultAlphaByCategory(categoryId) {
     };
   }
   return {
-    mode: 'optional',
+    mode: 'optional' as const,
     chromaKeyColor: '#00D1FF',
     removeBg: false,
     tolerance: 58,
@@ -414,7 +471,7 @@ function defaultAlphaByCategory(categoryId) {
   };
 }
 
-function normalizePlatformResourceEntry(input, fallbackGroup) {
+function normalizePlatformResourceEntry(input: any, fallbackGroup: string): any | null {
   if (!input || typeof input !== 'object') return null;
   const row = input;
   const resourceId = String(row.resourceId || '').trim();
@@ -450,8 +507,8 @@ function normalizePlatformResourceEntry(input, fallbackGroup) {
     maxBytes: Math.round(toNumber(row.spec?.maxBytes, defaultSpec.maxBytes, 1024, 10485760)),
     retina: Array.isArray(row.spec?.retina)
       ? row.spec.retina
-          .map((item) => Number(item))
-          .filter((item) => Number.isFinite(item) && item > 0)
+          .map((item: unknown) => Number(item))
+          .filter((item: number) => Number.isFinite(item) && item > 0)
       : defaultSpec.retina,
   };
   const alpha = {
@@ -515,12 +572,12 @@ function normalizePlatformResourceEntry(input, fallbackGroup) {
   };
 }
 
-function normalizePlatformManifest(manifest, fallbackGroup = 'lounge') {
+function normalizePlatformManifest(manifest: any, fallbackGroup = 'lounge'): any {
   const safeGroup = sanitizeSegment(fallbackGroup || manifest?.group || 'lounge') || 'lounge';
   const resources = Array.isArray(manifest?.resources)
     ? manifest.resources
-        .map((item) => normalizePlatformResourceEntry(item, safeGroup))
-        .filter((item) => Boolean(item))
+        .map((item: any) => normalizePlatformResourceEntry(item, safeGroup))
+        .filter((item: any) => Boolean(item))
     : [];
   return {
     version: String(manifest?.version || '1.0.0'),
@@ -530,9 +587,9 @@ function normalizePlatformManifest(manifest, fallbackGroup = 'lounge') {
   };
 }
 
-function validatePlatformManifest(manifest) {
+function validatePlatformManifest(manifest: any): void {
   const resources = Array.isArray(manifest?.resources) ? manifest.resources : [];
-  resources.forEach((resource, index) => {
+  resources.forEach((resource: any, index: number) => {
     if (!resource?.resourceId) {
       throw new Error(`resources[${index}].resourceId is required`);
     }
@@ -558,7 +615,7 @@ function validatePlatformManifest(manifest) {
   });
 }
 
-async function readPlatformManifest(group = 'lounge') {
+async function readPlatformManifest(group = 'lounge'): Promise<any> {
   const filePath = resolvePlatformManifestPath(group);
   try {
     const raw = await fs.readFile(filePath, 'utf8');
@@ -568,7 +625,7 @@ async function readPlatformManifest(group = 'lounge') {
   }
 }
 
-async function writePlatformManifest(group, manifest) {
+async function writePlatformManifest(group: string, manifest: any): Promise<any> {
   const filePath = resolvePlatformManifestPath(group);
   const normalized = normalizePlatformManifest(manifest, group);
   validatePlatformManifest(normalized);
@@ -577,7 +634,7 @@ async function writePlatformManifest(group, manifest) {
   return normalized;
 }
 
-function normalizePathToAbsolute(inputPath) {
+function normalizePathToAbsolute(inputPath: unknown): string {
   const input = String(inputPath || '').trim();
   if (!input) throw new Error('path is required');
   if (path.isAbsolute(input) && input.startsWith(REPO_ROOT)) {
@@ -589,12 +646,12 @@ function normalizePathToAbsolute(inputPath) {
   return ensurePathInsideRoot(REPO_ROOT, path.join(REPO_ROOT, input));
 }
 
-function openInFileManager(absPath) {
+function openInFileManager(absPath: string): Promise<boolean> {
   return new Promise((resolve, reject) => {
     const platform = process.platform;
     const target = absPath;
     let command = '';
-    let args = [];
+    let args: string[] = [];
     if (platform === 'darwin') {
       command = 'open';
       args = ['-R', target];
@@ -617,11 +674,11 @@ function openInFileManager(absPath) {
   });
 }
 
-function deepClone(value) {
+function deepClone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value));
 }
 
-const routeContext = {
+const routeContext: RouteContext = {
   repoRoot: REPO_ROOT,
   sanitizeSegment,
   repository: createRepository({
@@ -654,7 +711,7 @@ registerModerationRoutes(app, routeContext);
 // the dedicated SQL repo is wired up in the next sprint.
 const aiProxyRepository: AiProxyRepository = {
   async debitForGeneration({ userId, amount, reason, payload }) {
-    return routeContext.repository.write((db) => {
+    return routeContext.repository.write((db: any) => {
       const user = db.users[userId];
       const cur = Number(user?.wallet?.sparks || 0);
       if (cur < amount) {
@@ -678,7 +735,7 @@ const aiProxyRepository: AiProxyRepository = {
     });
   },
   async refundForFailure({ userId, amount, reason, originalLedgerId }) {
-    await routeContext.repository.write((db) => {
+    await routeContext.repository.write((db: any) => {
       const user = db.users[userId];
       if (!user) return;
       user.wallet.sparks = Number(user.wallet.sparks || 0) + amount;
@@ -710,12 +767,12 @@ async function collectDependencyHealth() {
   return { repo, cache, storage };
 }
 
-async function writeJson(absPath, value) {
+async function writeJson(absPath: string, value: unknown): Promise<void> {
   await fs.mkdir(path.dirname(absPath), { recursive: true });
   await fs.writeFile(absPath, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
 }
 
-async function syncContentToCanonicalPaths(projectId, content) {
+async function syncContentToCanonicalPaths(projectId: string, content: any): Promise<void> {
   const targetRoot = ensurePathInsideRoot(PGC_ROOT, path.join(PGC_ROOT, projectId));
   const bundlePath = path.join(targetRoot, 'bundles', 'v1', 'bundle.json');
   await writeJson(bundlePath, content.bundle || {});
@@ -741,12 +798,12 @@ async function syncContentToCanonicalPaths(projectId, content) {
   );
 }
 
-function sanitizeAssetMapsForManifest(assetMaps) {
+function sanitizeAssetMapsForManifest(assetMaps: unknown): any[] {
   if (!Array.isArray(assetMaps)) return [];
   return assetMaps
-    .map((entry) => {
+    .map((entry: any) => {
       if (!entry || typeof entry !== 'object') return null;
-      const safe = { ...entry };
+      const safe: any = { ...entry };
       const originalGeneratedBase64 = safe.imageBase64;
       const originalFinalBase64 = safe.finalBase64;
       const originalLocalBase64 = safe.localBase64;
@@ -795,21 +852,21 @@ const REMOTE_BATCH_TERMINAL_STATES = new Set([
   'BATCH_STATE_EXPIRED',
 ]);
 
-function nowTs() {
+function nowTs(): number {
   return Date.now();
 }
 
-function normalizeModelName(model) {
+function normalizeModelName(model: unknown): string {
   const value = String(model || '').trim();
   if (!value) return '';
   return value.replace(/^models\//, '');
 }
 
-function getGeminiApiKey() {
+function getGeminiApiKey(): string {
   return String(process.env.GEMINI_API_KEY || '').trim();
 }
 
-function ensureGeminiApiKey() {
+function ensureGeminiApiKey(): string {
   const apiKey = getGeminiApiKey();
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is required for batch mode');
@@ -817,7 +874,15 @@ function ensureGeminiApiKey() {
   return apiKey;
 }
 
-function buildPromptWithConstraints({ prompt, negativePrompt, personGeneration }) {
+function buildPromptWithConstraints({
+  prompt,
+  negativePrompt,
+  personGeneration,
+}: {
+  prompt: string;
+  negativePrompt?: string;
+  personGeneration?: string;
+}): string {
   const base = String(prompt || '').trim();
   if (!base) throw new Error('prompt is required');
   const lines = [base];
@@ -832,7 +897,7 @@ function buildPromptWithConstraints({ prompt, negativePrompt, personGeneration }
   return lines.join('\n\n');
 }
 
-function ensureBatchJobsDir(projectId) {
+function ensureBatchJobsDir(projectId: string): string {
   const safeProjectId = sanitizeSegment(projectId);
   if (!safeProjectId) throw new Error('projectId is required');
   const dir = ensurePathInsideRoot(
@@ -842,13 +907,13 @@ function ensureBatchJobsDir(projectId) {
   return dir;
 }
 
-function makeBatchJobFilePath(projectId, jobId) {
+function makeBatchJobFilePath(projectId: string, jobId: string): string {
   const safeJobId = sanitizeSegment(jobId);
   if (!safeJobId) throw new Error('jobId is required');
   return path.join(ensureBatchJobsDir(projectId), `${safeJobId}.json`);
 }
 
-function mapRemoteStateToStatus(remoteState) {
+function mapRemoteStateToStatus(remoteState: unknown): string {
   const state = String(remoteState || '').toUpperCase();
   if (!state) return 'running';
   if (state.endsWith('SUCCEEDED')) return 'succeeded';
@@ -860,31 +925,34 @@ function mapRemoteStateToStatus(remoteState) {
   return 'running';
 }
 
-function isRemoteTerminalState(remoteState) {
+function isRemoteTerminalState(remoteState: unknown): boolean {
   const state = String(remoteState || '').toUpperCase();
   return REMOTE_BATCH_TERMINAL_STATES.has(state);
 }
 
-function createBatchJobId(projectId, assetId, promptVersion) {
+function createBatchJobId(projectId: string, assetId: string, promptVersion: number): string {
   const p = sanitizeSegment(projectId);
   const a = sanitizeSegment(assetId);
   return `job_${p}_${a}_v${Number(promptVersion || 0)}_${nowTs()}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
-async function writeBatchJob(projectId, job) {
+async function writeBatchJob(projectId: string, job: any): Promise<string> {
   const filePath = makeBatchJobFilePath(projectId, job.jobId);
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, `${JSON.stringify(job, null, 2)}\n`, 'utf8');
   return filePath;
 }
 
-async function readBatchJob(projectId, jobId) {
+async function readBatchJob(
+  projectId: string,
+  jobId: string,
+): Promise<{ filePath: string; job: any }> {
   const filePath = makeBatchJobFilePath(projectId, jobId);
   const raw = await fs.readFile(filePath, 'utf8');
   return { filePath, job: JSON.parse(raw) };
 }
 
-function sanitizeBatchJobForClient(job, options = {}) {
+function sanitizeBatchJobForClient(job: any, options: { includeImages?: boolean } = {}): any {
   const includeImages = options.includeImages === true;
   const requestItems = Array.isArray(job.requestItems) ? job.requestItems : [];
   const requestResults = Array.isArray(job.output?.requestResults) ? job.output.requestResults : [];
@@ -904,7 +972,7 @@ function sanitizeBatchJobForClient(job, options = {}) {
       done: Boolean(job.remote?.done),
       lastPollAt: job.remote?.lastPollAt || null,
     },
-    requestItems: requestItems.map((item) => ({
+    requestItems: requestItems.map((item: any) => ({
       assetId: item.assetId,
       slot: item.slot,
       promptVersion: item.promptVersion,
@@ -916,7 +984,7 @@ function sanitizeBatchJobForClient(job, options = {}) {
       responsesFile: job.output?.responsesFile || null,
       textCount: Number(job.output?.textCount || 0),
       errors: Array.isArray(job.output?.errors) ? job.output.errors : [],
-      requestResults: requestResults.map((result) => ({
+      requestResults: requestResults.map((result: any) => ({
         assetId: result.assetId,
         slot: result.slot,
         promptVersion: result.promptVersion,
@@ -937,13 +1005,16 @@ function sanitizeBatchJobForClient(job, options = {}) {
   return safe;
 }
 
-function parseImagesFromGenerateContentResponse(responsePayload) {
-  const images = [];
-  const textParts = [];
+function parseImagesFromGenerateContentResponse(responsePayload: any): {
+  images: any[];
+  textParts: string[];
+} {
+  const images: any[] = [];
+  const textParts: string[] = [];
   const candidates = Array.isArray(responsePayload?.candidates) ? responsePayload.candidates : [];
-  candidates.forEach((candidate) => {
+  candidates.forEach((candidate: any) => {
     const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
-    parts.forEach((part) => {
+    parts.forEach((part: any) => {
       if (typeof part?.text === 'string' && part.text.trim()) {
         textParts.push(part.text.trim());
       }
@@ -958,7 +1029,11 @@ function parseImagesFromGenerateContentResponse(responsePayload) {
   return { images, textParts };
 }
 
-function normalizeRequestIdentity(requestItem, metadata, idx) {
+function normalizeRequestIdentity(
+  requestItem: any,
+  metadata: any,
+  idx: number,
+): { assetId: string; slot: string; promptVersion: number; imageIndex: number } {
   const assetId = sanitizeSegment(
     metadata?.assetId || requestItem?.assetId || `unknown_${idx + 1}`,
   );
@@ -973,18 +1048,18 @@ function normalizeRequestIdentity(requestItem, metadata, idx) {
   };
 }
 
-function parseInlinedResponsesPayload(inlinedResponsesPayload, requestItems = []) {
-  const aggregateImages = [];
-  const aggregateTextParts = [];
-  const aggregateErrors = [];
-  const requestResults = [];
+function parseInlinedResponsesPayload(inlinedResponsesPayload: any, requestItems: any[] = []) {
+  const aggregateImages: any[] = [];
+  const aggregateTextParts: string[] = [];
+  const aggregateErrors: string[] = [];
+  const requestResults: any[] = [];
   const responses = Array.isArray(inlinedResponsesPayload?.inlinedResponses)
     ? inlinedResponsesPayload.inlinedResponses
     : Array.isArray(inlinedResponsesPayload)
       ? inlinedResponsesPayload
       : [];
 
-  responses.forEach((item, idx) => {
+  responses.forEach((item: any, idx: number) => {
     const identity = normalizeRequestIdentity(requestItems[idx], item?.metadata, idx);
     if (item?.error) {
       const errorMessage = item.error?.message || 'unknown error';
@@ -1027,11 +1102,11 @@ function parseInlinedResponsesPayload(inlinedResponsesPayload, requestItems = []
   };
 }
 
-function parseJsonlResponses(jsonlRaw, requestItems = []) {
-  const aggregateImages = [];
-  const aggregateTextParts = [];
-  const aggregateErrors = [];
-  const requestResults = [];
+function parseJsonlResponses(jsonlRaw: unknown, requestItems: any[] = []) {
+  const aggregateImages: any[] = [];
+  const aggregateTextParts: string[] = [];
+  const aggregateErrors: string[] = [];
+  const requestResults: any[] = [];
   const lines = String(jsonlRaw || '')
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -1072,7 +1147,7 @@ function parseJsonlResponses(jsonlRaw, requestItems = []) {
         images: parsed.images,
         textParts: parsed.textParts,
       });
-    } catch (error) {
+    } catch {
       const errorMessage = 'invalid JSONL response';
       aggregateErrors.push(`${requestIdentity.assetId}: ${errorMessage}`);
       requestResults.push({
@@ -1093,7 +1168,20 @@ function parseJsonlResponses(jsonlRaw, requestItems = []) {
   };
 }
 
-async function geminiApiRequest({ method = 'GET', pathname, body }) {
+interface GeminiApiError extends Error {
+  statusCode?: number;
+  payload?: unknown;
+}
+
+async function geminiApiRequest({
+  method = 'GET',
+  pathname,
+  body,
+}: {
+  method?: string;
+  pathname: string;
+  body?: unknown;
+}): Promise<any> {
   const apiKey = ensureGeminiApiKey();
   const url = `https://generativelanguage.googleapis.com${pathname}`;
   const response = await fetch(url, {
@@ -1104,10 +1192,10 @@ async function geminiApiRequest({ method = 'GET', pathname, body }) {
     },
     body: body ? JSON.stringify(body) : undefined,
   });
-  const data = await response.json().catch(() => ({}));
+  const data: any = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message = data?.error?.message || `Gemini API request failed: ${response.status}`;
-    const error = new Error(message);
+    const error: GeminiApiError = new Error(message);
     error.statusCode = response.status;
     error.payload = data;
     throw error;
@@ -1115,7 +1203,7 @@ async function geminiApiRequest({ method = 'GET', pathname, body }) {
   return data;
 }
 
-async function geminiApiDownloadJSONL(responsesFile) {
+async function geminiApiDownloadJSONL(responsesFile: unknown): Promise<string> {
   const apiKey = ensureGeminiApiKey();
   const fileName = String(responsesFile || '')
     .trim()
@@ -1135,7 +1223,13 @@ async function geminiApiDownloadJSONL(responsesFile) {
   return text;
 }
 
-app.get('/livez', (_req, res) => {
+function sendError(res: Response, status: number, error: unknown): void {
+  res
+    .status(status)
+    .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+}
+
+app.get('/livez', (_req: Request, res: Response) => {
   res.json({
     ok: true,
     service: 'admin-api',
@@ -1149,7 +1243,7 @@ app.get('/livez', (_req, res) => {
   });
 });
 
-app.get('/readyz', async (_req, res) => {
+app.get('/readyz', async (_req: Request, res: Response) => {
   const deps = await collectDependencyHealth();
   const ok = Boolean(deps.repo?.ok) && Boolean(deps.cache?.ok) && Boolean(deps.storage?.ok);
   res.status(ok ? 200 : 503).json({
@@ -1166,7 +1260,7 @@ app.get('/readyz', async (_req, res) => {
   });
 });
 
-app.get('/healthz', async (_req, res) => {
+app.get('/healthz', async (_req: Request, res: Response) => {
   const deps = await collectDependencyHealth();
   const ok = Boolean(deps.repo?.ok) && Boolean(deps.cache?.ok) && Boolean(deps.storage?.ok);
   res.status(ok ? 200 : 503).json({
@@ -1188,13 +1282,13 @@ app.get('/healthz', async (_req, res) => {
   });
 });
 
-app.post('/api/assets/save-original', async (req, res) => {
+app.post('/api/assets/save-original', async (req: Request, res: Response) => {
   try {
     const payload = normalizeAssetPayload(req.body || {});
     const ext = mimeToExt(payload.mimeType);
     const absPath = resolveAssetOutputPath(payload, 'original', ext);
     const bytes = await writeBase64Image({ absPath, base64: payload.base64 });
-    let storage = null;
+    let storage: any = null;
     try {
       const key = resolveStorageKey(payload, 'original', ext);
       const binary = Buffer.from(payload.base64, 'base64');
@@ -1215,19 +1309,17 @@ app.post('/api/assets/save-original', async (req, res) => {
       storage,
     });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.post('/api/assets/save-final', async (req, res) => {
+app.post('/api/assets/save-final', async (req: Request, res: Response) => {
   try {
     const payload = normalizeAssetPayload(req.body || {});
     const ext = mimeToExt(payload.mimeType);
     const absPath = resolveAssetOutputPath(payload, 'final', ext);
     const bytes = await writeBase64Image({ absPath, base64: payload.base64 });
-    let storage = null;
+    let storage: any = null;
     try {
       const key = resolveStorageKey(payload, 'final', ext);
       const binary = Buffer.from(payload.base64, 'base64');
@@ -1250,30 +1342,26 @@ app.post('/api/assets/save-final', async (req, res) => {
       storage,
     });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.get('/api/admin/platform-assets/manifest', async (req, res) => {
+app.get('/api/admin/platform-assets/manifest', async (req: Request, res: Response) => {
   try {
-    const group = sanitizeSegment(req.query?.group || 'lounge') || 'lounge';
+    const query = (req.query || {}) as Record<string, unknown>;
+    const group = sanitizeSegment(query.group || 'lounge') || 'lounge';
     const manifest = await readPlatformManifest(group);
     res.json({ ok: true, group, manifest });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.post('/api/admin/platform-assets/manifest/save', async (req, res) => {
+app.post('/api/admin/platform-assets/manifest/save', async (req: Request, res: Response) => {
   try {
-    const group =
-      sanitizeSegment(req.body?.group || req.body?.manifest?.group || 'lounge') || 'lounge';
-    const incoming =
-      req.body?.manifest && typeof req.body.manifest === 'object' ? req.body.manifest : req.body;
+    const body = (req.body || {}) as any;
+    const group = sanitizeSegment(body.group || body.manifest?.group || 'lounge') || 'lounge';
+    const incoming = body.manifest && typeof body.manifest === 'object' ? body.manifest : body;
     const saved = await writePlatformManifest(group, {
       ...(incoming || {}),
       group,
@@ -1281,30 +1369,29 @@ app.post('/api/admin/platform-assets/manifest/save', async (req, res) => {
     });
     res.json({ ok: true, group, manifest: saved });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.post('/api/admin/platform-assets/regenerate', async (req, res) => {
+app.post('/api/admin/platform-assets/regenerate', async (req: Request, res: Response) => {
   try {
-    const group = sanitizeSegment(req.body?.group || 'lounge') || 'lounge';
-    const resourceId = sanitizeSegment(req.body?.resourceId);
+    const body = (req.body || {}) as any;
+    const group = sanitizeSegment(body.group || 'lounge') || 'lounge';
+    const resourceId = sanitizeSegment(body.resourceId);
     if (!resourceId) {
       throw new Error('resourceId is required');
     }
 
     const manifest = await readPlatformManifest(group);
     const resources = Array.isArray(manifest.resources) ? manifest.resources : [];
-    const idx = resources.findIndex((item) => String(item?.resourceId || '') === resourceId);
+    const idx = resources.findIndex((item: any) => String(item?.resourceId || '') === resourceId);
     if (idx < 0) {
       throw new Error(`resource not found: ${resourceId}`);
     }
 
     const resource = {
       ...(resources[idx] || {}),
-      promptTemplate: String(req.body?.promptTemplate || resources[idx]?.promptTemplate || ''),
+      promptTemplate: String(body.promptTemplate || resources[idx]?.promptTemplate || ''),
       status: 'pending',
       updatedAt: Date.now(),
       regenTicket: `regen_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -1326,39 +1413,37 @@ app.post('/api/admin/platform-assets/regenerate', async (req, res) => {
       manifest: saved,
     });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.post('/api/fs/reveal', async (req, res) => {
+app.post('/api/fs/reveal', async (req: Request, res: Response) => {
   try {
-    const absPath = normalizePathToAbsolute(req.body?.path);
+    const body = (req.body || {}) as { path?: unknown };
+    const absPath = normalizePathToAbsolute(body.path);
     await openInFileManager(absPath);
     res.json({ ok: true, absolutePath: absPath });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.post('/api/batch/image-jobs/create', async (req, res) => {
+app.post('/api/batch/image-jobs/create', async (req: Request, res: Response) => {
   try {
-    const projectId = sanitizeSegment(req.body?.projectId);
-    const model = normalizeModelName(req.body?.model);
-    const rawRequests = Array.isArray(req.body?.requests)
-      ? req.body.requests
-      : req.body?.assetId
-        ? [req.body]
+    const body = (req.body || {}) as any;
+    const projectId = sanitizeSegment(body.projectId);
+    const model = normalizeModelName(body.model);
+    const rawRequests: any[] = Array.isArray(body.requests)
+      ? body.requests
+      : body.assetId
+        ? [body]
         : [];
 
     if (!projectId) throw new Error('projectId is required');
     if (!model) throw new Error('model is required');
     if (rawRequests.length === 0) throw new Error('requests is required');
 
-    const requestItems = rawRequests.map((item, idx) => {
+    const requestItems: BatchRequestItem[] = rawRequests.map((item: any, idx: number) => {
       const assetId = sanitizeSegment(item?.assetId);
       const slot = sanitizeSegment(item?.slot || 'image');
       const promptVersion = Number(item?.promptVersion || 0);
@@ -1405,7 +1490,7 @@ app.post('/api/batch/image-jobs/create', async (req, res) => {
         negativePrompt: item.negativePrompt,
         personGeneration: item.personGeneration,
       });
-      const request = {
+      const request: any = {
         contents: [{ role: 'user', parts: [{ text: promptText }] }],
         generationConfig: {
           responseModalities: ['IMAGE'],
@@ -1426,7 +1511,7 @@ app.post('/api/batch/image-jobs/create', async (req, res) => {
         },
       };
     });
-    const body = {
+    const requestBody = {
       batch: {
         displayName,
         inputConfig: {
@@ -1443,7 +1528,7 @@ app.post('/api/batch/image-jobs/create', async (req, res) => {
     const createResult = await geminiApiRequest({
       method: 'POST',
       pathname: `/v1beta/models/${encodeURIComponent(model)}:batchGenerateContent`,
-      body,
+      body: requestBody,
     });
 
     const remoteName = String(createResult?.name || '').trim();
@@ -1475,17 +1560,17 @@ app.post('/api/batch/image-jobs/create', async (req, res) => {
         state: remoteState,
         done: Boolean(createResult?.done),
         createResult,
-        lastPollAt: null,
+        lastPollAt: null as number | null,
       },
       output: {
         imageCount: 0,
-        mimeTypes: [],
+        mimeTypes: [] as string[],
         textCount: 0,
-        errors: [],
-        responsesFile: null,
-        requestResults: [],
+        errors: [] as string[],
+        responsesFile: null as string | null,
+        requestResults: [] as any[],
       },
-      error: null,
+      error: null as string | null,
     };
 
     await writeBatchJob(projectId, jobRecord);
@@ -1494,24 +1579,23 @@ app.post('/api/batch/image-jobs/create', async (req, res) => {
       job: sanitizeBatchJobForClient(jobRecord, { includeImages: false }),
     });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.get('/api/batch/image-jobs/list', async (req, res) => {
+app.get('/api/batch/image-jobs/list', async (req: Request, res: Response) => {
   try {
-    const projectId = sanitizeSegment(req.query?.projectId);
+    const query = (req.query || {}) as Record<string, unknown>;
+    const projectId = sanitizeSegment(query.projectId);
     if (!projectId) throw new Error('projectId is required');
     const dir = ensureBatchJobsDir(projectId);
-    let entries = [];
+    let entries: any[] = [];
     try {
       entries = await fs.readdir(dir, { withFileTypes: true });
     } catch {
       entries = [];
     }
-    const jobs = [];
+    const jobs: any[] = [];
     for (const entry of entries) {
       if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
       try {
@@ -1525,16 +1609,15 @@ app.get('/api/batch/image-jobs/list', async (req, res) => {
     jobs.sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
     res.json({ ok: true, projectId, jobs });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.get('/api/batch/image-jobs/status', async (req, res) => {
+app.get('/api/batch/image-jobs/status', async (req: Request, res: Response) => {
   try {
-    const projectId = sanitizeSegment(req.query?.projectId);
-    const jobId = sanitizeSegment(req.query?.jobId);
+    const query = (req.query || {}) as Record<string, unknown>;
+    const projectId = sanitizeSegment(query.projectId);
+    const jobId = sanitizeSegment(query.jobId);
     if (!projectId || !jobId) throw new Error('projectId and jobId are required');
 
     const { job } = await readBatchJob(projectId, jobId);
@@ -1563,7 +1646,7 @@ app.get('/api/batch/image-jobs/status', async (req, res) => {
         job.finishedAt = nowTs();
         if (status === 'succeeded') {
           const response = remote?.response || remote?.output || remote || {};
-          let parsed = { images: [], textParts: [], errors: [] };
+          let parsed: any = { images: [], textParts: [], errors: [] };
           const requestItems = Array.isArray(job.requestItems) ? job.requestItems : [];
 
           if (response?.inlinedResponses) {
@@ -1583,12 +1666,16 @@ app.get('/api/batch/image-jobs/status', async (req, res) => {
           }
 
           const requestResults = Array.isArray(parsed.requestResults) ? parsed.requestResults : [];
-          const successCount = requestResults.filter((item) => item.status === 'success').length;
+          const successCount = requestResults.filter(
+            (item: any) => item.status === 'success',
+          ).length;
           const failureCount = requestResults.length - successCount;
 
           job.output = {
             imageCount: parsed.images.length,
-            mimeTypes: Array.from(new Set(parsed.images.map((img) => img.mimeType || 'image/png'))),
+            mimeTypes: Array.from(
+              new Set(parsed.images.map((img: any) => img.mimeType || 'image/png')),
+            ),
             textCount: parsed.textParts.length,
             errors: parsed.errors,
             responsesFile: response?.responsesFile || null,
@@ -1621,16 +1708,15 @@ app.get('/api/batch/image-jobs/status', async (req, res) => {
       job: sanitizeBatchJobForClient(job, { includeImages: true }),
     });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.post('/api/batch/image-jobs/cancel', async (req, res) => {
+app.post('/api/batch/image-jobs/cancel', async (req: Request, res: Response) => {
   try {
-    const projectId = sanitizeSegment(req.body?.projectId);
-    const jobId = sanitizeSegment(req.body?.jobId);
+    const body = (req.body || {}) as any;
+    const projectId = sanitizeSegment(body.projectId);
+    const jobId = sanitizeSegment(body.jobId);
     if (!projectId || !jobId) throw new Error('projectId and jobId are required');
 
     const { job } = await readBatchJob(projectId, jobId);
@@ -1643,7 +1729,7 @@ app.post('/api/batch/image-jobs/cancel', async (req, res) => {
           pathname: `/v1beta/${job.remote.name}:cancel`,
           body: {},
         });
-      } catch (error) {
+      } catch {
         // If remote cancel fails, still persist local cancellation request for UI.
       }
     }
@@ -1664,22 +1750,21 @@ app.post('/api/batch/image-jobs/cancel', async (req, res) => {
       job: sanitizeBatchJobForClient(job, { includeImages: false }),
     });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.post('/api/snapshots/publish', async (req, res) => {
+app.post('/api/snapshots/publish', async (req: Request, res: Response) => {
   try {
-    const projectId = sanitizeSegment(req.body?.projectId);
-    const projectTitle = String(req.body?.projectTitle || projectId).trim();
-    const content = req.body?.content;
-    const gateReport = req.body?.gateReport;
-    const modelSettings = req.body?.modelSettings;
-    const assetMaps = Array.isArray(req.body?.assetMaps) ? req.body.assetMaps : [];
-    const syncCanonicalSources = req.body?.syncCanonicalSources !== false;
-    const requestedSnapshotId = sanitizeSegment(req.body?.snapshotId);
+    const body = (req.body || {}) as any;
+    const projectId = sanitizeSegment(body.projectId);
+    const projectTitle = String(body.projectTitle || projectId).trim();
+    const content = body.content;
+    const gateReport = body.gateReport;
+    const modelSettings = body.modelSettings;
+    const assetMaps = Array.isArray(body.assetMaps) ? body.assetMaps : [];
+    const syncCanonicalSources = body.syncCanonicalSources !== false;
+    const requestedSnapshotId = sanitizeSegment(body.snapshotId);
 
     if (!projectId) throw new Error('projectId is required');
     if (!content || typeof content !== 'object') throw new Error('content is required');
@@ -1736,21 +1821,20 @@ app.post('/api/snapshots/publish', async (req, res) => {
       canonicalRoot: `/content/pgc/${projectId}`,
     });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.get('/api/snapshots/list', async (req, res) => {
+app.get('/api/snapshots/list', async (req: Request, res: Response) => {
   try {
-    const projectId = sanitizeSegment(req.query?.projectId);
+    const query = (req.query || {}) as Record<string, unknown>;
+    const projectId = sanitizeSegment(query.projectId);
     if (!projectId) throw new Error('projectId is required');
     const projectRoot = ensurePathInsideRoot(SNAPSHOT_ROOT, path.join(SNAPSHOT_ROOT, projectId));
     const snapshotsRoot = path.join(projectRoot, 'snapshots');
     const pointerPath = path.join(projectRoot, 'snapshot.current.json');
 
-    let currentSnapshotId = null;
+    let currentSnapshotId: string | null = null;
     try {
       const pointerRaw = await fs.readFile(pointerPath, 'utf8');
       const pointer = JSON.parse(pointerRaw);
@@ -1759,7 +1843,7 @@ app.get('/api/snapshots/list', async (req, res) => {
       currentSnapshotId = null;
     }
 
-    let snapshotDirs = [];
+    let snapshotDirs: string[] = [];
     try {
       const entries = await fs.readdir(snapshotsRoot, { withFileTypes: true });
       snapshotDirs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
@@ -1767,7 +1851,7 @@ app.get('/api/snapshots/list', async (req, res) => {
       snapshotDirs = [];
     }
 
-    const snapshots = [];
+    const snapshots: any[] = [];
     for (const snapshotId of snapshotDirs) {
       const manifestPath = path.join(snapshotsRoot, snapshotId, 'manifest.json');
       try {
@@ -1796,16 +1880,15 @@ app.get('/api/snapshots/list', async (req, res) => {
       snapshots,
     });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.post('/api/snapshots/set-current', async (req, res) => {
+app.post('/api/snapshots/set-current', async (req: Request, res: Response) => {
   try {
-    const projectId = sanitizeSegment(req.body?.projectId);
-    const snapshotId = sanitizeSegment(req.body?.snapshotId);
+    const body = (req.body || {}) as any;
+    const projectId = sanitizeSegment(body.projectId);
+    const snapshotId = sanitizeSegment(body.snapshotId);
     if (!projectId || !snapshotId) throw new Error('projectId and snapshotId are required');
 
     const manifestPath = ensurePathInsideRoot(
@@ -1834,15 +1917,14 @@ app.post('/api/snapshots/set-current', async (req, res) => {
       pointerPath: toRepoRelativeWebPath(pointerPath),
     });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-app.post('/api/snapshots/rollback-canonical', async (req, res) => {
+app.post('/api/snapshots/rollback-canonical', async (req: Request, res: Response) => {
   try {
-    const projectId = sanitizeSegment(req.body?.projectId);
+    const body = (req.body || {}) as any;
+    const projectId = sanitizeSegment(body.projectId);
     if (!projectId) throw new Error('projectId is required');
     const pointerPath = ensurePathInsideRoot(
       SNAPSHOT_ROOT,
@@ -1856,19 +1938,17 @@ app.post('/api/snapshots/rollback-canonical', async (req, res) => {
       pointerPath: toRepoRelativeWebPath(pointerPath),
     });
   } catch (error) {
-    res
-      .status(400)
-      .json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+    sendError(res, 400, error);
   }
 });
 
-await routeContext.repository.init().catch((error) => {
+await routeContext.repository.init().catch((error: unknown) => {
   console.error(
     '[admin-api] repository init failed:',
     error instanceof Error ? error.message : String(error),
   );
 });
-await routeContext.storage.init().catch((error) => {
+await routeContext.storage.init().catch((error: unknown) => {
   console.error(
     '[admin-api] storage init failed:',
     error instanceof Error ? error.message : String(error),
@@ -1880,7 +1960,7 @@ const server = app.listen(PORT, HOST, () => {
   console.log(`[admin-api] repo root: ${REPO_ROOT}`);
 });
 
-async function gracefulShutdown() {
+async function gracefulShutdown(): Promise<void> {
   await Promise.allSettled([routeContext.repository.close?.(), routeContext.cache.close?.()]);
   server.close(() => {
     process.exit(0);
