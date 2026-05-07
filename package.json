@@ -55,6 +55,7 @@
     "db:seed:cn": "node scripts/db/seed-cn.mjs",
     "db:restore-minio": "node scripts/db/restore-minio.mjs",
     "db:backup-minio": "node scripts/db/backup-minio.mjs",
+    "db:build-asset-map": "node scripts/db/build-default-assetmap.mjs",
     "release:cn:build": "node scripts/release/build-cn.mjs",
     "release:cn:deploy": "node scripts/release/deploy-cn-single.mjs",
     "release:cn:rollback": "node scripts/release/rollback-cn-single.mjs",

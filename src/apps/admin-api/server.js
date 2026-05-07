@@ -20,13 +20,16 @@ import { createStorageDriver } from './modules/storage/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const ASSET_ROOT = path.join(REPO_ROOT, 'Assets', 'projects');
-const PLATFORM_ASSET_ROOT = path.join(REPO_ROOT, 'Assets', 'platform');
-const SNAPSHOT_ROOT = path.join(REPO_ROOT, 'content', 'projects');
-const PLATFORM_CONTENT_ROOT = path.join(REPO_ROOT, 'content', 'platform-assets');
-const PGC_ROOT = path.join(REPO_ROOT, 'content', 'pgc');
-const BATCH_JOB_ROOT = path.join(REPO_ROOT, 'content', 'projects');
+// Note: server.js lives at src/apps/admin-api/server.js, so REPO_ROOT is
+// three levels up. Static assets moved to public/Assets/ (Vite-served);
+// editorial content lives under src/content/ (ADR-0003 layout).
+const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
+const ASSET_ROOT = path.join(REPO_ROOT, 'public', 'Assets', 'projects');
+const PLATFORM_ASSET_ROOT = path.join(REPO_ROOT, 'public', 'Assets', 'platform');
+const SNAPSHOT_ROOT = path.join(REPO_ROOT, 'src', 'content', 'projects');
+const PLATFORM_CONTENT_ROOT = path.join(REPO_ROOT, 'src', 'content', 'platform-assets');
+const PGC_ROOT = path.join(REPO_ROOT, 'src', 'content', 'pgc');
+const BATCH_JOB_ROOT = path.join(REPO_ROOT, 'src', 'content', 'projects');
 
 const PORT = Number(process.env.ADMIN_API_PORT || 8787);
 const HOST = process.env.ADMIN_API_HOST || '127.0.0.1';

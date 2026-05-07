@@ -16,9 +16,11 @@ import { resolveLocale, resolveUserId, sendBadRequest } from './routeHelpers.js'
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
+// social.js is at src/apps/admin-api/modules/social.js → 4 levels up to repo root.
+const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const LOUNGE_MANIFEST_PATH = path.join(
   REPO_ROOT,
+  'src',
   'content',
   'platform-assets',
   'lounge',
