@@ -59,3 +59,5 @@ supersedes: NNNN # 可选
 - [0007 - 治理重构后的延期事项](./0007-deferred-followups.md) — accepted, 2026-05-06
 - [0008 - 把 shell 脚本全部改写为 Node.mjs，消除跨平台债](./0008-cross-platform-scripts.md) — accepted, 2026-05-06
 - [0009 - 产品演进路线评估（PGC → UGC 路径审计）](./0009-product-evolution-audit.md) — accepted, 2026-05-07
+- [0010 - 多 AI 协作的 agent guidance 双层架构](./0010-agent-guidance-architecture.md) — accepted, 2026-05-07
+- [0011 - P0 实施进度（Sentry / lazy 路由 / AI 代理 / admin-api TS 化）](./0011-p0-implementation-progress.md) — accepted, 2026-05-07

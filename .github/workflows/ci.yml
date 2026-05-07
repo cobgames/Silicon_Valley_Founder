@@ -26,20 +26,29 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install admin-api dependencies
+        run: npm --prefix src/apps/admin-api ci
+
       - name: Lint
         run: npm run lint
 
       - name: Format check
         run: npm run format:check
 
-      - name: Typecheck
+      - name: Typecheck (root)
         run: npm run typecheck
+
+      - name: Typecheck (admin-api)
+        run: npm run typecheck:admin-api
 
       - name: Validate projects
         run: npm run validate:projects
 
-      - name: Unit tests
+      - name: Unit tests (root)
         run: npm run test:run
+
+      - name: Unit tests (admin-api)
+        run: npm run test:run:admin-api
 
       - name: Build
         run: npm run build

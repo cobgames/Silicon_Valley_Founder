@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "types": ["node"],
+
+    "outDir": "dist",
+    "noEmit": true,
+
+    "strict": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+
+    "allowJs": true,
+    "checkJs": false,
+
+    "isolatedModules": true,
+    "moduleDetection": "force",
+
+    "paths": {
+      "@sanctuary/api-contract": ["../../../packages/api-contract/src/index.ts"],
+      "@sanctuary/api-contract/*": ["../../../packages/api-contract/src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.js"],
+  "exclude": ["node_modules", "dist", "migrations", "**/*.test.ts"]
+}

@@ -36,5 +36,11 @@
     "exactOptionalPropertyTypes": false,
     "noUncheckedIndexedAccess": false
   },
-  "exclude": ["dist", "node_modules", "tools/image_gen", "apps/admin-api/migrations"]
+  "exclude": [
+    "dist",
+    "node_modules",
+    "tools/image_gen",
+    "apps/admin-api/migrations",
+    "src/apps/admin-api"
+  ]
 }

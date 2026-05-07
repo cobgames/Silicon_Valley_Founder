@@ -14,5 +14,5 @@
  * See ADR-0005 (Monorepo + 共享 Zod 契约 package).
  */
 
-export * from './common';
-export * as ai from './ai';
+export * from './common.js';
+export * as ai from './ai.js';

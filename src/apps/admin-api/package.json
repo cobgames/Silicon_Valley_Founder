@@ -3,11 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
-    "migrate:cn": "node modules/repository/sqlMigrator.js"
+    "start": "tsx server.ts",
+    "dev": "tsx watch server.ts",
+    "migrate:cn": "tsx modules/repository/sqlMigrator.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
+    "@sentry/node": "^10.21.0",
     "ali-oss": "^6.22.0",
     "cors": "latest",
     "dotenv": "^16.6.1",
@@ -15,5 +19,16 @@
     "ioredis": "^5.8.1",
     "minio": "^8.0.6",
     "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.14.0",
+    "@types/pg": "^8.11.10",
+    "@types/supertest": "^6.0.2",
+    "supertest": "^7.0.0",
+    "tsx": "^4.20.6",
+    "typescript": "~5.8.2",
+    "vitest": "^2.1.9"
   }
 }

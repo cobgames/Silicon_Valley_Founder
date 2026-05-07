@@ -82,11 +82,21 @@ export default [
     },
   },
   {
-    // Node-side admin-api: allow CommonJS-ish patterns
+    // Node-side admin-api: allow CommonJS-ish patterns + transitional `@ts-nocheck`
+    // until ADR-0011 §C2 incremental TS tightening is complete.
     files: ['src/apps/admin-api/**/*.{js,ts}'],
     languageOptions: { globals: globals.node },
     rules: {
       'no-console': 'off',
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        {
+          'ts-nocheck': 'allow-with-description',
+          'ts-expect-error': 'allow-with-description',
+          'ts-ignore': true,
+          minimumDescriptionLength: 10,
+        },
+      ],
     },
   },
   {
