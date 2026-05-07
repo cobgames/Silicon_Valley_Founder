@@ -1435,7 +1435,9 @@
         "stat": "money",
         "op": "<=",
         "val": 30,
-        "min_sanity": 30
+        "minStats": {
+          "sanity": 30
+        }
       },
       "text": "一份稳定但不耀眼的岗位摆在你面前，期限只剩三天。",
       "weight": 140,
@@ -1494,12 +1496,14 @@
       "category": "OPPORTUNITY",
       "conditions": {
         "min_turn": 60,
-        "min_team": 70,
-        "min_hype": 70,
         "has_tag": [
           "good_reputation",
           "long_game"
-        ]
+        ],
+        "minStats": {
+          "team": 70,
+          "hype": 70
+        }
       },
       "text": "一场行业峰会邀请你成为主旨分享人，奖金不高但分量很重。",
       "weight": 40,
@@ -1528,12 +1532,14 @@
       "type": "LEGENDARY_END",
       "condition": {
         "min_turn": 60,
-        "min_team": 70,
-        "min_hype": 70,
         "has_tag": [
           "good_reputation",
           "long_game"
-        ]
+        ],
+        "minStats": {
+          "team": 70,
+          "hype": 70
+        }
       },
       "text": "没有轰动式逆袭，但你被真正重要的人看到。",
       "image_prompt": "soft spotlight, calm stage, muted palette"
@@ -1544,11 +1550,13 @@
       "type": "GOOD_END",
       "condition": {
         "min_turn": 55,
-        "min_money": 50,
-        "min_sanity": 60,
         "has_tag": [
           "stable_path"
-        ]
+        ],
+        "minStats": {
+          "money": 50,
+          "sanity": 60
+        }
       },
       "text": "你选择了稳妥的道路，但这不是退场，而是第二幕的开场。",
       "image_prompt": "morning light through window, desk, muted warm tones"
@@ -1574,8 +1582,10 @@
       "title": "现金流过线",
       "type": "GOOD_END",
       "condition": {
-        "min_money": 95,
-        "min_turn": 20
+        "min_turn": 20,
+        "minStats": {
+          "money": 95
+        }
       },
       "text": "你不再为下一笔账单焦虑，生活终于有了缓冲。",
       "image_prompt": "ledger book, warm light, paper texture"
@@ -1598,8 +1608,10 @@
       "title": "心绪归位",
       "type": "GOOD_END",
       "condition": {
-        "min_sanity": 95,
-        "min_turn": 20
+        "min_turn": 20,
+        "minStats": {
+          "sanity": 95
+        }
       },
       "text": "你不再被焦虑推着走，步伐终于稳了下来。",
       "image_prompt": "quiet morning light, calm desk, muted palette"
@@ -1609,8 +1621,10 @@
       "title": "情绪崩塌",
       "type": "BAD_END",
       "condition": {
-        "max_sanity": 5,
-        "min_turn": 10
+        "min_turn": 10,
+        "maxStats": {
+          "sanity": 5
+        }
       },
       "text": "你选择先让自己安全着陆。",
       "image_prompt": "dim room, empty chair, muted colors"
@@ -1620,8 +1634,10 @@
       "title": "支持满格",
       "type": "GOOD_END",
       "condition": {
-        "min_team": 95,
-        "min_turn": 20
+        "min_turn": 20,
+        "minStats": {
+          "team": 95
+        }
       },
       "text": "你发现自己并不孤单，支持系统稳稳地托住了你。",
       "image_prompt": "hands together, warm light, soft focus"
@@ -1644,8 +1660,10 @@
       "title": "能见度上升",
       "type": "WEIRD_END",
       "condition": {
-        "min_hype": 95,
-        "min_turn": 20
+        "min_turn": 20,
+        "minStats": {
+          "hype": 95
+        }
       },
       "text": "你的名字被更多人记住，但你更清楚要如何使用它。",
       "image_prompt": "spotlight, muted tones, quiet confidence"
@@ -1708,10 +1726,12 @@
       "title": "稳定落地",
       "type": "NORMAL_END",
       "condition": {
-        "min_money": 60,
-        "min_sanity": 60,
-        "min_team": 50,
-        "min_turn": 40
+        "min_turn": 40,
+        "minStats": {
+          "money": 60,
+          "sanity": 60,
+          "team": 50
+        }
       },
       "text": "你没有逆天翻盘，但你的节奏重新被你拿回。体面、稳定、可持续。",
       "image_prompt": "warm office, wooden desk, soft dusk light, muted palette"
@@ -1721,12 +1741,14 @@
       "title": "回到轨道",
       "type": "GOOD_END",
       "condition": {
-        "min_sanity": 70,
-        "min_team": 60,
         "has_tag": [
           "mentor",
           "good_reputation"
-        ]
+        ],
+        "minStats": {
+          "sanity": 70,
+          "team": 60
+        }
       },
       "text": "你用稳健的方式重建了职业与自我。新的位置不耀眼，但真正属于你。",
       "image_prompt": "handshake, quiet office, soft light, paper texture"
@@ -1736,8 +1758,10 @@
       "title": "过载停机",
       "type": "BAD_END",
       "condition": {
-        "max_sanity": 20,
-        "min_turn": 25
+        "min_turn": 25,
+        "maxStats": {
+          "sanity": 20
+        }
       },
       "text": "你决定先停下来。不是失败，是为了不再伤害自己。",
       "image_prompt": "dim room, empty chair, muted colors, quiet night"
@@ -1747,14 +1771,16 @@
       "title": "体面逆袭",
       "type": "LEGENDARY_END",
       "condition": {
-        "min_money": 80,
-        "min_sanity": 70,
-        "min_hype": 70,
         "has_tag": [
           "good_reputation",
           "long_game"
         ],
-        "min_turn": 50
+        "min_turn": 50,
+        "minStats": {
+          "money": 80,
+          "sanity": 70,
+          "hype": 70
+        }
       },
       "text": "多年积累在某个节点突然回响，你拿回了议价权与尊严。",
       "image_prompt": "soft spotlight, subtle stage, warm tones, quiet confidence"
@@ -1764,12 +1790,14 @@
       "title": "贵人出现",
       "type": "WEIRD_END",
       "condition": {
-        "min_team": 80,
-        "min_hype": 60,
         "has_tag": [
           "referral"
         ],
-        "min_turn": 45
+        "min_turn": 45,
+        "minStats": {
+          "team": 80,
+          "hype": 60
+        }
       },
       "text": "一个被遗忘的关系突然伸手，你跨过了那道反复卡住的门槛。",
       "image_prompt": "quiet cafe, envelope on table, warm light, muted colors"

@@ -2179,8 +2179,10 @@
           "promise_kept"
         ],
         "min_turn": 60,
-        "min_sanity": 56,
-        "min_team": 62
+        "minStats": {
+          "sanity": 56,
+          "team": 62
+        }
       },
       "source_story": "love_epic"
     },
@@ -2198,7 +2200,9 @@
           "married"
         ],
         "min_turn": 60,
-        "min_team": 56
+        "minStats": {
+          "team": 56
+        }
       }
     },
     {
@@ -2215,7 +2219,9 @@
           "married"
         ],
         "min_turn": 59,
-        "min_sanity": 50
+        "minStats": {
+          "sanity": 50
+        }
       }
     },
     {
@@ -2232,7 +2238,9 @@
           "reconciled"
         ],
         "min_turn": 58,
-        "min_team": 53
+        "minStats": {
+          "team": 53
+        }
       }
     },
     {
@@ -2249,7 +2257,9 @@
           "met_once"
         ],
         "min_turn": 58,
-        "min_sanity": 50
+        "minStats": {
+          "sanity": 50
+        }
       }
     },
     {
@@ -2265,7 +2275,9 @@
           "married"
         ],
         "min_turn": 58,
-        "min_money": 52
+        "minStats": {
+          "money": 52
+        }
       }
     },
     {
@@ -2281,7 +2293,9 @@
           "in_love"
         ],
         "min_turn": 58,
-        "min_hype": 45
+        "minStats": {
+          "hype": 45
+        }
       }
     },
     {
@@ -2298,7 +2312,9 @@
           "reconciled"
         ],
         "min_turn": 58,
-        "min_money": 40
+        "minStats": {
+          "money": 40
+        }
       }
     },
     {
@@ -2314,7 +2330,9 @@
           "reconciled"
         ],
         "min_turn": 58,
-        "min_hype": 38
+        "minStats": {
+          "hype": 38
+        }
       }
     },
     {
@@ -2330,8 +2348,10 @@
           "promise_kept"
         ],
         "min_turn": 58,
-        "min_sanity": 42,
-        "min_team": 45
+        "minStats": {
+          "sanity": 42,
+          "team": 45
+        }
       }
     },
     {
@@ -2451,7 +2471,9 @@
           "letters_keep"
         ],
         "min_turn": 58,
-        "min_money": 35
+        "minStats": {
+          "money": 35
+        }
       }
     },
     {

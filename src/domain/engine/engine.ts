@@ -1,4 +1,13 @@
-import type { Card, Choice, Condition, Ending, GameState, Stats } from './gameTypes';
+import {
+  LEGACY_CONDITION_FIELDS,
+  type Card,
+  type Choice,
+  type Condition,
+  type Effect,
+  type Ending,
+  type GameState,
+  type Stats,
+} from './gameTypes';
 
 export interface RngLike {
   next(): number;
@@ -6,18 +15,41 @@ export interface RngLike {
 
 export const clamp = (num: number, min: number, max: number) => Math.min(Math.max(num, min), max);
 
+interface BoundsAccumulator {
+  min: Record<string, number>;
+  max: Record<string, number>;
+}
+
+/** Merge legacy `min_money / max_sanity / ...` fields with the new
+ * `minStats / maxStats` maps so the engine sees a single normalized shape. */
+function collectBounds(condition: Condition): BoundsAccumulator {
+  const min: Record<string, number> = { ...(condition.minStats || {}) };
+  const max: Record<string, number> = { ...(condition.maxStats || {}) };
+  for (const [field, [boundType, statKey]] of Object.entries(LEGACY_CONDITION_FIELDS)) {
+    const value = (condition as Record<string, unknown>)[field];
+    if (typeof value === 'number') {
+      if (boundType === 'min') min[statKey] = value;
+      else max[statKey] = value;
+    }
+  }
+  return { min, max };
+}
+
 export const evaluateCondition = (
   condition: Condition,
   stats: Stats,
   tags: string[],
   turnCount: number,
 ): boolean => {
-  if (condition.min_money !== undefined && stats.money < condition.min_money) return false;
-  if (condition.min_sanity !== undefined && stats.sanity < condition.min_sanity) return false;
-  if (condition.min_team !== undefined && stats.team < condition.min_team) return false;
-  if (condition.min_hype !== undefined && stats.hype < condition.min_hype) return false;
-
-  if (condition.max_sanity !== undefined && stats.sanity > condition.max_sanity) return false;
+  const { min, max } = collectBounds(condition);
+  for (const [statKey, threshold] of Object.entries(min)) {
+    const current = Number(stats[statKey] ?? 0);
+    if (current < threshold) return false;
+  }
+  for (const [statKey, threshold] of Object.entries(max)) {
+    const current = Number(stats[statKey] ?? 0);
+    if (current > threshold) return false;
+  }
 
   if (condition.min_turn !== undefined && turnCount < condition.min_turn) return false;
 
@@ -27,7 +59,7 @@ export const evaluateCondition = (
   }
 
   if (condition.stat && condition.op && condition.val !== undefined) {
-    const currentVal = stats[condition.stat];
+    const currentVal = Number(stats[condition.stat] ?? 0);
     switch (condition.op) {
       case '<':
         if (!(currentVal < condition.val)) return false;
@@ -67,6 +99,12 @@ export const canShowCard = (card: Card, gameState: GameState): boolean => {
 
 export interface PickNextCardOptions {
   cooldownTurns?: number;
+  /**
+   * The set of stat keys this game uses. When provided, low-stat boost
+   * iterates over these rather than the legacy hard-coded four. Defaults to
+   * the keys present on the current `gameState.stats`.
+   */
+  statKeys?: string[];
 }
 
 export const pickNextCard = (
@@ -76,6 +114,7 @@ export const pickNextCard = (
   options: PickNextCardOptions = {},
 ): Card | null => {
   const cooldownTurns = options.cooldownTurns ?? 8;
+  const statKeys = options.statKeys ?? Object.keys(gameState.stats);
 
   const validCards = cards.filter((card) => {
     if (card.config?.unique && gameState.history.includes(card.id)) return false;
@@ -93,13 +132,15 @@ export const pickNextCard = (
   const weightedCards = pool.map((card) => {
     let finalWeight = card.weight;
 
-    (['money', 'sanity', 'team', 'hype'] as const).forEach((stat) => {
-      if (gameState.stats[stat] < 20) {
-        if ((card.right.effects[stat] || 0) > 0 || (card.left.effects[stat] || 0) > 0) {
+    for (const stat of statKeys) {
+      if (Number(gameState.stats[stat] ?? 0) < 20) {
+        const leftEffect = Number(card.left.effects[stat] ?? 0);
+        const rightEffect = Number(card.right.effects[stat] ?? 0);
+        if (leftEffect > 0 || rightEffect > 0) {
           finalWeight *= 5;
         }
       }
-    });
+    }
 
     if (card.conditions?.has_tag) finalWeight *= 4;
 
@@ -123,6 +164,19 @@ export const pickNextCard = (
   return weightedCards[0].card;
 };
 
+export interface ApplyChoiceOptions {
+  /**
+   * Stat keys to apply the choice's effects to. Defaults to the union of
+   * keys present on `gameState.stats` and `choice.effects` so already-known
+   * stats are clamped even when an effect doesn't touch them.
+   */
+  statKeys?: string[];
+  /** Inclusive lower bound for clamping each stat. Default 0. */
+  minStat?: number;
+  /** Inclusive upper bound for clamping each stat. Default 100. */
+  maxStat?: number;
+}
+
 export interface ApplyChoiceResult {
   nextState: GameState;
   ending: Ending | null;
@@ -132,13 +186,22 @@ export const applyChoice = (
   gameState: GameState,
   choice: Choice,
   allEndings: Ending[],
+  options: ApplyChoiceOptions = {},
 ): ApplyChoiceResult => {
-  const newStats: Stats = {
-    money: clamp(gameState.stats.money + (choice.effects.money || 0), 0, 100),
-    sanity: clamp(gameState.stats.sanity + (choice.effects.sanity || 0), 0, 100),
-    team: clamp(gameState.stats.team + (choice.effects.team || 0), 0, 100),
-    hype: clamp(gameState.stats.hype + (choice.effects.hype || 0), 0, 100),
-  };
+  const minStat = options.minStat ?? 0;
+  const maxStat = options.maxStat ?? 100;
+  const statKeys = options.statKeys
+    ? options.statKeys
+    : Array.from(
+        new Set([...Object.keys(gameState.stats), ...Object.keys(choice.effects as Effect)]),
+      );
+
+  const newStats: Stats = {};
+  for (const key of statKeys) {
+    const previous = Number(gameState.stats[key] ?? 0);
+    const delta = Number((choice.effects as Effect)[key] ?? 0);
+    newStats[key] = clamp(previous + delta, minStat, maxStat);
+  }
 
   let newTags = [...gameState.tags];
   if (choice.add_tag) newTags = Array.from(new Set([...newTags, ...choice.add_tag]));

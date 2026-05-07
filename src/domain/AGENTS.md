@@ -33,21 +33,26 @@ export function pickNextCard(cards: Card[], state: GameState, rng: RngLike) {
 `checkEnding`、`canShowCard`、`pickNextCard`、`applyChoice`。
 新增导出 → 立刻写测试，不要"以后补"。
 
-### 3. Stats 类型当前是硬编码（已知技术债）
+### 3. Stats 类型已通用化为 `Record<string, number>`（ADR-0009 §1）
 
 ```ts
-// 当前
-export interface Stats {
-  money: number;
-  sanity: number;
-  team: number;
-  hype: number;
+export type Stats = Record<string, number>;
+export type Effect = Record<string, number>;
+export interface Condition {
+  minStats?: Record<string, number>;
+  maxStats?: Record<string, number>;
+  // ... legacy min_money / max_sanity 字段仍可读，但新内容用 minStats/maxStats
 }
 ```
 
-字段名跟 sv-founder 强绑定。warring-realms / midlife-reboot 当前是"借用字段"。
-**扩到第 5 个游戏时不要再加新字段**——按 [ADR-0009 §1](../../docs/architecture/adr/0009-product-evolution-audit.md)
-计划改成 `Record<string, number>`，由 `game.config.json` 的 `statKeys` 声明。
+字段不再硬编码——任何字符串都是合法 stat 键。`engine.applyChoice` /
+`pickNextCard` 通过 `gameState.stats` 的 keys 自动遍历，不需要再 hardcode
+"money/sanity/team/hype"。第 5 个游戏可以用 `{trust, suspicion, clue}` 这
+种全新字段集，引擎不知情也不关心。
+
+**UI 仍是 4 字段硬编码**（StatBar / MenuView）—— 引擎已通用，但默认 UI
+按 sv-founder 4 字段渲染。当第 5 个游戏开发时把 UI 改成按
+`ruleset.stats` / `stat_display` 通用渲染（即"§1 UI follow-up"）。
 
 ### 4. Zod schema 是创作器的真理
 

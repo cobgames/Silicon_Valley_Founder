@@ -178,6 +178,10 @@ ledger; COMMIT`，PG 不可达时回退到 dataStore JSON 桥接（dev/global �
 
 中期（下下个 sprint，开 UGC 之前必须做）：
 
-4. ADR-0009 §1 Stats 通用化
-5. ADR-0009 §4 bundle.json 自描述图路径
-6. ADR-0009 §8 内容审核接入
+4. ✅ **ADR-0009 §1 Stats 通用化**（引擎层已完成）—— `Stats / Effect` 改为
+   `Record<string, number>`、`Condition` 引入 `minStats / maxStats`、
+   `engine.ts` 与 `packSchema.ts` 全通用、4 个 PGC bundle.json 迁移到新格式。
+   UI 层（StatBar / MenuView）的 4 字段渲染留作"第 5 个游戏开发时"一并重构。
+   admin-api 79/79 + root engine 29/29 测试全过
+5. ⏳ ADR-0009 §4 bundle.json 自描述图路径
+6. ⏳ ADR-0009 §8 内容审核接入

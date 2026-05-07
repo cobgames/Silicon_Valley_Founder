@@ -21,8 +21,10 @@ export interface RulesetManifest {
   version: string;
   title: string;
   description?: string;
+  /** Stat keys this game declares; engine treats them as opaque strings. */
   stats: StatKey[];
-  stat_display?: Partial<Record<StatKey, StatDisplay>>;
+  /** Optional display config (icon/label) keyed by the same stat strings. */
+  stat_display?: Record<string, StatDisplay>;
   recommended_length?: RecommendedLength;
   creator_tier_required?: CreatorTier;
   default_theme_id?: string;

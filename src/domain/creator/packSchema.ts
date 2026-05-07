@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import type { RulesetBundle, RulesetManifest } from './packTypes';
 
-const StatKeySchema = z.enum(['money', 'sanity', 'team', 'hype']);
+// ADR-0009 §1: stat keys are now per-game strings declared via
+// `RulesetManifest.stats`. The four original sv-founder names stay listed
+// here only to read pre-migration bundles without warnings.
+const StatKeySchema = z.string().min(1);
 
 const StatDisplaySchema = z
   .object({
@@ -18,18 +21,23 @@ const ShareProfileSchema = z
   })
   .strict();
 
+const StatBoundsSchema = z.record(z.string().min(1), z.number().int());
+
 const ConditionSchema = z
   .object({
-    min_money: z.number().int().optional(),
-    min_sanity: z.number().int().optional(),
-    min_team: z.number().int().optional(),
-    min_hype: z.number().int().optional(),
-    max_sanity: z.number().int().optional(),
+    minStats: StatBoundsSchema.optional(),
+    maxStats: StatBoundsSchema.optional(),
     min_turn: z.number().int().optional(),
     has_tag: z.array(z.string().min(1)).optional(),
     stat: StatKeySchema.optional(),
     op: z.enum(['<', '<=', '>', '>=']).optional(),
     val: z.number().int().optional(),
+    // Legacy fields — accepted but new bundles should use minStats/maxStats.
+    min_money: z.number().int().optional(),
+    min_sanity: z.number().int().optional(),
+    min_team: z.number().int().optional(),
+    min_hype: z.number().int().optional(),
+    max_sanity: z.number().int().optional(),
   })
   .strict()
   .refine((c) => {
@@ -38,14 +46,9 @@ const ConditionSchema = z
     return c.stat !== undefined && c.op !== undefined && c.val !== undefined;
   }, 'If using stat/op/val, all three must be provided');
 
-const EffectSchema = z
-  .object({
-    money: z.number().int().optional(),
-    sanity: z.number().int().optional(),
-    team: z.number().int().optional(),
-    hype: z.number().int().optional(),
-  })
-  .strict();
+// Effects are now generic numeric maps; per-stat semantics belong to the
+// game's `ruleset.stats` declaration.
+const EffectSchema = z.record(z.string().min(1), z.number().int());
 
 const ChoiceSchema = z
   .object({
@@ -126,14 +129,7 @@ const RoleSchema = z
     description: z.string().min(1),
     price: z.number().int().min(0),
     icon: z.string().min(1),
-    start_stats: z
-      .object({
-        money: z.number().int(),
-        sanity: z.number().int(),
-        team: z.number().int(),
-        hype: z.number().int(),
-      })
-      .strict(),
+    start_stats: z.record(z.string().min(1), z.number().int()),
     start_tags: z.array(z.string().min(1)),
     avatar_prompt: z.string().min(1),
     portrait_prompt: z.string().min(1).optional(),
@@ -149,15 +145,7 @@ export const RulesetManifestSchema = z
     title: z.string().min(1),
     description: z.string().optional(),
     stats: z.array(StatKeySchema).min(1),
-    stat_display: z
-      .object({
-        money: StatDisplaySchema.optional(),
-        sanity: StatDisplaySchema.optional(),
-        team: StatDisplaySchema.optional(),
-        hype: StatDisplaySchema.optional(),
-      })
-      .strict()
-      .optional(),
+    stat_display: z.record(z.string().min(1), StatDisplaySchema).optional(),
     recommended_length: z.enum(['short', 'medium']).optional(),
     creator_tier_required: z.enum(['tier0', 'tier1', 'tier2']).optional(),
     default_theme_id: z.string().min(1).optional(),

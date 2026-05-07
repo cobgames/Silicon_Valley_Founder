@@ -56,7 +56,7 @@ type BulkTask = {
     assetNarrative?: string;
     leftChoiceText?: string;
     rightChoiceText?: string;
-    statLabels?: Record<'money' | 'sanity' | 'team' | 'hype', string>;
+    statLabels?: Record<string, string>;
     statContextSummary?: string;
   };
 };

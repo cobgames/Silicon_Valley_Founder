@@ -914,7 +914,9 @@
         "has_tag": [
           "foreign_envoy"
         ],
-        "min_hype": 80
+        "minStats": {
+          "hype": 80
+        }
       },
       "is_urgent": true,
       "image_prompt": "feudal court hall, nobles watching, cinematic lighting, high detail, dramatic",
@@ -937,7 +939,9 @@
       "weight": 30,
       "conditions": {
         "min_turn": 15,
-        "min_team": 40
+        "minStats": {
+          "team": 40
+        }
       },
       "image_prompt": "royal decree, torn parchment, wax seal, tense court intrigue, dramatic",
       "left": {
@@ -1209,7 +1213,9 @@
       "text": "密探来报：有人在你身边埋了“钉子”。",
       "weight": 25,
       "conditions": {
-        "min_team": 30
+        "minStats": {
+          "team": 30
+        }
       },
       "image_prompt": "spymaster, shadowy alley, masked figures, raven, intrigue, cinematic",
       "left": {
@@ -1315,7 +1321,9 @@
       "weight": 25,
       "conditions": {
         "min_turn": 20,
-        "max_sanity": 40
+        "maxStats": {
+          "sanity": 40
+        }
       },
       "config": {
         "unique": true
@@ -1407,7 +1415,9 @@
       "weight": 25,
       "conditions": {
         "min_turn": 15,
-        "min_hype": 20
+        "minStats": {
+          "hype": 20
+        }
       },
       "config": {
         "unique": true
@@ -1493,8 +1503,10 @@
       "text": "新教派扩散得比瘟疫还快。你要借它上位吗？",
       "weight": 25,
       "conditions": {
-        "min_hype": 60,
-        "min_sanity": 40
+        "minStats": {
+          "sanity": 40,
+          "hype": 60
+        }
       },
       "config": {
         "unique": true
@@ -1580,7 +1592,9 @@
       "text": "你发现：离开王城，权力反而更干净。",
       "weight": 20,
       "conditions": {
-        "min_money": 70
+        "minStats": {
+          "money": 70
+        }
       },
       "config": {
         "unique": true
@@ -1843,7 +1857,9 @@
         "has_tag": [
           "king_chosen"
         ],
-        "min_money": 60
+        "minStats": {
+          "money": 60
+        }
       },
       "config": {
         "unique": true
@@ -2321,10 +2337,12 @@
       "title": "真王加冕 / True Crown",
       "type": "LEGENDARY_END",
       "condition": {
-        "min_money": 90,
-        "min_sanity": 80,
-        "min_team": 90,
-        "min_hype": 90
+        "minStats": {
+          "money": 90,
+          "sanity": 80,
+          "team": 90,
+          "hype": 90
+        }
       },
       "text": "你把四股力量捏成一根绳：金库、民心、盟友、声望。王座不再试图杀你——它开始服从你。",
       "image_prompt": "coronation in feudal court, crown placed, banners, triumphant, cinematic, high detail"
@@ -2334,11 +2352,13 @@
       "title": "假诏翻车 / Forged Decree",
       "type": "BAD_END",
       "condition": {
-        "min_hype": 95,
-        "min_team": 0,
         "stat": "team",
         "op": "<",
-        "val": 10
+        "val": 10,
+        "minStats": {
+          "team": 0,
+          "hype": 95
+        }
       },
       "text": "你靠传闻登上高台，却被一纸真证据当众打落。台下掌声雷动——给的是你的落魄。",
       "image_prompt": "public trial in royal court, torn decree, crowd jeering, dramatic lighting"
@@ -2349,8 +2369,12 @@
       "type": "NORMAL_END",
       "condition": {
         "min_turn": 100,
-        "min_money": 30,
-        "max_sanity": 70
+        "minStats": {
+          "money": 30
+        },
+        "maxStats": {
+          "sanity": 70
+        }
       },
       "text": "你一直没输，也一直没赢。百年后史官写下：他把王朝拖成了一具会呼吸的尸体。",
       "image_prompt": "abandoned throne room, dusty banners, dim light, melancholy, cinematic"
@@ -2360,11 +2384,13 @@
       "title": "仁义立国 / Mercy Banner",
       "type": "GOOD_END",
       "condition": {
-        "min_team": 80,
-        "min_hype": 60,
         "stat": "money",
         "op": "<",
-        "val": 15
+        "val": 15,
+        "minStats": {
+          "team": 80,
+          "hype": 60
+        }
       },
       "text": "你用钱换来军队，用军队换来秩序，又用秩序换回民心。天下不一定爱你，但天下离不开你。",
       "image_prompt": "relief distribution in medieval city, grateful crowd, leader on horse, warm light"
@@ -2374,10 +2400,12 @@
       "title": "金丝囚笼 / Gilded Cage",
       "type": "BAD_END",
       "condition": {
-        "min_money": 90,
         "stat": "sanity",
         "op": "<",
-        "val": 10
+        "val": 10,
+        "minStats": {
+          "money": 90
+        }
       },
       "text": "你拥有一切资源，却没有一口自由的空气。你坐在高位，像坐在牢里。",
       "image_prompt": "noble in gilded room behind iron bars motif, lonely, dramatic"
@@ -2387,10 +2415,12 @@
       "title": "内斗称王 / Faction Grinder",
       "type": "WEIRD_END",
       "condition": {
-        "min_team": 95,
         "stat": "hype",
         "op": "<",
-        "val": 10
+        "val": 10,
+        "minStats": {
+          "team": 95
+        }
       },
       "text": "你把盟友当工具，工具也把你当猎物。你赢下了所有内斗——也输掉了所有信任。",
       "image_prompt": "faction leaders arguing around table, daggers under sleeves, candlelight, intense"
@@ -2400,10 +2430,12 @@
       "title": "烽火烧尽 / Burned by War",
       "type": "BAD_END",
       "condition": {
-        "min_hype": 80,
         "stat": "money",
         "op": "<",
-        "val": 5
+        "val": 5,
+        "minStats": {
+          "hype": 80
+        }
       },
       "text": "你把声望当燃料，把金库当柴火。火确实烧起来了——也把你烧成灰。",
       "image_prompt": "burning city at night, leader silhouette, ash and embers, cinematic"

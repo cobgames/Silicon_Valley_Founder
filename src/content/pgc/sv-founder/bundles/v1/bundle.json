@@ -916,7 +916,9 @@
         "has_tag": [
           "is_cat"
         ],
-        "min_hype": 80
+        "minStats": {
+          "hype": 80
+        }
       },
       "is_urgent": true,
       "image_prompt": "cat on tv screen cute",
@@ -939,7 +941,9 @@
       "weight": 30,
       "conditions": {
         "min_turn": 15,
-        "min_team": 40
+        "minStats": {
+          "team": 40
+        }
       },
       "image_prompt": "grim reaper in suit HR",
       "left": {
@@ -1211,7 +1215,9 @@
       "text": "有个黑客发邮件说发现了我们的漏洞，但他想要一份工作。",
       "weight": 25,
       "conditions": {
-        "min_team": 30
+        "minStats": {
+          "team": 30
+        }
       },
       "image_prompt": "hooded figure laptop handshake",
       "left": {
@@ -1317,7 +1323,9 @@
       "weight": 25,
       "conditions": {
         "min_turn": 20,
-        "max_sanity": 40
+        "maxStats": {
+          "sanity": 40
+        }
       },
       "config": {
         "unique": true
@@ -1409,7 +1417,9 @@
       "weight": 25,
       "conditions": {
         "min_turn": 15,
-        "min_hype": 20
+        "minStats": {
+          "hype": 20
+        }
       },
       "config": {
         "unique": true
@@ -1495,8 +1505,10 @@
       "text": "你最近的演讲太有煽动性了，员工开始把你的照片挂在床头辟邪。",
       "weight": 25,
       "conditions": {
-        "min_hype": 60,
-        "min_sanity": 40
+        "minStats": {
+          "sanity": 40,
+          "hype": 60
+        }
       },
       "config": {
         "unique": true
@@ -1582,7 +1594,9 @@
       "text": "监管越来越严。你想：‘如果我自己就是一个国家，还需要遵守法律吗？’",
       "weight": 20,
       "conditions": {
-        "min_money": 70
+        "minStats": {
+          "money": 70
+        }
       },
       "config": {
         "unique": true
@@ -1845,7 +1859,9 @@
         "has_tag": [
           "musk_bestie"
         ],
-        "min_money": 60
+        "minStats": {
+          "money": 60
+        }
       },
       "config": {
         "unique": true
@@ -2323,10 +2339,12 @@
       "title": "独角兽之王",
       "type": "LEGENDARY_END",
       "condition": {
-        "min_money": 90,
-        "min_sanity": 80,
-        "min_team": 90,
-        "min_hype": 90
+        "minStats": {
+          "money": 90,
+          "sanity": 80,
+          "team": 90,
+          "hype": 90
+        }
       },
       "text": "你打破了‘不可能三角’。你有无限的钱、忠诚的团队、健康的肝脏和全球的关注。乔布斯再世也不过如此。",
       "image_prompt": "unicorn wearing crown on pile of money"
@@ -2336,11 +2354,13 @@
       "title": "PPT 诈骗犯",
       "type": "BAD_END",
       "condition": {
-        "min_hype": 95,
-        "min_team": 0,
         "stat": "team",
         "op": "<",
-        "val": 10
+        "val": 10,
+        "minStats": {
+          "team": 0,
+          "hype": 95
+        }
       },
       "text": "外界以为你们是下一个谷歌，但其实公司里只有你和保洁阿姨。记者冲进了办公室，发现所谓的‘AI 核心’竟然是一个 excel 表格。",
       "image_prompt": "empty office stage spotlight fake"
@@ -2351,8 +2371,12 @@
       "type": "NORMAL_END",
       "condition": {
         "min_turn": 100,
-        "min_money": 30,
-        "max_sanity": 70
+        "minStats": {
+          "money": 30
+        },
+        "maxStats": {
+          "sanity": 70
+        }
       },
       "text": "你没有上市，也没有倒闭。你就像硅谷的幽灵，不死不活地存在了 10 年。投资人早就忘了你的名字。",
       "image_prompt": "cobweb covered computer desk"
@@ -2362,11 +2386,13 @@
       "title": "慈善家",
       "type": "GOOD_END",
       "condition": {
-        "min_team": 80,
-        "min_hype": 60,
         "stat": "money",
         "op": "<",
-        "val": 15
+        "val": 15,
+        "minStats": {
+          "team": 80,
+          "hype": 60
+        }
       },
       "text": "因为不懂变现，公司快破产了。但大家太爱你了，于是全员投票决定转型为非营利组织。你获得了诺贝尔和平奖（大概）。",
       "image_prompt": "dove flying over office building peace"
@@ -2376,10 +2402,12 @@
       "title": "大厂打工人",
       "type": "NORMAL_END",
       "condition": {
-        "min_money": 90,
         "stat": "sanity",
         "op": "<",
-        "val": 10
+        "val": 10,
+        "minStats": {
+          "money": 90
+        }
       },
       "text": "你很有钱，非常有钱。但你每天需要吃 8 种抗抑郁药，并在凌晨 3 点对着镜子尖叫。你赢了资本，输了人生。",
       "image_prompt": "crying man in expensive suit ferrari"
@@ -2389,10 +2417,12 @@
       "title": "内卷之王",
       "type": "WEIRD_END",
       "condition": {
-        "min_team": 95,
         "stat": "hype",
         "op": "<",
-        "val": 10
+        "val": 10,
+        "minStats": {
+          "team": 95
+        }
       },
       "text": "外界没人知道你们在做什么，但内部员工对你死心塌地。你们甚至发明了自己的语言。这不再是公司，这是一个与世隔绝的部落。",
       "image_prompt": "employees holding hands circle ritual"
@@ -2402,10 +2432,12 @@
       "title": "烧钱机器",
       "type": "BAD_END",
       "condition": {
-        "min_hype": 80,
         "stat": "money",
         "op": "<",
-        "val": 5
+        "val": 5,
+        "minStats": {
+          "hype": 80
+        }
       },
       "text": "发布会很成功，但是你付不起场地费了。你在聚光灯下被债主拖走，成为了商学院教科书上的反面教材。",
       "image_prompt": "burning cash pile bonfire"

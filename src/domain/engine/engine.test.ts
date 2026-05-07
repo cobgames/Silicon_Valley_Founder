@@ -8,7 +8,7 @@ import {
   pickNextCard,
   type RngLike,
 } from './engine';
-import type { Card, Choice, Ending, GameState, Stats } from './gameTypes';
+import type { Card, Choice, Effect, Ending, GameState, Stats } from './gameTypes';
 
 const baseStats: Stats = { money: 50, sanity: 50, team: 50, hype: 50 };
 
@@ -73,14 +73,37 @@ describe('evaluateCondition', () => {
     expect(evaluateCondition({}, baseStats, [], 0)).toBe(true);
   });
 
-  it('honors min stat thresholds', () => {
+  it('honors min stat thresholds (legacy field)', () => {
     expect(evaluateCondition({ min_money: 100 }, baseStats, [], 0)).toBe(false);
     expect(evaluateCondition({ min_money: 10 }, baseStats, [], 0)).toBe(true);
   });
 
-  it('honors max stat thresholds', () => {
+  it('honors max stat thresholds (legacy field)', () => {
     expect(evaluateCondition({ max_sanity: 30 }, baseStats, [], 0)).toBe(false);
     expect(evaluateCondition({ max_sanity: 80 }, baseStats, [], 0)).toBe(true);
+  });
+
+  it('honors generic minStats / maxStats maps', () => {
+    expect(evaluateCondition({ minStats: { money: 100 } }, baseStats, [], 0)).toBe(false);
+    expect(evaluateCondition({ minStats: { money: 10 } }, baseStats, [], 0)).toBe(true);
+    expect(evaluateCondition({ maxStats: { sanity: 30 } }, baseStats, [], 0)).toBe(false);
+    expect(evaluateCondition({ maxStats: { sanity: 80 } }, baseStats, [], 0)).toBe(true);
+  });
+
+  it('supports custom stat names beyond money/sanity/team/hype', () => {
+    const customStats: Stats = { trust: 70, suspicion: 20 };
+    expect(evaluateCondition({ minStats: { trust: 50 } }, customStats, [], 0)).toBe(true);
+    expect(evaluateCondition({ minStats: { trust: 80 } }, customStats, [], 0)).toBe(false);
+    expect(evaluateCondition({ maxStats: { suspicion: 30 } }, customStats, [], 0)).toBe(true);
+    expect(evaluateCondition({ maxStats: { suspicion: 10 } }, customStats, [], 0)).toBe(false);
+  });
+
+  it('combines legacy + generic into a single check (legacy still wins per-stat)', () => {
+    // Legacy `min_money: 80` overrides any value from `minStats.money` because
+    // we copy it into the same record after seeding from minStats.
+    expect(evaluateCondition({ minStats: { money: 10 }, min_money: 80 }, baseStats, [], 0)).toBe(
+      false,
+    );
   });
 
   it('honors min_turn', () => {
@@ -97,6 +120,32 @@ describe('evaluateCondition', () => {
     expect(evaluateCondition({ stat: 'money', op: '>', val: 49 }, baseStats, [], 0)).toBe(true);
     expect(evaluateCondition({ stat: 'money', op: '>', val: 50 }, baseStats, [], 0)).toBe(false);
     expect(evaluateCondition({ stat: 'money', op: '<=', val: 50 }, baseStats, [], 0)).toBe(true);
+  });
+});
+
+describe('applyChoice (generic stats)', () => {
+  it('clamps custom stat names declared by the game', () => {
+    const customState: GameState = {
+      ...baseState,
+      stats: { trust: 50, suspicion: 90 } as Stats,
+    };
+    const choice: Choice = {
+      text: 'press',
+      effects: { trust: -200, suspicion: 200 } as Effect,
+    };
+    const { nextState } = applyChoice(customState, choice, []);
+    expect(nextState.stats.trust).toBe(0);
+    expect(nextState.stats.suspicion).toBe(100);
+  });
+
+  it('preserves untouched stat keys at clamped current values', () => {
+    const customState: GameState = {
+      ...baseState,
+      stats: { trust: 70, suspicion: 30 } as Stats,
+    };
+    const choice: Choice = { text: 'idle', effects: {} as Effect };
+    const { nextState } = applyChoice(customState, choice, []);
+    expect(nextState.stats).toEqual({ trust: 70, suspicion: 30 });
   });
 });
 

@@ -1,30 +1,35 @@
-export type StatKey = 'money' | 'sanity' | 'team' | 'hype';
+// ADR-0009 §1: Stats and Effect are now open key/value maps so each game
+// declares its own attribute names via `RulesetManifest.stats: string[]`.
+// The legacy `min_money / min_sanity / min_team / min_hype / max_sanity`
+// fields on `Condition` stay readable for already-published bundles, but
+// new content should use `minStats / maxStats` exclusively.
+export type StatKey = string;
 
-export interface Stats {
-  money: number;
-  sanity: number;
-  team: number;
-  hype: number;
-}
+export type Stats = Record<string, number>;
 
-export interface Effect {
-  money?: number;
-  sanity?: number;
-  team?: number;
-  hype?: number;
-}
+export type Effect = Record<string, number>;
 
 export interface Condition {
-  min_money?: number;
-  min_sanity?: number;
-  min_team?: number;
-  min_hype?: number;
-  max_sanity?: number;
+  /** Generic per-stat lower bounds. */
+  minStats?: Record<string, number>;
+  /** Generic per-stat upper bounds. */
+  maxStats?: Record<string, number>;
   min_turn?: number;
   has_tag?: string[];
+  /** Single-stat comparison; both stat/op/val must be set together. */
   stat?: StatKey;
   op?: '<' | '<=' | '>' | '>=';
   val?: number;
+  /** @deprecated migrate to `minStats.money`. */
+  min_money?: number;
+  /** @deprecated migrate to `minStats.sanity`. */
+  min_sanity?: number;
+  /** @deprecated migrate to `minStats.team`. */
+  min_team?: number;
+  /** @deprecated migrate to `minStats.hype`. */
+  min_hype?: number;
+  /** @deprecated migrate to `maxStats.sanity`. */
+  max_sanity?: number;
 }
 
 export interface PromptVersionMeta {
@@ -111,3 +116,15 @@ export interface GameState {
   seed: string;
   gameMode: GameMode;
 }
+
+/**
+ * Mapping from canonical legacy condition fields to (boundType, statKey).
+ * Used by engine and schema validators so we can keep reading old bundles.
+ */
+export const LEGACY_CONDITION_FIELDS = {
+  min_money: ['min', 'money'],
+  min_sanity: ['min', 'sanity'],
+  min_team: ['min', 'team'],
+  min_hype: ['min', 'hype'],
+  max_sanity: ['max', 'sanity'],
+} as const satisfies Record<string, readonly ['min' | 'max', string]>;

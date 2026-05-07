@@ -123,17 +123,21 @@ function mapEndingCondition(input: any, bindings: StatBindingMap): Condition | u
   }
 
   if (input.attributes && typeof input.attributes === 'object') {
+    const minStats: Record<string, number> = {};
+    const maxStats: Record<string, number> = {};
     for (const [name, range] of Object.entries(input.attributes as Record<string, any>)) {
       const stat = bindings.byNormalizedName[normalizeKey(name)] ?? inferStatKey(name);
       const minValue = Number(range?.min);
       if (Number.isFinite(minValue)) {
-        output[`min_${stat}` as 'min_money'] = Math.floor(minValue);
+        minStats[stat] = Math.floor(minValue);
       }
       const maxValue = Number(range?.max);
-      if (stat === 'sanity' && Number.isFinite(maxValue)) {
-        output.max_sanity = Math.floor(maxValue);
+      if (Number.isFinite(maxValue)) {
+        maxStats[stat] = Math.floor(maxValue);
       }
     }
+    if (Object.keys(minStats).length > 0) output.minStats = minStats;
+    if (Object.keys(maxStats).length > 0) output.maxStats = maxStats;
   }
 
   return Object.keys(output).length > 0 ? output : undefined;
@@ -161,7 +165,7 @@ function makeUniqueProjectId(baseName: string): string {
 }
 
 function buildRole(config: GameConfig, bindings: StatBindingMap): Role {
-  const baseStats = {
+  const baseStats: Record<string, number> = {
     money: 50,
     sanity: 50,
     team: 50,

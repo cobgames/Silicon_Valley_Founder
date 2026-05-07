@@ -32,9 +32,24 @@ AI 项目的合理基线。但 CLAUDE.md 写下的**终极目标**是 UGC 创作
 
 ---
 
-### 一、领域模型层：还没把"游戏"和"内容"彻底解耦 🎯
+### 一、领域模型层：还没把"游戏"和"内容"彻底解耦 ✅（引擎层已完成）
 
-**现状**：`domain/engine/gameTypes.ts` 把四个属性硬编码：
+**进度（2026-05-07）**：引擎与 schema 已完成通用化（commit 待入），剩 UI
+（StatBar / MenuView 4 字段写死渲染）作为 §1 UI follow-up，等第 5 个游戏
+开发时一并重构。
+
+- ✅ `Stats` / `Effect` 改为 `Record<string, number>`
+- ✅ `Condition` 引入 `minStats / maxStats`，legacy 字段保留兼容
+- ✅ `engine.ts` 的 `applyChoice` / `pickNextCard` 不再硬编码 4 字段
+- ✅ `packSchema.ts` 的 `start_stats` / `EffectSchema` / `stat_display`
+  全部接受任意 string key
+- ✅ 4 个 PGC bundle.json 迁移到 `minStats / maxStats`（脚本：
+  [`scripts/migrate-stat-conditions.mjs`](../../../scripts/migrate-stat-conditions.mjs)）
+- ⏳ UI follow-up：`shared/components/StatBar.tsx` / `shared/views/MenuView.tsx`
+  当前仍按 money/sanity/team/hype 写死 4 个 StatItem，等到第 5 个游戏
+  开始定义自己的属性名时一并改（不影响 engine 通用性，只影响默认显示）
+
+**现状（迁移前）**：`domain/engine/gameTypes.ts` 把四个属性硬编码：
 
 ```ts
 export interface Stats {
