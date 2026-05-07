@@ -162,11 +162,14 @@ tightening, see ADR-0011 §C2` 头部注释（Strangler Fig 模式：先把所�
 
 短期（下个 sprint）：
 
-1. **C2 渐进 TS 化**：按 `repository → wallet → auth → social → server` 顺序
-   去 `@ts-nocheck`，每文件配集成测试
-2. **D2 钱包 SQL 化**：`aiProxyRepository` 切到 `BEGIN; SELECT FOR UPDATE; UPDATE; INSERT; COMMIT`
-   的 SQL 事务版本
-3. **D3 Redis 限流**：`userRateLimit.ts` 多进程安全版本
+1. ✅ **C2 渐进 TS 化** —— 已完成（commits c3ee779 → ac98fcd）。admin-api
+   全部 41 个 .ts 文件零 `@ts-nocheck`；64+ 集成测试全过
+2. ✅ **D2 钱包 SQL 化** —— 已完成。`modules/repository/walletSqlRepo.ts` +
+   7 条 SQL 序列单元测试。`server.ts` 在 `resolvePgConfig().ready` 时优先
+   使用 `BEGIN; INSERT-IF-MISSING; SELECT FOR UPDATE; UPDATE; INSERT
+ledger; COMMIT`，PG 不可达时回退到 dataStore JSON 桥接（dev/global 区
+   兜底）
+3. ⏳ **D3 Redis 限流**：`userRateLimit.ts` 多进程安全版本
 
 中期（下下个 sprint，开 UGC 之前必须做）：
 

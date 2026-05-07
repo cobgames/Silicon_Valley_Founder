@@ -22,6 +22,8 @@ import { registerModerationRoutes } from './modules/moderation.js';
 import { registerLeaderboardRoutes } from './modules/leaderboard.js';
 import { registerPushRoutes } from './modules/push.js';
 import { createRepository, type Repository } from './modules/repository/index.js';
+import { createPgPool, resolvePgConfig } from './modules/repository/pgPool.js';
+import { createWalletSqlRepository } from './modules/repository/walletSqlRepo.js';
 import { createRedisClient, type CacheClient } from './modules/cache/redisClient.js';
 import { createStorageDriver } from './modules/storage/index.js';
 
@@ -705,54 +707,64 @@ registerLeaderboardRoutes(app, routeContext);
 registerPushRoutes(app, routeContext);
 registerModerationRoutes(app, routeContext);
 
-// AI proxy (ADR-0009 §2). Adapt the routeContext.repository.write() interface
-// to the AiProxyRepository contract — wallet_accounts + wallet_ledger atomic
-// debit/refund. The current implementation routes through dataStore until
-// the dedicated SQL repo is wired up in the next sprint.
-const aiProxyRepository: AiProxyRepository = {
-  async debitForGeneration({ userId, amount, reason, payload }) {
-    return routeContext.repository.write((db: any) => {
-      const user = db.users[userId];
-      const cur = Number(user?.wallet?.sparks || 0);
-      if (cur < amount) {
-        throw new Error(`insufficient sparks (have ${cur}, need ${amount})`);
-      }
-      user.wallet.sparks = cur - amount;
-      user.wallet.walletVersion = Number(user.wallet.walletVersion || 0) + 1;
-      const ledgerId = `aiprx_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      db.payments = db.payments || { orders: {} };
-      db.walletLedger = db.walletLedger || {};
-      const entry = {
-        id: ledgerId,
-        userId,
-        changeAmount: -amount,
-        reason,
-        payload,
-        createdAt: Date.now(),
-      };
-      db.walletLedger[ledgerId] = entry;
-      return entry;
-    });
-  },
-  async refundForFailure({ userId, amount, reason, originalLedgerId }) {
-    await routeContext.repository.write((db: any) => {
-      const user = db.users[userId];
-      if (!user) return;
-      user.wallet.sparks = Number(user.wallet.sparks || 0) + amount;
-      user.wallet.walletVersion = Number(user.wallet.walletVersion || 0) + 1;
-      const ledgerId = `aiprxr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      db.walletLedger = db.walletLedger || {};
-      db.walletLedger[ledgerId] = {
-        id: ledgerId,
-        userId,
-        changeAmount: amount,
-        reason,
-        payload: { refundOf: originalLedgerId },
-        createdAt: Date.now(),
-      };
-    });
-  },
-};
+// AI proxy (ADR-0009 §2 + ADR-0011 §D2). When a Postgres pool is reachable,
+// wallet debit/refund runs as a real SQL transaction against the canonical
+// `wallet_accounts` + `wallet_ledger` tables (BEGIN; SELECT FOR UPDATE;
+// UPDATE; INSERT; COMMIT) — concurrency-safe across multiple admin-api
+// instances. When PG isn't configured (dev-without-docker / global region
+// dataStore mode), fall back to the legacy JSON bridge so local dev still
+// works.
+const aiProxyPgConfig = resolvePgConfig();
+const aiProxyPool = aiProxyPgConfig.ready ? createPgPool(aiProxyPgConfig.config) : null;
+const aiProxyRepository: AiProxyRepository = aiProxyPool
+  ? createWalletSqlRepository(aiProxyPool)
+  : {
+      async debitForGeneration({ userId, amount, reason, payload }) {
+        return routeContext.repository.write((db: any) => {
+          const user = db.users[userId];
+          const cur = Number(user?.wallet?.sparks || 0);
+          if (cur < amount) {
+            throw new Error(`insufficient sparks (have ${cur}, need ${amount})`);
+          }
+          user.wallet.sparks = cur - amount;
+          user.wallet.walletVersion = Number(user.wallet.walletVersion || 0) + 1;
+          const ledgerId = `aiprx_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+          db.payments = db.payments || { orders: {} };
+          db.walletLedger = db.walletLedger || {};
+          const entry = {
+            id: ledgerId,
+            userId,
+            changeAmount: -amount,
+            reason,
+            payload,
+            createdAt: Date.now(),
+          };
+          db.walletLedger[ledgerId] = entry;
+          return entry;
+        });
+      },
+      async refundForFailure({ userId, amount, reason, originalLedgerId }) {
+        await routeContext.repository.write((db: any) => {
+          const user = db.users[userId];
+          if (!user) return;
+          user.wallet.sparks = Number(user.wallet.sparks || 0) + amount;
+          user.wallet.walletVersion = Number(user.wallet.walletVersion || 0) + 1;
+          const ledgerId = `aiprxr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+          db.walletLedger = db.walletLedger || {};
+          db.walletLedger[ledgerId] = {
+            id: ledgerId,
+            userId,
+            changeAmount: amount,
+            reason,
+            payload: { refundOf: originalLedgerId },
+            createdAt: Date.now(),
+          };
+        });
+      },
+    };
+console.log(
+  `[admin-api] aiProxyRepository: ${aiProxyPool ? 'sql (wallet_accounts+wallet_ledger)' : 'dataStore-bridge (fallback)'}`,
+);
 registerAiProxyRoutes(app, {
   sanitizeSegment,
   repository: aiProxyRepository,
