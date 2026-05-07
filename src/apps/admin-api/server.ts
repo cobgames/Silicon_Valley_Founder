@@ -26,6 +26,7 @@ import { createPgPool, resolvePgConfig } from './modules/repository/pgPool.js';
 import { createWalletSqlRepository } from './modules/repository/walletSqlRepo.js';
 import { createRedisClient, type CacheClient } from './modules/cache/redisClient.js';
 import { createStorageDriver } from './modules/storage/index.js';
+import { createAiRateLimiter, type RateLimiter } from './modules/rateLimit/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -765,9 +766,16 @@ const aiProxyRepository: AiProxyRepository = aiProxyPool
 console.log(
   `[admin-api] aiProxyRepository: ${aiProxyPool ? 'sql (wallet_accounts+wallet_ledger)' : 'dataStore-bridge (fallback)'}`,
 );
+// AI proxy rate limiter (ADR-0011 §D3). Redis-backed when REDIS_URL is set
+// (multi-process safe via the atomic Lua token-bucket script); otherwise
+// falls back to an in-process map for single-process dev.
+const aiRateLimiter: RateLimiter = createAiRateLimiter();
+console.log(`[admin-api] aiRateLimiter: ${aiRateLimiter.mode}`);
+
 registerAiProxyRoutes(app, {
   sanitizeSegment,
   repository: aiProxyRepository,
+  rateLimiter: aiRateLimiter,
 });
 
 async function collectDependencyHealth() {
@@ -1973,7 +1981,11 @@ const server = app.listen(PORT, HOST, () => {
 });
 
 async function gracefulShutdown(): Promise<void> {
-  await Promise.allSettled([routeContext.repository.close?.(), routeContext.cache.close?.()]);
+  await Promise.allSettled([
+    routeContext.repository.close?.(),
+    routeContext.cache.close?.(),
+    aiRateLimiter.close(),
+  ]);
   server.close(() => {
     process.exit(0);
   });

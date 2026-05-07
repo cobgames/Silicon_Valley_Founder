@@ -32,6 +32,7 @@ type AIImageGenerateResponse = ai.AIImageGenerateResponse;
 type AITextProvider = ai.AITextProvider;
 type AIImageProvider = ai.AIImageProvider;
 import { getRegistry, tryConsume } from './userRateLimit.js';
+import { createMemoryRateLimiter, type RateLimiter } from './rateLimit/index.js';
 import { resolveUserId, type AuthedRequest, type SanitizeSegment } from './routeHelpers.js';
 
 // ---------------------------------------------------------------------------
@@ -211,6 +212,13 @@ function sendApiError(
 export interface AiProxyContext {
   sanitizeSegment: SanitizeSegment;
   repository: AiProxyRepository;
+  /**
+   * Cross-process safe rate limiter. Optional — when omitted the proxy
+   * builds an in-process memory limiter (single admin-api dev mode).
+   * Production should pass a Redis-backed limiter from
+   * `modules/rateLimit/createAiRateLimiter`.
+   */
+  rateLimiter?: RateLimiter;
   providers?: {
     text?: TextProviderCall;
     image?: ImageProviderCall;
@@ -219,8 +227,23 @@ export interface AiProxyContext {
 
 export function registerAiProxyRoutes(app: Express, ctx: AiProxyContext): Router {
   const router = express.Router();
-  const textBucket = getRegistry('ai:text', TEXT_BUCKET.capacity, TEXT_BUCKET.refillPerSecond);
-  const imageBucket = getRegistry('ai:image', IMAGE_BUCKET.capacity, IMAGE_BUCKET.refillPerSecond);
+  // Eagerly seed the legacy in-memory registries so other code paths still
+  // depending on `getRegistry` keep working; they are unused when a
+  // ctx.rateLimiter is supplied.
+  getRegistry('ai:text', TEXT_BUCKET.capacity, TEXT_BUCKET.refillPerSecond);
+  getRegistry('ai:image', IMAGE_BUCKET.capacity, IMAGE_BUCKET.refillPerSecond);
+  void tryConsume;
+  const limiter: RateLimiter =
+    ctx.rateLimiter ??
+    createMemoryRateLimiter({
+      scopes: {
+        'ai:text': { capacity: TEXT_BUCKET.capacity, refillPerSecond: TEXT_BUCKET.refillPerSecond },
+        'ai:image': {
+          capacity: IMAGE_BUCKET.capacity,
+          refillPerSecond: IMAGE_BUCKET.refillPerSecond,
+        },
+      },
+    });
   const textProvider = ctx.providers?.text ?? defaultGeminiText;
   const imageProvider = ctx.providers?.image ?? defaultGeminiImage;
 
@@ -234,7 +257,7 @@ export function registerAiProxyRoutes(app: Express, ctx: AiProxyContext): Router
       return sendApiError(res, 401, 'ai/unauthenticated', 'login required');
     }
 
-    const limit = tryConsume(textBucket, userId, 1);
+    const limit = await limiter.tryConsume('ai:text', userId, 1);
     if (!limit.ok) {
       res.setHeader('Retry-After', String(Math.ceil(limit.retryAfterMs / 1000)));
       return sendApiError(res, 429, 'ai/rate_limited', 'too many AI text calls', {
@@ -298,7 +321,7 @@ export function registerAiProxyRoutes(app: Express, ctx: AiProxyContext): Router
       return sendApiError(res, 401, 'ai/unauthenticated', 'login required');
     }
 
-    const limit = tryConsume(imageBucket, userId, 1);
+    const limit = await limiter.tryConsume('ai:image', userId, 1);
     if (!limit.ok) {
       res.setHeader('Retry-After', String(Math.ceil(limit.retryAfterMs / 1000)));
       return sendApiError(res, 429, 'ai/rate_limited', 'too many AI image calls', {

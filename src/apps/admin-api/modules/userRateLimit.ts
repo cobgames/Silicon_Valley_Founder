@@ -1,11 +1,10 @@
 // admin-api/modules/userRateLimit.ts — depth: src/apps/admin-api/modules
 //
-// Per-user token bucket rate limit. Used by the AI proxy to prevent a single
-// user from exhausting the global AI quota. ADR-0009 §2 P0 requirement.
-//
-// Backed by an in-memory `Map<userId, TokenBucket>`. Production (multi-process
-// admin-api) should swap to a Redis-backed implementation; the public API
-// stays the same. See ADR-0011 §D for the migration plan.
+// Legacy in-memory token bucket. Superseded by `modules/rateLimit/` in
+// ADR-0011 §D3 (RateLimiter interface + Redis-backed implementation).
+// New call sites should use `createAiRateLimiter()`; this module is kept
+// only because `aiProxy.ts` still calls `getRegistry()` for backwards
+// compatibility while the public API stabilises.
 
 interface TokenBucket {
   tokens: number;

@@ -169,7 +169,12 @@ tightening, see ADR-0011 §C2` 头部注释（Strangler Fig 模式：先把所�
    使用 `BEGIN; INSERT-IF-MISSING; SELECT FOR UPDATE; UPDATE; INSERT
 ledger; COMMIT`，PG 不可达时回退到 dataStore JSON 桥接（dev/global 区
    兜底）
-3. ⏳ **D3 Redis 限流**：`userRateLimit.ts` 多进程安全版本
+3. ✅ **D3 Redis 限流** —— 已完成。新增 `modules/rateLimit/` 子模块：
+   `RateLimiter` 接口 + `createMemoryRateLimiter` + `createRedisRateLimiter`
+   （atomic Lua token bucket）+ `createAiRateLimiter()` 工厂（按 `REDIS_URL`
+   自动选择后端）。`aiProxy.ts` 改为接受注入式 `ctx.rateLimiter`，`server.ts`
+   开机日志报告当前模式（memory / redis）。8 条测试覆盖 capacity / refill /
+   per-user 隔离 / unknown scope 拒绝 / Lua 调用参数顺序
 
 中期（下下个 sprint，开 UGC 之前必须做）：
 
