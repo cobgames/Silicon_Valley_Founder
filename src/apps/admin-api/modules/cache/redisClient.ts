@@ -1,7 +1,6 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
 // admin-api/modules/cache/redisClient.ts — depth: src/apps/admin-api/modules/cache
 
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 
 export interface CacheClient {
   enabled: boolean;

@@ -1,4 +1,3 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
 // admin-api/modules/storage/aliyunOssStorage.ts — depth: src/apps/admin-api/modules/storage
 
 import OSS from 'ali-oss';
