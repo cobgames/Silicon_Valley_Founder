@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { createAuthMiddleware, registerAuthRoutes } from './modules/auth/index.js';
+import { assertProductionSecretsHardened } from './modules/auth/tokenService.js';
 import { registerWalletRoutes } from './modules/wallet.js';
 import { registerAIRoutes } from './modules/ai.js';
 import { registerAiProxyRoutes, type AiProxyRepository } from './modules/aiProxy.js';
@@ -27,6 +28,10 @@ import { createWalletSqlRepository } from './modules/repository/walletSqlRepo.js
 import { createRedisClient, type CacheClient } from './modules/cache/redisClient.js';
 import { createStorageDriver } from './modules/storage/index.js';
 import { createAiRateLimiter, type RateLimiter } from './modules/rateLimit/index.js';
+import {
+  createContentSafetyChecker,
+  type ContentSafetyChecker,
+} from './modules/contentSafety/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -119,6 +124,9 @@ async function loadEnvFromRepoFiles(): Promise<void> {
 }
 
 await loadEnvFromRepoFiles();
+
+// ADR-0009 §8: refuse to boot in production with weak/dev JWT secrets.
+assertProductionSecretsHardened();
 
 function sanitizeSegment(value: unknown): string {
   return String(value || '')
@@ -772,10 +780,17 @@ console.log(
 const aiRateLimiter: RateLimiter = createAiRateLimiter();
 console.log(`[admin-api] aiRateLimiter: ${aiRateLimiter.mode}`);
 
+// Content safety (ADR-0009 §8). Defaults to a keyword mock when no provider
+// env is configured; CN production should set
+// `CONTENT_SAFETY_PROVIDER=aliyun-green` plus the Aliyun Green credentials.
+const aiContentSafety: ContentSafetyChecker = createContentSafetyChecker();
+console.log(`[admin-api] contentSafety: ${aiContentSafety.mode}`);
+
 registerAiProxyRoutes(app, {
   sanitizeSegment,
   repository: aiProxyRepository,
   rateLimiter: aiRateLimiter,
+  contentSafety: aiContentSafety,
 });
 
 async function collectDependencyHealth() {
@@ -1985,6 +2000,7 @@ async function gracefulShutdown(): Promise<void> {
     routeContext.repository.close?.(),
     routeContext.cache.close?.(),
     aiRateLimiter.close(),
+    aiContentSafety.close(),
   ]);
   server.close(() => {
     process.exit(0);

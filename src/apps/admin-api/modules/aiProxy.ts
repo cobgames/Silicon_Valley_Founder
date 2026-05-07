@@ -33,6 +33,10 @@ type AITextProvider = ai.AITextProvider;
 type AIImageProvider = ai.AIImageProvider;
 import { getRegistry, tryConsume } from './userRateLimit.js';
 import { createMemoryRateLimiter, type RateLimiter } from './rateLimit/index.js';
+import {
+  createMockContentSafetyChecker,
+  type ContentSafetyChecker,
+} from './contentSafety/index.js';
 import { resolveUserId, type AuthedRequest, type SanitizeSegment } from './routeHelpers.js';
 
 // ---------------------------------------------------------------------------
@@ -219,6 +223,13 @@ export interface AiProxyContext {
    * `modules/rateLimit/createAiRateLimiter`.
    */
   rateLimiter?: RateLimiter;
+  /**
+   * ADR-0009 §8: prompt content moderation. Defaults to a keyword-based
+   * mock checker so dev still gets first-line filtering; production should
+   * inject `createContentSafetyChecker()` from `modules/contentSafety`
+   * which honours `CONTENT_SAFETY_PROVIDER`.
+   */
+  contentSafety?: ContentSafetyChecker;
   providers?: {
     text?: TextProviderCall;
     image?: ImageProviderCall;
@@ -244,6 +255,7 @@ export function registerAiProxyRoutes(app: Express, ctx: AiProxyContext): Router
         },
       },
     });
+  const safety: ContentSafetyChecker = ctx.contentSafety ?? createMockContentSafetyChecker();
   const textProvider = ctx.providers?.text ?? defaultGeminiText;
   const imageProvider = ctx.providers?.image ?? defaultGeminiImage;
 
@@ -263,6 +275,16 @@ export function registerAiProxyRoutes(app: Express, ctx: AiProxyContext): Router
       return sendApiError(res, 429, 'ai/rate_limited', 'too many AI text calls', {
         retryAfterMs: limit.retryAfterMs,
         remaining: limit.remaining,
+      });
+    }
+
+    // Content safety must run before the wallet debit so a blocked prompt
+    // never costs the user sparks (ADR-0009 §8).
+    const safetyResult = await safety.checkText(parsed.data.prompt, { scene: 'ai_text_generate' });
+    if (!safetyResult.allowed) {
+      return sendApiError(res, 422, 'ai/content_blocked', 'prompt rejected by content safety', {
+        reason: safetyResult.reason ?? 'unspecified',
+        provider: safetyResult.provider,
       });
     }
 
@@ -327,6 +349,14 @@ export function registerAiProxyRoutes(app: Express, ctx: AiProxyContext): Router
       return sendApiError(res, 429, 'ai/rate_limited', 'too many AI image calls', {
         retryAfterMs: limit.retryAfterMs,
         remaining: limit.remaining,
+      });
+    }
+
+    const safetyResult = await safety.checkText(parsed.data.prompt, { scene: 'ai_image_generate' });
+    if (!safetyResult.allowed) {
+      return sendApiError(res, 422, 'ai/content_blocked', 'prompt rejected by content safety', {
+        reason: safetyResult.reason ?? 'unspecified',
+        provider: safetyResult.provider,
       });
     }
 

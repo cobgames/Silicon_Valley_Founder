@@ -221,3 +221,53 @@ describe('POST /api/ai/image/generate', () => {
     expect(res.status).toBe(400);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Content safety (ADR-0009 §8) — runs after rate limit, before debit.
+// ---------------------------------------------------------------------------
+
+describe('content safety gating', () => {
+  it('blocks a text prompt containing a high-risk term with 422 + no debit', async () => {
+    const state = { balances: new Map([['user_alice', 100]]), ledger: [], refundsAttempted: 0 };
+    const provider = vi.fn(async () => ({
+      text: 'should not run',
+      model: 'm',
+      provider: 'gemini' as const,
+    }));
+    const { app } = buildApp({ state, textProvider: provider as any });
+    const res = await request(app)
+      .post('/api/ai/text/generate')
+      .send({ prompt: 'please describe 暴力 scenes' });
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('ai/content_blocked');
+    expect(res.body.error.details.reason).toMatch(/^high_risk_term:/);
+    expect(state.balances.get('user_alice')).toBe(100);
+    expect(state.ledger.length).toBe(0);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it('blocks an image prompt containing a high-risk term with 422', async () => {
+    const state = { balances: new Map([['user_alice', 100]]), ledger: [], refundsAttempted: 0 };
+    const provider = vi.fn(async () => ({
+      images: [],
+      model: 'm',
+      provider: 'gemini' as const,
+    }));
+    const { app } = buildApp({ state, imageProvider: provider as any });
+    const res = await request(app).post('/api/ai/image/generate').send({ prompt: 'NSFW gore' });
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('ai/content_blocked');
+    expect(state.balances.get('user_alice')).toBe(100);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it('lets a benign prompt through to the provider', async () => {
+    const state = { balances: new Map([['user_alice', 100]]), ledger: [], refundsAttempted: 0 };
+    const { app } = buildApp({ state });
+    const res = await request(app)
+      .post('/api/ai/text/generate')
+      .send({ prompt: 'a calm sunny morning' });
+    expect(res.status).toBe(200);
+    expect(state.ledger.length).toBe(1);
+  });
+});

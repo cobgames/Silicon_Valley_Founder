@@ -190,4 +190,11 @@ ledger; COMMIT`，PG 不可达时回退到 dataStore JSON 桥接（dev/global �
    链（precedence：localStorage > snapshot > bundle 自描述）；新脚本
    `npm run validate:bundle-images` 验证声明的图文件存在；sv-founder 已
    填示范声明（arc_bio_001）。后续 PR 可逐步迁出 default-asset-map.json
-6. ⏳ ADR-0009 §8 内容审核接入
+6. ✅ **ADR-0009 §8 内容审核接入**（骨架 + AI 代理集成完成）—— 新模块
+   `modules/contentSafety/`：`ContentSafetyChecker` 接口 + mock keyword
+   matcher + Aliyun Green skeleton + factory（按 `CONTENT_SAFETY_PROVIDER`
+   选 backend）。AI 代理 `text/generate` `image/generate` 在限流后 / 扣
+   sparks 前先调 `safety.checkText(prompt)`，违规直接 422 + 不扣账 + 不
+   调 provider。顺手做 secret hardening：production 启动时若 AUTH_ACCESS_SECRET
+   / AUTH_REFRESH_SECRET 仍是 dev placeholder 或 < 32 字符则拒绝启动。
+   18 条新测试（11 contentSafety + 3 aiProxy 集成 + 4 secret hardening）

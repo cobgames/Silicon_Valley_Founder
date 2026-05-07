@@ -312,7 +312,27 @@ ai-service          asset-service          social-service   admin-cms
 
 ---
 
-### 八、安全 & 合规盲点 🎯
+### 八、安全 & 合规盲点 ✅（AI 代理审核 + secret hardening 已完成）
+
+**进度（2026-05-07）**：
+
+- ✅ **CN 区文本审核骨架**：`modules/contentSafety/` 的 `ContentSafetyChecker`
+  接口 + mock keyword matcher + Aliyun Green adapter skeleton + 按
+  `CONTENT_SAFETY_PROVIDER` 选 backend 的 factory
+- ✅ **AI 代理强制审核**：`POST /api/ai/text/generate` 与
+  `POST /api/ai/image/generate` 在限流后 / 扣 sparks 前调
+  `safety.checkText(prompt)`，违规返 422 `ai/content_blocked` + 不扣账 +
+  不调 provider
+- ✅ **secret hardening**：`tokenService.assertProductionSecretsHardened()`
+  在 production 模式下校验 `AUTH_ACCESS_SECRET` / `AUTH_REFRESH_SECRET`
+  非 dev placeholder 且 ≥ 32 字符；不达标拒绝启动
+- ⏳ Aliyun Green API 实际签名 + 调用（当前 skeleton 在 unconfigured /
+  unimplemented 时 fail-open，留 TODO 注释指向具体迁移点）
+- ⏳ Volcengine 火山引擎审核 adapter（保留 enum 路径，工厂回退到 mock）
+- ⏳ social.ts 的 `lightweightModerationCheck` 与 service-level checker
+  的统一（目前两者并存——前者关键词 + 内置在 publish 流，后者用于 AI
+  代理）；下一轮可统一到 `contentSafety.checkText`
+- ⏳ 实名认证强制链路 / GDPR 删除权 / Prompt 注入防御（独立项）
 
 按发布即风险排：
 

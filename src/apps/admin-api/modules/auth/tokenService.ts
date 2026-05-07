@@ -11,6 +11,32 @@ const REFRESH_TOKEN_TTL_SEC = Math.max(
 const ACCESS_SECRET = String(process.env.AUTH_ACCESS_SECRET || 'dev_access_secret_change_me');
 const REFRESH_SECRET = String(process.env.AUTH_REFRESH_SECRET || 'dev_refresh_secret_change_me');
 
+// ADR-0009 §8: in production, refuse to boot if the JWT secrets are still
+// the dev defaults or shorter than 32 chars. Dev (NODE_ENV !== production)
+// keeps tolerating the placeholders so first-run onboarding stays smooth.
+const MIN_SECRET_LENGTH = 32;
+const DEV_SECRET_PLACEHOLDERS = new Set([
+  'dev_access_secret_change_me',
+  'dev_refresh_secret_change_me',
+]);
+
+export function assertProductionSecretsHardened(): void {
+  if (String(process.env.NODE_ENV || '').toLowerCase() !== 'production') return;
+  const issues: string[] = [];
+  if (DEV_SECRET_PLACEHOLDERS.has(ACCESS_SECRET) || ACCESS_SECRET.length < MIN_SECRET_LENGTH) {
+    issues.push('AUTH_ACCESS_SECRET');
+  }
+  if (DEV_SECRET_PLACEHOLDERS.has(REFRESH_SECRET) || REFRESH_SECRET.length < MIN_SECRET_LENGTH) {
+    issues.push('AUTH_REFRESH_SECRET');
+  }
+  if (issues.length > 0) {
+    throw new Error(
+      `[admin-api] refusing to boot in production with weak/dev secrets: ${issues.join(', ')} ` +
+        `must be unique and ≥${MIN_SECRET_LENGTH} characters`,
+    );
+  }
+}
+
 export interface UserProfile {
   id: string;
   email: string | null;
