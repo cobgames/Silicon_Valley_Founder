@@ -1,5 +1,6 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
-import express from 'express';
+// admin-api/modules/social.ts — depth: src/apps/admin-api/modules
+
+import express, { type Express, type Request, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,11 +14,18 @@ import {
   toSortedArray,
 } from './dataStore.js';
 import { STICKERS } from './constants.js';
-import { resolveLocale, resolveUserId, sendBadRequest } from './routeHelpers.js';
+import {
+  resolveLocale,
+  resolveUserId,
+  sendBadRequest,
+  type AuthedRequest,
+  type SanitizeSegment,
+} from './routeHelpers.js';
+import type { Repository } from './repository/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-// social.js is at src/apps/admin-api/modules/social.js → 4 levels up to repo root.
+// social.ts is at src/apps/admin-api/modules/social.ts → 4 levels up to repo root.
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const LOUNGE_MANIFEST_PATH = path.join(
   REPO_ROOT,
@@ -29,7 +37,7 @@ const LOUNGE_MANIFEST_PATH = path.join(
   'manifest.json',
 );
 
-const DEFAULT_AVATARS = [
+const DEFAULT_AVATARS: string[] = [
   'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
   'https://api.dicebear.com/7.x/avataaars/svg?seed=Aria',
   'https://api.dicebear.com/7.x/avataaars/svg?seed=Sion',
@@ -37,12 +45,28 @@ const DEFAULT_AVATARS = [
   'https://api.dicebear.com/7.x/avataaars/svg?seed=Momo',
 ];
 
-let officialCoverCache = {
+interface SocialRouteContext {
+  sanitizeSegment: SanitizeSegment;
+  repository: Repository;
+}
+
+interface OfficialStory {
+  id: string;
+  title: Record<string, string>;
+  coverImage: string;
+  author: { name: string; avatar: string };
+  stats: { heat: number; likes: number };
+  tags: string[];
+}
+
+type EchoBreakdown = Record<string, number>;
+
+let officialCoverCache: { loadedAt: number; map: Record<string, string> } = {
   loadedAt: 0,
   map: {},
 };
 
-function loadOfficialCoverMap() {
+function loadOfficialCoverMap(): Record<string, string> {
   const nowTs = Date.now();
   if (nowTs - officialCoverCache.loadedAt < 5_000) {
     return officialCoverCache.map;
@@ -52,8 +76,8 @@ function loadOfficialCoverMap() {
     const raw = fs.readFileSync(LOUNGE_MANIFEST_PATH, 'utf8');
     const parsed = JSON.parse(raw);
     const resources = Array.isArray(parsed?.resources) ? parsed.resources : [];
-    const map = {};
-    resources.forEach((resource) => {
+    const map: Record<string, string> = {};
+    resources.forEach((resource: any) => {
       const resourceId = String(resource?.resourceId || '');
       if (!resourceId.startsWith('official_cover_')) return;
       const storyId = resourceId.replace('official_cover_', '');
@@ -71,20 +95,17 @@ function loadOfficialCoverMap() {
   }
 }
 
-function resolveOfficialCoverPath(storyId, fallback) {
+function resolveOfficialCoverPath(storyId: string, fallback?: string): string {
   const coverMap = loadOfficialCoverMap();
   const fromManifest = String(coverMap?.[storyId] || '').trim();
   if (fromManifest) return fromManifest;
   return fallback || '/Assets/life-theater/life-theater-bg-midlife-placeholder.png';
 }
 
-const OFFICIAL_STORIES = [
+const OFFICIAL_STORIES: OfficialStory[] = [
   {
     id: 'renjian-shuangcheng',
-    title: {
-      'zh-CN': '人间双程',
-      'en-US': 'When We Grow Old',
-    },
+    title: { 'zh-CN': '人间双程', 'en-US': 'When We Grow Old' },
     coverImage: '/Assets/platform/lounge/official/renjian-shuangcheng.png',
     author: { name: 'Official Studio', avatar: DEFAULT_AVATARS[0] },
     stats: { heat: 68000, likes: 3200 },
@@ -92,10 +113,7 @@ const OFFICIAL_STORIES = [
   },
   {
     id: 'midlife-reboot',
-    title: {
-      'zh-CN': '中年再启',
-      'en-US': 'Midlife Reboot',
-    },
+    title: { 'zh-CN': '中年再启', 'en-US': 'Midlife Reboot' },
     coverImage: '/Assets/platform/lounge/official/midlife-reboot.png',
     author: { name: 'Official Studio', avatar: DEFAULT_AVATARS[1] },
     stats: { heat: 42000, likes: 1200 },
@@ -103,10 +121,7 @@ const OFFICIAL_STORIES = [
   },
   {
     id: 'sv-founder',
-    title: {
-      'zh-CN': '硅谷创业者',
-      'en-US': 'Silicon Valley Founder',
-    },
+    title: { 'zh-CN': '硅谷创业者', 'en-US': 'Silicon Valley Founder' },
     coverImage: '/Assets/platform/lounge/official/sv-founder.png',
     author: { name: 'Official Studio', avatar: DEFAULT_AVATARS[2] },
     stats: { heat: 27000, likes: 980 },
@@ -114,10 +129,7 @@ const OFFICIAL_STORIES = [
   },
   {
     id: 'warring-realms',
-    title: {
-      'zh-CN': '诸国权谋',
-      'en-US': 'Warring Realms',
-    },
+    title: { 'zh-CN': '诸国权谋', 'en-US': 'Warring Realms' },
     coverImage: '/Assets/platform/lounge/official/warring-realms.png',
     author: { name: 'Official Studio', avatar: DEFAULT_AVATARS[3] },
     stats: { heat: 25000, likes: 1800 },
@@ -126,7 +138,7 @@ const OFFICIAL_STORIES = [
 ];
 const OFFICIAL_STUDIO_USER_ID = 'official_studio';
 
-const ECHO_TYPES = {
+const ECHO_TYPES: Record<string, string> = {
   peaceful: '🕊️',
   dreamy: '✨',
   warm: '☕',
@@ -136,7 +148,7 @@ const ECHO_TYPES = {
 };
 
 const ECHO_KEYS = Object.keys(ECHO_TYPES);
-const ECHO_SIGNAL_WEIGHTS = {
+const ECHO_SIGNAL_WEIGHTS: Record<string, number> = {
   peaceful: 0.85,
   dreamy: 0.92,
   warm: 0.95,
@@ -184,7 +196,7 @@ const DEFAULT_RECO_CONFIG = {
   freshnessDecayK: 1.2,
 };
 
-function mapOfficialStoriesForLocale(locale) {
+function mapOfficialStoriesForLocale(locale: string) {
   return OFFICIAL_STORIES.map((story) => {
     const localizedTitle = story.title?.[locale] || story.title?.['zh-CN'] || story.id;
     return {
@@ -195,7 +207,7 @@ function mapOfficialStoriesForLocale(locale) {
   });
 }
 
-function getOfficialStoryById(storyId) {
+function getOfficialStoryById(storyId: string): OfficialStory | null {
   const story = OFFICIAL_STORIES.find((item) => item.id === storyId);
   if (!story) return null;
   return {
@@ -204,29 +216,29 @@ function getOfficialStoryById(storyId) {
   };
 }
 
-function officialPostId(storyId) {
+function officialPostId(storyId: string): string {
   return `official_post_${storyId}`;
 }
 
-function ensureAuthenticated(userId) {
+function ensureAuthenticated(userId: string): void {
   if (!userId || userId === 'guest_user') {
     throw new Error('Authentication required');
   }
 }
 
-function normalizeLimit(value, fallback = 20, max = 50) {
+function normalizeLimit(value: unknown, fallback = 20, max = 50): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.max(1, Math.min(max, Math.floor(parsed)));
 }
 
-function normalizeCursor(value) {
+function normalizeCursor(value: unknown): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return 0;
   return Math.max(0, Math.floor(parsed));
 }
 
-function normalizeTab(value) {
+function normalizeTab(value: unknown): 'for_you' | 'following' | 'latest' {
   const raw = String(value || 'for_you')
     .trim()
     .toLowerCase();
@@ -235,7 +247,7 @@ function normalizeTab(value) {
   return 'for_you';
 }
 
-function normalizeSort(value) {
+function normalizeSort(value: unknown): 'hot' | 'latest' | '' {
   const raw = String(value || '')
     .trim()
     .toLowerCase();
@@ -243,7 +255,7 @@ function normalizeSort(value) {
   return '';
 }
 
-function normalizeEchoType(value) {
+function normalizeEchoType(value: unknown): string {
   const raw = String(value || '')
     .trim()
     .toLowerCase();
@@ -251,7 +263,7 @@ function normalizeEchoType(value) {
   throw new Error(`Unsupported echoType: ${raw || '<empty>'}`);
 }
 
-function emptyEchoBreakdown() {
+function emptyEchoBreakdown(): EchoBreakdown {
   return {
     peaceful: 0,
     dreamy: 0,
@@ -262,14 +274,14 @@ function emptyEchoBreakdown() {
   };
 }
 
-function normalizeEchoBreakdown(input) {
+function normalizeEchoBreakdown(input: unknown): EchoBreakdown {
   return {
     ...emptyEchoBreakdown(),
-    ...(input && typeof input === 'object' ? input : {}),
+    ...(input && typeof input === 'object' ? (input as EchoBreakdown) : {}),
   };
 }
 
-function weightedEchoScore(echoBreakdown) {
+function weightedEchoScore(echoBreakdown: unknown): number {
   const breakdown = normalizeEchoBreakdown(echoBreakdown);
   let weightedCount = 0;
   for (const key of ECHO_KEYS) {
@@ -278,7 +290,7 @@ function weightedEchoScore(echoBreakdown) {
   return Math.min(1, weightedCount / 24);
 }
 
-function buildMoodTop(echoBreakdown) {
+function buildMoodTop(echoBreakdown: unknown) {
   const breakdown = normalizeEchoBreakdown(echoBreakdown);
   const total = ECHO_KEYS.reduce((sum, key) => sum + Number(breakdown[key] || 0), 0);
   if (total <= 0) return [];
@@ -292,17 +304,13 @@ function buildMoodTop(echoBreakdown) {
     .slice(0, 3);
 }
 
-function buildGiftPreview(placedStickers) {
+function buildGiftPreview(placedStickers: unknown) {
   const list = Array.isArray(placedStickers) ? placedStickers : [];
   if (list.length === 0) {
-    return {
-      items: [],
-      overflow: 0,
-      total: 0,
-    };
+    return { items: [], overflow: 0, total: 0 };
   }
 
-  const recencyMap = new Map();
+  const recencyMap = new Map<string, any>();
   for (let i = list.length - 1; i >= 0; i -= 1) {
     const item = list[i];
     const key = `${String(item.id || '')}:${String(item.emoji || '')}`;
@@ -334,7 +342,7 @@ function buildGiftPreview(placedStickers) {
   };
 }
 
-function ensureRecoConfig(db) {
+function ensureRecoConfig(db: any) {
   db.moderation = db.moderation || {};
   db.moderation.recoConfig = db.moderation.recoConfig || { ...DEFAULT_RECO_CONFIG };
   db.moderation.recoConfig.forYouWeights = {
@@ -353,7 +361,7 @@ function ensureRecoConfig(db) {
   return db.moderation.recoConfig;
 }
 
-function getUserDisplay(userId, body = {}) {
+function getUserDisplay(userId: string, body: any = {}) {
   const provided = String(body.userName || '').trim();
   const short = userId.slice(0, 6);
   return {
@@ -362,26 +370,26 @@ function getUserDisplay(userId, body = {}) {
   };
 }
 
-function dayBucket(ts = now()) {
+function dayBucket(ts: number = now()): number {
   const d = new Date(ts);
   d.setHours(0, 0, 0, 0);
   return d.getTime();
 }
 
-function hourBucket(ts = now()) {
+function hourBucket(ts: number = now()): number {
   const d = new Date(ts);
   d.setMinutes(0, 0, 0);
   return d.getTime();
 }
 
-function ensureCounterStore(db) {
+function ensureCounterStore(db: any): void {
   db.interactions = db.interactions || {};
   db.interactions.rate = db.interactions.rate || {};
   db.relations = db.relations || {};
   db.relations.followRate = db.relations.followRate || {};
 }
 
-function getRateRecord(map, key, windowStart, windowMs) {
+function getRateRecord(map: any, key: string, windowStart: number, windowMs: number) {
   const current = map[key];
   if (!current || Number(current.windowStart || 0) !== windowStart) {
     map[key] = {
@@ -393,7 +401,13 @@ function getRateRecord(map, key, windowStart, windowMs) {
   return map[key];
 }
 
-function bumpRate(map, key, limit, windowStart, windowMs) {
+function bumpRate(
+  map: any,
+  key: string,
+  limit: number,
+  windowStart: number,
+  windowMs: number,
+): { remaining: number; resetAt: number } {
   const record = getRateRecord(map, key, windowStart, windowMs);
   if (Number(record.count || 0) >= limit) {
     throw new Error('Rate limit exceeded');
@@ -405,7 +419,7 @@ function bumpRate(map, key, limit, windowStart, windowMs) {
   };
 }
 
-function getLevelFromXp(xpValue) {
+function getLevelFromXp(xpValue: unknown) {
   const xp = Number(xpValue || 0);
   let resolved = LEVELS[0];
   for (const tier of LEVELS) {
@@ -414,14 +428,20 @@ function getLevelFromXp(xpValue) {
   return resolved;
 }
 
-function ensureGrowth(db) {
+function ensureGrowth(db: any): void {
   db.growth = db.growth || {};
   db.growth.userXp = db.growth.userXp || {};
   db.growth.badges = db.growth.badges || {};
   db.growth.logs = db.growth.logs || {};
 }
 
-function addXp(db, userId, amount, reason, meta = {}) {
+function addXp(
+  db: any,
+  userId: string,
+  amount: number,
+  reason: string,
+  meta: Record<string, unknown> = {},
+): void {
   ensureGrowth(db);
   const uid = String(userId || '').trim();
   if (!uid) return;
@@ -439,25 +459,25 @@ function addXp(db, userId, amount, reason, meta = {}) {
   };
 }
 
-function getUserXp(db, userId) {
+function getUserXp(db: any, userId: string): number {
   ensureGrowth(db);
   return Number(db.growth.userXp[userId] || 0);
 }
 
-function getUserBadges(db, userId) {
+function getUserBadges(db: any, userId: string): string[] {
   ensureGrowth(db);
   const raw = db.growth.badges[userId];
   return Array.isArray(raw) ? raw : [];
 }
 
-function setUserBadges(db, userId, badges) {
+function setUserBadges(db: any, userId: string, badges: string[]): void {
   ensureGrowth(db);
   db.growth.badges[userId] = badges;
 }
 
-function syncBadgesForUser(db, userId) {
+function syncBadgesForUser(db: any, userId: string): void {
   const badges = new Set(getUserBadges(db, userId));
-  const posts = Object.values(db.posts || {}).filter((post) => post.userId === userId);
+  const posts = (Object.values(db.posts || {}) as any[]).filter((post) => post.userId === userId);
   const totalEchoes = posts.reduce((sum, post) => sum + Number(post.echoesCount || 0), 0);
   const totalGifts = posts.reduce((sum, post) => sum + Number(post.giftCount || 0), 0);
   const followers = countFollowers(db, userId);
@@ -473,13 +493,20 @@ function syncBadgesForUser(db, userId) {
   setUserBadges(db, userId, Array.from(badges));
 }
 
-function ensureNotifications(db) {
+function ensureNotifications(db: any): void {
   db.notifications = db.notifications || {};
   db.notifications.items = db.notifications.items || {};
   db.notifications.readState = db.notifications.readState || {};
 }
 
-function createNotification(db, userId, type, title, body, payload = {}) {
+function createNotification(
+  db: any,
+  userId: string,
+  type: string,
+  title: string,
+  body: string,
+  payload: Record<string, unknown> = {},
+) {
   const target = String(userId || '').trim();
   if (!target) return null;
   ensureNotifications(db);
@@ -498,36 +525,36 @@ function createNotification(db, userId, type, title, body, payload = {}) {
   return db.notifications.items[id];
 }
 
-function ensureRelations(db) {
+function ensureRelations(db: any): void {
   db.relations = db.relations || {};
   db.relations.follows = db.relations.follows || {};
   db.relations.blocks = db.relations.blocks || {};
   db.relations.counters = db.relations.counters || {};
 }
 
-function followKey(followerId, targetId) {
+function followKey(followerId: string, targetId: string): string {
   return `${followerId}:${targetId}`;
 }
 
-function blockKey(blockerId, targetId) {
+function blockKey(blockerId: string, targetId: string): string {
   return `${blockerId}:${targetId}`;
 }
 
-function isFollowing(db, followerId, targetId) {
+function isFollowing(db: any, followerId: string, targetId: string): boolean {
   ensureRelations(db);
   return Boolean(db.relations.follows[followKey(followerId, targetId)]);
 }
 
-function isBlockedBy(db, blockerId, targetId) {
+function isBlockedBy(db: any, blockerId: string, targetId: string): boolean {
   ensureRelations(db);
   return Boolean(db.relations.blocks[blockKey(blockerId, targetId)]);
 }
 
-function isBlockedEither(db, a, b) {
+function isBlockedEither(db: any, a: string, b: string): boolean {
   return isBlockedBy(db, a, b) || isBlockedBy(db, b, a);
 }
 
-function countFollowers(db, userId) {
+function countFollowers(db: any, userId: string): number {
   ensureRelations(db);
   let count = 0;
   for (const key of Object.keys(db.relations.follows)) {
@@ -537,7 +564,7 @@ function countFollowers(db, userId) {
   return count;
 }
 
-function countFollowing(db, userId) {
+function countFollowing(db: any, userId: string): number {
   ensureRelations(db);
   let count = 0;
   for (const key of Object.keys(db.relations.follows)) {
@@ -547,7 +574,7 @@ function countFollowing(db, userId) {
   return count;
 }
 
-function updateRelationCounters(db, userId) {
+function updateRelationCounters(db: any, userId: string) {
   ensureRelations(db);
   db.relations.counters[userId] = {
     followers: countFollowers(db, userId),
@@ -557,12 +584,12 @@ function updateRelationCounters(db, userId) {
   return db.relations.counters[userId];
 }
 
-function getRelationCounters(db, userId) {
+function getRelationCounters(db: any, userId: string) {
   ensureRelations(db);
   return db.relations.counters[userId] || updateRelationCounters(db, userId);
 }
 
-function ensureOfficialShowcasePosts(db) {
+function ensureOfficialShowcasePosts(db: any): void {
   db.posts = db.posts || {};
   const legacySeedIds = ['l-1', 'l-2'];
   for (const legacyId of legacySeedIds) {
@@ -574,7 +601,7 @@ function ensureOfficialShowcasePosts(db) {
     }
   }
 
-  const officialUser = ensureUserRecord(db, OFFICIAL_STUDIO_USER_ID);
+  const officialUser = ensureUserRecord(db, OFFICIAL_STUDIO_USER_ID) as any;
   officialUser.displayName = 'Official Studio';
   officialUser.avatar = DEFAULT_AVATARS[0];
 
@@ -636,7 +663,7 @@ function ensureOfficialShowcasePosts(db) {
     };
   }
 
-  for (const post of Object.values(db.posts)) {
+  for (const post of Object.values(db.posts) as any[]) {
     if (!post || post.sourceType !== 'official_pgc') continue;
     if (!post.seriesId) continue;
     if (getOfficialStoryById(post.seriesId)) continue;
@@ -644,7 +671,7 @@ function ensureOfficialShowcasePosts(db) {
   }
 }
 
-function lightweightModerationCheck(post) {
+function lightweightModerationCheck(post: any): { pass: boolean; reason: string } {
   const textBlob = `${post.title || ''} ${post.generationData?.prompt || ''}`.toLowerCase();
   for (const term of HIGH_RISK_TERMS) {
     if (textBlob.includes(term)) {
@@ -657,7 +684,7 @@ function lightweightModerationCheck(post) {
   return { pass: true, reason: '' };
 }
 
-function queueModerationReview(db, postId, source = 'publish') {
+function queueModerationReview(db: any, postId: string, source = 'publish') {
   db.moderation = db.moderation || {};
   db.moderation.queue = db.moderation.queue || {};
   const qId = makeId('review');
@@ -671,10 +698,10 @@ function queueModerationReview(db, postId, source = 'publish') {
   return db.moderation.queue[qId];
 }
 
-function getViewerStyleTags(db, viewerId) {
-  const tags = new Set();
-  const echoes = Object.values((db.interactions || {}).echoes || {});
-  const gifts = Object.values((db.interactions || {}).gifts || {});
+function getViewerStyleTags(db: any, viewerId: string): Set<string> {
+  const tags = new Set<string>();
+  const echoes = Object.values((db.interactions || {}).echoes || {}) as any[];
+  const gifts = Object.values((db.interactions || {}).gifts || {}) as any[];
 
   for (const row of echoes) {
     if (row.userId !== viewerId) continue;
@@ -689,8 +716,10 @@ function getViewerStyleTags(db, viewerId) {
   return tags;
 }
 
-function calcStyleMatch(post, viewerStyleTags) {
-  const postTags = Array.isArray(post.tags) ? post.tags.map((t) => String(t).toLowerCase()) : [];
+function calcStyleMatch(post: any, viewerStyleTags: Set<string>): number {
+  const postTags = Array.isArray(post.tags)
+    ? post.tags.map((t: unknown) => String(t).toLowerCase())
+    : [];
   if (postTags.length === 0 || viewerStyleTags.size === 0) return 0;
   let hits = 0;
   for (const tag of postTags) {
@@ -699,7 +728,7 @@ function calcStyleMatch(post, viewerStyleTags) {
   return hits / postTags.length;
 }
 
-function calcAffinity(db, viewerId, authorId, postId) {
+function calcAffinity(db: any, viewerId: string, authorId: string, postId: string): number {
   if (!viewerId || viewerId === 'guest_user') return 0;
   let score = 0;
   if (isFollowing(db, viewerId, authorId)) score += 0.6;
@@ -709,7 +738,7 @@ function calcAffinity(db, viewerId, authorId, postId) {
     }
   }
   if (db.interactions?.gifts || {}) {
-    for (const row of Object.values(db.interactions.gifts)) {
+    for (const row of Object.values(db.interactions.gifts) as any[]) {
       if (row.senderId === viewerId && row.postId === postId) {
         score += 0.25;
         break;
@@ -719,12 +748,18 @@ function calcAffinity(db, viewerId, authorId, postId) {
   return Math.min(1, score);
 }
 
-function freshnessScore(createdAt, k = 1.2) {
+function freshnessScore(createdAt: number, k = 1.2): number {
   const hours = Math.max(0, (now() - Number(createdAt || 0)) / 3_600_000);
   return 1 / Math.pow(hours + 1, Number(k || 1.2));
 }
 
-function calcForYouScore(db, post, viewerId, viewerStyleTags, recoConfig) {
+function calcForYouScore(
+  db: any,
+  post: any,
+  viewerId: string,
+  viewerStyleTags: Set<string>,
+  recoConfig: any,
+) {
   const weights = recoConfig.forYouWeights || DEFAULT_RECO_CONFIG.forYouWeights;
   const moodScore = weightedEchoScore(post.echoBreakdown);
   const giftScore = Math.min(1, Number(post.giftCount || 0) / 12);
@@ -745,11 +780,11 @@ function calcForYouScore(db, post, viewerId, viewerStyleTags, recoConfig) {
   };
 }
 
-function sortByLatest(a, b) {
+function sortByLatest(a: any, b: any): number {
   return Number(b.createdAt || 0) - Number(a.createdAt || 0);
 }
 
-function sortByHot(a, b) {
+function sortByHot(a: any, b: any): number {
   const aHot =
     Number(a.echoesCount || 0) + Number(a.giftCount || 0) * 1.5 + Number(a.likesCount || 0) * 0.8;
   const bHot =
@@ -758,7 +793,7 @@ function sortByHot(a, b) {
   return sortByLatest(a, b);
 }
 
-function applyMixedForYou(posts, limit, ratio) {
+function applyMixedForYou(posts: any[], limit: number, ratio: number): any[] {
   const familiarCount = Math.floor(limit * Math.max(0, Math.min(1, Number(ratio || 0.8))));
   const exploreCount = Math.max(0, limit - familiarCount);
   const familiar = posts.filter((post) => post._bucket === 'familiar');
@@ -775,7 +810,7 @@ function applyMixedForYou(posts, limit, ratio) {
   return selected;
 }
 
-function resolvePostTitle(post, locale) {
+function resolvePostTitle(post: any, locale: string): string {
   const targetLocale = locale === 'en-US' ? 'en-US' : 'zh-CN';
   if (post?.titleMap && typeof post.titleMap === 'object') {
     return post.titleMap[targetLocale] || post.titleMap['zh-CN'] || post.title || post.id;
@@ -794,7 +829,13 @@ function resolvePostTitle(post, locale) {
   return post?.title || '';
 }
 
-function mapPostForClient(post, ctx = {}) {
+interface MapPostCtx {
+  viewerId?: string;
+  db?: any;
+  locale?: string;
+}
+
+function mapPostForClient(post: any, ctx: MapPostCtx = {}) {
   const viewerId = String(ctx.viewerId || '').trim();
   const db = ctx.db || null;
   const locale = ctx.locale === 'en-US' ? 'en-US' : 'zh-CN';
@@ -835,7 +876,7 @@ function mapPostForClient(post, ctx = {}) {
   };
 }
 
-function buildMoodPortraitFromPosts(posts) {
+function buildMoodPortraitFromPosts(posts: any[]) {
   const nowTs = now();
   const last7Cutoff = nowTs - 7 * 24 * 3600_000;
   const last30Cutoff = nowTs - 30 * 24 * 3600_000;
@@ -855,7 +896,7 @@ function buildMoodPortraitFromPosts(posts) {
     }
   }
 
-  const top = (input) => buildMoodTop(input).slice(0, 3);
+  const top = (input: EchoBreakdown) => buildMoodTop(input).slice(0, 3);
   return {
     last7: total7,
     last30: total30,
@@ -864,9 +905,9 @@ function buildMoodPortraitFromPosts(posts) {
   };
 }
 
-function parseViewerContext(input) {
+function parseViewerContext(input: unknown): Record<string, unknown> {
   if (!input) return {};
-  if (typeof input === 'object') return input;
+  if (typeof input === 'object') return input as Record<string, unknown>;
   try {
     return JSON.parse(String(input));
   } catch {
@@ -874,10 +915,10 @@ function parseViewerContext(input) {
   }
 }
 
-function enforceVisibilityForViewer(db, post, viewerId) {
+function enforceVisibilityForViewer(db: any, post: any, viewerId: string): boolean {
   if (!post || typeof post !== 'object') return false;
   if (post.visibility === 'private') {
-    return viewerId && viewerId === post.userId;
+    return Boolean(viewerId && viewerId === post.userId);
   }
   if (post.reviewState === 'rejected') return false;
   if (!viewerId || viewerId === 'guest_user') return post.visibility === 'public';
@@ -885,48 +926,29 @@ function enforceVisibilityForViewer(db, post, viewerId) {
   return true;
 }
 
-function attachUserMeta(db, userId) {
-  const user = ensureUserRecord(db, userId);
-  const counters = getRelationCounters(db, userId);
-  const xp = getUserXp(db, userId);
-  const level = getLevelFromXp(xp);
-  const badges = getUserBadges(db, userId);
-  return {
-    userId,
-    displayName: user.displayName || `creator_${userId.slice(0, 6)}`,
-    avatar: user.avatar || '',
-    hiddenMode: Boolean(user.hiddenMode),
-    strikes: Number(user.strikes || 0),
-    followers: Number(counters.followers || 0),
-    following: Number(counters.following || 0),
-    xp,
-    level: level.id,
-    badges,
-  };
-}
-
-export function registerSocialRoutes(app, ctx) {
+export function registerSocialRoutes(app: Express, ctx: SocialRouteContext): void {
   const router = express.Router();
 
-  router.get('/feed', async (req, res) => {
+  router.get('/feed', async (req: Request, res: Response) => {
     try {
-      const viewerId = resolveUserId(req, ctx.sanitizeSegment);
+      const viewerId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       const locale = resolveLocale(req);
-      const tab = normalizeTab(req.query?.tab);
-      const sort = normalizeSort(req.query?.sort);
-      const limit = normalizeLimit(req.query?.limit, 20, 40);
-      const cursor = normalizeCursor(req.query?.cursor);
-      const viewerContext = parseViewerContext(req.query?.viewerContext);
+      const query = (req.query || {}) as Record<string, unknown>;
+      const tab = normalizeTab(query.tab);
+      const sort = normalizeSort(query.sort);
+      const limit = normalizeLimit(query.limit, 20, 40);
+      const cursor = normalizeCursor(query.cursor);
+      const viewerContext = parseViewerContext(query.viewerContext);
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureOfficialShowcasePosts(db);
         const recoConfig = ensureRecoConfig(db);
         const viewerStyleTags = getViewerStyleTags(db, viewerId);
 
-        let list = toSortedArray(db.posts, sortByLatest)
+        let list = (toSortedArray(db.posts, sortByLatest) as any[])
           .filter((post) => enforceVisibilityForViewer(db, post, viewerId))
           .filter((post) => {
-            const author = ensureUserRecord(db, post.userId);
+            const author = ensureUserRecord(db, post.userId) as any;
             if (author.hiddenMode && viewerId !== post.userId) return false;
             return true;
           });
@@ -982,19 +1004,20 @@ export function registerSocialRoutes(app, ctx) {
     }
   });
 
-  router.get('/stories', async (req, res) => {
+  router.get('/stories', async (req: Request, res: Response) => {
     const locale = resolveLocale(req);
     res.json({ ok: true, stories: mapOfficialStoriesForLocale(locale) });
   });
 
-  router.post('/artifact/publish', async (req, res) => {
+  router.post('/artifact/publish', async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       ensureAuthenticated(userId);
-      const artifactId = ctx.sanitizeSegment(req.body?.artifactId);
+      const body = (req.body || {}) as any;
+      const artifactId = ctx.sanitizeSegment(body.artifactId);
       if (!artifactId) throw new Error('artifactId is required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         const user = ensureUserRecord(db, userId);
         db.drafts = db.drafts || {};
         db.posts = db.posts || {};
@@ -1006,7 +1029,7 @@ export function registerSocialRoutes(app, ctx) {
 
         const releaseId = makeId('release');
         const postId = makeId('post');
-        const display = getUserDisplay(userId, req.body || {});
+        const display = getUserDisplay(userId, body);
         const tags = Array.isArray(draft?.config?.role?.tags)
           ? draft.config.role.tags.slice(0, 8)
           : ['ugc'];
@@ -1017,11 +1040,11 @@ export function registerSocialRoutes(app, ctx) {
           userName: display.userName,
           userAvatar: display.userAvatar,
           imageUrl: String(
-            req.body?.imageUrl ||
+            body.imageUrl ||
               draft.previewImages?.[0] ||
               '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
           ),
-          title: String(req.body?.title || draft.title || 'Untitled Story').trim(),
+          title: String(body.title || draft.title || 'Untitled Story').trim(),
           generationData: {
             prompt: draft.intent || '',
             seed: String(draft.seed || ''),
@@ -1071,30 +1094,31 @@ export function registerSocialRoutes(app, ctx) {
     }
   });
 
-  router.post('/lounge/publish-ending', async (req, res) => {
+  router.post('/lounge/publish-ending', async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       const locale = resolveLocale(req);
       ensureAuthenticated(userId);
+      const body = (req.body || {}) as any;
 
-      const projectId = ctx.sanitizeSegment(req.body?.projectId || req.body?.seriesId);
-      const endingId = ctx.sanitizeSegment(req.body?.endingId);
-      const endingType = String(req.body?.endingType || 'NORMAL_END')
+      const projectId = ctx.sanitizeSegment(body.projectId || body.seriesId);
+      const endingId = ctx.sanitizeSegment(body.endingId);
+      const endingType = String(body.endingType || 'NORMAL_END')
         .trim()
         .replace(/[^A-Za-z0-9_]/g, '_')
         .toUpperCase();
-      const endingTitle = String(req.body?.endingTitle || '')
+      const endingTitle = String(body.endingTitle || '')
         .trim()
         .slice(0, 96);
-      const endingText = String(req.body?.endingText || '')
+      const endingText = String(body.endingText || '')
         .trim()
         .slice(0, 260);
-      const seriesTitle = String(req.body?.seriesTitle || projectId || 'Life Theater')
+      const seriesTitle = String(body.seriesTitle || projectId || 'Life Theater')
         .trim()
         .slice(0, 80);
       const fallbackOfficialCover = getOfficialStoryById(projectId)?.coverImage || '';
       const coverImageUrl = String(
-        req.body?.coverImageUrl ||
+        body.coverImageUrl ||
           fallbackOfficialCover ||
           '/Assets/life-theater/life-theater-bg-midlife-placeholder.png',
       ).trim();
@@ -1102,13 +1126,13 @@ export function registerSocialRoutes(app, ctx) {
       if (!endingId) throw new Error('endingId is required');
       if (!endingTitle) throw new Error('endingTitle is required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         db.posts = db.posts || {};
-        const user = ensureUserRecord(db, userId);
+        const user = ensureUserRecord(db, userId) as any;
         const displayName = user.displayName || `creator_${userId.slice(0, 6)}`;
         const avatar = user.avatar || DEFAULT_AVATARS[userId.length % DEFAULT_AVATARS.length];
 
-        const existed = Object.values(db.posts).find(
+        const existed = (Object.values(db.posts) as any[]).find(
           (post) =>
             post &&
             post.userId === userId &&
@@ -1198,16 +1222,17 @@ export function registerSocialRoutes(app, ctx) {
     }
   });
 
-  const handleMoodInteraction = async (req, res) => {
+  const handleMoodInteraction = async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       const locale = resolveLocale(req);
       ensureAuthenticated(userId);
-      const postId = ctx.sanitizeSegment(req.body?.postId);
-      const echoType = normalizeEchoType(req.body?.echoType || req.body?.moodType);
+      const body = (req.body || {}) as any;
+      const postId = ctx.sanitizeSegment(body.postId);
+      const echoType = normalizeEchoType(body.echoType || body.moodType);
       if (!postId) throw new Error('postId is required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureCounterStore(db);
         db.posts = db.posts || {};
         db.interactions.echoes = db.interactions.echoes || {};
@@ -1257,12 +1282,13 @@ export function registerSocialRoutes(app, ctx) {
           syncBadgesForUser(db, post.userId);
 
           if (post.userId !== userId) {
+            const fromUser = ensureUserRecord(db, userId) as any;
             createNotification(
               db,
               post.userId,
               'echo',
               '收到回响',
-              `${ensureUserRecord(db, userId).displayName} 对你的作品发送了 ${ECHO_TYPES[echoType]} 回响`,
+              `${fromUser.displayName} 对你的作品发送了 ${ECHO_TYPES[echoType]} 回响`,
               { postId, echoType, fromUserId: userId },
             );
           }
@@ -1290,16 +1316,17 @@ export function registerSocialRoutes(app, ctx) {
   router.post('/social/echo', handleMoodInteraction);
   router.post('/social/mood', handleMoodInteraction);
 
-  router.post('/social/gift', async (req, res) => {
+  router.post('/social/gift', async (req: Request, res: Response) => {
     try {
-      const senderId = resolveUserId(req, ctx.sanitizeSegment);
+      const senderId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       const locale = resolveLocale(req);
       ensureAuthenticated(senderId);
-      const postId = ctx.sanitizeSegment(req.body?.postId);
-      const stickerId = ctx.sanitizeSegment(req.body?.stickerId);
+      const body = (req.body || {}) as any;
+      const postId = ctx.sanitizeSegment(body.postId);
+      const stickerId = ctx.sanitizeSegment(body.stickerId);
       if (!postId || !stickerId) throw new Error('postId and stickerId are required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureCounterStore(db);
         db.posts = db.posts || {};
         db.interactions.gifts = db.interactions.gifts || {};
@@ -1328,7 +1355,7 @@ export function registerSocialRoutes(app, ctx) {
           24 * 3600_000,
         );
 
-        const sender = ensureUserRecord(db, senderId);
+        const sender = ensureUserRecord(db, senderId) as any;
         const receiver = ensureUserRecord(db, receiverId);
 
         const senderCount = Number(sender.wallet.inventory[stickerId] || 0);
@@ -1348,7 +1375,7 @@ export function registerSocialRoutes(app, ctx) {
         bumpInventoryVersion(receiver.wallet);
         bumpWalletVersion(receiver.wallet);
 
-        const emoji = STICKERS[stickerId]?.emoji || '✨';
+        const emoji = (STICKERS as any)[stickerId]?.emoji || '✨';
         const placed = {
           id: makeId('gift'),
           stickerId,
@@ -1413,15 +1440,16 @@ export function registerSocialRoutes(app, ctx) {
     }
   });
 
-  router.post('/social/follow', async (req, res) => {
+  router.post('/social/follow', async (req: Request, res: Response) => {
     try {
-      const followerId = resolveUserId(req, ctx.sanitizeSegment);
+      const followerId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       ensureAuthenticated(followerId);
-      const targetUserId = ctx.sanitizeSegment(req.body?.targetUserId);
+      const body = (req.body || {}) as any;
+      const targetUserId = ctx.sanitizeSegment(body.targetUserId);
       if (!targetUserId) throw new Error('targetUserId is required');
       if (targetUserId === followerId) throw new Error('Cannot follow yourself');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureRelations(db);
         ensureCounterStore(db);
         ensureUserRecord(db, targetUserId);
@@ -1447,12 +1475,13 @@ export function registerSocialRoutes(app, ctx) {
           updateRelationCounters(db, targetUserId);
           addXp(db, targetUserId, XP_EVENT.newFollower, 'new_follower', { followerId });
           syncBadgesForUser(db, targetUserId);
+          const followerProfile = ensureUserRecord(db, followerId) as any;
           createNotification(
             db,
             targetUserId,
             'follow',
             '新增关注',
-            `${ensureUserRecord(db, followerId).displayName} 关注了你`,
+            `${followerProfile.displayName} 关注了你`,
             { fromUserId: followerId },
           );
         }
@@ -1476,14 +1505,15 @@ export function registerSocialRoutes(app, ctx) {
     }
   });
 
-  router.post('/social/unfollow', async (req, res) => {
+  router.post('/social/unfollow', async (req: Request, res: Response) => {
     try {
-      const followerId = resolveUserId(req, ctx.sanitizeSegment);
+      const followerId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       ensureAuthenticated(followerId);
-      const targetUserId = ctx.sanitizeSegment(req.body?.targetUserId);
+      const body = (req.body || {}) as any;
+      const targetUserId = ctx.sanitizeSegment(body.targetUserId);
       if (!targetUserId) throw new Error('targetUserId is required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureRelations(db);
         const key = followKey(followerId, targetUserId);
         const existing = db.relations.follows[key];
@@ -1512,15 +1542,16 @@ export function registerSocialRoutes(app, ctx) {
     }
   });
 
-  router.post('/social/block', async (req, res) => {
+  router.post('/social/block', async (req: Request, res: Response) => {
     try {
-      const blockerId = resolveUserId(req, ctx.sanitizeSegment);
+      const blockerId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       ensureAuthenticated(blockerId);
-      const targetUserId = ctx.sanitizeSegment(req.body?.targetUserId);
+      const body = (req.body || {}) as any;
+      const targetUserId = ctx.sanitizeSegment(body.targetUserId);
       if (!targetUserId) throw new Error('targetUserId is required');
       if (targetUserId === blockerId) throw new Error('Cannot block yourself');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureRelations(db);
         ensureUserRecord(db, blockerId);
         ensureUserRecord(db, targetUserId);
@@ -1536,7 +1567,6 @@ export function registerSocialRoutes(app, ctx) {
           };
         }
 
-        // Blocking implicitly removes following in both directions.
         delete db.relations.follows[followKey(blockerId, targetUserId)];
         delete db.relations.follows[followKey(targetUserId, blockerId)];
         updateRelationCounters(db, blockerId);
@@ -1557,14 +1587,15 @@ export function registerSocialRoutes(app, ctx) {
     }
   });
 
-  router.post('/social/unblock', async (req, res) => {
+  router.post('/social/unblock', async (req: Request, res: Response) => {
     try {
-      const blockerId = resolveUserId(req, ctx.sanitizeSegment);
+      const blockerId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       ensureAuthenticated(blockerId);
-      const targetUserId = ctx.sanitizeSegment(req.body?.targetUserId);
+      const body = (req.body || {}) as any;
+      const targetUserId = ctx.sanitizeSegment(body.targetUserId);
       if (!targetUserId) throw new Error('targetUserId is required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureRelations(db);
         const key = blockKey(blockerId, targetUserId);
         const existing = db.relations.blocks[key];
@@ -1584,18 +1615,19 @@ export function registerSocialRoutes(app, ctx) {
     }
   });
 
-  router.post('/social/report', async (req, res) => {
+  router.post('/social/report', async (req: Request, res: Response) => {
     try {
-      const reporterId = resolveUserId(req, ctx.sanitizeSegment);
+      const reporterId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       ensureAuthenticated(reporterId);
-      const postId = ctx.sanitizeSegment(req.body?.postId);
-      const targetUserId = ctx.sanitizeSegment(req.body?.targetUserId);
-      const reason = String(req.body?.reason || '').trim();
-      const detail = String(req.body?.detail || '').trim();
+      const body = (req.body || {}) as any;
+      const postId = ctx.sanitizeSegment(body.postId);
+      const targetUserId = ctx.sanitizeSegment(body.targetUserId);
+      const reason = String(body.reason || '').trim();
+      const detail = String(body.detail || '').trim();
       if (!postId && !targetUserId) throw new Error('postId or targetUserId is required');
       if (!reason) throw new Error('reason is required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         db.reports = db.reports || {};
         db.reports.items = db.reports.items || {};
         db.moderation = db.moderation || {};
@@ -1648,20 +1680,23 @@ export function registerSocialRoutes(app, ctx) {
     }
   });
 
-  router.get('/lounge/profile/:userId', async (req, res) => {
+  router.get('/lounge/profile/:userId', async (req: Request, res: Response) => {
     try {
-      const viewerId = resolveUserId(req, ctx.sanitizeSegment);
+      const viewerId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       const locale = resolveLocale(req);
-      const targetUserId = ctx.sanitizeSegment(req.params?.userId);
+      const params = (req.params || {}) as Record<string, string>;
+      const targetUserId = ctx.sanitizeSegment(params.userId);
       if (!targetUserId) throw new Error('userId is required');
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureOfficialShowcasePosts(db);
         ensureRelations(db);
-        const user = ensureUserRecord(db, targetUserId);
+        const user = ensureUserRecord(db, targetUserId) as any;
         syncBadgesForUser(db, targetUserId);
 
-        const posts = Object.values(db.posts || {}).filter((post) => post.userId === targetUserId);
+        const posts = (Object.values(db.posts || {}) as any[]).filter(
+          (post) => post.userId === targetUserId,
+        );
         const publicPosts = posts.filter(
           (post) => post.visibility === 'public' && post.reviewState !== 'rejected',
         );
@@ -1705,19 +1740,21 @@ export function registerSocialRoutes(app, ctx) {
     }
   });
 
-  router.get('/lounge/profile/:userId/posts', async (req, res) => {
+  router.get('/lounge/profile/:userId/posts', async (req: Request, res: Response) => {
     try {
-      const viewerId = resolveUserId(req, ctx.sanitizeSegment);
+      const viewerId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
       const locale = resolveLocale(req);
-      const targetUserId = ctx.sanitizeSegment(req.params?.userId);
+      const params = (req.params || {}) as Record<string, string>;
+      const targetUserId = ctx.sanitizeSegment(params.userId);
       if (!targetUserId) throw new Error('userId is required');
 
-      const limit = normalizeLimit(req.query?.limit, 20, 50);
-      const cursor = normalizeCursor(req.query?.cursor);
+      const query = (req.query || {}) as Record<string, unknown>;
+      const limit = normalizeLimit(query.limit, 20, 50);
+      const cursor = normalizeCursor(query.cursor);
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         ensureOfficialShowcasePosts(db);
-        const list = Object.values(db.posts || {})
+        const list = (Object.values(db.posts || {}) as any[])
           .filter((post) => post.userId === targetUserId)
           .filter((post) => enforceVisibilityForViewer(db, post, viewerId))
           .sort(sortByLatest);
