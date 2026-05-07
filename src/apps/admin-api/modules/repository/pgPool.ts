@@ -1,14 +1,26 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
-import { Pool } from 'pg';
+// admin-api/modules/repository/pgPool.ts — depth: src/apps/admin-api/modules/repository
 
-function toBool(value) {
+import { Pool, type PoolConfig } from 'pg';
+
+export interface ResolvedPgConfig {
+  ready: boolean;
+  missing: string[];
+  config: PoolConfig;
+}
+
+interface ResolveOptions {
+  prefix?: string;
+  fallbackPrefix?: string;
+}
+
+function toBool(value: unknown): boolean {
   const raw = String(value || '')
     .trim()
     .toLowerCase();
   return raw === '1' || raw === 'true' || raw === 'yes' || raw === 'on' || raw === 'require';
 }
 
-function resolveSslConfig(prefix = '') {
+function resolveSslConfig(prefix = ''): PoolConfig['ssl'] {
   const sslValue =
     process.env[`${prefix}PGSSL`] || process.env[`${prefix}PG_SSL`] || process.env.PGSSL;
   if (!toBool(sslValue)) return undefined;
@@ -18,12 +30,15 @@ function resolveSslConfig(prefix = '') {
   return { rejectUnauthorized };
 }
 
-function sanitizePort(value) {
+function sanitizePort(value: unknown): number {
   const parsed = Number(value || 5432);
   return Number.isFinite(parsed) ? Math.max(1, Math.floor(parsed)) : 5432;
 }
 
-export function resolvePgConfig({ prefix = '', fallbackPrefix = '' } = {}) {
+export function resolvePgConfig({
+  prefix = '',
+  fallbackPrefix = '',
+}: ResolveOptions = {}): ResolvedPgConfig {
   const connectionString = String(
     process.env[`${prefix}PG_CONNECTION_STRING`] ||
       process.env[`${prefix}DATABASE_URL`] ||
@@ -81,7 +96,7 @@ export function resolvePgConfig({ prefix = '', fallbackPrefix = '' } = {}) {
       '',
   ).trim();
 
-  const missing = [];
+  const missing: string[] = [];
   if (!host) missing.push(`${prefix || ''}PGHOST`);
   if (!database) missing.push(`${prefix || ''}PGDATABASE`);
   if (!user) missing.push(`${prefix || ''}PGUSER`);
@@ -103,11 +118,11 @@ export function resolvePgConfig({ prefix = '', fallbackPrefix = '' } = {}) {
   };
 }
 
-export function createPgPool(config) {
+export function createPgPool(config: PoolConfig): Pool {
   return new Pool(config);
 }
 
-export async function checkPgHealth(pool) {
+export async function checkPgHealth(pool: Pool): Promise<{ ok: boolean }> {
   const client = await pool.connect();
   try {
     await client.query('SELECT 1');

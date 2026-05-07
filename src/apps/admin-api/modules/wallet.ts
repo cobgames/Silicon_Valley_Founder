@@ -1,5 +1,6 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
-import express from 'express';
+// admin-api/modules/wallet.ts — depth: src/apps/admin-api/modules
+
+import express, { type Express, type Request, type Response } from 'express';
 import {
   bumpInventoryVersion,
   bumpWalletVersion,
@@ -8,13 +9,51 @@ import {
   now,
   saveIdempotency,
   snapshotWallet,
+  type Wallet,
 } from './dataStore.js';
 import { MEMBERSHIP_MONTHLY_SPARKS, SPARK_PACKS } from './constants.js';
-import { idempotencyKey, resolveUserId, sendBadRequest } from './routeHelpers.js';
+import {
+  idempotencyKey,
+  resolveUserId,
+  sendBadRequest,
+  type AuthedRequest,
+  type SanitizeSegment,
+} from './routeHelpers.js';
+import type { Repository } from './repository/index.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function resolveIapCredit(body = {}) {
+type MembershipTier = 'wanderer' | 'resident' | 'architect';
+
+interface IapVerifyBody {
+  productId?: string;
+  productType?: string;
+  tier?: string;
+  days?: number;
+  sparks?: number;
+  originalTransactionId?: string;
+  transactionId?: string;
+  orderId?: string;
+  idempotencyKey?: string;
+}
+
+interface IapMembershipCredit {
+  kind: 'membership';
+  tier: MembershipTier;
+  sparks: number;
+  days: number;
+}
+
+interface IapSparksCredit {
+  kind: 'sparks';
+  sparks: number;
+  days: 0;
+  tier: null;
+}
+
+type IapCredit = IapMembershipCredit | IapSparksCredit;
+
+function resolveIapCredit(body: IapVerifyBody = {}): IapCredit {
   const productType = String(body.productType || '')
     .trim()
     .toLowerCase();
@@ -29,7 +68,7 @@ function resolveIapCredit(body = {}) {
     productId.includes('architect')
   ) {
     const tierInput = String(body.tier || '').toLowerCase();
-    const tier =
+    const tier: MembershipTier =
       productId.includes('architect') || tierInput === 'architect'
         ? 'architect'
         : productId.includes('wanderer') || tierInput === 'wanderer'
@@ -62,7 +101,7 @@ function resolveIapCredit(body = {}) {
   };
 }
 
-function applyMembership(wallet, tier, days) {
+function applyMembership(wallet: Wallet, tier: MembershipTier, days: number): void {
   const addMs = Math.max(1, Number(days || 30)) * DAY_MS;
   const baseTs = Number(wallet.membershipExpiresAt || 0);
   const nowTs = now();
@@ -71,13 +110,18 @@ function applyMembership(wallet, tier, days) {
   wallet.membershipExpiresAt = startAt + addMs;
 }
 
-export function registerWalletRoutes(app, ctx) {
+export interface WalletRouteContext {
+  sanitizeSegment: SanitizeSegment;
+  repository: Repository;
+}
+
+export function registerWalletRoutes(app: Express, ctx: WalletRouteContext): void {
   const router = express.Router();
 
-  router.get('/wallet', async (req, res) => {
+  router.get('/wallet', async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
-      const wallet = await ctx.repository.write((db) => {
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
+      const wallet = await ctx.repository.write((db: any) => {
         const user = ensureUserRecord(db, userId);
         return snapshotWallet(user.wallet);
       });
@@ -87,17 +131,18 @@ export function registerWalletRoutes(app, ctx) {
     }
   });
 
-  router.post('/wallet/iap/verify', async (req, res) => {
+  router.post('/wallet/iap/verify', async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
+      const body = (req.body || {}) as IapVerifyBody;
       const transactionId = ctx.sanitizeSegment(
-        req.body?.originalTransactionId || req.body?.transactionId || req.body?.orderId,
+        body.originalTransactionId || body.transactionId || body.orderId,
       );
       if (!transactionId) throw new Error('transactionId is required');
 
       const idemKey = idempotencyKey(req, ctx.sanitizeSegment) || transactionId;
 
-      const payload = await ctx.repository.write((db) => {
+      const payload = await ctx.repository.write((db: any) => {
         const idemHit = consumeIdempotency(db, 'wallet_iap_verify', idemKey);
         if (idemHit) return idemHit;
 
@@ -117,7 +162,7 @@ export function registerWalletRoutes(app, ctx) {
           return replay;
         }
 
-        const credit = resolveIapCredit(req.body || {});
+        const credit = resolveIapCredit(body);
         if (credit.kind === 'membership') {
           applyMembership(user.wallet, credit.tier, credit.days);
         }
@@ -127,8 +172,8 @@ export function registerWalletRoutes(app, ctx) {
         const order = {
           id: transactionId,
           status: 'verified',
-          productId: String(req.body?.productId || ''),
-          productType: String(req.body?.productType || ''),
+          productId: String(body.productId || ''),
+          productType: String(body.productType || ''),
           creditedSparks: Number(credit.sparks || 0),
           membershipTier: credit.kind === 'membership' ? credit.tier : null,
           verifiedAt: now(),
@@ -154,15 +199,16 @@ export function registerWalletRoutes(app, ctx) {
   });
 
   // 支持服务端测试/运营修正库存，不对外展示。
-  router.post('/wallet/inventory/grant', async (req, res) => {
+  router.post('/wallet/inventory/grant', async (req: Request, res: Response) => {
     try {
-      const userId = resolveUserId(req, ctx.sanitizeSegment);
-      const stickerId = ctx.sanitizeSegment(req.body?.stickerId);
-      const amount = Number(req.body?.amount || 1);
+      const userId = resolveUserId(req as AuthedRequest, ctx.sanitizeSegment);
+      const body = (req.body || {}) as { stickerId?: string; amount?: number };
+      const stickerId = ctx.sanitizeSegment(body.stickerId);
+      const amount = Number(body.amount || 1);
       if (!stickerId) throw new Error('stickerId is required');
       if (!Number.isFinite(amount) || amount <= 0) throw new Error('amount must be > 0');
 
-      const wallet = await ctx.repository.write((db) => {
+      const wallet = await ctx.repository.write((db: any) => {
         const user = ensureUserRecord(db, userId);
         user.wallet.inventory[stickerId] =
           Number(user.wallet.inventory[stickerId] || 0) + Math.floor(amount);

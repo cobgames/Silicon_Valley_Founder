@@ -1,8 +1,19 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
+// admin-api/modules/repository/index.ts — depth: src/apps/admin-api/modules/repository
+
 import { createPostgresRepo } from './postgresRepo.js';
 import { createSupabaseRepo } from './supabaseRepo.js';
+import type { Repository } from './types.js';
 
-function normalizeRegion(input) {
+export type {
+  Repository,
+  RepositoryBackend,
+  RepositoryHealth,
+  RepositoryMutator,
+} from './types.js';
+
+export type Region = 'cn' | 'global';
+
+function normalizeRegion(input: unknown): Region {
   const value = String(input || '')
     .trim()
     .toLowerCase();
@@ -10,7 +21,11 @@ function normalizeRegion(input) {
   return 'global';
 }
 
-export function createRepository({ region }) {
+export interface CreateRepositoryArgs {
+  region?: Region | string | null;
+}
+
+export function createRepository({ region }: CreateRepositoryArgs = {}): Repository {
   const normalizedRegion = normalizeRegion(region || process.env.RELEASE_REGION || 'global');
   if (normalizedRegion === 'cn') {
     return createPostgresRepo();

@@ -1,5 +1,13 @@
-// @ts-nocheck — TODO(adr-0011): incremental TS tightening, see ADR-0011 §C2
+// admin-api/modules/repository/runtimeStateRepo.ts — depth: src/apps/admin-api/modules/repository
+
+import type { Pool, PoolClient } from 'pg';
 import { createDefaultDb, ensureRuntimeDbShape } from '../dataStore.js';
+import type {
+  Repository,
+  RepositoryBackend,
+  RepositoryHealth,
+  RepositoryMutator,
+} from './types.js';
 
 const RUNTIME_STATE_TABLE_SQL = `
 CREATE TABLE IF NOT EXISTS runtime_state (
@@ -9,32 +17,32 @@ CREATE TABLE IF NOT EXISTS runtime_state (
 );
 `;
 
-function deepClone(value) {
+function deepClone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value));
 }
 
-function toJson(value) {
+function toJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
-function normalizeState(raw) {
+function normalizeState(raw: unknown): any {
   if (!raw || typeof raw !== 'object') return ensureRuntimeDbShape(createDefaultDb());
   return ensureRuntimeDbShape({
     ...createDefaultDb(),
-    ...raw,
+    ...(raw as Record<string, unknown>),
   });
 }
 
-async function ensureRuntimeStateTable(pool) {
+async function ensureRuntimeStateTable(pool: Pool): Promise<void> {
   await pool.query(RUNTIME_STATE_TABLE_SQL);
 }
 
-async function loadStateForUpdate(client, stateKey) {
+async function loadStateForUpdate(client: PoolClient, stateKey: string): Promise<any> {
   const selected = await client.query(
     'SELECT state_json FROM runtime_state WHERE state_key = $1 FOR UPDATE',
     [stateKey],
   );
-  if (selected.rowCount > 0) {
+  if ((selected.rowCount ?? 0) > 0) {
     return normalizeState(selected.rows[0].state_json);
   }
 
@@ -48,17 +56,17 @@ async function loadStateForUpdate(client, stateKey) {
     'SELECT state_json FROM runtime_state WHERE state_key = $1 FOR UPDATE',
     [stateKey],
   );
-  if (reloaded.rowCount > 0) {
+  if ((reloaded.rowCount ?? 0) > 0) {
     return normalizeState(reloaded.rows[0].state_json);
   }
   return normalizeState(base);
 }
 
-async function loadState(pool, stateKey) {
+async function loadState(pool: Pool, stateKey: string): Promise<any> {
   const selected = await pool.query('SELECT state_json FROM runtime_state WHERE state_key = $1', [
     stateKey,
   ]);
-  if (selected.rowCount === 0) {
+  if ((selected.rowCount ?? 0) === 0) {
     const base = normalizeState(createDefaultDb());
     await pool.query(
       'INSERT INTO runtime_state(state_key, state_json, updated_at) VALUES($1, $2::jsonb, NOW()) ON CONFLICT (state_key) DO NOTHING',
@@ -69,7 +77,7 @@ async function loadState(pool, stateKey) {
   return normalizeState(selected.rows[0].state_json);
 }
 
-async function storeState(client, stateKey, state) {
+async function storeState(client: PoolClient, stateKey: string, state: unknown): Promise<void> {
   await client.query(
     `
       INSERT INTO runtime_state(state_key, state_json, updated_at)
@@ -81,23 +89,28 @@ async function storeState(client, stateKey, state) {
   );
 }
 
-export function createRuntimeStateRepository({
-  backend,
-  pool,
-  ready,
-  missing,
-  stateKey = 'default',
-}) {
+interface CreateRuntimeStateRepositoryArgs {
+  backend: RepositoryBackend;
+  pool: Pool | null;
+  ready: boolean;
+  missing: string[];
+  stateKey?: string;
+}
+
+export function createRuntimeStateRepository(args: CreateRuntimeStateRepositoryArgs): Repository {
+  const { backend, pool, ready, missing } = args;
+  const stateKey = args.stateKey ?? 'default';
+
   return {
     backend,
     ready,
     missing,
     async init() {
-      if (!ready) return;
+      if (!ready || !pool) return;
       await ensureRuntimeStateTable(pool);
     },
-    async read(mutator) {
-      if (!ready) {
+    async read<T = unknown>(mutator?: RepositoryMutator<T>): Promise<T | any> {
+      if (!ready || !pool) {
         throw new Error(`${backend} repository is not ready: missing ${missing.join(', ')}`);
       }
       await ensureRuntimeStateTable(pool);
@@ -107,8 +120,8 @@ export function createRuntimeStateRepository({
       const state = await loadState(pool, stateKey);
       return deepClone(state);
     },
-    async write(mutator) {
-      if (!ready) {
+    async write<T>(mutator: RepositoryMutator<T>): Promise<T> {
+      if (!ready || !pool) {
         throw new Error(`${backend} repository is not ready: missing ${missing.join(', ')}`);
       }
       if (typeof mutator !== 'function') {
@@ -131,8 +144,8 @@ export function createRuntimeStateRepository({
         client.release();
       }
     },
-    async health() {
-      if (!ready) {
+    async health(): Promise<RepositoryHealth> {
+      if (!ready || !pool) {
         return {
           ok: false,
           backend,
@@ -142,10 +155,7 @@ export function createRuntimeStateRepository({
       }
       try {
         await pool.query('SELECT 1');
-        return {
-          ok: true,
-          backend,
-        };
+        return { ok: true, backend };
       } catch (error) {
         return {
           ok: false,
