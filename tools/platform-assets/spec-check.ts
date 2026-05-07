@@ -49,7 +49,9 @@ async function validateManifest(group: string, manifestPath: string) {
     const raw = await fs.readFile(manifestPath, 'utf8');
     parsed = JSON.parse(raw);
   } catch (error) {
-    errors.push(`[${group}] invalid JSON: ${error instanceof Error ? error.message : String(error)}`);
+    errors.push(
+      `[${group}] invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
+    );
     return { errors, warnings };
   }
 
@@ -70,19 +72,43 @@ async function validateManifest(group: string, manifestPath: string) {
     }
 
     assert(String(item.group || '').trim() === group, `${loc} group mismatch`, errors);
-    assert(CATEGORY_SET.has(String(item.categoryId || '')), `${loc} invalid categoryId: ${item.categoryId || '<empty>'}`, errors);
+    assert(
+      CATEGORY_SET.has(String(item.categoryId || '')),
+      `${loc} invalid categoryId: ${item.categoryId || '<empty>'}`,
+      errors,
+    );
     assert(Boolean(String(item.slot || '').trim()), `${loc} missing slot`, errors);
 
     assert(item.usage && typeof item.usage === 'object', `${loc} missing usage`, errors);
-    assert(Boolean(String(item.usage?.surface || '').trim()), `${loc} missing usage.surface`, errors);
-    assert(Boolean(String(item.usage?.component || '').trim()), `${loc} missing usage.component`, errors);
-    assert(Boolean(String(item.usage?.description || '').trim()), `${loc} missing usage.description`, errors);
+    assert(
+      Boolean(String(item.usage?.surface || '').trim()),
+      `${loc} missing usage.surface`,
+      errors,
+    );
+    assert(
+      Boolean(String(item.usage?.component || '').trim()),
+      `${loc} missing usage.component`,
+      errors,
+    );
+    assert(
+      Boolean(String(item.usage?.description || '').trim()),
+      `${loc} missing usage.description`,
+      errors,
+    );
 
     assert(item.spec && typeof item.spec === 'object', `${loc} missing spec`, errors);
     assert(Number(item.spec?.width) > 0, `${loc} invalid spec.width`, errors);
     assert(Number(item.spec?.height) > 0, `${loc} invalid spec.height`, errors);
-    assert(['png', 'jpg', 'webp', 'svg'].includes(String(item.spec?.format || '')), `${loc} invalid spec.format`, errors);
-    assert(['contain', 'cover'].includes(String(item.spec?.fit || '')), `${loc} invalid spec.fit`, errors);
+    assert(
+      ['png', 'jpg', 'webp', 'svg'].includes(String(item.spec?.format || '')),
+      `${loc} invalid spec.format`,
+      errors,
+    );
+    assert(
+      ['contain', 'cover'].includes(String(item.spec?.fit || '')),
+      `${loc} invalid spec.fit`,
+      errors,
+    );
 
     assert(item.alpha && typeof item.alpha === 'object', `${loc} missing alpha`, errors);
     assert(ALPHA_MODE_SET.has(String(item.alpha?.mode || '')), `${loc} invalid alpha.mode`, errors);
@@ -98,12 +124,28 @@ async function validateManifest(group: string, manifestPath: string) {
     assert(item.qa && typeof item.qa === 'object', `${loc} missing qa`, errors);
     assert(Number(item.qa?.minContrastRatio) >= 1, `${loc} invalid qa.minContrastRatio`, errors);
 
-    assert(item.generation && typeof item.generation === 'object', `${loc} missing generation`, errors);
-    assert(Boolean(String(item.generation?.promptTemplate || item.promptTemplate || '').trim()), `${loc} missing promptTemplate`, errors);
-    assert(Boolean(String(item.generation?.stylePreset || '').trim()), `${loc} missing generation.stylePreset`, errors);
+    assert(
+      item.generation && typeof item.generation === 'object',
+      `${loc} missing generation`,
+      errors,
+    );
+    assert(
+      Boolean(String(item.generation?.promptTemplate || item.promptTemplate || '').trim()),
+      `${loc} missing promptTemplate`,
+      errors,
+    );
+    assert(
+      Boolean(String(item.generation?.stylePreset || '').trim()),
+      `${loc} missing generation.stylePreset`,
+      errors,
+    );
 
     assert(item.finalize && typeof item.finalize === 'object', `${loc} missing finalize`, errors);
-    assert(Boolean(String(item.finalize?.presetId || '').trim()), `${loc} missing finalize.presetId`, errors);
+    assert(
+      Boolean(String(item.finalize?.presetId || '').trim()),
+      `${loc} missing finalize.presetId`,
+      errors,
+    );
 
     const currentAssetPath = String(item.currentAssetPath || '').trim();
     const fallbackAssetPath = String(item.fallbackAssetPath || '').trim();
@@ -135,7 +177,10 @@ async function validateManifest(group: string, manifestPath: string) {
 
 async function main() {
   const entries = await fs.readdir(CONTENT_ROOT, { withFileTypes: true });
-  const groups = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+  const groups = entries
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
 
   let totalErrors = 0;
   let totalWarnings = 0;

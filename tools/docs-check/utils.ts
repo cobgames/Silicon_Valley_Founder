@@ -16,7 +16,7 @@ export function toRepoPath(absolutePath: string): string {
 
 export function walkMarkdownFiles(
   startPath: string,
-  options?: { exclude?: (absolutePath: string) => boolean }
+  options?: { exclude?: (absolutePath: string) => boolean },
 ): string[] {
   const absoluteStart = path.resolve(REPO_ROOT, startPath);
   if (!fs.existsSync(absoluteStart)) {
@@ -71,7 +71,10 @@ export function parseFrontmatter(markdown: string): FrontmatterResult {
     }
     const key = line.slice(0, separatorIndex).trim();
     let value = line.slice(separatorIndex + 1).trim();
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
       value = value.slice(1, -1);
     }
     data[key] = value;
@@ -104,14 +107,17 @@ export function governedDocFiles(): string[] {
       if (repoPath.startsWith('docs/archive/')) {
         return true;
       }
-      if (repoPath.startsWith('docs/reference/wiki/') && repoPath !== 'docs/reference/wiki/README.md') {
+      if (
+        repoPath.startsWith('docs/reference/wiki/') &&
+        repoPath !== 'docs/reference/wiki/README.md'
+      ) {
         return true;
       }
       return false;
     },
   });
 
-  const aiDocs = walkMarkdownFiles('services/ai/docs');
+  const aiDocs = walkMarkdownFiles('src/shared/services/ai/docs');
 
   return [...new Set([...docsFiles, ...aiDocs])].sort();
 }
@@ -120,14 +126,14 @@ export function docValidationScopeForLinks(): string[] {
   const fromDocs = governedDocFiles();
   const explicit = [
     'README.md',
-    'apps/admin-api/README.md',
-    'apps/admin-web/README.md',
-    'apps/life-theater-web/README.md',
-    'apps/platform-web/README.md',
-    'apps/mobile-shell/README.md',
-    'services/ai/README.md',
-    'src/platform/README.md',
-    'content/pgc/README.md',
+    'src/apps/admin-api/README.md',
+    'src/apps/admin-web/README.md',
+    'src/apps/life-theater-web/README.md',
+    'src/apps/platform-web/README.md',
+    'src/apps/mobile-shell/README.md',
+    'src/shared/services/ai/README.md',
+    'src/shared/services/platform/README.md',
+    'src/content/pgc/README.md',
   ]
     .map((file) => path.resolve(REPO_ROOT, file))
     .filter((file) => fs.existsSync(file));

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { validateRulesetBundle } from '../domain/creator/validator';
+import { validateRulesetBundle } from '@domain/creator/validator';
 
 type Args = Record<string, string | boolean>;
 
@@ -50,4 +50,3 @@ for (const issue of result.issues) {
 console.log(`\nSummary: ${errors.length} error(s), ${warnings.length} warning(s).`);
 
 if (errors.length > 0) process.exit(1);
-

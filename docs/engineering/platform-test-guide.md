@@ -1,8 +1,8 @@
 ---
-title: "平台测试指南"
+title: '平台测试指南'
 status: active
-owner: "docs-team"
-last_updated: "2026-02-21"
+owner: 'docs-team'
+last_updated: '2026-02-21'
 source_of_truth: yes
 ---
 

@@ -1,8 +1,8 @@
 ---
-title: "产品执行摘要"
+title: '产品执行摘要'
 status: active
-owner: "docs-team"
-last_updated: "2026-02-21"
+owner: 'docs-team'
+last_updated: '2026-02-21'
 source_of_truth: yes
 ---
 

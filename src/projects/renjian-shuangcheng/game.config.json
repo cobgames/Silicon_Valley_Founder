@@ -1,0 +1,12 @@
+{
+  "id": "renjian-shuangcheng",
+  "name": "When We Grow Old",
+  "displayName": {
+    "en-US": "When We Grow Old",
+    "zh-CN": "人间双程"
+  },
+  "version": "0.1.0",
+  "description": "A two-track life journey — choices echo across decades.",
+  "tags": ["slice-of-life", "narrative"],
+  "status": "draft"
+}

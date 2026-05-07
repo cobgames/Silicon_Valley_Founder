@@ -96,7 +96,8 @@ async function testConfiguration() {
 
   try {
     log.step('导入 AI 服务模块');
-    const { initializeConfig, getConfig, validateConfig } = await import('../services/ai/index.js');
+    const { initializeConfig, getConfig, validateConfig } =
+      await import('@shared/services/ai/index.js');
     log.success('模块导入成功');
 
     log.step('初始化配置');
@@ -116,7 +117,7 @@ async function testConfiguration() {
       log.success('配置验证通过');
     } else {
       log.error('配置验证失败');
-      validation.errors.forEach(err => log.error(`  - ${err}`));
+      validation.errors.forEach((err) => log.error(`  - ${err}`));
       return false;
     }
 
@@ -137,7 +138,7 @@ async function testRoleImageGeneration() {
 
   try {
     log.step('导入图片生成服务');
-    const { generateCardImageWithPipeline } = await import('../services/ai/index.js');
+    const { generateCardImageWithPipeline } = await import('@shared/services/ai/index.js');
     log.success('服务导入成功');
 
     log.step('准备生成请求');
@@ -197,7 +198,6 @@ async function testRoleImageGeneration() {
 
     log.success('✅ 角色图片生成测试通过');
     return result;
-
   } catch (error) {
     log.error(`角色图片生成失败: ${error instanceof Error ? error.message : String(error)}`);
     console.error(error);
@@ -214,7 +214,7 @@ async function testBackgroundImageGeneration() {
 
   try {
     log.step('导入图片生成服务');
-    const { generateCardImageWithPipeline } = await import('../services/ai/index.js');
+    const { generateCardImageWithPipeline } = await import('@shared/services/ai/index.js');
 
     log.step('准备生成请求');
     const request = {
@@ -260,7 +260,6 @@ async function testBackgroundImageGeneration() {
 
     log.success('✅ 背景图片生成测试通过');
     return result;
-
   } catch (error) {
     log.error(`背景图片生成失败: ${error instanceof Error ? error.message : String(error)}`);
     console.error(error);
@@ -277,7 +276,8 @@ async function testGenerationHistory(generationId: string) {
 
   try {
     log.step('导入历史查询服务');
-    const { getGenerationById, getGenerationHistory } = await import('../services/ai/index.js');
+    const { getGenerationById, getGenerationHistory } =
+      await import('@shared/services/ai/index.js');
 
     log.step('根据 ID 查询生成记录');
     const record = await getGenerationById(generationId);
@@ -304,7 +304,6 @@ async function testGenerationHistory(generationId: string) {
 
     log.success('✅ 历史查询测试通过');
     return true;
-
   } catch (error) {
     log.error(`历史查询失败: ${error instanceof Error ? error.message : String(error)}`);
     console.error(error);
@@ -321,7 +320,7 @@ async function testSimpleImageGeneration() {
 
   try {
     log.step('导入简单图片生成服务');
-    const { generateImage } = await import('../services/ai/index.js');
+    const { generateImage } = await import('@shared/services/ai/index.js');
 
     log.step('准备生成请求');
     const request = {
@@ -348,7 +347,6 @@ async function testSimpleImageGeneration() {
 
     log.success('✅ 简单图片生成测试通过');
     return result;
-
   } catch (error) {
     log.error(`简单图片生成失败: ${error instanceof Error ? error.message : String(error)}`);
     console.error(error);
@@ -403,12 +401,12 @@ async function runAllTests() {
     { name: '简单图片生成', status: !!results.simpleImage },
   ];
 
-  summary.forEach(test => {
+  summary.forEach((test) => {
     const icon = test.status ? '✅' : '❌';
     console.log(`${icon} ${test.name}: ${test.status ? '通过' : '失败'}`);
   });
 
-  const passedCount = summary.filter(t => t.status).length;
+  const passedCount = summary.filter((t) => t.status).length;
   const totalCount = summary.length;
 
   console.log('\n' + '='.repeat(60));

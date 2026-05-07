@@ -1,6 +1,6 @@
-import { MESSAGE_KEYS } from '../src/i18n/schema';
-import { zhCNMessages } from '../src/i18n/messages/zh-CN';
-import { enUSMessages } from '../src/i18n/messages/en-US';
+import { MESSAGE_KEYS } from '@shared/i18n/schema';
+import { zhCNMessages } from '@shared/i18n/messages/zh-CN';
+import { enUSMessages } from '@shared/i18n/messages/en-US';
 
 function diffKeys(expected: string[], actual: Record<string, string>) {
   const expectedSet = new Set(expected);
@@ -15,10 +15,7 @@ function checkLocale(name: string, messages: Record<string, string>) {
   return { name, missing, extra };
 }
 
-const checks = [
-  checkLocale('zh-CN', zhCNMessages),
-  checkLocale('en-US', enUSMessages),
-];
+const checks = [checkLocale('zh-CN', zhCNMessages), checkLocale('en-US', enUSMessages)];
 
 let hasError = false;
 for (const result of checks) {

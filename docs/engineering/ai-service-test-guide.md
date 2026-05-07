@@ -1,8 +1,8 @@
 ---
-title: "AI 服务测试指南"
+title: 'AI 服务测试指南'
 status: active
-owner: "docs-team"
-last_updated: "2026-02-21"
+owner: 'docs-team'
+last_updated: '2026-02-21'
 source_of_truth: yes
 ---
 
@@ -11,6 +11,7 @@ source_of_truth: yes
 ## 概述
 
 本测试工具用于验证 AI 服务的完整功能，包括：
+
 - ✅ 配置验证
 - ✅ 两阶段图片生成（提示词生成 → 图片生成）
 - ✅ 角色图片生成
@@ -36,6 +37,7 @@ GEMINI_API_KEY=your_actual_api_key_here
 ```
 
 **获取 Gemini API Key：**
+
 1. 访问 https://makersuite.google.com/app/apikey
 2. 登录 Google 账号
 3. 点击 "Create API Key"
@@ -50,14 +52,17 @@ npm run test:ai
 ## 测试内容详解
 
 ### 测试 1: 配置验证
+
 - 验证 AI 服务模块是否正确加载
 - 检查配置是否初始化成功
 - 验证 API Key 是否配置正确
 
 ### 测试 2: 角色图片生成（两阶段流程）
+
 **测试场景：** 生成"中年重启"主题的角色图片
 
 **流程：**
+
 1. **阶段 1 - 提示词生成**
    - 输入：游戏风格、角色描述、主题
    - 使用：大语言模型（Gemini/GPT-4/Claude）
@@ -74,25 +79,30 @@ npm run test:ai
    - 元数据保存
 
 **预期结果：**
+
 - ✅ 生成一张 3:4 比例的角色图片
 - ✅ 图片符合"温暖现实主义风格"
 - ✅ 保存完整的生成记录
 
 ### 测试 3: 背景图片生成
+
 **测试场景：** 生成"家庭客厅"背景图片
 
 **流程：** 同测试 2
 
 **预期结果：**
+
 - ✅ 生成一张 16:9 比例的背景图片
 - ✅ 图片符合"温馨家庭"主题
 
 ### 测试 4: 生成历史查询
+
 - 根据 ID 查询生成记录
 - 查询项目的所有生成记录
 - 验证元数据完整性
 
 ### 测试 5: 简单图片生成
+
 **测试场景：** 直接使用提示词生成图片（跳过提示词优化）
 
 **用途：** 验证单阶段生成流程
@@ -172,13 +182,17 @@ npm run test:ai
 ## 常见问题
 
 ### Q: 测试失败：Missing API key for provider: gemini
+
 **A:** 请确保已创建 `.env.local` 文件并配置了 `GEMINI_API_KEY`
 
 ### Q: 测试超时
+
 **A:** 图片生成可能需要 10-30 秒，请耐心等待。如果持续超时，检查网络连接。
 
 ### Q: 想使用其他提供商（如 OpenAI）
+
 **A:** 在 `.env.local` 中配置：
+
 ```bash
 AI_TEXT_PROVIDER=openai
 AI_IMAGE_PROVIDER=gemini
@@ -187,6 +201,7 @@ GEMINI_API_KEY=your_gemini_key
 ```
 
 ### Q: 生成的图片保存在哪里？
+
 **A:** 默认保存在内存中。要保存到文件系统，需要配置 `storage.basePath`。
 
 ## 下一步
@@ -194,6 +209,7 @@ GEMINI_API_KEY=your_gemini_key
 测试通过后，你可以：
 
 1. **集成到生产流程**
+
    ```typescript
    import { generateCardImageWithPipeline } from '@/services/ai';
 
@@ -207,6 +223,7 @@ GEMINI_API_KEY=your_gemini_key
    ```
 
 2. **批量生成**
+
    ```typescript
    import { generateCardImagesBatch } from '@/services/ai';
 
@@ -225,5 +242,6 @@ GEMINI_API_KEY=your_gemini_key
 ## 技术支持
 
 如有问题，请查看：
+
 - `services/ai/docs/guides/troubleshooting.md` - 故障排查指南
 - `services/ai/docs/api/` - API 文档

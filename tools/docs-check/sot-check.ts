@@ -1,11 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  governedDocFiles,
-  normalizeText,
-  parseFrontmatter,
-  toRepoPath,
-} from './utils';
+import { governedDocFiles, normalizeText, parseFrontmatter, toRepoPath } from './utils';
 
 const files = governedDocFiles();
 const sotTitleGroups = new Map<string, string[]>();
@@ -17,7 +12,7 @@ const requiredSotRoots = [
   'docs/operations',
   'docs/reference',
   'docs/standards',
-  'services/ai/docs',
+  'src/shared/services/ai/docs',
 ];
 
 const sotPerRoot = new Map<string, number>();
@@ -42,7 +37,9 @@ for (const file of files) {
   if (isSot) {
     if (status !== 'active' && status !== 'deprecated') {
       hasError = true;
-      console.error(`[docs-sot] source_of_truth=yes requires active/deprecated status: ${repoPath}`);
+      console.error(
+        `[docs-sot] source_of_truth=yes requires active/deprecated status: ${repoPath}`,
+      );
     }
 
     const normalizedTitle = normalizeText(title);

@@ -79,7 +79,8 @@ async function testBasicTextGeneration(): Promise<boolean> {
 
   try {
     log.step('实例化 OllamaTextProvider');
-    const { OllamaTextProvider } = await import('../services/ai/providers/text/OllamaTextProvider.js');
+    const { OllamaTextProvider } =
+      await import('@shared/services/ai/providers/text/OllamaTextProvider.js');
 
     const provider = new OllamaTextProvider({
       baseUrl: OLLAMA_BASE_URL,
@@ -129,7 +130,8 @@ async function testJsonOutput(): Promise<boolean> {
 
   try {
     log.step('实例化 OllamaTextProvider');
-    const { OllamaTextProvider } = await import('../services/ai/providers/text/OllamaTextProvider.js');
+    const { OllamaTextProvider } =
+      await import('@shared/services/ai/providers/text/OllamaTextProvider.js');
 
     const provider = new OllamaTextProvider({
       baseUrl: OLLAMA_BASE_URL,
@@ -185,8 +187,9 @@ async function testPromptEnhancer(): Promise<boolean> {
 
   try {
     log.step('实例化 OllamaTextProvider + PromptEnhancer');
-    const { OllamaTextProvider } = await import('../services/ai/providers/text/OllamaTextProvider.js');
-    const { PromptEnhancer } = await import('../services/ai/pipelines/PromptEnhancer.js');
+    const { OllamaTextProvider } =
+      await import('@shared/services/ai/providers/text/OllamaTextProvider.js');
+    const { PromptEnhancer } = await import('@shared/services/ai/pipelines/PromptEnhancer.js');
 
     const textProvider = new OllamaTextProvider({
       baseUrl: OLLAMA_BASE_URL,
@@ -203,7 +206,8 @@ async function testPromptEnhancer(): Promise<boolean> {
 
     const resultA = await enhancer.enhance({
       gameStyle: '科技感的硅谷创业模拟器，写实与漫画结合的风格',
-      cardContext: '创始人凌晨三点还在办公室写代码，桌上堆满了外卖盒和能量饮料，电脑屏幕的蓝光映照着疲惫的面孔',
+      cardContext:
+        '创始人凌晨三点还在办公室写代码，桌上堆满了外卖盒和能量饮料，电脑屏幕的蓝光映照着疲惫的面孔',
       themeId: 'modern-tech',
     });
 
@@ -276,17 +280,17 @@ async function main() {
   results.push({ name: 'PromptEnhancer 提示词生成', passed: t4 });
 
   printSummary(results);
-  process.exit(results.every(r => r.passed) ? 0 : 1);
+  process.exit(results.every((r) => r.passed) ? 0 : 1);
 }
 
 function printSummary(results: { name: string; passed: boolean }[]) {
   log.section('测试总结');
 
-  results.forEach(r => {
+  results.forEach((r) => {
     console.log(`${r.passed ? '✅' : '❌'} ${r.name}: ${r.passed ? '通过' : '失败'}`);
   });
 
-  const passed = results.filter(r => r.passed).length;
+  const passed = results.filter((r) => r.passed).length;
   console.log('\n' + '='.repeat(60));
   console.log(`📊 测试结果: ${passed}/${results.length} 通过`);
   console.log('='.repeat(60));
@@ -299,7 +303,7 @@ function printSummary(results: { name: string; passed: boolean }[]) {
   }
 }
 
-main().catch(error => {
+main().catch((error) => {
   console.error('脚本执行出错:', error);
   process.exit(1);
 });

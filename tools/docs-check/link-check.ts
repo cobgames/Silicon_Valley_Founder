@@ -1,16 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  REPO_ROOT,
-  docValidationScopeForLinks,
-  toRepoPath,
-} from './utils';
+import { REPO_ROOT, docValidationScopeForLinks, toRepoPath } from './utils';
 
 const LINK_REGEX = /\[[^\]]+\]\(([^)]+)\)/g;
 
 function normalizeTarget(raw: string): string {
   const trimmed = raw.trim();
-  if ((trimmed.startsWith('<') && trimmed.endsWith('>')) || (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
+  if (
+    (trimmed.startsWith('<') && trimmed.endsWith('>')) ||
+    (trimmed.startsWith('"') && trimmed.endsWith('"'))
+  ) {
     return trimmed.slice(1, -1).trim();
   }
   return trimmed;

@@ -1,10 +1,10 @@
 ---
-title: "Wiki 旧路径兼容说明"
+title: 'Wiki 旧路径兼容说明'
 status: deprecated
-owner: "docs-team"
-last_updated: "2026-02-21"
+owner: 'docs-team'
+last_updated: '2026-02-21'
 source_of_truth: no
-supersedes: "docs/reference/wiki/README.md"
+supersedes: 'docs/reference/wiki/README.md'
 ---
 
 # Wiki 路径已迁移

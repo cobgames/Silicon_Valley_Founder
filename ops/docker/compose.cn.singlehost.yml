@@ -6,8 +6,8 @@ services:
     container_name: sanctuary_gateway
     restart: unless-stopped
     ports:
-      - "${GATEWAY_HTTP_PORT:-80}:80"
-      - "${GATEWAY_HTTPS_PORT:-443}:443"
+      - '${GATEWAY_HTTP_PORT:-80}:80'
+      - '${GATEWAY_HTTPS_PORT:-443}:443'
     volumes:
       - ./ops/docker/nginx.cn.singlehost.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
@@ -26,13 +26,13 @@ services:
     container_name: sanctuary_admin_api
     restart: unless-stopped
     working_dir: /app
-    command: ["node", "apps/admin-api/server.js"]
+    command: ['node', 'src/apps/admin-api/server.js']
     env_file:
       - ${APP_ENV_FILE:-/srv/sanctuary/env/cn.prod.app.env}
     volumes:
       - ./:/app
     ports:
-      - "${ADMIN_API_PORT:-8787}:8787"
+      - '${ADMIN_API_PORT:-8787}:8787'
     depends_on:
       - postgres
       - redis
@@ -50,7 +50,7 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ['redis-server', '--appendonly', 'yes']
     volumes:
       - sanctuary_prod_redis_data:/data
 

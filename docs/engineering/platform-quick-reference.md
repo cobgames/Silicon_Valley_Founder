@@ -1,8 +1,8 @@
 ---
-title: "平台快速参考"
+title: '平台快速参考'
 status: active
-owner: "docs-team"
-last_updated: "2026-02-21"
+owner: 'docs-team'
+last_updated: '2026-02-21'
 source_of_truth: yes
 ---
 

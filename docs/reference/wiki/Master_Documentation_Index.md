@@ -1,5 +1,5 @@
-00. General (总览与核心)
-存放项目的愿景、核心循环和最高指导原则。
+0.  General (总览与核心)
+    存放项目的愿景、核心循环和最高指导原则。
 
 00_Project_Bible.md - 项目圣经 (核心愿景)
 
@@ -21,8 +21,8 @@
 
 内容: 定义 Sparks, Stickers, Energy, Wanderer 等专有名词，统一团队语言。
 
-01. Systems Design (系统策划)
-核心玩法机制的具体规则说明书。
+1.  Systems Design (系统策划)
+    核心玩法机制的具体规则说明书。
 
 10_Economy_System.md - 经济系统设计
 
@@ -48,8 +48,8 @@
 
 内容: 图鉴解锁逻辑、成就达成条件 (Big Spender)、奖励发放。
 
-02. UI/UX Design (界面与交互)
-线框图、交互流程和界面状态。
+2.  UI/UX Design (界面与交互)
+    线框图、交互流程和界面状态。
 
 20_UX_Flowchart.md - 全局交互流程图
 
@@ -71,8 +71,8 @@
 
 内容: 输入框交互、卡片预览、发布流程。
 
-03. Technical Specs (技术规格)
-程序与后端开发文档。
+3.  Technical Specs (技术规格)
+    程序与后端开发文档。
 
 30_Database_Schema.md - 数据库架构
 
@@ -106,8 +106,8 @@
 
 内容: Control Plane / Data Plane 分层、素材写盘、发布快照、canonical 源同步与回滚策略。
 
-04. Art & Assets (美术与资源)
-美术需求与风格指南。
+4.  Art & Assets (美术与资源)
+    美术需求与风格指南。
 
 40_Art_Style_Guide.md - 美术风格指南
 
@@ -133,8 +133,8 @@
 
 内容: 角色立绘/背景图从提示词到产图到审计到接入的执行闭环与验收门槛。
 
-05. Business & Operations (商业与运营)
-赚钱与运营相关。
+5.  Business & Operations (商业与运营)
+    赚钱与运营相关。
 
 50_Monetization_Strategy.md - 商业化策略
 
@@ -152,8 +152,8 @@
 
 内容: 29 个结局的爽点关键词、触发方式（Condition/Trigger Card）与下一轮迭代建议。
 
-06. Creator & Modding (创作者与规则包)
-面向 PGC/UGC 创作者的规则包格式、条件语法、发布与安全规范。
+6.  Creator & Modding (创作者与规则包)
+    面向 PGC/UGC 创作者的规则包格式、条件语法、发布与安全规范。
 
 60_Creator_Overview.md - 创作者总览
 

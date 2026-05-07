@@ -1,8 +1,8 @@
 ---
-title: "运维文档目录"
+title: '运维文档目录'
 status: active
-owner: "ops-team"
-last_updated: "2026-02-21"
+owner: 'ops-team'
+last_updated: '2026-02-21'
 source_of_truth: yes
 ---
 

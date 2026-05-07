@@ -1,0 +1,13 @@
+{
+  "id": "warring-realms",
+  "name": "Warring Realms",
+  "displayName": {
+    "en-US": "Warring Realms",
+    "zh-CN": "诸国权谋"
+  },
+  "version": "1.0.0",
+  "description": "Stratagem and statecraft in a fractured age of warring powers.",
+  "rulesetPath": "src/content/pgc/warring-realms/ruleset.json",
+  "tags": ["historical", "strategy", "drama"],
+  "status": "released"
+}

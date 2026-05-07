@@ -37,10 +37,27 @@ function getIds(items: Array<{ id: string }> | undefined): Set<string> {
 let hasError = false;
 
 for (const seriesId of OFFICIAL_SERIES) {
-  const baseBundlePath = path.join(REPO_ROOT, 'content', 'pgc', seriesId, 'bundles', 'v1', 'bundle.json');
+  const baseBundlePath = path.join(
+    REPO_ROOT,
+    'content',
+    'pgc',
+    seriesId,
+    'bundles',
+    'v1',
+    'bundle.json',
+  );
   const baseShopPath = path.join(REPO_ROOT, 'content', 'pgc', seriesId, 'economy', 'shop.json');
   const baseRelicsPath = path.join(REPO_ROOT, 'content', 'pgc', seriesId, 'economy', 'relics.json');
-  const localePath = path.join(REPO_ROOT, 'content', 'pgc', seriesId, 'bundles', 'v1', 'locales', 'en-US.json');
+  const localePath = path.join(
+    REPO_ROOT,
+    'content',
+    'pgc',
+    seriesId,
+    'bundles',
+    'v1',
+    'locales',
+    'en-US.json',
+  );
 
   if (!fs.existsSync(localePath)) {
     hasError = true;
@@ -62,7 +79,7 @@ for (const seriesId of OFFICIAL_SERIES) {
   const checkOrphans = (
     label: string,
     entries: Array<{ id: string }> | undefined,
-    allowed: Set<string>
+    allowed: Set<string>,
   ) => {
     (entries || []).forEach((entry) => {
       if (!allowed.has(entry.id)) {
@@ -88,7 +105,9 @@ for (const seriesId of OFFICIAL_SERIES) {
 
   if (coverageErrors.length > 0) {
     hasError = true;
-    console.error(`[pgc-locale-check] ${seriesId} insufficient coverage: ${coverageErrors.join(', ')}`);
+    console.error(
+      `[pgc-locale-check] ${seriesId} insufficient coverage: ${coverageErrors.join(', ')}`,
+    );
   }
 
   if (coverageErrors.length === 0) {

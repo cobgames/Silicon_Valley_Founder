@@ -17,7 +17,7 @@
 ```mermaid
 graph LR
     Start((启动页)) --> Explore[探索: AI梦境]
-    
+
     subgraph Core_Nav[核心底部导航]
         Explore <--> Supply[补给: 商店/抽卡]
         Supply <--> Space[空间: 创作者看板]
@@ -98,3 +98,4 @@ graph LR
 [ ] UX 阶段：针对非洲等网络环境较差地区，设计“离线查看背包”功能的本地缓存策略。
 
 [ ] UE 阶段：录制所有导航跳转的“物理撞击”音效。
+```

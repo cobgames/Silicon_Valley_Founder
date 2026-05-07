@@ -1,0 +1,13 @@
+{
+  "id": "sv-founder",
+  "name": "Silicon Valley Founder",
+  "displayName": {
+    "en-US": "Silicon Valley Founder",
+    "zh-CN": "硅谷创业者"
+  },
+  "version": "1.0.0",
+  "description": "Money / Sanity / Team / Hype — a satirical card-driven take on building a startup.",
+  "rulesetPath": "src/content/pgc/sv-founder/ruleset.json",
+  "tags": ["simulation", "business", "satire"],
+  "status": "released"
+}

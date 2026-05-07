@@ -1,8 +1,8 @@
 ---
-title: "🎨 Life Theater 认证界面重设计"
+title: '🎨 Life Theater 认证界面重设计'
 status: active
-owner: "docs-team"
-last_updated: "2026-02-21"
+owner: 'docs-team'
+last_updated: '2026-02-21'
 source_of_truth: yes
 ---
 
@@ -16,9 +16,11 @@ source_of_truth: yes
 ## 📋 设计原则
 
 ### 用户反馈
+
 > "我们能否把登录注册放到设置里，然后你要站在美术总监的角度，让风格整体保持统一，以及要符合优秀产品的设计理念。而不是随意的堆叠。"
 
 ### 设计目标
+
 1. **整合性**: 认证功能整合到 Settings 面板，而非独立组件
 2. **一致性**: 遵循 Life Theater 的设计语言
 3. **专业性**: 符合优秀产品的设计理念
@@ -29,14 +31,17 @@ source_of_truth: yes
 ## 🎨 设计系统
 
 ### Life Theater 设计语言
+
 从 `life-theater.css` 提取的核心设计元素：
 
 #### 圆角
+
 - 小元素: `12px-16px`
 - 卡片/按钮: `16px-20px`
 - 大卡片: `24px-28px`
 
 #### 颜色系统
+
 - 主色调: Slate 系列
   - `slate-900`: #0f172a (深色文字、按钮)
   - `slate-800`: #1e293b (hover 状态)
@@ -47,11 +52,13 @@ source_of_truth: yes
   - `slate-50`: #f8fafc (背景)
 
 #### 阴影
+
 - 轻微: `0 1px 2px rgba(15, 23, 42, 0.12)`
 - 中等: `0 4px 6px rgba(15, 23, 42, 0.16)`
 - 强烈: `0 10px 15px rgba(15, 23, 42, 0.2)`
 
 #### 间距
+
 - 紧凑: `8px-12px`
 - 标准: `16px-20px`
 - 宽松: `24px-32px`
@@ -61,12 +68,15 @@ source_of_truth: yes
 ## 🔧 实施细节
 
 ### 修改的文件
+
 **apps/life-theater-web/LifeTheaterApp.tsx**
 
 ### 主要变更
 
 #### 1. 移除 Header 中的 UserInfo
+
 **修改前**:
+
 ```typescript
 import { UserInfo } from '../../src/components/UserInfo';
 
@@ -82,6 +92,7 @@ import { UserInfo } from '../../src/components/UserInfo';
 ```
 
 **修改后**:
+
 ```typescript
 import { useUserStore } from '../../src/stores/userStore';
 
@@ -97,6 +108,7 @@ import { useUserStore } from '../../src/stores/userStore';
 ```
 
 #### 2. 添加认证状态管理
+
 ```typescript
 // 用户状态
 const { user, signIn, signUp, signOut, isLoading, error, clearError } = useUserStore();
@@ -106,6 +118,7 @@ const [password, setPassword] = useState('');
 ```
 
 #### 3. 添加认证处理函数
+
 ```typescript
 const handleAuth = async (e: React.FormEvent) => {
   e.preventDefault();
@@ -132,6 +145,7 @@ const handleSignOut = async () => {
 #### 4. 重设计 Settings 面板
 
 **已登录状态**:
+
 ```typescript
 {user ? (
   <div className="space-y-4">
@@ -163,6 +177,7 @@ const handleSignOut = async () => {
 ```
 
 **未登录状态**:
+
 ```typescript
 <div className="space-y-4">
   {/* 标题 */}
@@ -245,17 +260,20 @@ const handleSignOut = async () => {
 ## 🎯 设计亮点
 
 ### 1. 视觉层次
+
 - **主要操作**: 深色按钮 (slate-900)
 - **次要信息**: 中等灰度 (slate-500-700)
 - **背景**: 浅色 (slate-50)
 
 ### 2. 交互反馈
+
 - **Hover 状态**: 颜色加深 (slate-900 → slate-800)
 - **Focus 状态**: Ring 效果 (ring-2 ring-slate-900)
 - **Disabled 状态**: 透明度降低 (opacity-50)
 - **Loading 状态**: 按钮文字变化 + 禁用
 
 ### 3. 用户体验
+
 - **清晰的状态**: 已登录 vs 未登录
 - **友好的提示**: "Welcome Back" / "Create Account"
 - **错误处理**: 红色提示框显示错误信息
@@ -263,6 +281,7 @@ const handleSignOut = async () => {
 - **便捷切换**: 登录/注册模式一键切换
 
 ### 4. 响应式设计
+
 - **圆角**: 统一使用 xl (12px)
 - **间距**: 使用 Tailwind 的 space-y 系统
 - **文字**: 响应式字号 (text-xs, text-sm)
@@ -273,6 +292,7 @@ const handleSignOut = async () => {
 ## 📱 界面效果
 
 ### Settings 面板 - 未登录
+
 ```
 ┌─────────────────────────────────────┐
 │  Settings                    [Close]│
@@ -303,6 +323,7 @@ const handleSignOut = async () => {
 ```
 
 ### Settings 面板 - 已登录
+
 ```
 ┌─────────────────────────────────────┐
 │  Settings                    [Close]│
@@ -331,12 +352,14 @@ const handleSignOut = async () => {
 ## ✅ 设计验证
 
 ### 符合设计原则
+
 - ✅ **整合性**: 认证功能完全整合到 Settings 面板
 - ✅ **一致性**: 使用 Life Theater 的设计语言（圆角、颜色、间距）
 - ✅ **专业性**: 清晰的视觉层次、良好的交互反馈
 - ✅ **简洁性**: 没有随意堆叠，每个元素都有明确的目的
 
 ### 用户体验
+
 - ✅ **直观**: 用户一眼就能看懂界面
 - ✅ **流畅**: 登录/注册/登出流程顺畅
 - ✅ **友好**: 清晰的提示和错误信息
@@ -357,6 +380,7 @@ const handleSignOut = async () => {
 ## 🚀 用户流程
 
 ### 新用户注册
+
 ```
 点击 Settings 图标
   ↓
@@ -372,6 +396,7 @@ const handleSignOut = async () => {
 ```
 
 ### 老用户登录
+
 ```
 点击 Settings 图标
   ↓
@@ -387,6 +412,7 @@ const handleSignOut = async () => {
 ```
 
 ### 用户登出
+
 ```
 点击 Settings 图标
   ↓

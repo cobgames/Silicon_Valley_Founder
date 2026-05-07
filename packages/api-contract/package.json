@@ -1,0 +1,17 @@
+{
+  "name": "@sanctuary/api-contract",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Single-source-of-truth Zod schemas + TS types for /api/* between admin-api and client apps.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ai": "./src/ai.ts",
+    "./common": "./src/common.ts"
+  },
+  "peerDependencies": {
+    "zod": "^3.25.76"
+  }
+}

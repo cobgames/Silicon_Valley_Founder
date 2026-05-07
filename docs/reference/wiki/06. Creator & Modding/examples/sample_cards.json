@@ -6,7 +6,11 @@
     "weight": 100,
     "image_prompt": "mysterious note on desk",
     "left": { "text": "算了，先睡觉", "effects": { "sanity": 10 }, "add_tag": ["gave_up"] },
-    "right": { "text": "继续追查", "effects": { "sanity": -5, "hype": 5 }, "add_tag": ["chasing_truth"] }
+    "right": {
+      "text": "继续追查",
+      "effects": { "sanity": -5, "hype": 5 },
+      "add_tag": ["chasing_truth"]
+    }
   },
   {
     "id": "card_sample_002",
@@ -26,8 +30,15 @@
     "conditions": { "has_tag": ["found_key"], "min_turn": 3 },
     "is_urgent": true,
     "image_prompt": "bright portal behind door",
-    "left": { "text": "合上门，离开", "effects": { "sanity": 5 }, "trigger_ending": "end_sample_good" },
-    "right": { "text": "推开门，直面真相", "effects": { "sanity": -10 }, "trigger_ending": "end_sample_hidden" }
+    "left": {
+      "text": "合上门，离开",
+      "effects": { "sanity": 5 },
+      "trigger_ending": "end_sample_good"
+    },
+    "right": {
+      "text": "推开门，直面真相",
+      "effects": { "sanity": -10 },
+      "trigger_ending": "end_sample_hidden"
+    }
   }
 ]
-

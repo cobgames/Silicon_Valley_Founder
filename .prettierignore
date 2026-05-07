@@ -1,0 +1,15 @@
+dist/
+node_modules/
+ops/backups/
+tools/image_gen/
+src/shared/services/ai/docs/
+docs/archive/
+public/
+src/content/
+src/apps/admin-api/migrations/
+src/apps/mobile-shell/
+*.min.js
+*.min.css
+package-lock.json
+.ai-config.example.json
+.ai-config.json

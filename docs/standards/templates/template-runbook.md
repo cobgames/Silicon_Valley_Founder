@@ -1,8 +1,8 @@
 ---
-title: "模板：运行手册"
+title: '模板：运行手册'
 status: active
-owner: "ops-team"
-last_updated: "2026-02-21"
+owner: 'ops-team'
+last_updated: '2026-02-21'
 source_of_truth: yes
 ---
 
@@ -10,10 +10,10 @@ source_of_truth: yes
 
 ```md
 ---
-title: "<Runbook 标题>"
+title: '<Runbook 标题>'
 status: active
-owner: "<owner>"
-last_updated: "YYYY-MM-DD"
+owner: '<owner>'
+last_updated: 'YYYY-MM-DD'
 source_of_truth: yes
 ---
 

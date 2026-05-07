@@ -12,18 +12,21 @@
 
 本项目采用“逻辑编织者 + 视觉实现者”的双模型管线方案，确保用户输入的低质量关键词能转化为高质量、符合品牌美学的 3D 粘土梦境。
 
-* **Google Gemini (The Weaver)**: 负责理解用户输入的非结构化词汇，将其扩展为富有诗意的中文隐喻（用于前端叙事）和精确的英文绘画 Prompt（用于生成引擎）。
-* **Midjourney / SDXL (The Painter)**: 负责执行图像生成。通过预设的“风格锚点”参数，强制输出 3D 粘土治愈风格。
+- **Google Gemini (The Weaver)**: 负责理解用户输入的非结构化词汇，将其扩展为富有诗意的中文隐喻（用于前端叙事）和精确的英文绘画 Prompt（用于生成引擎）。
+- **Midjourney / SDXL (The Painter)**: 负责执行图像生成。通过预设的“风格锚点”参数，强制输出 3D 粘土治愈风格。
 
 ---
 
 ## 2. Google Gemini 提示词工程 (Textual Engineering)
 
 ### 2.1 系统角色定义 (System Instruction)
+
 > 你是 Project Sanctuary 的“梦境编织师”。你拥有治愈人心的灵魂和极高的审美。当用户输入碎片的关键词时，你需要将其转化为一段富有哲理、温暖的中文隐喻，并编写一段适合 3D 渲染器的英文绘画描述词。
 
 ### 2.2 Prompt 模板 (Prompt Template)
+
 系统向 Gemini 发送的完整 Payload 结构：
+
 ```text
 [CONTEXT]:
 Project Style: 3D Clay, Healing, Cozy, Soft Lighting.
@@ -100,3 +103,4 @@ graph LR
 [ ] 导出 Midjourney 的专用参数文件存入 /configs/mj_config.json。
 
 [ ] 在 30_Database_Schema.md 中增加 ai_usage_log 表，监控 Token 消耗与成本。
+```

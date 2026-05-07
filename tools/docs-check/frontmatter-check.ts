@@ -1,10 +1,5 @@
 import fs from 'node:fs';
-import {
-  ensureDate,
-  governedDocFiles,
-  parseFrontmatter,
-  toRepoPath,
-} from './utils';
+import { ensureDate, governedDocFiles, parseFrontmatter, toRepoPath } from './utils';
 
 const REQUIRED_FIELDS = ['title', 'status', 'owner', 'last_updated', 'source_of_truth'] as const;
 const STATUS_SET = new Set(['active', 'deprecated', 'archived', 'draft']);

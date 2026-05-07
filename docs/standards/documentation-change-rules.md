@@ -1,8 +1,8 @@
 ---
-title: "文档改动触发规则"
+title: '文档改动触发规则'
 status: active
-owner: "docs-team"
-last_updated: "2026-02-21"
+owner: 'docs-team'
+last_updated: '2026-02-21'
 source_of_truth: yes
 ---
 

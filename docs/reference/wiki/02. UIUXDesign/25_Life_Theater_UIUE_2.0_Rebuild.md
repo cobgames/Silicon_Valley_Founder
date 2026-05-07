@@ -64,4 +64,3 @@
   - 小屏（<= 740h）可完整触达主按钮
   - iOS Safari 连续滚动无卡顿
   - Android WebView 纵向滚动/横向轮播不冲突
-

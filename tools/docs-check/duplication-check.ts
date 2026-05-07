@@ -46,4 +46,6 @@ if (hasError) {
   process.exit(1);
 }
 
-console.log(`[docs-dup] ok. no duplicate active/deprecated topic titles across ${files.length} files.`);
+console.log(
+  `[docs-dup] ok. no duplicate active/deprecated topic titles across ${files.length} files.`,
+);

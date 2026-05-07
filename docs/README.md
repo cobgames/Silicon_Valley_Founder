@@ -1,8 +1,8 @@
 ---
-title: "Project Sanctuary 文档入口"
+title: 'Project Sanctuary 文档入口'
 status: active
-owner: "docs-team"
-last_updated: "2026-02-23"
+owner: 'docs-team'
+last_updated: '2026-02-23'
 source_of_truth: yes
 ---
 

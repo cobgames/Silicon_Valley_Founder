@@ -1,0 +1,49 @@
+# Project Sanctuary
+
+> AI 驱动的叙事卡牌游戏生成平台。共享游戏引擎 + 配置驱动 + AI 生成；从 PGC 内容生产逐步演进到 UGC 创作平台。
+
+## Repo guides
+
+- [CLAUDE.md](./CLAUDE.md): primary AI agent guide for this repo (architecture, conventions, what to read, what not to touch)
+- [README.md](./README.md): human onboarding and quick start
+- [docs/README.md](./docs/README.md): documentation source-of-truth (do not add docs outside this tree)
+
+## Architecture
+
+- [docs/architecture/system-architecture.md](./docs/architecture/system-architecture.md): three-layer architecture (presentation / game-instance / engine-core)
+- [docs/architecture/tech-architecture-review.md](./docs/architecture/tech-architecture-review.md): periodic technical review
+- [docs/architecture/adr/](./docs/architecture/adr/): architectural decision records — read these before making structural changes
+
+## Engineering
+
+- [docs/engineering/ai-service-implementation.md](./docs/engineering/ai-service-implementation.md): AI service stack (providers, pipelines, infrastructure)
+- [docs/engineering/platform-implementation-guide.md](./docs/engineering/platform-implementation-guide.md): platform abstraction (auth/database/storage)
+- [docs/engineering/system-assets-spec.md](./docs/engineering/system-assets-spec.md): system asset manifest spec
+
+## Code entry points
+
+- [index.tsx](./index.tsx): root entry — routes to platform-web / life-theater-web / admin-web by URL
+- [src/apps/platform-web/](./src/apps/platform-web/): platform shell (game list / community / store)
+- [src/apps/life-theater-web/](./src/apps/life-theater-web/): immersive single-game shell
+- [src/apps/admin-web/](./src/apps/admin-web/): admin console
+- [src/apps/admin-api/](./src/apps/admin-api/): Node API server (also AI key custodian — never expose keys client-side)
+- [src/domain/engine/](./src/domain/engine/): shared narrative card-game engine
+- [src/projects/](./src/projects/): individual game instances (sv-founder / midlife-reboot / warring-realms / renjian-shuangcheng)
+- [src/shared/services/ai/](./src/shared/services/ai/): AI provider abstraction (Gemini / OpenAI / Ollama / Claude / Stable Diffusion / Banana / DiceBear)
+
+## Ops / Infrastructure
+
+- [ops/README.md](./ops/README.md): Docker (Postgres / Redis / MinIO) + 对象存储驱动 + env 模板路径速查
+- [ops/docker/compose.cn.local.yml](./ops/docker/compose.cn.local.yml): CN 区本地基础设施 compose
+- [ops/docker/compose.cn.singlehost.yml](./ops/docker/compose.cn.singlehost.yml): CN 区单机生产 compose
+- [src/apps/admin-api/modules/storage/](./src/apps/admin-api/modules/storage/): 对象存储抽象（MinIO 本地 / Aliyun OSS 生产）
+
+## Standards
+
+- [docs/standards/documentation-policy.md](./docs/standards/documentation-policy.md): docs governance rules
+- [docs/standards/project-standard.md](./docs/standards/project-standard.md): project-wide engineering standards
+
+## Optional
+
+- [docs/reference/wiki/](./docs/reference/wiki/): historical design wiki — useful for context, not authoritative
+- [docs/archive/](./docs/archive/): historical documents — never use as implementation reference

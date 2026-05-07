@@ -56,7 +56,10 @@ for (const entry of rootEntries) {
 }
 
 const legacyWikiReadme = path.resolve(REPO_ROOT, 'docs/Project_Sanctuary_Wiki/README.md');
-const legacyWikiIndex = path.resolve(REPO_ROOT, 'docs/Project_Sanctuary_Wiki/Master_Documentation_Index.md');
+const legacyWikiIndex = path.resolve(
+  REPO_ROOT,
+  'docs/Project_Sanctuary_Wiki/Master_Documentation_Index.md',
+);
 if (!fs.existsSync(legacyWikiReadme) || !fs.existsSync(legacyWikiIndex)) {
   hasError = true;
   console.error('[docs-structure] missing compatibility files under docs/Project_Sanctuary_Wiki');

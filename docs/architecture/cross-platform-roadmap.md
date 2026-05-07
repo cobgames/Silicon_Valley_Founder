@@ -1,8 +1,8 @@
 ---
-title: "Project Sanctuary - 跨平台技术路线图"
+title: 'Project Sanctuary - 跨平台技术路线图'
 status: active
-owner: "docs-team"
-last_updated: "2026-02-21"
+owner: 'docs-team'
+last_updated: '2026-02-21'
 source_of_truth: yes
 ---
 
@@ -17,6 +17,7 @@ source_of_truth: yes
 ## 🎯 总体战略
 
 ### 核心原则
+
 1. **代码复用最大化**: 游戏引擎和业务逻辑 100% 复用
 2. **渐进式演进**: 不推倒重来，逐步迁移
 3. **平台特性优化**: 每个平台发挥各自优势
@@ -38,11 +39,13 @@ CSS                   →     StyleSheet             →     统一样式系统
 ## 📱 阶段 1: H5 平台优化 (当前 - 1个月)
 
 ### 目标
+
 为跨平台做准备，重构关键架构。
 
 ### 1.1 平台抽象层
 
 #### 创建目录结构
+
 ```
 src/platform/
 ├── index.ts              # 平台入口，自动检测平台
@@ -65,6 +68,7 @@ src/platform/
 ```
 
 #### 接口定义
+
 ```typescript
 // platform/types.ts
 export interface IPlatformStorage {
@@ -107,6 +111,7 @@ export interface IPlatform {
 ```
 
 #### Web 实现示例
+
 ```typescript
 // platform/web/storage.ts
 export class WebStorage implements IPlatformStorage {
@@ -134,6 +139,7 @@ export class WebStorage implements IPlatformStorage {
 ```
 
 #### 使用方式
+
 ```typescript
 // 旧代码
 localStorage.setItem('user', JSON.stringify(user));
@@ -146,11 +152,13 @@ await platform.storage.set('user', user);
 ### 1.2 统一状态管理
 
 #### 引入 Zustand
+
 ```bash
 npm install zustand
 ```
 
 #### 创建 Store 结构
+
 ```
 src/stores/
 ├── index.ts              # 导出所有 store
@@ -164,6 +172,7 @@ src/stores/
 ```
 
 #### Store 示例
+
 ```typescript
 // stores/platformStore.ts
 import { create } from 'zustand';
@@ -187,15 +196,13 @@ export const usePlatformStore = create<PlatformState>()(
       sparks: 0,
       unlockedGames: [],
 
-      addCoins: (amount) =>
-        set((state) => ({ coins: state.coins + amount })),
+      addCoins: (amount) => set((state) => ({ coins: state.coins + amount })),
 
-      addSparks: (amount) =>
-        set((state) => ({ sparks: state.sparks + amount })),
+      addSparks: (amount) => set((state) => ({ sparks: state.sparks + amount })),
 
       unlockGame: (gameId) =>
         set((state) => ({
-          unlockedGames: [...state.unlockedGames, gameId]
+          unlockedGames: [...state.unlockedGames, gameId],
         })),
     }),
     {
@@ -205,14 +212,15 @@ export const usePlatformStore = create<PlatformState>()(
         setItem: (key, value) => platform.storage.set(key, value),
         removeItem: (key) => platform.storage.remove(key),
       })),
-    }
-  )
+    },
+  ),
 );
 ```
 
 ### 1.3 组件库标准化
 
 #### 创建跨平台组件
+
 ```
 src/ui/
 ├── primitives/           # 基础组件
@@ -234,6 +242,7 @@ src/ui/
 ```
 
 #### 组件示例
+
 ```typescript
 // ui/primitives/Button/Button.tsx
 import React from 'react';
@@ -261,32 +270,25 @@ export const Button: React.FC<ButtonProps> = (props) => {
 ### 1.4 PWA 支持
 
 #### 添加 Service Worker
+
 ```typescript
 // public/sw.js
 const CACHE_NAME = 'sanctuary-v1';
-const urlsToCache = [
-  '/',
-  '/index.html',
-  '/assets/main.js',
-  '/assets/main.css',
-];
+const urlsToCache = ['/', '/index.html', '/assets/main.js', '/assets/main.css'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(urlsToCache))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(urlsToCache)));
 });
 
 self.addEventListener('fetch', (event) => {
   event.respondWith(
-    caches.match(event.request)
-      .then((response) => response || fetch(event.request))
+    caches.match(event.request).then((response) => response || fetch(event.request)),
   );
 });
 ```
 
 #### 添加 manifest.json
+
 ```json
 {
   "name": "Project Sanctuary",
@@ -312,6 +314,7 @@ self.addEventListener('fetch', (event) => {
 ```
 
 ### 时间表
+
 - Week 1: 平台抽象层
 - Week 2: 统一状态管理
 - Week 3: 组件库标准化
@@ -322,11 +325,13 @@ self.addEventListener('fetch', (event) => {
 ## 📱 阶段 2: 移动端 APP (2-4个月)
 
 ### 目标
+
 发布 iOS 和 Android 原生应用。
 
 ### 2.1 技术选型: React Native
 
 #### 为什么选择 React Native？
+
 - ✅ 可复用 80% 的 React 代码
 - ✅ 性能接近原生
 - ✅ 生态成熟，第三方库丰富
@@ -334,6 +339,7 @@ self.addEventListener('fetch', (event) => {
 - ✅ 团队已熟悉 React
 
 #### 项目结构
+
 ```
 project-sanctuary-mobile/
 ├── src/
@@ -358,6 +364,7 @@ project-sanctuary-mobile/
 ### 2.2 代码复用策略
 
 #### 100% 复用
+
 - `domain/engine/` - 游戏引擎
 - `domain/creator/` - 创作者工具
 - `domain/theme/` - 主题系统
@@ -365,10 +372,12 @@ project-sanctuary-mobile/
 - `services/gameLogic.ts` - 游戏逻辑
 
 #### 80% 复用
+
 - `services/` - 业务服务 (需要适配网络层)
 - `utils/` - 工具函数
 
 #### 需要重写
+
 - UI 组件 (使用 React Native 组件)
 - 导航 (使用 React Navigation)
 - 动画 (使用 React Native Reanimated)
@@ -376,6 +385,7 @@ project-sanctuary-mobile/
 ### 2.3 关键技术点
 
 #### 导航
+
 ```bash
 npm install @react-navigation/native @react-navigation/stack
 ```
@@ -398,21 +408,25 @@ export const AppNavigator = () => (
 #### 原生能力
 
 **推送通知**:
+
 ```bash
 npm install @react-native-firebase/messaging
 ```
 
 **应用内购买**:
+
 ```bash
 npm install react-native-iap
 ```
 
 **分享**:
+
 ```bash
 npm install react-native-share
 ```
 
 **触觉反馈**:
+
 ```typescript
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 
@@ -423,6 +437,7 @@ ReactNativeHapticFeedback.trigger('impactLight');
 ### 2.4 性能优化
 
 #### 列表优化
+
 ```typescript
 import { FlatList } from 'react-native';
 
@@ -437,6 +452,7 @@ import { FlatList } from 'react-native';
 ```
 
 #### 图片优化
+
 ```bash
 npm install react-native-fast-image
 ```
@@ -453,16 +469,19 @@ import FastImage from 'react-native-fast-image';
 ### 2.5 发布流程
 
 #### iOS
+
 1. 配置 App Store Connect
 2. 准备应用截图和描述
 3. 提交审核 (通常 1-3 天)
 
 #### Android
+
 1. 配置 Google Play Console
 2. 准备应用截图和描述
 3. 提交审核 (通常几小时)
 
 ### 时间表
+
 - Month 1: 项目搭建 + 核心功能迁移
 - Month 2: UI 开发 + 原生能力集成
 - Month 3: 测试 + 优化
@@ -473,11 +492,13 @@ import FastImage from 'react-native-fast-image';
 ## 💻 阶段 3: 桌面端编辑器 (3-5个月)
 
 ### 目标
+
 发布 Windows/macOS/Linux 桌面编辑器。
 
 ### 3.1 技术选型: Tauri + React
 
 #### 为什么选择 Tauri？
+
 - ✅ 体积小 (< 10MB vs Electron 100MB+)
 - ✅ 性能好 (Rust 后端)
 - ✅ 安全性高
@@ -485,6 +506,7 @@ import FastImage from 'react-native-fast-image';
 - ✅ 跨平台支持好
 
 #### 项目结构
+
 ```
 project-sanctuary-desktop/
 ├── src-tauri/            # Rust 后端
@@ -512,6 +534,7 @@ project-sanctuary-desktop/
 ### 3.2 核心功能
 
 #### 游戏配置编辑器
+
 ```typescript
 // editor/GameEditor/GameEditor.tsx
 export const GameEditor: React.FC = () => {
@@ -532,6 +555,7 @@ export const GameEditor: React.FC = () => {
 ```
 
 #### 卡牌编辑器
+
 ```typescript
 // editor/CardEditor/CardEditor.tsx
 export const CardEditor: React.FC = () => {
@@ -556,6 +580,7 @@ export const CardEditor: React.FC = () => {
 ```
 
 #### Rust 后端命令
+
 ```rust
 // src-tauri/src/commands/ai.rs
 #[tauri::command]
@@ -602,6 +627,7 @@ async fn load_game_config() -> Result<GameConfig, String> {
 ### 3.3 编辑器功能清单
 
 #### 基础功能
+
 - ✅ 游戏配置编辑
 - ✅ 卡牌编辑器
 - ✅ 属性编辑器
@@ -609,22 +635,26 @@ async fn load_game_config() -> Result<GameConfig, String> {
 - ✅ 主题编辑器
 
 #### AI 功能
+
 - ✅ AI 生成卡牌
 - ✅ AI 生成图片
 - ✅ AI 生成故事线
 - ✅ 批量生成
 
 #### 资源管理
+
 - ✅ 图片管理器
 - ✅ 音频管理器
 - ✅ 资源导入/导出
 
 #### 预览和测试
+
 - ✅ 实时预览
 - ✅ 游戏测试模式
 - ✅ 调试工具
 
 #### 发布
+
 - ✅ 导出游戏包
 - ✅ 上传到平台
 - ✅ 版本管理
@@ -632,6 +662,7 @@ async fn load_game_config() -> Result<GameConfig, String> {
 ### 3.4 打包和分发
 
 #### 配置
+
 ```json
 // src-tauri/tauri.conf.json
 {
@@ -643,18 +674,14 @@ async fn load_game_config() -> Result<GameConfig, String> {
     "bundle": {
       "identifier": "com.sanctuary.editor",
       "targets": ["msi", "dmg", "deb", "appimage"],
-      "icon": [
-        "icons/32x32.png",
-        "icons/128x128.png",
-        "icons/icon.icns",
-        "icons/icon.ico"
-      ]
+      "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.icns", "icons/icon.ico"]
     }
   }
 }
 ```
 
 #### 构建
+
 ```bash
 # Windows
 npm run tauri build -- --target x86_64-pc-windows-msvc
@@ -667,6 +694,7 @@ npm run tauri build -- --target x86_64-unknown-linux-gnu
 ```
 
 ### 时间表
+
 - Month 1: Tauri 项目搭建 + 基础编辑器
 - Month 2: AI 功能集成
 - Month 3: 资源管理 + 预览功能
@@ -678,6 +706,7 @@ npm run tauri build -- --target x86_64-unknown-linux-gnu
 ## 🔄 代码共享策略
 
 ### 共享代码库结构
+
 ```
 packages/
 ├── core/                 # 核心逻辑 (100% 共享)
@@ -696,6 +725,7 @@ packages/
 ```
 
 ### Monorepo 管理
+
 ```bash
 # 使用 pnpm workspace
 pnpm-workspace.yaml:
@@ -705,6 +735,7 @@ packages:
 ```
 
 ### 依赖管理
+
 ```json
 // packages/core/package.json
 {
@@ -726,45 +757,50 @@ packages:
 
 ## 📊 技术对比
 
-| 特性 | Web (H5) | Mobile (RN) | Desktop (Tauri) |
-|------|----------|-------------|-----------------|
-| 开发语言 | TS/React | TS/React | TS/React + Rust |
-| 包体积 | ~2MB | ~30MB | ~10MB |
-| 启动速度 | 快 | 中 | 快 |
-| 性能 | 中 | 高 | 高 |
-| 原生能力 | 有限 | 完整 | 完整 |
-| 分发方式 | URL | App Store | 下载安装 |
-| 更新方式 | 即时 | 热更新 | 自动更新 |
-| 开发成本 | 低 | 中 | 中 |
+| 特性     | Web (H5) | Mobile (RN) | Desktop (Tauri) |
+| -------- | -------- | ----------- | --------------- |
+| 开发语言 | TS/React | TS/React    | TS/React + Rust |
+| 包体积   | ~2MB     | ~30MB       | ~10MB           |
+| 启动速度 | 快       | 中          | 快              |
+| 性能     | 中       | 高          | 高              |
+| 原生能力 | 有限     | 完整        | 完整            |
+| 分发方式 | URL      | App Store   | 下载安装        |
+| 更新方式 | 即时     | 热更新      | 自动更新        |
+| 开发成本 | 低       | 中          | 中              |
 
 ---
 
 ## 🎯 里程碑
 
 ### M1: H5 平台优化 (1个月)
+
 - ✅ 平台抽象层
 - ✅ 统一状态管理
 - ✅ 组件库标准化
 - ✅ PWA 支持
 
 ### M2: 移动端 Beta (4个月)
+
 - ✅ React Native 项目搭建
 - ✅ 核心功能迁移
 - ✅ 原生能力集成
 - ✅ Beta 测试
 
 ### M3: 移动端正式发布 (6个月)
+
 - ✅ 性能优化
 - ✅ App Store 上架
 - ✅ Google Play 上架
 
 ### M4: 桌面编辑器 Beta (9个月)
+
 - ✅ Tauri 项目搭建
 - ✅ 编辑器核心功能
 - ✅ AI 集成
 - ✅ Beta 测试
 
 ### M5: 全平台上线 (12个月)
+
 - ✅ 桌面编辑器正式发布
 - ✅ 三端数据同步
 - ✅ UGC 平台完善
@@ -774,21 +810,25 @@ packages:
 ## 💡 最佳实践
 
 ### 1. 代码组织
+
 - 按功能模块组织，不按平台
 - 共享代码放在 `packages/core`
 - 平台特定代码放在各自 app 中
 
 ### 2. 样式管理
+
 - 使用 CSS-in-JS (styled-components)
 - 定义统一的设计 token
 - 平台适配通过主题系统
 
 ### 3. 测试策略
+
 - 单元测试: Jest
 - 集成测试: React Testing Library
 - E2E 测试: Playwright (Web), Detox (Mobile)
 
 ### 4. CI/CD
+
 - GitHub Actions 自动构建
 - 自动化测试
 - 自动发布到各平台
@@ -798,18 +838,21 @@ packages:
 ## 📝 总结
 
 ### 关键决策
+
 1. **移动端**: React Native (性能 + 代码复用)
 2. **桌面端**: Tauri (轻量 + 安全)
 3. **状态管理**: Zustand (简单 + 高效)
 4. **代码共享**: Monorepo (统一管理)
 
 ### 下一步行动
+
 1. **本周**: 创建平台抽象层
 2. **本月**: 完成 H5 重构
 3. **下季度**: 启动移动端开发
 4. **明年**: 全平台上线
 
 ### 预期收益
+
 - 📱 覆盖 iOS/Android 用户
 - 💻 提供专业编辑器工具
 - 🚀 降低 UGC 创作门槛

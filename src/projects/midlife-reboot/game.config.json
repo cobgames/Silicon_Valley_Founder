@@ -1,0 +1,12 @@
+{
+  "id": "midlife-reboot",
+  "name": "Midlife Reboot",
+  "displayName": {
+    "en-US": "Midlife Reboot",
+    "zh-CN": "中年再启"
+  },
+  "version": "0.1.0",
+  "description": "Health / Happiness / Wealth / Relationships — what does it take to start over?",
+  "tags": ["slice-of-life", "introspective"],
+  "status": "draft"
+}

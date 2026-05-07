@@ -1,10 +1,10 @@
 ---
-title: "文档索引兼容页"
+title: '文档索引兼容页'
 status: deprecated
-owner: "docs-team"
-last_updated: "2026-02-21"
+owner: 'docs-team'
+last_updated: '2026-02-21'
 source_of_truth: no
-supersedes: "docs/README.md"
+supersedes: 'docs/README.md'
 ---
 
 # 文档索引兼容页
