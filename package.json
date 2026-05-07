@@ -64,6 +64,8 @@
     "admin-api:dev": "npm --prefix src/apps/admin-api run dev"
   },
   "dependencies": {
+    "@sentry/node": "^10.51.0",
+    "@sentry/react": "^10.51.0",
     "@supabase/supabase-js": "^2.94.0",
     "framer-motion": "^11.18.2",
     "lucide-react": "0.475.0",
